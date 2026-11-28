@@ -1,4 +1,4 @@
-import { fail, error } from '@sveltejs/kit';
+import { fail, error, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { setResetToken, resetPassword } from '$lib/server/users';
 import { env } from '$env/dynamic/private';
@@ -10,7 +10,11 @@ export const prerender = false;
 
 export const load: PageServerLoad = async ({ url }) => {
 	if (!FEATURE_KUNDENKONTO) throw error(404, 'Funktion nicht verfügbar');
-	return { token: url.searchParams.get('token') ?? '' };
+	return {
+		token: url.searchParams.get('token') ?? '',
+		// After a successful reset (redirect below): reloading this page sends nothing again
+		changed: url.searchParams.has('geaendert')
+	};
 };
 
 export const actions: Actions = {
@@ -54,15 +58,21 @@ export const actions: Actions = {
 		const password = data.get('password') as string;
 		const passwordConfirm = data.get('password_confirm') as string;
 
-		if (!token || !password) return fail(400, { step: 'reset', error: 'Ungültige Anfrage' });
+		if (!token || !password) return fail(400, { step: 'reset', token, error: 'Ungültige Anfrage' });
 		if (password.length < 8)
-			return fail(400, { step: 'reset', error: 'Passwort muss mindestens 8 Zeichen lang sein' });
+			return fail(400, {
+				step: 'reset',
+				token,
+				error: 'Passwort muss mindestens 8 Zeichen lang sein'
+			});
 		if (password !== passwordConfirm)
-			return fail(400, { step: 'reset', error: 'Passwörter stimmen nicht überein' });
+			return fail(400, { step: 'reset', token, error: 'Passwörter stimmen nicht überein' });
 
 		const success = await resetPassword(token, password).catch(() => false);
-		if (!success) return fail(400, { step: 'reset', error: 'Link ungültig oder abgelaufen' });
+		if (!success)
+			return fail(400, { step: 'reset', token, error: 'Link ungültig oder abgelaufen' });
 
-		return { step: 'reset', success: true };
+		// Redirect (PRG): F5 / reload must not post the used token again («Link ungültig»)
+		throw redirect(303, '/konto/passwort-reset?geaendert');
 	}
 };
