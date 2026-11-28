@@ -199,6 +199,15 @@
 												/>
 												<input
 													form="edit-{r.id}"
+													name="email"
+													type="email"
+													value={r.email ?? ''}
+													placeholder={$_('E-Mail')}
+													aria-label={$_('E-Mail')}
+													class="admin-input mb-1"
+												/>
+												<input
+													form="edit-{r.id}"
 													name="von"
 													type="datetime-local"
 													value={r.von}
