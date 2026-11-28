@@ -2653,6 +2653,72 @@ export const translations: Record<string, Record<string, string>> = {
 			'en-us':
 				'Different cancellation terms stated for an individual offer take precedence over these provisions. The terms at the time of booking apply.'
 		},
+	'Konto erstellen': { 'de-ch': 'Konto erstellen', 'en-us': 'Create account' },
+	Registrieren: { 'de-ch': 'Registrieren', 'en-us': 'Sign up' },
+	'Passwort bestätigen': { 'de-ch': 'Passwort bestätigen', 'en-us': 'Confirm password' },
+	'Bereits ein Konto? Anmelden': {
+		'de-ch': 'Bereits ein Konto? Anmelden',
+		'en-us': 'Already have an account? Sign in'
+	},
+	'Alle Felder sind erforderlich': {
+		'de-ch': 'Alle Felder sind erforderlich',
+		'en-us': 'All fields are required'
+	},
+	'Passwort muss mindestens 8 Zeichen lang sein': {
+		'de-ch': 'Passwort muss mindestens 8 Zeichen lang sein',
+		'en-us': 'Password must be at least 8 characters long'
+	},
+	'Passwörter stimmen nicht überein': {
+		'de-ch': 'Passwörter stimmen nicht überein',
+		'en-us': 'Passwords do not match'
+	},
+	'E-Mail bereits registriert': {
+		'de-ch': 'E-Mail bereits registriert',
+		'en-us': 'E-mail already registered'
+	},
+	'Fehler bei der Registrierung': {
+		'de-ch': 'Fehler bei der Registrierung',
+		'en-us': 'Registration failed'
+	},
+	'Passwort zurücksetzen': { 'de-ch': 'Passwort zurücksetzen', 'en-us': 'Reset password' },
+	'Passwort geändert': { 'de-ch': 'Passwort geändert', 'en-us': 'Password changed' },
+	'Sie können sich jetzt mit Ihrem neuen Passwort anmelden.': {
+		'de-ch': 'Sie können sich jetzt mit Ihrem neuen Passwort anmelden.',
+		'en-us': 'You can now sign in with your new password.'
+	},
+	'Zur Anmeldung': { 'de-ch': 'Zur Anmeldung', 'en-us': 'To sign in' },
+	'E-Mail gesendet': { 'de-ch': 'E-Mail gesendet', 'en-us': 'E-mail sent' },
+	'Falls ein Konto mit dieser E-Mail existiert, erhalten Sie einen Link zum Zurücksetzen.': {
+		'de-ch':
+			'Falls ein Konto mit dieser E-Mail existiert, erhalten Sie einen Link zum Zurücksetzen.',
+		'en-us':
+			'If an account with this e-mail exists, you will receive a link to reset your password.'
+	},
+	'Neues Passwort': { 'de-ch': 'Neues Passwort', 'en-us': 'New password' },
+	'Passwort speichern': { 'de-ch': 'Passwort speichern', 'en-us': 'Save password' },
+	'Link senden': { 'de-ch': 'Link senden', 'en-us': 'Send link' },
+	'Zurück zur Anmeldung': { 'de-ch': 'Zurück zur Anmeldung', 'en-us': 'Back to sign in' },
+	'E-Mail erforderlich': { 'de-ch': 'E-Mail erforderlich', 'en-us': 'E-mail required' },
+	'Ungültige Anfrage': { 'de-ch': 'Ungültige Anfrage', 'en-us': 'Invalid request' },
+	'Link ungültig oder abgelaufen': {
+		'de-ch': 'Link ungültig oder abgelaufen',
+		'en-us': 'Link invalid or expired'
+	},
+	'Mein Konto': { 'de-ch': 'Mein Konto', 'en-us': 'My account' },
+	'Bevorstehende Termine': { 'de-ch': 'Bevorstehende Termine', 'en-us': 'Upcoming appointments' },
+	'Vergangene Termine': { 'de-ch': 'Vergangene Termine', 'en-us': 'Past appointments' },
+	'Keine bevorstehenden Termine.': {
+		'de-ch': 'Keine bevorstehenden Termine.',
+		'en-us': 'No upcoming appointments.'
+	},
+	'E-Mail-Adresse noch nicht bestätigt': {
+		'de-ch': 'E-Mail-Adresse noch nicht bestätigt',
+		'en-us': 'E-mail address not yet confirmed'
+	},
+	'Bitte prüfen Sie Ihr Postfach ({email}) und klicken Sie auf den Bestätigungslink.': {
+		'de-ch': 'Bitte prüfen Sie Ihr Postfach ({email}) und klicken Sie auf den Bestätigungslink.',
+		'en-us': 'Please check your inbox ({email}) and click the confirmation link.'
+	},
 	'Termin-Erinnerung': { 'de-ch': 'Termin-Erinnerung', 'en-us': 'Appointment reminder' },
 	'Vor dem Termin, so viele Stunden wie unter «Erinnerung: Stunden vor Termin» eingestellt (Einstellungen › Terminbuchung).':
 		{
@@ -3421,6 +3487,12 @@ export const translations: Record<string, Record<string, string>> = {
  * in Sie form → add the Du form here too.
  */
 export const duForms: Record<string, string> = {
+	'Bitte prüfen Sie Ihr Postfach ({email}) und klicken Sie auf den Bestätigungslink.':
+		'Bitte prüfe dein Postfach ({email}) und klicke auf den Bestätigungslink.',
+	'Sie können sich jetzt mit Ihrem neuen Passwort anmelden.':
+		'Du kannst dich jetzt mit deinem neuen Passwort anmelden.',
+	'Falls ein Konto mit dieser E-Mail existiert, erhalten Sie einen Link zum Zurücksetzen.':
+		'Falls ein Konto mit dieser E-Mail existiert, erhältst du einen Link zum Zurücksetzen.',
 	'Ihre Buchungsanfrage wurde bestätigt.': 'Deine Buchungsanfrage wurde bestätigt.',
 	'Ihre Buchungsreferenz': 'Deine Buchungsreferenz',
 	'(Diese benötigen Sie für den Check-in und Check-out auf unserer Website.)':
