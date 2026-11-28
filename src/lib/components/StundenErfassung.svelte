@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { RichTextField } from '@prismicio/client';
 	import { _ } from '$lib/stores/i18n';
+	import { page } from '$app/stores';
 	import Heading from '$lib/components/Heading.svelte';
 	import InputField from '$lib/components/InputField.svelte';
 	import Button from '$lib/components/Button.svelte';
@@ -17,6 +18,8 @@
 	export let idPrefix = 'stunden';
 
 	let name = '';
+	/** Assigns the entry to a customer account («Mein Konto»); prefilled when logged in */
+	let email: string = $page.data.user?.email ?? '';
 	let von = '';
 	let bis = '';
 	/** Day or night hours */
@@ -61,7 +64,7 @@
 			const res = await fetch('/api/stunden', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ name, von, bis, art, taetigkeit, spesen, spesenText })
+				body: JSON.stringify({ name, email, von, bis, art, taetigkeit, spesen, spesenText })
 			});
 			if (res.ok) {
 				state = 'done';
@@ -113,6 +116,11 @@
 				field={{ field_name: $_('Name'), field_type: 'Textfeld', required: true }}
 				inputId="{idPrefix}-name"
 				bind:value={name}
+			/>
+			<InputField
+				field={{ field_name: $_('E-Mail'), field_type: 'E-Mail', required: false }}
+				inputId="{idPrefix}-email"
+				bind:value={email}
 			/>
 			<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 				<div>

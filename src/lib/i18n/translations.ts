@@ -2719,6 +2719,7 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Bitte prüfen Sie Ihr Postfach ({email}) und klicken Sie auf den Bestätigungslink.',
 		'en-us': 'Please check your inbox ({email}) and click the confirmation link.'
 	},
+	'Erfasste Stunden': { 'de-ch': 'Erfasste Stunden', 'en-us': 'Recorded hours' },
 	'Termin-Erinnerung': { 'de-ch': 'Termin-Erinnerung', 'en-us': 'Appointment reminder' },
 	'Vor dem Termin, so viele Stunden wie unter «Erinnerung: Stunden vor Termin» eingestellt (Einstellungen › Terminbuchung).':
 		{

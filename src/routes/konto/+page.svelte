@@ -19,6 +19,25 @@
 	const today = new Date().toISOString().slice(0, 10);
 	$: upcoming = data.bookings.filter((b) => b.datum >= today);
 	$: past = data.bookings.filter((b) => b.datum < today);
+	// Time sheet (feature stundenabrechnung): open entries + totals
+	type Stunde = NonNullable<typeof data.stunden>[number];
+	const fmtDuration = (min: number) =>
+		`${Math.floor(min / 60)} ${$_('Std.')} ${String(min % 60).padStart(2, '0')} ${$_('Min.')}`;
+	const fmtChf = (n: number) =>
+		new Intl.NumberFormat('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
+			n
+		);
+	/** «Mo., 05.10.2026, 08:00–12:00» (end with date if on another day) */
+	const fmtRange = (e: Stunde) =>
+		`${formatDateWithWeekday(e.von.slice(0, 10), e.von.slice(11))}–${
+			e.bis.slice(0, 10) === e.von.slice(0, 10)
+				? e.bis.slice(11)
+				: formatDateWithWeekday(e.bis.slice(0, 10), e.bis.slice(11))
+		}`;
+	const sumMin = (list: Stunde[], art?: 'tag' | 'nacht') =>
+		list.filter((e) => !art || e.art === art).reduce((sum, e) => sum + e.minuten, 0);
+	$: stundenOffen = (data.stunden ?? []).filter((e) => !e.abgerechnet);
+
 	$: sections = [
 		{ title: $_('Bevorstehende Termine'), bookings: upcoming, muted: false },
 		...(past.length ? [{ title: $_('Vergangene Termine'), bookings: past, muted: true }] : [])
@@ -78,5 +97,56 @@
 				{/if}
 			</section>
 		{/each}
+
+		<!-- Recorded hours (Stundenabrechnung) -->
+		{#if data.stunden}
+			<section class="panel-tinted overflow-hidden rounded-lg">
+				<div class="scope-border border-b px-5 py-4">
+					<h3 class="m-0">{$_('Erfasste Stunden')}</h3>
+					{#if stundenOffen.length}
+						<p class="text-muted m-0 mt-1">
+							{$_('Offen')}: {fmtDuration(sumMin(stundenOffen))}
+							{#if sumMin(stundenOffen, 'nacht')}
+								({$_('Tag')}
+								{fmtDuration(sumMin(stundenOffen, 'tag'))} · {$_('Nacht')}
+								{fmtDuration(sumMin(stundenOffen, 'nacht'))})
+							{/if}
+						</p>
+					{/if}
+				</div>
+				{#if data.stunden.length === 0}
+					<p class="text-muted m-0 px-5 py-5">{$_('Noch keine Einträge.')}</p>
+				{:else}
+					<ul class="m-0 list-none p-0">
+						{#each data.stunden as e (e.id)}
+							<li
+								class="scope-border flex flex-col gap-1 border-b px-5 py-4 last:border-b-0"
+								class:text-muted={e.abgerechnet}
+							>
+								<div class="flex flex-wrap items-baseline justify-between gap-x-4">
+									<span class="font-bold">{fmtRange(e)}</span>
+									<span class="whitespace-nowrap">
+										{fmtDuration(e.minuten)} · {e.art === 'nacht' ? $_('Nacht') : $_('Tag')}
+									</span>
+								</div>
+								{#if e.taetigkeit}
+									<span class="text-muted whitespace-pre-wrap">{e.taetigkeit}</span>
+								{/if}
+								{#if e.spesen}
+									<span class="text-muted"
+										>{$_('Spesen')}: CHF {fmtChf(e.spesen)}{e.spesenText
+											? ` – ${e.spesenText}`
+											: ''}</span
+									>
+								{/if}
+								<span class="text-muted text-sm"
+									>{e.abgerechnet ? $_('Abgerechnet') : $_('Offen')}</span
+								>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			</section>
+		{/if}
 	</div>
 </Bounded>

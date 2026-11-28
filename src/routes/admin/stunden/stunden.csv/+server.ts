@@ -45,6 +45,7 @@ export async function GET({ url }) {
 		totalSpesen += e.spesen;
 		return [
 			e.name ?? '',
+			e.email ?? '',
 			dt(e.von),
 			dt(e.bis),
 			stundenArt(e) === 'nacht' ? 'Nacht' : 'Tag',
@@ -59,6 +60,7 @@ export async function GET({ url }) {
 	});
 	const header = [
 		'Name',
+		'E-Mail',
 		'Von',
 		'Bis',
 		'Stundenart',
@@ -68,10 +70,10 @@ export async function GET({ url }) {
 		'Spesen (CHF)',
 		'Status'
 	];
-	const total = ['Total', '', '', '', '', hours(totalMin), '', totalSpesen.toFixed(2), ''];
+	const total = ['Total', '', '', '', '', '', hours(totalMin), '', totalSpesen.toFixed(2), ''];
 	// Split day / night hours (field «Stundenart»)
-	const totalDay = ['Total Tag', '', '', '', '', hours(totalMin - nightMin), '', '', ''];
-	const totalNight = ['Total Nacht', '', '', '', '', hours(nightMin), '', '', ''];
+	const totalDay = ['Total Tag', '', '', '', '', '', hours(totalMin - nightMin), '', '', ''];
+	const totalNight = ['Total Nacht', '', '', '', '', '', hours(nightMin), '', '', ''];
 	const csv = [
 		header.map(esc).join(';'),
 		...rows,

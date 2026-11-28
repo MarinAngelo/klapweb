@@ -1,7 +1,12 @@
 import { redirect, error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { listBookingsByEmail } from '$lib/server/bookings';
-import { FEATURE_KUNDENKONTO, FEATURE_TERMINBUCHUNG } from '$lib/server/features';
+import {
+	FEATURE_KUNDENKONTO,
+	FEATURE_STUNDENABRECHNUNG,
+	FEATURE_TERMINBUCHUNG
+} from '$lib/server/features';
+import { belongsToAccount, dauerMinuten, listStunden, stundenArt } from '$lib/server/stunden';
 import { createClient } from '$lib/prismicio';
 import { asText } from '@prismicio/client';
 
@@ -54,8 +59,46 @@ export const load: PageServerLoad = async ({ locals, fetch }) => {
 		}
 	}
 
+	// Time sheet entries of this person (feature stundenabrechnung): by the account e-mail
+	// (entered while logged in), older entries by the name; newest first; null = feature off
+	let stunden:
+		| {
+				id: string;
+				von: string;
+				bis: string;
+				minuten: number;
+				art: 'tag' | 'nacht';
+				taetigkeit: string;
+				spesen: number;
+				spesenText: string;
+				abgerechnet: boolean;
+		  }[]
+		| null = null;
+	if (FEATURE_STUNDENABRECHNUNG) {
+		const account = locals.user;
+		try {
+			stunden = (await listStunden())
+				.filter((e) => belongsToAccount(e, account))
+				.reverse()
+				.map((e) => ({
+					id: e.id,
+					von: e.von,
+					bis: e.bis,
+					minuten: dauerMinuten(e.von, e.bis),
+					art: stundenArt(e),
+					taetigkeit: e.taetigkeit,
+					spesen: e.spesen,
+					spesenText: e.spesenText ?? '',
+					abgerechnet: !!e.abrechnung
+				}));
+		} catch {
+			stunden = [];
+		}
+	}
+
 	return {
 		user: locals.user,
-		bookings
+		bookings,
+		stunden
 	};
 };
