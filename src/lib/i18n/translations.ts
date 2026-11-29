@@ -2605,6 +2605,132 @@ export const translations: Record<string, Record<string, string>> = {
 		'en-us': 'I accept the cancellation fee.'
 	},
 	Stundenart: { 'de-ch': 'Stundenart', 'en-us': 'Type of hours' },
+	'Berechnete Stunden': { 'de-ch': 'Berechnete Stunden', 'en-us': 'Calculated hours' },
+	Zusammenfassung: { 'de-ch': 'Zusammenfassung', 'en-us': 'Summary' },
+	'Kostenpflichtig buchen': {
+		'de-ch': 'Kostenpflichtig buchen',
+		'en-us': 'Book with obligation to pay'
+	},
+	'Bitte die AGB akzeptieren.': {
+		'de-ch': 'Bitte die AGB akzeptieren.',
+		'en-us': 'Please accept the terms and conditions.'
+	},
+	'Stornierung von Terminbuchungen': {
+		'de-ch': 'Stornierung von Terminbuchungen',
+		'en-us': 'Cancellation of appointment bookings'
+	},
+	'Gebuchte Termine können bis zum Terminbeginn kostenlos storniert werden.': {
+		'de-ch': 'Gebuchte Termine können bis zum Terminbeginn kostenlos storniert werden.',
+		'en-us': 'Booked appointments can be cancelled free of charge until the appointment starts.'
+	},
+	'Gebuchte Termine können bis {stunden} Stunden vor Terminbeginn kostenlos storniert werden, online über den Link in der Buchungsbestätigung.':
+		{
+			'de-ch':
+				'Gebuchte Termine können bis {stunden} Stunden vor Terminbeginn kostenlos storniert werden, online über den Link in der Buchungsbestätigung.',
+			'en-us':
+				'Booked appointments can be cancelled free of charge up to {stunden} hours before the appointment starts, online via the link in the booking confirmation.'
+		},
+	'Bei einer Stornierung nach Ablauf dieser Frist wird eine Stornogebühr von {prozent} % des Preises des gebuchten Angebots fällig. Bei Angeboten ohne Preis fällt keine Gebühr an.':
+		{
+			'de-ch':
+				'Bei einer Stornierung nach Ablauf dieser Frist wird eine Stornogebühr von {prozent} % des Preises des gebuchten Angebots fällig. Bei Angeboten ohne Preis fällt keine Gebühr an.',
+			'en-us':
+				'If cancelled after this deadline, a cancellation fee of {prozent} % of the price of the booked offer is charged. No fee applies to offers without a price.'
+		},
+	'Nach Ablauf dieser Frist ist eine Stornierung nur noch nach direkter Rücksprache möglich.': {
+		'de-ch':
+			'Nach Ablauf dieser Frist ist eine Stornierung nur noch nach direkter Rücksprache möglich.',
+		'en-us': 'After this deadline, cancellation is only possible by contacting us directly.'
+	},
+	'Ab Terminbeginn ist keine Stornierung mehr möglich.': {
+		'de-ch': 'Ab Terminbeginn ist keine Stornierung mehr möglich.',
+		'en-us': 'Once the appointment has started, it can no longer be cancelled.'
+	},
+	'Abweichende Stornierungsbedingungen, die beim jeweiligen Angebot angegeben sind, gehen diesen Bestimmungen vor. Massgebend sind die Bedingungen zum Zeitpunkt der Buchung.':
+		{
+			'de-ch':
+				'Abweichende Stornierungsbedingungen, die beim jeweiligen Angebot angegeben sind, gehen diesen Bestimmungen vor. Massgebend sind die Bedingungen zum Zeitpunkt der Buchung.',
+			'en-us':
+				'Different cancellation terms stated for an individual offer take precedence over these provisions. The terms at the time of booking apply.'
+		},
+	'Konto erstellen': { 'de-ch': 'Konto erstellen', 'en-us': 'Create account' },
+	Registrieren: { 'de-ch': 'Registrieren', 'en-us': 'Sign up' },
+	'Passwort bestätigen': { 'de-ch': 'Passwort bestätigen', 'en-us': 'Confirm password' },
+	'Bereits ein Konto? Anmelden': {
+		'de-ch': 'Bereits ein Konto? Anmelden',
+		'en-us': 'Already have an account? Sign in'
+	},
+	'Alle Felder sind erforderlich': {
+		'de-ch': 'Alle Felder sind erforderlich',
+		'en-us': 'All fields are required'
+	},
+	'Passwort muss mindestens 8 Zeichen lang sein': {
+		'de-ch': 'Passwort muss mindestens 8 Zeichen lang sein',
+		'en-us': 'Password must be at least 8 characters long'
+	},
+	'Passwörter stimmen nicht überein': {
+		'de-ch': 'Passwörter stimmen nicht überein',
+		'en-us': 'Passwords do not match'
+	},
+	'E-Mail bereits registriert': {
+		'de-ch': 'E-Mail bereits registriert',
+		'en-us': 'E-mail already registered'
+	},
+	'Fehler bei der Registrierung': {
+		'de-ch': 'Fehler bei der Registrierung',
+		'en-us': 'Registration failed'
+	},
+	'Passwort zurücksetzen': { 'de-ch': 'Passwort zurücksetzen', 'en-us': 'Reset password' },
+	'Passwort geändert': { 'de-ch': 'Passwort geändert', 'en-us': 'Password changed' },
+	'Sie können sich jetzt mit Ihrem neuen Passwort anmelden.': {
+		'de-ch': 'Sie können sich jetzt mit Ihrem neuen Passwort anmelden.',
+		'en-us': 'You can now sign in with your new password.'
+	},
+	'Zur Anmeldung': { 'de-ch': 'Zur Anmeldung', 'en-us': 'To sign in' },
+	'E-Mail gesendet': { 'de-ch': 'E-Mail gesendet', 'en-us': 'E-mail sent' },
+	'Falls ein Konto mit dieser E-Mail existiert, erhalten Sie einen Link zum Zurücksetzen.': {
+		'de-ch':
+			'Falls ein Konto mit dieser E-Mail existiert, erhalten Sie einen Link zum Zurücksetzen.',
+		'en-us':
+			'If an account with this e-mail exists, you will receive a link to reset your password.'
+	},
+	'Neues Passwort': { 'de-ch': 'Neues Passwort', 'en-us': 'New password' },
+	'Passwort speichern': { 'de-ch': 'Passwort speichern', 'en-us': 'Save password' },
+	'Link senden': { 'de-ch': 'Link senden', 'en-us': 'Send link' },
+	'Zurück zur Anmeldung': { 'de-ch': 'Zurück zur Anmeldung', 'en-us': 'Back to sign in' },
+	'E-Mail erforderlich': { 'de-ch': 'E-Mail erforderlich', 'en-us': 'E-mail required' },
+	'Ungültige Anfrage': { 'de-ch': 'Ungültige Anfrage', 'en-us': 'Invalid request' },
+	'Link ungültig oder abgelaufen': {
+		'de-ch': 'Link ungültig oder abgelaufen',
+		'en-us': 'Link invalid or expired'
+	},
+	'Mein Konto': { 'de-ch': 'Mein Konto', 'en-us': 'My account' },
+	'Bevorstehende Termine': { 'de-ch': 'Bevorstehende Termine', 'en-us': 'Upcoming appointments' },
+	'Vergangene Termine': { 'de-ch': 'Vergangene Termine', 'en-us': 'Past appointments' },
+	'Keine bevorstehenden Termine.': {
+		'de-ch': 'Keine bevorstehenden Termine.',
+		'en-us': 'No upcoming appointments.'
+	},
+	'E-Mail-Adresse noch nicht bestätigt': {
+		'de-ch': 'E-Mail-Adresse noch nicht bestätigt',
+		'en-us': 'E-mail address not yet confirmed'
+	},
+	'Bitte prüfen Sie Ihr Postfach ({email}) und klicken Sie auf den Bestätigungslink.': {
+		'de-ch': 'Bitte prüfen Sie Ihr Postfach ({email}) und klicken Sie auf den Bestätigungslink.',
+		'en-us': 'Please check your inbox ({email}) and click the confirmation link.'
+	},
+	'Erfasste Stunden': { 'de-ch': 'Erfasste Stunden', 'en-us': 'Recorded hours' },
+	'bevorstehender Termin': { 'de-ch': 'bevorstehender Termin', 'en-us': 'upcoming appointment' },
+	'bevorstehende Termine': { 'de-ch': 'bevorstehende Termine', 'en-us': 'upcoming appointments' },
+	Nächster: { 'de-ch': 'Nächster', 'en-us': 'Next' },
+	'offen (noch nicht abgerechnet)': {
+		'de-ch': 'offen (noch nicht abgerechnet)',
+		'en-us': 'open (not yet billed)'
+	},
+	'Für Ihr Konto sind noch keine Bereiche verfügbar.': {
+		'de-ch': 'Für Ihr Konto sind noch keine Bereiche verfügbar.',
+		'en-us': 'No areas are available for your account yet.'
+	},
 	'Termin-Erinnerung': { 'de-ch': 'Termin-Erinnerung', 'en-us': 'Appointment reminder' },
 	'Vor dem Termin, so viele Stunden wie unter «Erinnerung: Stunden vor Termin» eingestellt (Einstellungen › Terminbuchung).':
 		{
@@ -3373,6 +3499,14 @@ export const translations: Record<string, Record<string, string>> = {
  * in Sie form → add the Du form here too.
  */
 export const duForms: Record<string, string> = {
+	'Für Ihr Konto sind noch keine Bereiche verfügbar.':
+		'Für dein Konto sind noch keine Bereiche verfügbar.',
+	'Bitte prüfen Sie Ihr Postfach ({email}) und klicken Sie auf den Bestätigungslink.':
+		'Bitte prüfe dein Postfach ({email}) und klicke auf den Bestätigungslink.',
+	'Sie können sich jetzt mit Ihrem neuen Passwort anmelden.':
+		'Du kannst dich jetzt mit deinem neuen Passwort anmelden.',
+	'Falls ein Konto mit dieser E-Mail existiert, erhalten Sie einen Link zum Zurücksetzen.':
+		'Falls ein Konto mit dieser E-Mail existiert, erhältst du einen Link zum Zurücksetzen.',
 	'Ihre Buchungsanfrage wurde bestätigt.': 'Deine Buchungsanfrage wurde bestätigt.',
 	'Ihre Buchungsreferenz': 'Deine Buchungsreferenz',
 	'(Diese benötigen Sie für den Check-in und Check-out auf unserer Website.)':

@@ -1,75 +1,62 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { _ } from '$lib/stores/i18n';
+	import LoginCard from '$lib/components/auth/LoginCard.svelte';
+	import CancelLogin from '$lib/components/auth/CancelLogin.svelte';
+
 	export let form: { error?: string } | null = null;
 </script>
 
-<svelte:head><title>Registrieren</title></svelte:head>
+<svelte:head><title>{$_('Registrieren')}</title></svelte:head>
 
-<div class="admin-container-narrow flex min-h-[70vh] items-center justify-center">
-	<div class="admin-card mb-0 flex w-full max-w-sm flex-col gap-4">
-		<h1>Konto erstellen</h1>
-
-		<form method="POST" class="flex flex-col gap-3">
-			<!-- Honeypot: von Bots ausgefüllt, von Menschen ignoriert -->
-			<input
-				name="website"
-				tabindex="-1"
-				autocomplete="off"
-				aria-hidden="true"
-				class="absolute -left-[9999px] h-px w-px overflow-hidden"
-			/>
-
-			<div>
-				<label for="name" class="admin-label">Name</label>
-				<input id="name" name="name" type="text" autocomplete="name" required class="admin-input" />
-			</div>
-
-			<div>
-				<label for="email" class="admin-label">E-Mail</label>
-				<input
-					id="email"
-					name="email"
-					type="email"
-					autocomplete="email"
-					required
-					class="admin-input"
-				/>
-			</div>
-
-			<div>
-				<label for="password" class="admin-label">Passwort</label>
-				<input
-					id="password"
-					name="password"
-					type="password"
-					autocomplete="new-password"
-					minlength="8"
-					required
-					class="admin-input"
-				/>
-			</div>
-
-			<div>
-				<label for="password_confirm" class="admin-label">Passwort bestätigen</label>
-				<input
-					id="password_confirm"
-					name="password_confirm"
-					type="password"
-					autocomplete="new-password"
-					required
-					class="admin-input"
-				/>
-			</div>
-
-			{#if form?.error}
-				<p class="admin-error-text">{form.error}</p>
-			{/if}
-
-			<button type="submit" class="admin-btn admin-btn-dark mt-1 py-2"> Registrieren </button>
-		</form>
-
-		<div class="border-t border-gray-100 pt-3 text-sm">
-			<a href="/konto/anmelden" class="admin-link font-normal">Bereits ein Konto? Anmelden</a>
-		</div>
+<!-- Registration in the look of the site (same as the login /konto/anmelden) -->
+<LoginCard title={$_('Konto erstellen')}>
+	<!-- Honeypot: filled in by bots, ignored by humans -->
+	<input
+		name="website"
+		tabindex="-1"
+		autocomplete="off"
+		aria-hidden="true"
+		class="absolute -left-[9999px] h-px w-px overflow-hidden"
+	/>
+	<div>
+		<label for="name" class="block text-sm">{$_('Name')}</label>
+		<input id="name" name="name" type="text" autocomplete="name" required class="form-input" />
 	</div>
-</div>
+	<div>
+		<label for="email" class="block text-sm">{$_('E-Mail')}</label>
+		<input id="email" name="email" type="email" autocomplete="email" required class="form-input" />
+	</div>
+	<div>
+		<label for="password" class="block text-sm">{$_('Passwort')}</label>
+		<input
+			id="password"
+			name="password"
+			type="password"
+			autocomplete="new-password"
+			minlength="8"
+			required
+			class="form-input"
+		/>
+	</div>
+	<div>
+		<label for="password_confirm" class="block text-sm">{$_('Passwort bestätigen')}</label>
+		<input
+			id="password_confirm"
+			name="password_confirm"
+			type="password"
+			autocomplete="new-password"
+			required
+			class="form-input"
+		/>
+	</div>
+	{#if form?.error}
+		<p role="alert" class="m-0 text-sm text-red-600">{$_(form.error)}</p>
+	{/if}
+	<button type="submit" class="btn-solid rounded px-6 py-2 text-sm font-medium">
+		{$_('Registrieren')}
+	</button>
+	<CancelLogin />
+	<div class="scope-border flex flex-col gap-2 border-t pt-4 text-sm">
+		<a href="/konto/anmelden">{$_('Bereits ein Konto? Anmelden')}</a>
+	</div>
+</LoginCard>

@@ -4,6 +4,8 @@
  * Entered via the Formular variation «Stundenabrechnung» on a password-protected page
  * (/api/stunden), listed and edited under /admin/stunden.
  * Times are local times of the site (Europe/Zurich) as entered: «YYYY-MM-DDTHH:MM».
+ * Logged-in customers (Kundenkonto): the entry stores their e-mail → listed in «Mein Konto»
+ * (belongsToAccount; older entries without e-mail are matched by the name).
  */
 import { getStore } from '@netlify/blobs';
 import { env } from '$env/dynamic/private';
@@ -16,6 +18,8 @@ export type StundenEintrag = {
 	bis: string;
 	/** Day or night hours (missing in older entries = day) */
 	art?: StundenArt;
+	/** Customer account (lower case) if the person was logged in → shown in «Mein Konto» */
+	email?: string;
 	/** Who worked (missing in older entries) */
 	name?: string;
 	/** Former field «Projekt / Kunde» (removed from the form, only in older entries) */
@@ -41,7 +45,7 @@ export const isAbgerechnet = (e: Pick<StundenEintrag, 'abrechnung'>) => !!e.abre
 
 export type StundenInput = Pick<
 	StundenEintrag,
-	'von' | 'bis' | 'name' | 'art' | 'taetigkeit' | 'spesen' | 'spesenText'
+	'von' | 'bis' | 'name' | 'email' | 'art' | 'taetigkeit' | 'spesen' | 'spesenText'
 >;
 
 const LOCAL_DATETIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
@@ -78,6 +82,11 @@ export function parseStundenInput(raw: Record<string, unknown>): StundenInput | 
 			.slice(0, TEXT_MAX);
 	const name = text(raw.name).slice(0, 100);
 	if (!name) return { error: 'Bitte deinen Namen eintragen.' };
+	// Optional; assigns the entry to a customer account («Mein Konto»)
+	const email = text(raw.email).slice(0, 200).toLowerCase();
+	if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+		return { error: 'Bitte eine gültige E-Mail-Adresse eingeben' };
+	}
 	const von = text(raw.von);
 	const bis = text(raw.bis);
 	if (!LOCAL_DATETIME.test(von) || !LOCAL_DATETIME.test(bis)) {
@@ -98,6 +107,7 @@ export function parseStundenInput(raw: Record<string, unknown>): StundenInput | 
 		von,
 		bis,
 		name,
+		email: email || undefined,
 		art: raw.art === 'nacht' ? 'nacht' : 'tag',
 		taetigkeit: text(raw.taetigkeit),
 		spesen: Math.round(spesen * 100) / 100,
@@ -105,10 +115,23 @@ export function parseStundenInput(raw: Record<string, unknown>): StundenInput | 
 	};
 }
 
-export async function addStunden(input: StundenInput): Promise<StundenEintrag> {
+/**
+ * `accountEmail` = customer account of the logged-in person: used when the form field
+ * «E-Mail» is empty (assignment in «Mein Konto»)
+ */
+export async function addStunden(
+	input: StundenInput,
+	accountEmail?: string
+): Promise<StundenEintrag> {
+	const email = input.email || accountEmail;
 	// Key starts with the start time → listing is already chronological
 	const id = `${input.von.replace(/[-:T]/g, '')}_${randomUUID().slice(0, 8)}`;
-	const entry: StundenEintrag = { id, ...input, createdAt: new Date().toISOString() };
+	const entry: StundenEintrag = {
+		id,
+		...input,
+		...(email ? { email: email.trim().toLowerCase() } : {}),
+		createdAt: new Date().toISOString()
+	};
 	await getStundenStore().setJSON(id, entry);
 	return entry;
 }
@@ -172,3 +195,16 @@ export async function deleteStunden(id: string): Promise<void> {
 
 export const isValidStundenId = (value: unknown): value is string =>
 	typeof value === 'string' && /^\d{12}_[a-f0-9]{8}$/.test(value);
+
+/**
+ * Entry of a customer account: by e-mail (entries made while logged in), older entries
+ * without e-mail by the name (case-insensitive)
+ */
+export function belongsToAccount(
+	e: Pick<StundenEintrag, 'email' | 'name'>,
+	account: { email: string; name?: string }
+): boolean {
+	if (e.email) return e.email === account.email.trim().toLowerCase();
+	const name = (account.name ?? '').trim().toLowerCase();
+	return !!name && (e.name ?? '').trim().toLowerCase() === name;
+}

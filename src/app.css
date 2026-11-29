@@ -328,7 +328,7 @@ a[data-type='prismic-link'] {
 
 a:not(.footer-nav-link):not(.footer-link):not(.button-prismic-link):not(.nav-link):not(
 		.dropdown-link
-	):not(.site-title-link):not(.no-underline):not(.admin *) {
+	):not(.site-title-link):not(.no-underline):not(.search-result):not(.admin *) {
 	@apply underline;
 	color: var(--page-link-color);
 }
@@ -1087,7 +1087,10 @@ p {
 	}
 	/* Website search (SearchDialog.svelte) */
 	.search-result {
-		@apply flex flex-col gap-0.5 rounded px-3 py-2 text-inherit no-underline;
+		@apply flex flex-col gap-0.5 rounded px-3 py-2 text-inherit;
+		/* plain CSS, not @apply no-underline: Tailwind would clone the global link rule
+		   (its selector contains .no-underline) and underline every .no-underline link */
+		text-decoration: none;
 	}
 	.search-result:hover,
 	.search-result:focus-visible {
