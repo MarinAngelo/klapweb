@@ -2,6 +2,7 @@
 	import type { PageData } from './$types';
 	import { _ } from '$lib/stores/i18n';
 	import KontoPage from '$lib/components/konto/KontoPage.svelte';
+	import SvgIcons from '$lib/components/SvgIcons.svelte';
 	import { fmtTermin, todayIso } from '$lib/kontoFormat';
 	export let data: PageData;
 
@@ -32,7 +33,10 @@
 							<span class="font-bold">{booking.titel}</span>
 							<span class="text-muted">{fmtTermin(booking.datum, booking.uhrzeit, $_)}</span>
 							{#if booking.ort?.adresse?.trim()}
-								<span class="text-muted">📍 {booking.ort.adresse.trim()}</span>
+								<span class="text-muted inline-flex items-center gap-1.5">
+									<SvgIcons name="location" size="1.1em" />
+									{booking.ort.adresse.trim()}
+								</span>
 							{/if}
 						</li>
 					{/each}
