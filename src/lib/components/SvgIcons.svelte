@@ -225,6 +225,23 @@
 			fill={color}
 		/>
 	</svg>
+{:else if resolvedName === 'location'}
+	<svg
+		width={size}
+		height={size}
+		viewBox="0 0 24 24"
+		fill="none"
+		xmlns="http://www.w3.org/2000/svg"
+		aria-hidden="true"
+	>
+		<path
+			d="M12 21C12 21 19 15.2 19 9.5C19 5.63 15.87 2.5 12 2.5C8.13 2.5 5 5.63 5 9.5C5 15.2 12 21 12 21Z"
+			stroke={color}
+			stroke-width="1.5"
+			stroke-linejoin="round"
+		/>
+		<circle cx="12" cy="9.5" r="2.5" stroke={color} stroke-width="1.5" />
+	</svg>
 {:else if resolvedName === 'up-square'}
 	<svg
 		width={size}
