@@ -2720,6 +2720,17 @@ export const translations: Record<string, Record<string, string>> = {
 		'en-us': 'Please check your inbox ({email}) and click the confirmation link.'
 	},
 	'Erfasste Stunden': { 'de-ch': 'Erfasste Stunden', 'en-us': 'Recorded hours' },
+	'bevorstehender Termin': { 'de-ch': 'bevorstehender Termin', 'en-us': 'upcoming appointment' },
+	'bevorstehende Termine': { 'de-ch': 'bevorstehende Termine', 'en-us': 'upcoming appointments' },
+	Nächster: { 'de-ch': 'Nächster', 'en-us': 'Next' },
+	'offen (noch nicht abgerechnet)': {
+		'de-ch': 'offen (noch nicht abgerechnet)',
+		'en-us': 'open (not yet billed)'
+	},
+	'Für Ihr Konto sind noch keine Bereiche verfügbar.': {
+		'de-ch': 'Für Ihr Konto sind noch keine Bereiche verfügbar.',
+		'en-us': 'No areas are available for your account yet.'
+	},
 	'Termin-Erinnerung': { 'de-ch': 'Termin-Erinnerung', 'en-us': 'Appointment reminder' },
 	'Vor dem Termin, so viele Stunden wie unter «Erinnerung: Stunden vor Termin» eingestellt (Einstellungen › Terminbuchung).':
 		{
@@ -3488,6 +3499,8 @@ export const translations: Record<string, Record<string, string>> = {
  * in Sie form → add the Du form here too.
  */
 export const duForms: Record<string, string> = {
+	'Für Ihr Konto sind noch keine Bereiche verfügbar.':
+		'Für dein Konto sind noch keine Bereiche verfügbar.',
 	'Bitte prüfen Sie Ihr Postfach ({email}) und klicken Sie auf den Bestätigungslink.':
 		'Bitte prüfe dein Postfach ({email}) und klicke auf den Bestätigungslink.',
 	'Sie können sich jetzt mit Ihrem neuen Passwort anmelden.':
