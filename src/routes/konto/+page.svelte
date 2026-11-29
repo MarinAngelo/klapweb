@@ -40,11 +40,6 @@
 
 <KontoPage title={$_('Mein Konto')}>
 	<p slot="subtitle" class="text-muted m-0 mt-1">{data.user.name} · {data.user.email}</p>
-	<form slot="actions" method="POST" action="/konto/abmelden">
-		<button type="submit" class="scope-border-solid rounded border px-5 py-2 text-sm font-medium"
-			>{$_('Abmelden')}</button
-		>
-	</form>
 
 	<!-- E-mail verification notice -->
 	{#if !data.user.verified}

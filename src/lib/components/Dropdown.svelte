@@ -149,13 +149,16 @@
 		on:pointerenter={(e) => isMouse(e) && openDropdown()}
 		on:pointerleave={(e) => isMouse(e) && closeDropdown()}
 	>
-		<DropdownButton
-			{item}
-			{headerLinkColor}
-			{headerLinkFontSize}
-			onClick={toggleDropdown}
-			{isOpen}
-		/>
+		<!-- Slot «trigger»: own button instead of the navigation entry (e.g. account icon) -->
+		<slot name="trigger" toggle={toggleDropdown} {isOpen}>
+			<DropdownButton
+				{item}
+				{headerLinkColor}
+				{headerLinkFontSize}
+				onClick={toggleDropdown}
+				{isOpen}
+			/>
+		</slot>
 
 		{#if isOpen}
 			<ul
@@ -164,6 +167,13 @@
 				style:background-color={dropdownBg || headerBgColor}
 				style:--dropdown-top="{dropdownTop}px"
 			>
+				<!-- Default slot: own entries instead of navigation sub items (<li> each) -->
+				<slot
+					close={() => {
+						closeDropdown();
+						dispatch('click');
+					}}
+				/>
 				{#each subItems as dropdownItem}
 					{@const children = childrenOf(dropdownItem)}
 					{#if children.length}
