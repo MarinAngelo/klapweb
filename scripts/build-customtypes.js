@@ -47,7 +47,12 @@ import {
 	rmSync,
 	statSync
 } from 'fs';
-import { configUncommitted, readOverrides } from '../src/lib/gatingOverrides.js';
+import {
+	configUncommitted,
+	effectiveGating,
+	planIncludesFeature,
+	readOverrides
+} from '../src/lib/gatingOverrides.js';
 import { ALL_CHAPTERS, readChapterIndex } from '../src/lib/anleitung/load.js';
 import { join, dirname } from 'path';
 
@@ -102,7 +107,8 @@ function copyCustomType(srcPath, typeId, label) {
 }
 
 const config = read('slicemachine.config.json');
-const gating = read('gating.json');
+// gating.json + branch features of this branch (slicemachine.config.json «branchFeatures»)
+const gating = effectiveGating(read('gating.json'), config);
 // Feature-Schalter des Agency-Editors für diesen Branch (slicemachine.config.json, src/lib/gatingOverrides.js)
 const overrides = readOverrides(ROOT);
 
@@ -127,9 +133,9 @@ const activePlanChain = resolvePlanChain(config.plan || 'basis');
 
 // ── Aktive Features aus Plan + gating.features ───────────────────────────────────
 
-const features = Object.entries(gating.features ?? {})
-	.filter(([, def]) => (def.plans ?? []).some((p) => activePlanChain.includes(p)))
-	.map(([id]) => id);
+const features = Object.keys(gating.features ?? {}).filter((id) =>
+	planIncludesFeature(gating, activePlanChain, id)
+);
 
 // Zusatz-Features / abgeschaltete Features dieses Branches (slicemachine.config.json)
 const enabledFeatures = (overrides.enabled ?? []).filter((f) => gating.features?.[f]);

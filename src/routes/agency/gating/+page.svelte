@@ -9,8 +9,8 @@
 	export let data: PageData;
 	export let form: ActionData;
 
-	type FeatureDef = { label: string; plans?: string[]; env?: string[] };
-	type PlanDef = { label: string; extends?: string };
+	type FeatureDef = { label: string; plans?: string[]; env?: string[]; branch?: boolean };
+	type PlanDef = { label: string; extends?: string; allFeatures?: boolean };
 	const featureDefs: Record<string, FeatureDef> = data.authenticated
 		? ((data.features ?? {}) as Record<string, FeatureDef>)
 		: {};
@@ -31,6 +31,24 @@
 	function getFeaturePlanList(featureId: string): string[] {
 		return featureDefs[featureId]?.plans ?? [];
 	}
+
+	// Branch feature: code only on this branch (slicemachine.config.json «branchFeatures»)
+	const isBranchFeature = (featureId: string) => !!featureDefs[featureId]?.branch;
+	// Exclusive feature: core, but in no plan (gating.json), only on branches that switch it on
+	const isExclusive = (featureId: string) =>
+		!isBranchFeature(featureId) && getFeaturePlanList(featureId).length === 0;
+	$: branchError = (form as { branchError?: string } | null)?.branchError ?? '';
+	const branchFeatureList = Object.entries(
+		(data.authenticated ? (data.branchFeatures ?? {}) : {}) as Record<
+			string,
+			{ label: string; env?: string[] }
+		>
+	).map(([id, def]) => ({ id, label: def.label, env: def.env ?? [] }));
+	const exclusiveBranches: Record<string, string[]> = data.authenticated
+		? ((data.exclusiveBranches ?? {}) as Record<string, string[]>)
+		: {};
+	$: exclusiveTitle = (featureId: string) =>
+		`${$_('Eingeschaltet auf')}: ${exclusiveBranches[featureId]?.join(', ') || $_('keinem Branch')}`;
 
 	// Overview of the whole gating.json
 	type ItemKind =
@@ -141,8 +159,11 @@
 
 	// Features included in the currently selected (not yet saved) plan
 	$: selectedPlanChain = getPlanChain(selectedPlan);
+	// Same rule as planIncludesFeature() (gatingOverrides.js, server only): plan with
+	// «allFeatures» (klap-web-ch) has every feature, also exclusive ones
+	$: planHasAll = selectedPlanChain.some((p) => planDefs[p]?.allFeatures);
 	$: planFeatures = Object.entries(featureDefs)
-		.filter(([, def]) => (def.plans ?? []).some((p) => selectedPlanChain.includes(p)))
+		.filter(([, def]) => planHasAll || (def.plans ?? []).some((p) => selectedPlanChain.includes(p)))
 		.map(([id]) => id);
 
 	$: allFeatures = Object.entries(featureDefs).map(([id, feature]) => ({
@@ -303,6 +324,10 @@
 									{label}
 									{#if inPlan}
 										<span class="admin-badge admin-badge-blue">{$_('im Plan')}</span>
+									{:else if isBranchFeature(id)}
+										<span class="admin-badge admin-badge-yellow">{$_('nur dieser Branch')}</span>
+									{:else if isExclusive(id)}
+										<span class="admin-badge" title={exclusiveTitle(id)}>{$_('exklusiv')}</span>
 									{/if}
 									{#if getMissingEnv(id).length > 0}
 										<span
@@ -385,6 +410,59 @@
 			</div>
 
 			{#if data.canEditDefinition}
+				<!-- Branch features: code only on this branch, defined in its slicemachine.config.json -->
+				<section class="admin-card">
+					<h2 class="admin-card-title">{$_('Features nur auf diesem Branch')}</h2>
+					<p class="admin-hint mb-3">
+						{$_(
+							'Für Code, der nur auf diesem Branch existiert: gespeichert in slicemachine.config.json («branchFeatures»), nie in main. Einschalten oben unter «Features», im Code abfragen mit branchFeatureActive(). klap-web-ch hat sie immer.'
+						)}
+					</p>
+					{#if branchFeatureList.length}
+						<ul class="mb-4 flex flex-col">
+							{#each branchFeatureList as feature}
+								<li
+									class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 py-2 text-sm"
+								>
+									<span>
+										{feature.label}
+										<code class="admin-mono admin-muted">{feature.id}</code>
+										{#if feature.env.length}
+											<span class="admin-muted text-xs">Env: {feature.env.join(', ')}</span>
+										{/if}
+									</span>
+									<form method="POST" action="?/removeBranchFeature">
+										<input type="hidden" name="id" value={feature.id} />
+										<button type="submit" class="admin-link-danger">{$_('Löschen')}</button>
+									</form>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+					<form method="POST" action="?/saveBranchFeature" class="grid gap-3 sm:grid-cols-3">
+						<label class="admin-label"
+							>ID
+							<input name="id" required pattern="[a-z][a-z0-9_]*" class="admin-input" />
+						</label>
+						<label class="admin-label"
+							>Label
+							<input name="label" required class="admin-input" />
+						</label>
+						<label class="admin-label"
+							>{$_('Env-Vars (optional)')}
+							<input name="env" class="admin-input" placeholder="API_KEY, …" />
+						</label>
+						{#if branchError}
+							<p role="alert" class="m-0 text-sm text-red-600 sm:col-span-3">{$_(branchError)}</p>
+						{/if}
+						<div class="sm:col-span-3">
+							<button type="submit" class="admin-btn admin-btn-primary"
+								>{$_('Branch-Feature speichern')}</button
+							>
+						</div>
+					</form>
+				</section>
+
 				<form method="POST" action="?/savePlanDefinition" class="admin-card">
 					<input type="hidden" name="feature_plans" value={JSON.stringify(changedFeaturePlans)} />
 					<h2 class="admin-card-title">{$_('Plan-Definition (global)')}</h2>
@@ -393,8 +471,13 @@
 							'Ändert gating.json – gilt nach Commit und Merge für alle Branches bzw. Kunden, nicht nur für dieses Projekt.'
 						)}
 					</p>
+					<p class="admin-hint mb-2">
+						{$_(
+							'«Exklusiv»: Funktion ist im Kern, aber in keinem Plan — nur Branches, die sie oben unter «Features» einschalten, haben sie.'
+						)}
+					</p>
 					<div class="mb-4 flex flex-col">
-						{#each allFeatures as { id, label }}
+						{#each allFeatures.filter((f) => !isBranchFeature(f.id)) as { id, label }}
 							<div
 								class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 py-2"
 							>
@@ -411,6 +494,7 @@
 									bind:value={featurePlans[id]}
 									class="admin-input admin-input-sm w-auto"
 								>
+									<option value="">{$_('Exklusiv (kein Plan)')}</option>
 									{#each getPlans() as plan}
 										<option value={plan.id}>{$_('ab')} {plan.label}</option>
 									{/each}
@@ -459,6 +543,13 @@
 							<code class="admin-mono admin-muted">{feature.id}</code>
 							{#each feature.plans as plan}
 								<span class="admin-badge">{$_('ab')} {plan}</span>
+							{:else}
+								{#if isBranchFeature(feature.id)}
+									<span class="admin-badge admin-badge-yellow">{$_('nur dieser Branch')}</span>
+								{:else}
+									<span class="admin-badge admin-badge-yellow">{$_('exklusiv')}</span>
+									<span class="admin-muted text-xs">{exclusiveTitle(feature.id)}</span>
+								{/if}
 							{/each}
 						</div>
 						{#if feature.env.length}

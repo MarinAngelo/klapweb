@@ -1,6 +1,9 @@
-import gating from '../../../gating.json' assert { type: 'json' };
+import coreGating from '../../../gating.json' assert { type: 'json' };
 import config from '../../../slicemachine.config.json' assert { type: 'json' };
-import { overridesFromConfig } from '$lib/gatingOverrides.js';
+import { effectiveGating, overridesFromConfig, planIncludesFeature } from '$lib/gatingOverrides.js';
+
+/** gating.json + branch features of this branch (slicemachine.config.json «branchFeatures») */
+const gating: any = effectiveGating(coreGating, config);
 
 /**
  * Agency switches of this branch (slicemachine.config.json: features / featuresDisabled /
@@ -18,9 +21,7 @@ while ((gating.plans as any)[_current]?.extends) {
 
 /** Feature of the plan only (without switches) */
 function _planHas(featureName: string): boolean {
-	const feature = (gating.features as any)[featureName];
-	if (!feature) return false;
-	return (feature.plans ?? []).some((p: string) => planChain.includes(p));
+	return planIncludesFeature(gating, planChain, featureName);
 }
 
 /** Feature active: plan + add-ons of this branch − switched off */
@@ -79,6 +80,14 @@ export function getGatedAdminSections(overrides: FeatureOverrides = CONFIG_OVERR
 	return Object.entries(sections)
 		.filter(([, def]) => !isGateActive(def, overrides))
 		.map(([id]) => id);
+}
+
+/**
+ * Branch feature (code only on this branch, «branchFeatures» in slicemachine.config.json):
+ * active with switch («features») or on klap-web-ch. Core features use FEATURE_* constants.
+ */
+export function branchFeatureActive(featureName: string): boolean {
+	return _check(featureName);
 }
 
 /** @deprecated Verwende die FEATURE_* Konstanten direkt */
