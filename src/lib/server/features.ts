@@ -1,6 +1,6 @@
 import gating from '../../../gating.json' assert { type: 'json' };
 import config from '../../../slicemachine.config.json' assert { type: 'json' };
-import { overridesFromConfig } from '$lib/gatingOverrides.js';
+import { overridesFromConfig, planIncludesFeature } from '$lib/gatingOverrides.js';
 
 /**
  * Agency switches of this branch (slicemachine.config.json: features / featuresDisabled /
@@ -18,9 +18,7 @@ while ((gating.plans as any)[_current]?.extends) {
 
 /** Feature of the plan only (without switches) */
 function _planHas(featureName: string): boolean {
-	const feature = (gating.features as any)[featureName];
-	if (!feature) return false;
-	return (feature.plans ?? []).some((p: string) => planChain.includes(p));
+	return planIncludesFeature(gating, planChain, featureName);
 }
 
 /** Feature active: plan + add-ons of this branch − switched off */

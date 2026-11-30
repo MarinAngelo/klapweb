@@ -1989,6 +1989,17 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Plan-Definition speichern',
 		'en-us': 'Save plan definition'
 	},
+	'Exklusiv (kein Plan)': { 'de-ch': 'Exklusiv (kein Plan)', 'en-us': 'Exclusive (no plan)' },
+	exklusiv: { 'de-ch': 'exklusiv', 'en-us': 'exclusive' },
+	'Eingeschaltet auf': { 'de-ch': 'Eingeschaltet auf', 'en-us': 'Switched on in' },
+	'keinem Branch': { 'de-ch': 'keinem Branch', 'en-us': 'no branch' },
+	'«Exklusiv»: Funktion ist im Kern, aber in keinem Plan — nur Branches, die sie oben unter «Features» einschalten, haben sie.':
+		{
+			'de-ch':
+				'«Exklusiv»: Funktion ist im Kern, aber in keinem Plan — nur Branches, die sie oben unter «Features» einschalten, haben sie.',
+			'en-us':
+				'«Exclusive»: the feature is in the core but in no plan — only branches that switch it on under «Features» above have it.'
+		},
 	'aktives Feature mit fehlenden Umgebungsvariablen': {
 		'de-ch': 'aktives Feature mit fehlenden Umgebungsvariablen',
 		'en-us': 'active feature with missing environment variables'
