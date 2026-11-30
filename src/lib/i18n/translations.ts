@@ -1993,6 +1993,7 @@ export const translations: Record<string, Record<string, string>> = {
 	exklusiv: { 'de-ch': 'exklusiv', 'en-us': 'exclusive' },
 	'Eingeschaltet auf': { 'de-ch': 'Eingeschaltet auf', 'en-us': 'Switched on in' },
 	'keinem Branch': { 'de-ch': 'keinem Branch', 'en-us': 'no branch' },
+	'Enthalten in': { 'de-ch': 'Enthalten in', 'en-us': 'Included in' },
 	'nur dieser Branch': { 'de-ch': 'nur dieser Branch', 'en-us': 'this branch only' },
 	'Features nur auf diesem Branch': {
 		'de-ch': 'Features nur auf diesem Branch',
