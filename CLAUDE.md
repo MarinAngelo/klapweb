@@ -285,6 +285,7 @@ Details: `docs/git-strategie.md`
 - Ohne `"plan"` gilt überall «basis»
 - **Exklusive Kern-Features:** Feature in `gating.json` mit `"plans": []` = Code im Kern, aber in keinem Plan → nur Branches mit `"features": ["<id>"]` haben es (z.B. vorerst nur bei einem Kunden anbieten). Editor: Plan-Definition «Exklusiv (kein Plan)», Übersicht zeigt die Branches mit Schalter (lokal per git). Freigeben = Plan zuordnen, danach Schalter in den Branches entfernen
 - **`klap-web-ch` hat immer alle Features** (auch exklusive): Plan mit `"allFeatures": true` in `gating.json`. Prüfung nur über `planIncludesFeature()` (`src/lib/gatingOverrides.js`, genutzt von `features.ts`, `build-customtypes.js`, `check-anleitung.js`, Agency-Editor) — nie eigene `def.plans`-Abfrage schreiben
+- **Branch-Features** (Code nur auf einem Branch, z.B. Katalog auf `klap-web-ch`): Definition in `slicemachine.config.json` → `"branchFeatures": { "<id>": { "label", "env"? } }`, einschalten mit `"features"`. Nie in `gating.json` (Kern). `effectiveGating()` (`gatingOverrides.js`) führt sie mit `gating.json` zusammen (Kern-ID gewinnt); im Code `branchFeatureActive('<id>')` (`features.ts`). Editor: Karte «Features nur auf diesem Branch». Keine Gates für Modelle
 
 #### Agency-Editor: lokal vs. Production
 
