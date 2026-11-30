@@ -24,12 +24,12 @@
 			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "RESEND_API_KEY", "ADMIN_SECRET"]
 		},
 		"manuelle_rechnungen": {
-			"label": "Manuelle Rechnungen",
+			"label": "Rechnungsstellung",
 			"plans": ["individuell"],
 			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "RESEND_API_KEY", "ADMIN_SECRET"]
 		},
 		"ecommerce": {
-			"label": "E-Commerce",
+			"label": "Onlinehandel",
 			"plans": ["individuell"],
 			"linkTargets": ["leistung"],
 			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "RESEND_API_KEY"]
@@ -43,7 +43,7 @@
 			"plans": ["individuell"]
 		},
 		"ressourcenbuchung": {
-			"label": "Ressourcen-Buchung",
+			"label": "Ressourcenverwaltung",
 			"plans": ["individuell"],
 			"linkTargets": ["ressource"],
 			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "RESEND_API_KEY", "ADMIN_SECRET"]
@@ -62,7 +62,7 @@
 			"plans": ["individuell"]
 		},
 		"klapstudio": {
-			"label": "KlapStudio Design Panel",
+			"label": "Design Panel",
 			"plans": ["klap-web-ch"]
 		},
 		"stundenabrechnung": {
