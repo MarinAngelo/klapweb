@@ -47,6 +47,16 @@
 						<h2 class="h3">
 							{leistung.label}
 						</h2>
+						{#if leistung.plans.length}
+							<p class="text-muted mt-1 text-sm">
+								{$_('Enthalten in')}
+								{#each leistung.plans as plan, j}{#if j > 0},
+									{/if}<a
+										href="{langPrefix}/{plan.uid}"
+										class="text-page-link no-underline hover:underline">{plan.title}</a
+									>{/each}
+							</p>
+						{/if}
 						{#if leistung.beschreibung}
 							<p class="text-muted-foreground mt-3 line-clamp-2 flex-1">
 								{asText(leistung.beschreibung)}
