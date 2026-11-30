@@ -44,7 +44,7 @@
 		},
 		"ressourcenbuchung": {
 			"label": "Ressourcenverwaltung",
-			"plans": ["individuell"],
+			"plans": [],
 			"linkTargets": ["ressource"],
 			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "RESEND_API_KEY", "ADMIN_SECRET"]
 		},
