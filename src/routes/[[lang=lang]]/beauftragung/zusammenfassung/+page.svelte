@@ -56,6 +56,29 @@
 		availableMethods.length === 1 ? availableMethods[0] : null;
 	let isLoading = false;
 	let orderError: string | null = null;
+	/** «Einzelne Leistungen nur mit Paket»: package pages to offer (null = no hint) */
+	let missingPackages: Array<{ uid: string; title: string }> | null = null;
+	$: langPrefix = $page.params.lang ? `/${$page.params.lang}` : '';
+
+	/** Pre-check before ordering (both payment methods); /api/invoice checks again */
+	async function packageMissing(): Promise<boolean> {
+		if (!isCart || !data.cartSpec) return false;
+		try {
+			const resp = await fetch('/api/checkout/paket-pruefen', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ cart: data.cartSpec, email: checkoutData?.data['email'], lang })
+			});
+			const result = (await resp.json()) as {
+				ok: boolean;
+				packages?: Array<{ uid: string; title: string }>;
+			};
+			missingPackages = result.ok ? null : (result.packages ?? []);
+			return !result.ok;
+		} catch {
+			return false;
+		}
+	}
 	let selectedCurrency: string = data.baseCurrency;
 	// User-defined price for range-priced events
 	let customEventPrice: number = data.priceRange ?? data.product?.price ?? 0;
@@ -225,6 +248,10 @@
 		if (!canOrder || !checkoutData) return;
 		isLoading = true;
 		orderError = null;
+		if (await packageMissing()) {
+			isLoading = false;
+			return;
+		}
 
 		const serviceParam = encodeURIComponent(serviceKey);
 		const labelParam = encodeURIComponent(displayLabel);
@@ -251,6 +278,12 @@
 				});
 				if (!resp.ok) {
 					const err = await resp.json().catch(() => ({}));
+					if ((err as { code?: string }).code === 'package_required') {
+						missingPackages =
+							(err as { packages?: Array<{ uid: string; title: string }> }).packages ?? [];
+						isLoading = false;
+						return;
+					}
 					orderError = (err as { error?: string }).error ?? t('Ein Fehler ist aufgetreten.', lang);
 					isLoading = false;
 					return;
@@ -656,6 +689,28 @@
 				</span>
 			</label>
 		</div>
+
+		<!-- «Einzelne Leistungen nur mit Paket» -->
+		{#if missingPackages}
+			<div role="alert" class="panel-tinted mb-4 rounded-lg border-l-4 p-4 text-sm">
+				<p class="m-0 font-bold">{t('Für einzelne Leistungen braucht es ein Paket.', lang)}</p>
+				<p class="m-0 mt-1">
+					{t(
+						'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.',
+						lang,
+						!!$page.data.addressDu,
+						!!$page.data.senderIch
+					)}
+				</p>
+				{#if missingPackages.length}
+					<ul class="m-0 mt-2 pl-5">
+						{#each missingPackages as pkg}
+							<li><a href="{langPrefix}/{pkg.uid}">{pkg.title}</a></li>
+						{/each}
+					</ul>
+				{/if}
+			</div>
+		{/if}
 
 		<!-- Fehlermeldung -->
 		{#if orderError}

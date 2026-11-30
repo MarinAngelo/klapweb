@@ -8,7 +8,17 @@
 	import type { SubmitFunction } from '@sveltejs/kit';
 
 	// Column headers are i18n keys
-	const cols = ['Datum', 'Name', 'E-Mail', 'Firma', 'Adresse', 'Sprache', 'Quelle', ''];
+	$: cols = [
+		'Datum',
+		'Name',
+		'E-Mail',
+		'Firma',
+		'Adresse',
+		'Sprache',
+		'Quelle',
+		...(data.showPackage ? ['Hat ein Paket'] : []),
+		''
+	];
 
 	let isFormOpen = false;
 	let vorname = '';
@@ -78,6 +88,15 @@
 			} else {
 				alert(`${$_('Fehler beim Erfassen')}: ${$_('Unbekannter Fehler')}`);
 			}
+		};
+	};
+
+	const handleSetPackage: SubmitFunction = () => {
+		return async ({ result, update }) => {
+			if (result.type === 'failure' || result.type === 'error') {
+				alert($_('Konnte nicht gespeichert werden'));
+			}
+			await update({ reset: false });
 		};
 	};
 
@@ -243,6 +262,21 @@
 									</form>
 								</td>
 								<td class="nowrap">{$_(r.quelle)}</td>
+								{#if data.showPackage}
+									<td>
+										<form method="POST" action="?/setPackage" use:enhance={handleSetPackage}>
+											<input type="hidden" name="id" value={c.id} />
+											<input
+												type="checkbox"
+												name="hasPackage"
+												checked={c.hasPackage === true}
+												on:change={(e) => e.currentTarget.form?.requestSubmit()}
+												aria-label={$_('Hat ein Paket')}
+												class="admin-checkbox"
+											/>
+										</form>
+									</td>
+								{/if}
 								<td>
 									<form
 										method="POST"

@@ -14,6 +14,7 @@ import {
 } from '$lib/server/invoicing';
 import { saveEventRegistration } from '$lib/server/eventRegistrations';
 import { parseCartSpec } from '$lib/utils/cartSpec';
+import { checkPackageRequirement } from '$lib/server/packageCheck';
 import { resolveCartLines, cartLabel } from '$lib/server/cartLines';
 import { getMailFrom, getTextStyle } from '$lib/server/mailFrom';
 import { loadMailTheme } from '$lib/mailLayout.js';
@@ -194,6 +195,27 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 	const cartRefs = isEventCheckout ? [] : parseCartSpec(cart);
 	const isCart = cartRefs.length > 0;
 
+	// «Einzelne Leistungen nur mit Paket»: single services need a package in the cart or an
+	// earlier package of this customer (src/lib/server/packageCheck.ts)
+	if (isCart) {
+		const missing = await checkPackageRequirement({
+			client: createClient({ fetch }),
+			refs: cartRefs,
+			email: data?.['email'],
+			lang
+		});
+		if (missing) {
+			return new Response(
+				JSON.stringify({
+					error: 'Für einzelne Leistungen braucht es ein Paket.',
+					code: 'package_required',
+					packages: missing
+				}),
+				{ status: 409 }
+			);
+		}
+	}
+
 	// Positions in the base currency: cart lines, or main product followed by its add-ons
 	let baseLines: PdfLine[];
 	let orderLabel: string;
@@ -305,6 +327,12 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 		const created = await createInvoice({
 			source: isEventCheckout ? 'event' : 'checkout',
 			relatedId: serviceKey || undefined,
+			// What was ordered (package check of later orders, packageCheck.ts)
+			orderRefs: isCart
+				? cartRefs.map((r) => `${r.type}:${r.uid}`)
+				: !isEventCheckout && serviceKey
+					? [`page:${serviceKey}`]
+					: undefined,
 			invoiceNumber,
 			recipient: {
 				vorname: data['vorname'],

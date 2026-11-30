@@ -2,7 +2,7 @@ import type { PageServerLoad, Actions } from './$types';
 import { error, fail } from '@sveltejs/kit';
 import { listCustomers, deleteCustomer, saveCustomer, updateCustomer } from '$lib/server/customers';
 import { createClient } from '$lib/prismicio';
-import { FEATURE_KUNDENVERWALTUNG } from '$lib/server/features';
+import { FEATURE_ECOMMERCE, FEATURE_KUNDENVERWALTUNG } from '$lib/server/features';
 
 type Language = { id: string; name: string };
 
@@ -33,7 +33,13 @@ export const load: PageServerLoad = async ({ fetch }) => {
 		blobError = e instanceof Error ? e.message : String(e);
 		console.error('listCustomers fehlgeschlagen:', e);
 	}
-	return { customers, blobError, languages: await languagesPromise };
+	// Column «Hat ein Paket» only with online shop (setting «Einzelne Leistungen nur mit Paket»)
+	return {
+		customers,
+		blobError,
+		languages: await languagesPromise,
+		showPackage: FEATURE_ECOMMERCE
+	};
 };
 
 export const actions: Actions = {
@@ -86,6 +92,22 @@ export const actions: Actions = {
 		} catch (e) {
 			console.error('Sprache speichern fehlgeschlagen:', e);
 			return fail(500, { error: 'Sprache konnte nicht gespeichert werden' });
+		}
+		return { success: true };
+	},
+
+	// «Hat ein Paket»: customers who bought a package before the shop (src/lib/server/packageCheck.ts)
+	setPackage: async ({ request }) => {
+		if (!FEATURE_KUNDENVERWALTUNG) throw error(404, 'Nicht gefunden');
+
+		const form = await request.formData();
+		const id = String(form.get('id') ?? '');
+		if (!id) return fail(400, { error: 'Kunde fehlt' });
+		try {
+			await updateCustomer(id, { hasPackage: form.get('hasPackage') === 'on' });
+		} catch (e) {
+			console.error('Paket speichern fehlgeschlagen:', e);
+			return fail(500, { error: 'Konnte nicht gespeichert werden' });
 		}
 		return { success: true };
 	},

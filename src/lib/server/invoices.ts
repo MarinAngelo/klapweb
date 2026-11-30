@@ -54,6 +54,8 @@ export interface ManualInvoiceRecord {
 	source?: InvoiceSource;
 	/** Id in the source feature, e.g. booking terminId */
 	relatedId?: string;
+	/** Checkout: ordered items as cart refs ("page:<uid>", "leistung:<uid>"), see packageCheck.ts */
+	orderRefs?: string[];
 	/** Payment reference of the QR bill (RF… or 27-digit QR reference) */
 	reference?: string;
 	// Billing address / contact
