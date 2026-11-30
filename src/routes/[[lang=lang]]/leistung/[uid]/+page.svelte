@@ -19,6 +19,8 @@
 	$: price = ((leistung?.data as Record<string, unknown>)?.price_chf as number | null) ?? null;
 	$: label = ((leistung?.data as Record<string, unknown>)?.label as string) || leistung?.uid || '';
 	$: currency = parseCurrencyCode($page.data.settings?.data?.invoice_currency) || 'CHF';
+	$: detail = (leistung?.data as any)?.detail_description;
+	$: hasDetail = isFilled.richText(detail);
 </script>
 
 <svelte:head>
@@ -37,11 +39,18 @@
 				<PrismicRichText field={leistung.data.beschreibung} />
 			</div>
 		</Bounded>
-	{:else}
+	{:else if !hasDetail}
 		<Bounded>
 			<div class="py-12 text-center text-muted-foreground">
 				{$_('Keine weiteren Inhalte verfügbar')}
 			</div>
+		</Bounded>
+	{/if}
+
+	<!-- Detail description: only on this page (tiles and accordions show the short description) -->
+	{#if hasDetail}
+		<Bounded tag="section" class="pb-12">
+			<PrismicRichText field={detail} />
 		</Bounded>
 	{/if}
 
