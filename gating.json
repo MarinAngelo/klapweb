@@ -67,17 +67,17 @@
 		},
 		"stundenabrechnung": {
 			"label": "Stundenabrechnung",
-			"plans": ["individuell"],
+			"plans": [],
 			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "ADMIN_SECRET"]
 		},
 		"buchhaltung": {
 			"label": "Buchhaltung",
-			"plans": ["individuell"],
+			"plans": ["professional"],
 			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "ADMIN_SECRET"]
 		},
 		"assistenz": {
 			"label": "Assistenz",
-			"plans": ["individuell"],
+			"plans": [],
 			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "ADMIN_SECRET"]
 		},
 		"suche": {
