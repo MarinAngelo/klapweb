@@ -474,6 +474,7 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 - Transport nur als Referenzen `?warenkorb=leistung:<uid>,page:<uid>` (`src/lib/utils/cartSpec.ts`) → Beauftragung → Zusammenfassung → `/api/invoice` (`cart`). **Preise immer serverseitig** via `src/lib/server/cartLines.ts`, nie aus dem Browser
 - Pakete im Warenkorb bringen ihre Zusatzleistungen (Pflicht) mit; Rabatt-Code gilt für Hauptpositionen, nicht für Zusatzleistungen
 - Zahlungsarten nur «gegen Rechnung» und «bar» — **keine Online-Zahlung, kein Stripe** (bewusst entfernt); Rechnung + PDF mit allen Positionen
+- **«Einzelne Leistungen nur mit Paket»** (Einstellungen › Online-Handel `leistung_requires_package`, Standard aus): Prüfung nur in `src/lib/server/packageCheck.ts` (`checkPackageRequirement`). Paket = Seite mit «E-Commerce aktiv» + Liste «Leistungen». Ok, wenn Paket im Warenkorb, frühere nicht stornierte Bestellung mit Paket (gleiche E-Mail; Rechnung speichert `orderRefs`) oder Kunde mit «Hat ein Paket» (`hasPackage`, `/admin/kunden`). Vorabprüfung `/api/checkout/paket-pruefen` (Hinweis in der Bestellübersicht, beide Zahlungsarten), verbindlich in `/api/invoice` (409 `package_required`)
 
 ### E-Commerce Checkout-Anpassungen
 

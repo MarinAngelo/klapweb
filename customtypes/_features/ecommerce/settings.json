@@ -227,6 +227,15 @@
 				"default_value": true
 			}
 		},
+		"leistung_requires_package": {
+			"type": "Boolean",
+			"config": {
+				"label": "Einzelne Leistungen nur mit Paket",
+				"default_value": false,
+				"placeholder_true": "Ja – Leistung nur mit gekauftem Paket",
+				"placeholder_false": "Nein – Leistungen frei kaufbar"
+			}
+		},
 		"payment_rechnung_email_subject": {
 			"type": "Text",
 			"config": {

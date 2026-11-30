@@ -31,6 +31,8 @@ export interface CreateInvoiceInput {
 	source: InvoiceSource;
 	/** Id in the source feature (e.g. booking terminId) */
 	relatedId?: string;
+	/** Checkout: ordered items as cart refs ("page:<uid>", "leistung:<uid>") */
+	orderRefs?: string[];
 	recipient: InvoiceRecipient;
 	items: InvoiceItem[];
 	currency?: string;
@@ -113,6 +115,7 @@ export async function createInvoice(input: CreateInvoiceInput): Promise<CreatedI
 				paymentMethod: input.paymentMethod ?? 'rechnung',
 				source: input.source,
 				relatedId: input.relatedId,
+				...(input.orderRefs?.length ? { orderRefs: input.orderRefs } : {}),
 				reference: reference || undefined,
 				vorname: r.vorname ?? '',
 				nachname: r.nachname ?? '',

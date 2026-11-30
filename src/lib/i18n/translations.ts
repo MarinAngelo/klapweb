@@ -1994,6 +1994,29 @@ export const translations: Record<string, Record<string, string>> = {
 	'Eingeschaltet auf': { 'de-ch': 'Eingeschaltet auf', 'en-us': 'Switched on in' },
 	'keinem Branch': { 'de-ch': 'keinem Branch', 'en-us': 'no branch' },
 	'Enthalten in': { 'de-ch': 'Enthalten in', 'en-us': 'Included in' },
+	'Für einzelne Leistungen braucht es ein Paket.': {
+		'de-ch': 'Für einzelne Leistungen braucht es ein Paket.',
+		'en-us': 'Individual services require a package.'
+	},
+	'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.':
+		{
+			'de-ch':
+				'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.',
+			'en-us':
+				'We could not find a package for this e-mail address. Add a package to your cart or order with the e-mail address you used to buy your package.'
+		},
+	'Einzelne Leistungen setzen ein Paket voraus. Haben Sie bereits ein Paket, prüfen wir das bei der Bestellung anhand Ihrer E-Mail-Adresse.':
+		{
+			'de-ch':
+				'Einzelne Leistungen setzen ein Paket voraus. Haben Sie bereits ein Paket, prüfen wir das bei der Bestellung anhand Ihrer E-Mail-Adresse.',
+			'en-us':
+				'Individual services require a package. If you already have one, we check this with your e-mail address when you order.'
+		},
+	'Hat ein Paket': { 'de-ch': 'Hat ein Paket', 'en-us': 'Has a package' },
+	'Konnte nicht gespeichert werden': {
+		'de-ch': 'Konnte nicht gespeichert werden',
+		'en-us': 'Could not be saved'
+	},
 	'nur dieser Branch': { 'de-ch': 'nur dieser Branch', 'en-us': 'this branch only' },
 	'Features nur auf diesem Branch': {
 		'de-ch': 'Features nur auf diesem Branch',
@@ -3536,6 +3559,10 @@ export const translations: Record<string, Record<string, string>> = {
  * in Sie form → add the Du form here too.
  */
 export const duForms: Record<string, string> = {
+	'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.':
+		'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Füge ein Paket zum Warenkorb hinzu oder bestelle mit der E-Mail-Adresse, mit der du dein Paket gekauft hast.',
+	'Einzelne Leistungen setzen ein Paket voraus. Haben Sie bereits ein Paket, prüfen wir das bei der Bestellung anhand Ihrer E-Mail-Adresse.':
+		'Einzelne Leistungen setzen ein Paket voraus. Hast du bereits ein Paket, prüfen wir das bei der Bestellung anhand deiner E-Mail-Adresse.',
 	'Für Ihr Konto sind noch keine Bereiche verfügbar.':
 		'Für dein Konto sind noch keine Bereiche verfügbar.',
 	'Bitte prüfen Sie Ihr Postfach ({email}) und klicken Sie auf den Bestätigungslink.':
@@ -3672,6 +3699,10 @@ export const duForms: Record<string, string> = {
  * key that also has a Du form). New public text with wir/uns/unser → add the Ich form here.
  */
 export const ichForms: Record<string, string> = {
+	'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.':
+		'Zur angegebenen E-Mail-Adresse finde ich kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.',
+	'Einzelne Leistungen setzen ein Paket voraus. Haben Sie bereits ein Paket, prüfen wir das bei der Bestellung anhand Ihrer E-Mail-Adresse.':
+		'Einzelne Leistungen setzen ein Paket voraus. Haben Sie bereits ein Paket, prüfe ich das bei der Bestellung anhand Ihrer E-Mail-Adresse.',
 	'(Diese benötigen Sie für den Check-in und Check-out auf unserer Website.)':
 		'(Diese benötigen Sie für den Check-in und Check-out auf meiner Website.)',
 	'Wir melden uns in Kürze zur Zahlungsabwicklung.':
@@ -3702,6 +3733,10 @@ export const ichForms: Record<string, string> = {
 };
 
 export const duIchForms: Record<string, string> = {
+	'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.':
+		'Zur angegebenen E-Mail-Adresse finde ich kein Paket. Füge ein Paket zum Warenkorb hinzu oder bestelle mit der E-Mail-Adresse, mit der du dein Paket gekauft hast.',
+	'Einzelne Leistungen setzen ein Paket voraus. Haben Sie bereits ein Paket, prüfen wir das bei der Bestellung anhand Ihrer E-Mail-Adresse.':
+		'Einzelne Leistungen setzen ein Paket voraus. Hast du bereits ein Paket, prüfe ich das bei der Bestellung anhand deiner E-Mail-Adresse.',
 	'(Diese benötigen Sie für den Check-in und Check-out auf unserer Website.)':
 		'(Diese brauchst du für den Check-in und Check-out auf meiner Website.)',
 	'wir freuen uns auf Ihre Anreise am {anreise} (Abreise: {abreise}).':

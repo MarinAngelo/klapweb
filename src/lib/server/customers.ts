@@ -39,6 +39,8 @@ export interface CustomerRecord {
 	land?: string;
 	/** Preferred language = Prismic locale id (e.g. 'de-ch'); used for info mails */
 	lang?: string;
+	/** Has a package (set by hand in /admin/kunden, e.g. bought before the shop) — packageCheck.ts */
+	hasPackage?: boolean;
 	// Extra form fields (key → value)
 	extra?: Record<string, string>;
 }
