@@ -5,6 +5,7 @@
 	"localSliceSimulatorURL": "http://localhost:5173/slice-simulator",
 	"home_redirect_disabled": true,
 	"plan": "individuell",
+	"features": ["assistenz", "stundenabrechnung"],
 	"featuresDisabled": [
 		"buchhaltung",
 		"ecommerce",
