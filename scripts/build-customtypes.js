@@ -47,7 +47,11 @@ import {
 	rmSync,
 	statSync
 } from 'fs';
-import { configUncommitted, readOverrides } from '../src/lib/gatingOverrides.js';
+import {
+	configUncommitted,
+	planIncludesFeature,
+	readOverrides
+} from '../src/lib/gatingOverrides.js';
 import { ALL_CHAPTERS, readChapterIndex } from '../src/lib/anleitung/load.js';
 import { join, dirname } from 'path';
 
@@ -127,9 +131,9 @@ const activePlanChain = resolvePlanChain(config.plan || 'basis');
 
 // ── Aktive Features aus Plan + gating.features ───────────────────────────────────
 
-const features = Object.entries(gating.features ?? {})
-	.filter(([, def]) => (def.plans ?? []).some((p) => activePlanChain.includes(p)))
-	.map(([id]) => id);
+const features = Object.keys(gating.features ?? {}).filter((id) =>
+	planIncludesFeature(gating, activePlanChain, id)
+);
 
 // Zusatz-Features / abgeschaltete Features dieses Branches (slicemachine.config.json)
 const enabledFeatures = (overrides.enabled ?? []).filter((f) => gating.features?.[f]);

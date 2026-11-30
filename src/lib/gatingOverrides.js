@@ -42,6 +42,20 @@ export function overridesFromConfig(config) {
 }
 
 /**
+ * Does the plan chain include the feature? Plan with `"allFeatures": true` (klap-web-ch, the
+ * agency's own site) has every feature, also exclusive ones without a plan.
+ * @param {any} gating gating.json
+ * @param {string[]} planChain plan + parent plans
+ * @param {string} feature
+ */
+export function planIncludesFeature(gating, planChain, feature) {
+	const def = gating?.features?.[feature];
+	if (!def) return false;
+	if (planChain.some((p) => gating.plans?.[p]?.allFeatures)) return true;
+	return (def.plans ?? []).some((/** @type {string} */ p) => planChain.includes(p));
+}
+
+/**
  * Is a feature active on this branch? Plan (incl. parent plans) + add-ons − switched off.
  * Same rule as src/lib/server/features.ts.
  * @param {any} gating gating.json
@@ -58,7 +72,7 @@ export function featureActive(gating, config, feature) {
 	const chain = [];
 	for (let plan = config?.plan || 'basis'; plan; plan = gating.plans?.[plan]?.extends)
 		chain.push(plan);
-	return (def.plans ?? []).some((/** @type {string} */ p) => chain.includes(p));
+	return planIncludesFeature(gating, chain, feature);
 }
 
 /**

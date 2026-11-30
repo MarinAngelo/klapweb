@@ -10,7 +10,7 @@
 	export let form: ActionData;
 
 	type FeatureDef = { label: string; plans?: string[]; env?: string[] };
-	type PlanDef = { label: string; extends?: string };
+	type PlanDef = { label: string; extends?: string; allFeatures?: boolean };
 	const featureDefs: Record<string, FeatureDef> = data.authenticated
 		? ((data.features ?? {}) as Record<string, FeatureDef>)
 		: {};
@@ -149,8 +149,11 @@
 
 	// Features included in the currently selected (not yet saved) plan
 	$: selectedPlanChain = getPlanChain(selectedPlan);
+	// Same rule as planIncludesFeature() (gatingOverrides.js, server only): plan with
+	// «allFeatures» (klap-web-ch) has every feature, also exclusive ones
+	$: planHasAll = selectedPlanChain.some((p) => planDefs[p]?.allFeatures);
 	$: planFeatures = Object.entries(featureDefs)
-		.filter(([, def]) => (def.plans ?? []).some((p) => selectedPlanChain.includes(p)))
+		.filter(([, def]) => planHasAll || (def.plans ?? []).some((p) => selectedPlanChain.includes(p)))
 		.map(([id]) => id);
 
 	$: allFeatures = Object.entries(featureDefs).map(([id, feature]) => ({

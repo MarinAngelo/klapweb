@@ -13,7 +13,8 @@
 		},
 		"klap-web-ch": {
 			"label": "Klap Web CH",
-			"extends": "individuell"
+			"extends": "individuell",
+			"allFeatures": true
 		}
 	},
 	"features": {

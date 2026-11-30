@@ -17,6 +17,7 @@ import {
 	readChapterIndex
 } from '../src/lib/anleitung/load.js';
 import { fieldLookup, fieldRefs } from '../src/lib/anleitung/fields.js';
+import { planIncludesFeature } from '../src/lib/gatingOverrides.js';
 
 const warnOnly = process.argv.includes('--warn');
 const gating = JSON.parse(readFileSync('gating.json', 'utf8'));
@@ -41,9 +42,9 @@ const planChain = [];
 for (let plan = config.plan || 'basis'; plan; plan = gating.plans?.[plan]?.extends)
 	planChain.push(plan);
 const allFeaturesActive = Object.entries(gating.features ?? {}).every(
-	([id, def]) =>
+	([id]) =>
 		!(config.featuresDisabled ?? []).includes(id) &&
-		((def.plans ?? []).some((p) => planChain.includes(p)) || (config.features ?? []).includes(id))
+		(planIncludesFeature(gating, planChain, id) || (config.features ?? []).includes(id))
 );
 const lookup =
 	allFeaturesActive && existsSync(REFERENCE)

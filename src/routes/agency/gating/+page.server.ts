@@ -9,6 +9,7 @@ import {
 	configUncommitted,
 	legacyOverridesMissing,
 	overridesFromConfig,
+	planIncludesFeature,
 	readOverrides,
 	writeOverrides
 } from '$lib/gatingOverrides.js';
@@ -44,7 +45,7 @@ export const load = ({ cookies, url }) => {
 
 	const currentPlan = smConfig.plan || 'basis';
 	const activePlanChain = getActivePlanChain(currentPlan, gating.plans);
-	const basePlanFeatures = getActiveFeatures(activePlanChain, gating.features);
+	const basePlanFeatures = getActiveFeatures(activePlanChain, gating);
 
 	// Appliziere Overrides: entferne disabled, addiere enabled
 	const enabledFeatures = (overrides.enabled ?? []).filter((f: string) => gating.features?.[f]);
@@ -245,7 +246,7 @@ export const actions = {
 
 		// 2. Schalter des Branches in slicemachine.config.json (features / featuresDisabled / adminSectionsDisabled)
 		const planChain = getActivePlanChain(plan, gating.plans);
-		const planFeatures = getActiveFeatures(planChain, gating.features);
+		const planFeatures = getActiveFeatures(planChain, gating);
 		const enabled = selectedOverrides.filter((f: string) => !planFeatures.includes(f));
 		const disabled = planFeatures.filter((f: string) => !selectedOverrides.includes(f));
 
@@ -323,11 +324,8 @@ function getActivePlanChain(
 	return [planKey, ...(parent ? getActivePlanChain(parent, plans) : [])];
 }
 
-function getActiveFeatures(
-	planChain: string[],
-	features: Record<string, { plans?: string[] }>
-): string[] {
-	return Object.entries(features ?? {})
-		.filter(([, def]) => (def.plans ?? []).some((p) => planChain.includes(p)))
-		.map(([id]) => id);
+function getActiveFeatures(planChain: string[], gating: any): string[] {
+	return Object.keys(gating.features ?? {}).filter((id) =>
+		planIncludesFeature(gating, planChain, id)
+	);
 }
