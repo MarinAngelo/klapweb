@@ -42,6 +42,41 @@ export function overridesFromConfig(config) {
 }
 
 /**
+ * Branch features: code that exists only on this branch (e.g. klap-web-ch), defined in its
+ * slicemachine.config.json — main and other branches never see them:
+ *
+ *   "branchFeatures": { "mietvertrag": { "label": "Mietvertrag", "env": ["…"] } },
+ *   "features": ["mietvertrag"]               // switched on like any add-on
+ *
+ * @param {any} config
+ * @returns {Record<string, { label: string; env?: string[] }>}
+ */
+export function branchFeatureDefs(config) {
+	const raw = config?.branchFeatures;
+	return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+}
+
+/**
+ * gating.json + branch features of this branch (no plan → active only with switch, or on a plan
+ * with «allFeatures»). IDs that exist in gating.json are ignored (core wins).
+ * @param {any} gating
+ * @param {any} config
+ */
+export function effectiveGating(gating, config) {
+	const extra = Object.fromEntries(
+		Object.entries(branchFeatureDefs(config))
+			.filter(([id]) => !gating?.features?.[id])
+			.map(([id, def]) => [
+				id,
+				{ label: def?.label || id, env: list(def?.env), plans: [], branch: true }
+			])
+	);
+	return Object.keys(extra).length
+		? { ...gating, features: { ...gating?.features, ...extra } }
+		: gating;
+}
+
+/**
  * Does the plan chain include the feature? Plan with `"allFeatures": true` (klap-web-ch, the
  * agency's own site) has every feature, also exclusive ones without a plan.
  * @param {any} gating gating.json
@@ -115,6 +150,18 @@ export function writeOverrides(overrides, root = process.cwd()) {
 	if (overrides.admin_sections_disabled.length) {
 		config.adminSectionsDisabled = [...overrides.admin_sections_disabled].sort();
 	}
+	writeFileSync(join(root, CONFIG), JSON.stringify(config, null, '\t') + '\n');
+}
+
+/**
+ * Saves the branch features into slicemachine.config.json (empty → key removed)
+ * @param {Record<string, { label: string; env?: string[] }>} defs
+ * @param {string} [root]
+ */
+export function writeBranchFeatures(defs, root = process.cwd()) {
+	const config = readConfig(root);
+	delete config.branchFeatures;
+	if (Object.keys(defs).length) config.branchFeatures = defs;
 	writeFileSync(join(root, CONFIG), JSON.stringify(config, null, '\t') + '\n');
 }
 

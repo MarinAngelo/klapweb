@@ -8,9 +8,12 @@ import { agencyLogin, agencyLogout, isAgencyAuthenticated } from '$lib/server/ag
 import {
 	configUncommitted,
 	legacyOverridesMissing,
+	branchFeatureDefs,
+	effectiveGating,
 	overridesFromConfig,
 	planIncludesFeature,
 	readOverrides,
+	writeBranchFeatures,
 	writeOverrides
 } from '$lib/gatingOverrides.js';
 // Bundled at build time: on Netlify only slicemachine.config.json is on disk (netlify.toml
@@ -39,8 +42,10 @@ export const load = ({ cookies, url }) => {
 
 	// Nur wenn authentifiziert: Daten laden — lokal frisch von der Festplatte (nach dem Speichern
 	// aktuell), in Production der beim Build eingebundene Stand
-	const gating: any = dev ? read(GATING_PATH) : bundledGating;
+	const coreGating: any = dev ? read(GATING_PATH) : bundledGating;
 	const smConfig: any = dev ? read(SM_CONFIG_PATH) : bundledConfig;
+	// + branch features of this branch (slicemachine.config.json «branchFeatures»)
+	const gating: any = effectiveGating(coreGating, smConfig);
 	const overrides = dev ? readOverrides(ROOT) : overridesFromConfig(bundledConfig);
 
 	const currentPlan = smConfig.plan || 'basis';
@@ -88,7 +93,8 @@ export const load = ({ cookies, url }) => {
 		configUncommitted: dev && configUncommitted(ROOT),
 		legacyMissing: dev ? legacyOverridesMissing(ROOT) : [],
 		gatingItems: collectGatingItems(gating),
-		exclusiveBranches: dev ? exclusiveFeatureBranches(gating) : {}
+		exclusiveBranches: dev ? exclusiveFeatureBranches(coreGating) : {},
+		branchFeatures: branchFeatureDefs(smConfig)
 	};
 };
 
@@ -233,11 +239,10 @@ export const actions = {
 		const selectedOverrides = JSON.parse(data.get('overrides') as string);
 		const sectionsDisabled = JSON.parse((data.get('admin_sections_disabled') as string) || '[]');
 
-		// Load gating.json
-		const gating = read(GATING_PATH);
-
 		// 1. Update plan in slicemachine.config.json (nur bei Änderung)
 		const smConfig = read(SM_CONFIG_PATH);
+		// gating.json + branch features of this branch
+		const gating = effectiveGating(read(GATING_PATH), smConfig);
 		const planChanged = smConfig.plan !== plan;
 		if (planChanged) {
 			smConfig.plan = plan;
@@ -273,6 +278,55 @@ export const actions = {
 			throw error(500, 'Fehler beim Generieren der Modelle');
 		}
 
+		throw redirect(303, '/agency/gating?gespeichert');
+	},
+
+	// Branch feature (code only on this branch): add or change in slicemachine.config.json
+	async saveBranchFeature({ request, cookies }) {
+		if (!isAgencyAuthenticated(cookies)) throw error(403, 'Nicht authentifiziert');
+		if (!dev) throw error(403, 'Nur auf dem lokalen Dev-Server möglich');
+
+		const data = await request.formData();
+		const id = String(data.get('id') ?? '').trim();
+		const label = String(data.get('label') ?? '').trim();
+		const envVars = String(data.get('env') ?? '')
+			.split(/[\s,]+/)
+			.map((v) => v.trim())
+			.filter(Boolean);
+		if (!/^[a-z][a-z0-9_]*$/.test(id) || !label) {
+			return fail(400, { branchError: 'ID (klein, a–z, 0–9, _) und Label angeben.' });
+		}
+		if (read(GATING_PATH).features?.[id]) {
+			return fail(400, {
+				branchError: 'Diese ID gibt es bereits als Kern-Feature in gating.json.'
+			});
+		}
+
+		const defs = { ...branchFeatureDefs(read(SM_CONFIG_PATH)) };
+		defs[id] = { label, ...(envVars.length && { env: envVars }) };
+		writeBranchFeatures(defs, ROOT);
+		throw redirect(303, '/agency/gating?gespeichert');
+	},
+
+	// Branch feature: remove definition and switch
+	async removeBranchFeature({ request, cookies }) {
+		if (!isAgencyAuthenticated(cookies)) throw error(403, 'Nicht authentifiziert');
+		if (!dev) throw error(403, 'Nur auf dem lokalen Dev-Server möglich');
+
+		const id = String((await request.formData()).get('id') ?? '');
+		const defs = { ...branchFeatureDefs(read(SM_CONFIG_PATH)) };
+		if (!defs[id]) throw redirect(303, '/agency/gating');
+		delete defs[id];
+		writeBranchFeatures(defs, ROOT);
+		const overrides = readOverrides(ROOT);
+		writeOverrides(
+			{
+				...overrides,
+				enabled: overrides.enabled.filter((f) => f !== id),
+				disabled: overrides.disabled.filter((f) => f !== id)
+			},
+			ROOT
+		);
 		throw redirect(303, '/agency/gating?gespeichert');
 	},
 

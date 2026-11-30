@@ -49,6 +49,7 @@ import {
 } from 'fs';
 import {
 	configUncommitted,
+	effectiveGating,
 	planIncludesFeature,
 	readOverrides
 } from '../src/lib/gatingOverrides.js';
@@ -106,7 +107,8 @@ function copyCustomType(srcPath, typeId, label) {
 }
 
 const config = read('slicemachine.config.json');
-const gating = read('gating.json');
+// gating.json + branch features of this branch (slicemachine.config.json «branchFeatures»)
+const gating = effectiveGating(read('gating.json'), config);
 // Feature-Schalter des Agency-Editors für diesen Branch (slicemachine.config.json, src/lib/gatingOverrides.js)
 const overrides = readOverrides(ROOT);
 

@@ -1993,6 +1993,31 @@ export const translations: Record<string, Record<string, string>> = {
 	exklusiv: { 'de-ch': 'exklusiv', 'en-us': 'exclusive' },
 	'Eingeschaltet auf': { 'de-ch': 'Eingeschaltet auf', 'en-us': 'Switched on in' },
 	'keinem Branch': { 'de-ch': 'keinem Branch', 'en-us': 'no branch' },
+	'nur dieser Branch': { 'de-ch': 'nur dieser Branch', 'en-us': 'this branch only' },
+	'Features nur auf diesem Branch': {
+		'de-ch': 'Features nur auf diesem Branch',
+		'en-us': 'Features on this branch only'
+	},
+	'Für Code, der nur auf diesem Branch existiert: gespeichert in slicemachine.config.json («branchFeatures»), nie in main. Einschalten oben unter «Features», im Code abfragen mit branchFeatureActive(). klap-web-ch hat sie immer.':
+		{
+			'de-ch':
+				'Für Code, der nur auf diesem Branch existiert: gespeichert in slicemachine.config.json («branchFeatures»), nie in main. Einschalten oben unter «Features», im Code abfragen mit branchFeatureActive(). klap-web-ch hat sie immer.',
+			'en-us':
+				'For code that exists on this branch only: saved in slicemachine.config.json («branchFeatures»), never in main. Switch on under «Features» above, check in code with branchFeatureActive(). klap-web-ch always has them.'
+		},
+	'Env-Vars (optional)': { 'de-ch': 'Env-Vars (optional)', 'en-us': 'Env vars (optional)' },
+	'Branch-Feature speichern': {
+		'de-ch': 'Branch-Feature speichern',
+		'en-us': 'Save branch feature'
+	},
+	'ID (klein, a–z, 0–9, _) und Label angeben.': {
+		'de-ch': 'ID (klein, a–z, 0–9, _) und Label angeben.',
+		'en-us': 'Enter an ID (lowercase, a–z, 0–9, _) and a label.'
+	},
+	'Diese ID gibt es bereits als Kern-Feature in gating.json.': {
+		'de-ch': 'Diese ID gibt es bereits als Kern-Feature in gating.json.',
+		'en-us': 'This ID already exists as a core feature in gating.json.'
+	},
 	'«Exklusiv»: Funktion ist im Kern, aber in keinem Plan — nur Branches, die sie oben unter «Features» einschalten, haben sie.':
 		{
 			'de-ch':
