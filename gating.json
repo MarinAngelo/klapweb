@@ -36,7 +36,7 @@
 		},
 		"p5js": {
 			"label": "P5.js",
-			"plans": ["individuell"]
+			"plans": []
 		},
 		"variablen": {
 			"label": "Variablen",
