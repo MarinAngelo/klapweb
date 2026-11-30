@@ -32,6 +32,14 @@
 		return featureDefs[featureId]?.plans ?? [];
 	}
 
+	// Exclusive feature: in no plan (gating.json), only on branches that switch it on
+	const isExclusive = (featureId: string) => getFeaturePlanList(featureId).length === 0;
+	const exclusiveBranches: Record<string, string[]> = data.authenticated
+		? ((data.exclusiveBranches ?? {}) as Record<string, string[]>)
+		: {};
+	$: exclusiveTitle = (featureId: string) =>
+		`${$_('Eingeschaltet auf')}: ${exclusiveBranches[featureId]?.join(', ') || $_('keinem Branch')}`;
+
 	// Overview of the whole gating.json
 	type ItemKind =
 		| 'customType'
@@ -303,6 +311,8 @@
 									{label}
 									{#if inPlan}
 										<span class="admin-badge admin-badge-blue">{$_('im Plan')}</span>
+									{:else if isExclusive(id)}
+										<span class="admin-badge" title={exclusiveTitle(id)}>{$_('exklusiv')}</span>
 									{/if}
 									{#if getMissingEnv(id).length > 0}
 										<span
@@ -393,6 +403,11 @@
 							'Ändert gating.json – gilt nach Commit und Merge für alle Branches bzw. Kunden, nicht nur für dieses Projekt.'
 						)}
 					</p>
+					<p class="admin-hint mb-2">
+						{$_(
+							'«Exklusiv»: Funktion ist im Kern, aber in keinem Plan — nur Branches, die sie oben unter «Features» einschalten, haben sie.'
+						)}
+					</p>
 					<div class="mb-4 flex flex-col">
 						{#each allFeatures as { id, label }}
 							<div
@@ -411,6 +426,7 @@
 									bind:value={featurePlans[id]}
 									class="admin-input admin-input-sm w-auto"
 								>
+									<option value="">{$_('Exklusiv (kein Plan)')}</option>
 									{#each getPlans() as plan}
 										<option value={plan.id}>{$_('ab')} {plan.label}</option>
 									{/each}
@@ -459,6 +475,9 @@
 							<code class="admin-mono admin-muted">{feature.id}</code>
 							{#each feature.plans as plan}
 								<span class="admin-badge">{$_('ab')} {plan}</span>
+							{:else}
+								<span class="admin-badge admin-badge-yellow">{$_('exklusiv')}</span>
+								<span class="admin-muted text-xs">{exclusiveTitle(feature.id)}</span>
 							{/each}
 						</div>
 						{#if feature.env.length}

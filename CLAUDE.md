@@ -283,6 +283,7 @@ Details: `docs/git-strategie.md`
 - Agency-Editor (`/agency/gating`) schreibt diese Felder — nur auf dem lokalen Dev-Server, danach committen und deployen. Erinnerung: Editor zeigt nach dem Speichern bzw. bei nicht committeter Config einen Hinweis, `npm run dev` warnt ebenfalls (`configUncommitted()`)
 - Lesen/Schreiben nur über `src/lib/gatingOverrides.js`. Die frühere `gating.overrides.json` (gitignored) wirkte nur lokal und wird nicht mehr gelesen; Reste meldet `npm run dev` mit Warnung
 - Ohne `"plan"` gilt überall «basis»
+- **Exklusive Kern-Features:** Feature in `gating.json` mit `"plans": []` = Code im Kern, aber in keinem Plan → nur Branches mit `"features": ["<id>"]` haben es (z.B. vorerst nur bei einem Kunden anbieten). Editor: Plan-Definition «Exklusiv (kein Plan)», Übersicht zeigt die Branches mit Schalter (lokal per git). Freigeben = Plan zuordnen, danach Schalter in den Branches entfernen
 
 #### Agency-Editor: lokal vs. Production
 

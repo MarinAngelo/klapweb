@@ -86,9 +86,42 @@ export const load = ({ cookies, url }) => {
 		justSaved: url.searchParams.has('gespeichert'),
 		configUncommitted: dev && configUncommitted(ROOT),
 		legacyMissing: dev ? legacyOverridesMissing(ROOT) : [],
-		gatingItems: collectGatingItems(gating)
+		gatingItems: collectGatingItems(gating),
+		exclusiveBranches: dev ? exclusiveFeatureBranches(gating) : {}
 	};
 };
+
+/**
+ * Exclusive features (gating.json without plan): local branches that switch them on in their
+ * slicemachine.config.json ("features"). Read via git, so other branches need no checkout.
+ */
+function exclusiveFeatureBranches(gating: any): Record<string, string[]> {
+	const exclusive = Object.entries<any>(gating.features ?? {})
+		.filter(([, def]) => !(def.plans ?? []).length)
+		.map(([id]) => id);
+	const result: Record<string, string[]> = Object.fromEntries(exclusive.map((id) => [id, []]));
+	if (!exclusive.length) return result;
+	try {
+		const git = (args: string) =>
+			execSync(`git ${args}`, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString();
+		const branches = git("for-each-ref --format='%(refname:short)' refs/heads")
+			.split('\n')
+			.map((b) => b.trim())
+			.filter(Boolean);
+		for (const branch of branches) {
+			let config: any;
+			try {
+				config = JSON.parse(git(`show ${branch}:slicemachine.config.json`));
+			} catch {
+				continue;
+			}
+			for (const id of overridesFromConfig(config).enabled) result[id]?.push(branch);
+		}
+	} catch {
+		// git not available → no list
+	}
+	return result;
+}
 
 type Gate = { feature?: string; plan?: string };
 type GatingItem = {
@@ -258,10 +291,12 @@ export const actions = {
 		let changed = false;
 		for (const [featureId, planKey] of Object.entries(featurePlans)) {
 			const feature = gating.features?.[featureId];
-			if (!feature || !gating.plans?.[planKey]) continue;
+			// '' = exclusive: in no plan, only on branches that switch it on ("features")
+			if (!feature || (planKey !== '' && !gating.plans?.[planKey])) continue;
 			const current: string[] = feature.plans ?? [];
-			if (current.length === 1 && current[0] === planKey) continue;
-			feature.plans = [planKey];
+			const next = planKey ? [planKey] : [];
+			if (JSON.stringify(current) === JSON.stringify(next)) continue;
+			feature.plans = next;
 			changed = true;
 		}
 
