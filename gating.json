@@ -86,7 +86,7 @@
 		},
 		"chatbot": {
 			"label": "Chat-Bot",
-			"plans": ["klap-web-ch"],
+			"plans": ["individuell"],
 			"env": ["ANTHROPIC_API_KEY"]
 		},
 		"newsletter": {
