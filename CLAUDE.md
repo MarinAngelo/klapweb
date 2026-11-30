@@ -510,13 +510,13 @@ Wenn Key oder Absender fehlt: Rechnung wird gespeichert, aber E-Mail versendet n
 
 ## Buchhaltung (`/admin/buchhaltung`)
 
-- Feature `buchhaltung` (gating.json, Paket Individuell), Admin-Bereich `buchhaltung`: nur Einnahmen/Ausgaben, Übersicht pro Jahr + Monat, CSV-Export `/admin/buchhaltung/buchhaltung.csv?jahr=`
+- Feature `buchhaltung` (gating.json, ab Professionell), Admin-Bereich `buchhaltung`: nur Einnahmen/Ausgaben, Übersicht pro Jahr + Monat, CSV-Export `/admin/buchhaltung/buchhaltung.csv?jahr=`
 - **Bezahlte Rechnungen = Einnahmen**, nie kopiert, sondern bei jedem Aufruf aus `manuelle_rechnungen` abgeleitet (`invoiceIncome()` in `src/lib/server/buchhaltung.ts`), Datum = `paidAt`. `paidAt` setzt `updateManualInvoice()` zentral beim Wechsel auf «bezahlt» (entfernt bei anderem Status), `createInvoice()` speichert `total` inkl. MwSt.
 - Manuelle Einträge: Blob-Store `buchhaltung` (Typ, Datum, Text, Betrag CHF inkl. MwSt., Kategorie aus `KATEGORIEN`), Beleg (PDF/Bild, max. 10 MB) im Store `buchhaltung_belege`, Abruf `/admin/buchhaltung/beleg/<id>`
 
 ## Stundenabrechnung (`/admin/stunden`)
 
-- Feature `stundenabrechnung` (gating.json, Paket Individuell), Formular-Variante `stunden` («Stundenabrechnung», `StundenErfassung.svelte`), Admin-Bereich `stunden`
+- Feature `stundenabrechnung` (gating.json, exklusiv: nur Branches mit Schalter, z.B. nadja), Formular-Variante `stunden` («Stundenabrechnung», `StundenErfassung.svelte`), Admin-Bereich `stunden`
 - Erfassen: Name (Pflicht), Von/Bis (`datetime-local`, Ortszeit), Stundenart (`art`: `tag`/`nacht`, fehlt = Tag; Admin zeigt Summen getrennt, CSV mit «Total Tag/Nacht»), Tätigkeit, Spesen (CHF) + Spesen-Beschreibung → `/api/stunden` → Blob-Store `stunden` (`src/lib/server/stunden.ts`, Key = Startzeit + ID)
 - **Kundenkonto:** Feld «E-Mail» (optional, bei Anmeldung vorausgefüllt; leer + angemeldet → Konto-E-Mail) → `email`; «Mein Konto» zeigt die Einträge per `belongsToAccount()` (E-Mail, ältere Einträge ohne E-Mail per Name)
 - **Nur auf passwortgeschützten Seiten:** API verlangt Seiten-Freigabe (`hasPageAccess`) oder Admin-Session; «Inhalte prüfen» meldet die Variante auf ungeschützten Seiten
@@ -526,7 +526,7 @@ Wenn Key oder Absender fehlt: Rechnung wird gespeichert, aber E-Mail versendet n
 
 ## Assistenz (`/admin/assistenz`)
 
-- Feature `assistenz` (gating.json, Paket Individuell), Admin-Bereich `assistenz`: Monatsstunden (Tag/Nacht) von Assistenzpersonen → Lohn, Abzüge, Netto, Monats- und Jahrestotal; nur Admin erfasst (kein Formular auf der Website)
+- Feature `assistenz` (gating.json, exklusiv: nur Branches mit Schalter, z.B. nadja), Admin-Bereich `assistenz`: Monatsstunden (Tag/Nacht) von Assistenzpersonen → Lohn, Abzüge, Netto, Monats- und Jahrestotal; nur Admin erfasst (kein Formular auf der Website)
 - Rechnung nur in `src/lib/assistenz.ts` (rein, Server + Browser für Live-Totale), Speicher `src/lib/server/assistenz.ts`: Blob-Store `assistenz`, Schlüssel `config` (Personen, Sätze, Jahresbeginn) + `monat-YYYY-MM`
 - Sozialabzüge = alle Abzüge ausser Quellensteuer (`istSozialabzug`, Feld `Betraege.sozialabzuege`): eigene Spalte nach AHV/IV/EO + ALV, vor Quellensteuer — Monat, Jahr, pro Person, CSV
 - Brutto = Tag- + Nachtlohn + Ferienentschädigung (`Saetze.ferien`, Prozent auf Tag+Nacht, Standard 8.33), Abzüge vom Brutto
