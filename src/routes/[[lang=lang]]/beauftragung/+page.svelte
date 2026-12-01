@@ -5,6 +5,7 @@
 	import Heading from '$lib/components/Heading.svelte';
 	import InputField from '$lib/components/InputField.svelte';
 	import { t } from '$lib/i18n/translations';
+	import { DOMAIN_FIELDS, normalizeDomain } from '$lib/utils/domain';
 
 	export let data: {
 		dienstleistung: string;
@@ -294,8 +295,42 @@
 		if (emailEl?.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value)) {
 			errors['email'] = t('Bitte gültige E-Mail eingeben', lang, du, ich);
 		}
-		fieldErrors = { ...fieldErrors, ...errors };
+		// Domain names: cleaned («https://www.Beispiel.ch/» → «beispiel.ch»), must be valid
+		for (const key of DOMAIN_FIELDS) {
+			const el = document.querySelector<HTMLInputElement>(`[name="${key}"]`);
+			if (!el?.value.trim()) continue;
+			const domain = normalizeDomain(el.value);
+			if (domain) el.value = domain;
+			else errors[key] = t('Bitte gültigen Domainnamen eingeben, z. B. beispiel.ch', lang, du, ich);
+		}
+		// Errors of this tab are re-checked completely (fixed fields lose their message)
+		const invoiceKeys = new Set(invoiceFields.map((f) => f.key));
+		fieldErrors = {
+			...Object.fromEntries(Object.entries(fieldErrors).filter(([k]) => !invoiceKeys.has(k))),
+			...errors
+		};
 		return Object.keys(errors).length === 0;
+	}
+
+	/** Domain fields: clean the input as soon as the field is left (invalid → message at once) */
+	function normalizeDomainField(key: string, event: Event) {
+		if (!(DOMAIN_FIELDS as readonly string[]).includes(key)) return;
+		const el = event.currentTarget as HTMLInputElement;
+		const { [key]: _old, ...rest } = fieldErrors;
+		if (!el.value.trim()) {
+			fieldErrors = rest;
+			return;
+		}
+		const domain = normalizeDomain(el.value);
+		if (domain) {
+			el.value = domain;
+			fieldErrors = rest;
+		} else {
+			fieldErrors = {
+				...rest,
+				[key]: t('Bitte gültigen Domainnamen eingeben, z. B. beispiel.ch', lang, du, ich)
+			};
+		}
 	}
 
 	function validateExtra(): boolean {
@@ -463,7 +498,11 @@
 
 	{#if step === 'email'}
 		<!-- Step 1: e-mail only -->
-		<form on:submit|preventDefault={requestCode} novalidate class="mt-8 max-w-md space-y-4">
+		<form
+			on:submit|preventDefault={requestCode}
+			novalidate
+			class="mx-auto mt-8 max-w-md space-y-4 text-center"
+		>
 			<p class="m-0">
 				{t(
 					'Geben Sie zuerst Ihre E-Mail-Adresse ein. Sind Sie schon Kunde, können Sie Ihre gespeicherten Angaben übernehmen.',
@@ -493,10 +532,20 @@
 			>
 				{stepBusy ? t('Bitte warten…', lang, du, ich) : t('Weiter', lang, du, ich)}
 			</button>
+			<!-- New customers skip the e-mail / code steps -->
+			<div>
+				<button type="button" class="underline" on:click={skipCode}>
+					{t('Ich bin Neukunde', lang, du, ich)}
+				</button>
+			</div>
 		</form>
 	{:else if step === 'code'}
 		<!-- Step 2: neutral — never reveals whether the address is known -->
-		<form on:submit|preventDefault={useCode} novalidate class="mt-8 max-w-md space-y-4">
+		<form
+			on:submit|preventDefault={useCode}
+			novalidate
+			class="mx-auto mt-8 max-w-md space-y-4 text-center"
+		>
 			<p class="m-0">
 				{t(
 					'Falls wir Sie bereits kennen, haben wir Ihnen einen Code an {email} geschickt. Mit dem Code übernehmen Sie Ihre gespeicherten Angaben.',
@@ -520,7 +569,7 @@
 				/>
 			</div>
 			{#if stepError}<p class="text-red-600 text-sm">{stepError}</p>{/if}
-			<div class="flex flex-wrap items-center gap-4">
+			<div class="flex flex-wrap items-center justify-center gap-4">
 				<button
 					type="submit"
 					disabled={stepBusy || codeInput.replace(/\s/g, '').length !== 6}
@@ -634,6 +683,7 @@
 									name={f.key}
 									type={f.type}
 									value={prefill[f.key] ?? ''}
+									on:blur={(e) => normalizeDomainField(f.key, e)}
 									required={f.required}
 									class="mt-1 p-2 block w-full rounded-none border-b focus:border-b-2 focus:outline-none focus:ring-0 bg-page-bg text-page border-page text-[18px] sm:leading-5"
 								/>

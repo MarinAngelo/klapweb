@@ -2016,6 +2016,11 @@ export const translations: Record<string, Record<string, string>> = {
 	Bar: { 'de-ch': 'Bar', 'en-us': 'Cash' },
 	Bestellung: { 'de-ch': 'Bestellung', 'en-us': 'Order' },
 	Kunde: { 'de-ch': 'Kunde', 'en-us': 'Customer' },
+	'Bitte gültigen Domainnamen eingeben, z. B. beispiel.ch': {
+		'de-ch': 'Bitte gültigen Domainnamen eingeben, z. B. beispiel.ch',
+		'en-us': 'Please enter a valid domain name, e.g. example.com'
+	},
+	'Ich bin Neukunde': { 'de-ch': 'Ich bin Neukunde', 'en-us': 'I am a new customer' },
 	'CMS-Benutzername': { 'de-ch': 'CMS-Benutzername', 'en-us': 'CMS user name' },
 	'Entwurf konnte nicht erstellt werden': {
 		'de-ch': 'Entwurf konnte nicht erstellt werden',

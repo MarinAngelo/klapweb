@@ -15,6 +15,7 @@ import {
 import { saveEventRegistration } from '$lib/server/eventRegistrations';
 import { parseCartSpec } from '$lib/utils/cartSpec';
 import { checkPackageRequirement } from '$lib/server/packageCheck';
+import { DOMAIN_FIELDS, normalizeDomain } from '$lib/utils/domain';
 import { resolveCartLines, cartLabel } from '$lib/server/cartLines';
 import { getMailFrom, getTextStyle } from '$lib/server/mailFrom';
 import { loadMailTheme } from '$lib/mailLayout.js';
@@ -344,6 +345,10 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 		: isShopOrder && serviceKey
 			? [`page:${serviceKey}`]
 			: [];
+	// Domain names: cleaned and only valid ones kept (the form checks too, src/lib/utils/domain.ts)
+	for (const key of DOMAIN_FIELDS) {
+		if (data[key] !== undefined) data[key] = normalizeDomain(data[key]) ?? '';
+	}
 	// Project name: registered domain (form), else empty → set in the order intake before «Erledigt»
 	const project = (data['projektname'] || data['registrierter_domainname'] || '').trim();
 	const recipient = {
