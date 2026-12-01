@@ -178,12 +178,5 @@ export const actions: Actions = {
 		if (typeof id === 'string' && id) {
 			await deleteCustomer(id);
 		}
-	},
-
-	deleteAll: async () => {
-		if (!FEATURE_KUNDENVERWALTUNG) throw error(404, 'Nicht gefunden');
-		const all = await listCustomers();
-		await Promise.all(all.map((c) => deleteCustomer(c.id)));
-		return { ok: true };
 	}
 };

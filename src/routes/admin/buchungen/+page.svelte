@@ -173,15 +173,6 @@
 <div class="admin-container">
 	<AdminHeader title="Terminverwaltung">
 		<a href="/admin/buchungen/e-mails" class="admin-btn">{$_('E-Mail-Vorschau')}</a>
-		<form
-			method="POST"
-			action="?/deleteAll"
-			on:submit={(e) => {
-				if (!confirm('Alle Buchungen löschen?')) e.preventDefault();
-			}}
-		>
-			<button type="submit" class="admin-btn admin-btn-danger-outline">Alle löschen</button>
-		</form>
 	</AdminHeader>
 
 	{#if form?.booked}
