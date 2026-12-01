@@ -236,6 +236,15 @@
 				"placeholder_false": "Nein – Leistungen frei kaufbar"
 			}
 		},
+		"invoice_after_completion": {
+			"type": "Boolean",
+			"config": {
+				"label": "Rechnung erst bei erledigter Bestellung",
+				"default_value": false,
+				"placeholder_true": "Ja – Bestellbestätigung, Rechnung bei «Erledigt»",
+				"placeholder_false": "Nein – Rechnung sofort bei der Bestellung"
+			}
+		},
 		"payment_rechnung_email_subject": {
 			"type": "Text",
 			"config": {
@@ -264,6 +273,22 @@
 			"config": {
 				"label": "Bar E-Mail: Text",
 				"placeholder": "Tokens: {{Firma}} {{Dienstleistung}} {{Kundenname}} {{Vorname}} {{Nachname}}",
+				"allowTargetBlank": false,
+				"multi": "paragraph,strong,em,list-item,o-list-item"
+			}
+		},
+		"order_confirmation_email_subject": {
+			"type": "Text",
+			"config": {
+				"label": "Bestellbestätigung E-Mail: Betreff",
+				"placeholder": "Tokens: {{Bestellnummer}} {{Firma}} {{Dienstleistung}} {{Kundenname}} {{Vorname}} {{Nachname}} {{Betrag}} {{Waehrung}}"
+			}
+		},
+		"order_confirmation_email_body": {
+			"type": "StructuredText",
+			"config": {
+				"label": "Bestellbestätigung E-Mail: Text",
+				"placeholder": "Tokens: {{Bestellnummer}} {{Firma}} {{Dienstleistung}} {{Kundenname}} {{Vorname}} {{Nachname}} {{Betrag}} {{Waehrung}}",
 				"allowTargetBlank": false,
 				"multi": "paragraph,strong,em,list-item,o-list-item"
 			}

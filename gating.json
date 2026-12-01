@@ -325,6 +325,10 @@
 		}
 	},
 	"admin_sections": {
+		"bestellungen": {
+			"label": "Bestellungen",
+			"feature": "ecommerce"
+		},
 		"rechnungen": {
 			"label": "Rechnungen",
 			"features": ["manuelle_rechnungen", "ecommerce", "global_events", "terminbuchung"]

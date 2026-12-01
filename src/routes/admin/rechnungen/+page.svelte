@@ -558,7 +558,14 @@
 										value={inv.id}
 									/>
 								</td>
-								<td class="admin-mono nowrap">{inv.invoiceNumber}</td>
+								<td class="admin-mono nowrap">
+									{inv.invoiceNumber}
+									{#if inv.orderNumber}
+										<a href="/admin/bestellungen" class="admin-muted block text-xs"
+											>{$_('Bestellung')} {inv.orderNumber}</a
+										>
+									{/if}
+								</td>
 								<td>{formatDateShort(inv.date?.slice(0, 10))}</td>
 								<td>{inv.vorname} {inv.nachname}</td>
 								<td class="admin-muted">{inv.email || '—'}</td>

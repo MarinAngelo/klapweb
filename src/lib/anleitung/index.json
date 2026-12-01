@@ -112,7 +112,7 @@
 	{
 		"id": "admin-bereich",
 		"title": "Der Admin-Bereich deiner Website",
-		"stand": "2026-11-23",
+		"stand": "2026-11-30",
 		"sources": ["src/routes/admin/dashboard"]
 	},
 	{

@@ -7,6 +7,13 @@
 
 	const allSections = [
 		{
+			id: 'bestellungen',
+			title: 'Bestellungen',
+			description: 'Eingegangene Bestellungen aus dem Online-Shop und ihr Status',
+			href: `/admin/bestellungen`,
+			icon: '🛒'
+		},
+		{
 			id: 'rechnungen',
 			title: 'Rechnungen',
 			description: 'Rechnungen erstellen, bearbeiten, versenden (E-Commerce + Manuell)',
@@ -134,7 +141,12 @@
 			>
 				<span class="text-3xl leading-none">{section.icon}</span>
 				<div class="flex-1">
-					<div class="font-semibold">{$_(section.title)}</div>
+					<div class="font-semibold">
+						{$_(section.title)}
+						{#if section.id === 'bestellungen' && data.newOrders}
+							<span class="admin-badge admin-badge-blue">{data.newOrders} {$_('neu')}</span>
+						{/if}
+					</div>
 					<div class="admin-muted mt-0.5 text-sm">{$_(section.description)}</div>
 				</div>
 				<SvgIcons name="right" size="1.25rem" color="#9ca3af" />
