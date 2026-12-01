@@ -2016,6 +2016,22 @@ export const translations: Record<string, Record<string, string>> = {
 	Bar: { 'de-ch': 'Bar', 'en-us': 'Cash' },
 	Bestellung: { 'de-ch': 'Bestellung', 'en-us': 'Order' },
 	Kunde: { 'de-ch': 'Kunde', 'en-us': 'Customer' },
+	'{domain} ist bereits vergeben. Bitte wählen Sie einen anderen Namen.': {
+		'de-ch': '{domain} ist bereits vergeben. Bitte wählen Sie einen anderen Namen.',
+		'en-us': '{domain} is already taken. Please choose another name.'
+	},
+	'Verfügbarkeit wird geprüft …': {
+		'de-ch': 'Verfügbarkeit wird geprüft …',
+		'en-us': 'Checking availability …'
+	},
+	'{domain} ist noch frei.': {
+		'de-ch': '{domain} ist noch frei.',
+		'en-us': '{domain} is still available.'
+	},
+	'Die Verfügbarkeit von {domain} konnte nicht geprüft werden.': {
+		'de-ch': 'Die Verfügbarkeit von {domain} konnte nicht geprüft werden.',
+		'en-us': 'The availability of {domain} could not be checked.'
+	},
 	'Bitte gültigen Domainnamen eingeben, z. B. beispiel.ch': {
 		'de-ch': 'Bitte gültigen Domainnamen eingeben, z. B. beispiel.ch',
 		'en-us': 'Please enter a valid domain name, e.g. example.com'
@@ -3754,6 +3770,8 @@ export const translations: Record<string, Record<string, string>> = {
  * in Sie form → add the Du form here too.
  */
 export const duForms: Record<string, string> = {
+	'{domain} ist bereits vergeben. Bitte wählen Sie einen anderen Namen.':
+		'{domain} ist bereits vergeben. Bitte wähle einen anderen Namen.',
 	'Ihre gespeicherten Angaben wurden übernommen. Bitte prüfen Sie die Daten auf Gültigkeit und korrigieren Sie sie, wenn nötig.':
 		'Deine gespeicherten Angaben wurden übernommen. Bitte prüfe die Daten auf Gültigkeit und korrigiere sie, wenn nötig.',
 	'Falls wir Sie bereits kennen, haben wir Ihnen einen Code an {email} geschickt. Mit dem Code übernehmen Sie Ihre gespeicherten Angaben.':
