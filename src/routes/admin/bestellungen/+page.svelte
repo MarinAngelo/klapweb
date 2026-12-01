@@ -32,9 +32,60 @@
 			n
 		);
 
+	// Completion mail of a first package order: draft to edit before «Erledigt»
+	type Draft = {
+		id: string;
+		to: string;
+		subject: string;
+		text: string;
+		cmsUrl: string;
+		cmsUsername: string;
+		cmsPassword: string;
+		withInvoice: boolean;
+	};
+	let draft: Draft | null = null;
+	let draftError = '';
+	let draftBusy = false;
+
+	async function openDraft(order: (typeof data.orders)[0]) {
+		draftError = '';
+		const resp = await fetch(`/admin/bestellungen/entwurf?id=${encodeURIComponent(order.id)}`);
+		if (!resp.ok) {
+			alert($_('Entwurf konnte nicht erstellt werden'));
+			return;
+		}
+		const d = (await resp.json()) as Omit<Draft, 'id' | 'cmsPassword' | 'withInvoice'>;
+		draft = {
+			...d,
+			id: order.id,
+			cmsPassword: '',
+			withInvoice: order.paymentMethod === 'rechnung' && !order.invoiceId
+		};
+	}
+
+	const handleComplete: SubmitFunction = () => {
+		draftBusy = true;
+		draftError = '';
+		return async ({ result, update }) => {
+			draftBusy = false;
+			if (result.type === 'success') {
+				hint = (result.data as { hint?: string | null } | undefined)?.hint ?? null;
+				draft = null;
+				await update({ reset: false });
+			} else {
+				draftError = $_('Konnte nicht gespeichert werden');
+			}
+		};
+	};
+
 	function confirmStatus(event: Event, order: (typeof data.orders)[0]) {
 		const select = event.currentTarget as HTMLSelectElement;
 		const next = select.value;
+		if (next === 'erledigt' && order.needsCompletion) {
+			select.value = order.status;
+			openDraft(order);
+			return;
+		}
 		const message =
 			next === 'erledigt' && !order.invoiceId
 				? order.paymentMethod === 'bar'
@@ -203,3 +254,68 @@
 		{/if}
 	</section>
 </div>
+
+{#if draft}
+	<!-- Completion mail (first package order): edit, add CMS access, then «Erledigt» -->
+	<!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
+	<div class="admin admin-modal-backdrop min-h-0" on:click={() => (draft = null)}>
+		<div class="admin-modal" role="dialog" aria-modal="true" on:click|stopPropagation>
+			<h2 class="mb-1">{$_('Abschluss-Mail')}</h2>
+			<p class="admin-hint mb-4">
+				{$_('An')}: {draft.to} ·
+				{draft.withInvoice
+					? $_('Die Rechnung wird erstellt und angehängt.')
+					: $_('Ohne Rechnung im Anhang.')}
+			</p>
+			<form method="POST" action="?/complete" use:enhance={handleComplete} class="grid gap-3">
+				<input type="hidden" name="id" value={draft.id} />
+				<div class="grid gap-3 sm:grid-cols-3">
+					<label class="admin-label"
+						>{$_('CMS-URL')}
+						<input name="cmsUrl" bind:value={draft.cmsUrl} class="admin-input" />
+					</label>
+					<label class="admin-label"
+						>{$_('Benutzername')}
+						<input name="cmsUsername" bind:value={draft.cmsUsername} class="admin-input" />
+					</label>
+					<label class="admin-label"
+						>{$_('Passwort')}
+						<input
+							name="cmsPassword"
+							bind:value={draft.cmsPassword}
+							autocomplete="off"
+							class="admin-input"
+						/>
+					</label>
+				</div>
+				<p class="admin-hint m-0">
+					{$_(
+						'CMS-URL und Benutzername werden beim Kunden gespeichert, das Passwort nicht. Im Text werden {{CMS-URL}}, {{CMS-Benutzername}}, {{CMS-Passwort}} und {{Rechnungsnummer}} beim Senden ersetzt.'
+					)}
+				</p>
+				<label class="admin-label"
+					>{$_('Betreff')}
+					<input name="subject" bind:value={draft.subject} required class="admin-input" />
+				</label>
+				<label class="admin-label"
+					>{$_('Text')}
+					<textarea name="text" bind:value={draft.text} required rows="14" class="admin-input"
+					></textarea>
+				</label>
+				{#if draftError}<p class="admin-notice admin-notice-error">{draftError}</p>{/if}
+				<div class="flex flex-wrap gap-2">
+					<button type="submit" disabled={draftBusy} class="admin-btn admin-btn-primary">
+						{draftBusy
+							? $_('Wird gesendet …')
+							: draft.withInvoice
+								? $_('Rechnung erstellen und senden')
+								: $_('Erledigt und senden')}
+					</button>
+					<button type="button" class="admin-btn" on:click={() => (draft = null)}>
+						{$_('Abbrechen')}
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+{/if}

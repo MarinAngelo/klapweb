@@ -96,6 +96,25 @@ export const actions: Actions = {
 		return { success: true };
 	},
 
+	// CMS access of the customer's website (completion mail of a first package order); never a password
+	setCms: async ({ request }) => {
+		if (!FEATURE_KUNDENVERWALTUNG) throw error(404, 'Nicht gefunden');
+		const form = await request.formData();
+		const id = String(form.get('id') ?? '');
+		if (!id) return fail(400, { error: 'Kunde fehlt' });
+		const value = (name: string) =>
+			String(form.get(name) ?? '')
+				.trim()
+				.slice(0, 300) || undefined;
+		try {
+			await updateCustomer(id, { cmsUrl: value('cmsUrl'), cmsUsername: value('cmsUsername') });
+		} catch (e) {
+			console.error('CMS-Zugang speichern fehlgeschlagen:', e);
+			return fail(500, { error: 'Konnte nicht gespeichert werden' });
+		}
+		return { success: true };
+	},
+
 	// «Hat ein Paket»: customers who bought a package before the shop (src/lib/server/packageCheck.ts)
 	setPackage: async ({ request }) => {
 		if (!FEATURE_KUNDENVERWALTUNG) throw error(404, 'Nicht gefunden');

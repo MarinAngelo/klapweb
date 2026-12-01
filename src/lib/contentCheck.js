@@ -20,6 +20,10 @@ export const TRANSLATED_TYPES = ['page', 'leistung', 'ressource'];
 export const CODE_TOKENS = [
 	// Shop order confirmation (settings › Online-Handel)
 	'Bestellnummer',
+	// Completion mail of a first package order (order intake, CMS access)
+	'CMS-URL',
+	'CMS-Benutzername',
+	'CMS-Passwort',
 	// Resource bookings (confirmation, reminders)
 	'Name',
 	'Ressource',

@@ -39,6 +39,9 @@ export interface CustomerRecord {
 	land?: string;
 	/** Phone (checkout), also used to prefill the form of known customers */
 	tel?: string;
+	/** CMS access of the customer's website (completion mail, order intake); never a password */
+	cmsUrl?: string;
+	cmsUsername?: string;
 	/** Preferred language = Prismic locale id (e.g. 'de-ch'); used for info mails */
 	lang?: string;
 	/** Has a package (set by hand in /admin/kunden, e.g. bought before the shop) — packageCheck.ts */
