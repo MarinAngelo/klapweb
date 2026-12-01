@@ -574,6 +574,7 @@ a[href^='mailto:']:hover {
 
 	/* --- Fallback Styles, die im CMS verwendet werden --- */
 	/* Generelle Seitenfarben und Schriftarten */
+	/* Standard colours: also in src/lib/themeDefaults.js (e-mails) — change both together */
 	--page-color: #5f5fab;
 	--page-bg-color: #c7c9fe;
 	--page-font: 'Jura', sans-serif;
