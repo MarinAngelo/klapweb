@@ -51,15 +51,6 @@
 <div class="admin-container">
 	<AdminHeader title="Aufgaben-Annahmen" count={data.annahmen.length}>
 		<a href="/admin/aufgaben/e-mails" class="admin-btn">{$_('E-Mail-Vorschau')}</a>
-		<form
-			method="POST"
-			action="?/deleteAll"
-			on:submit={(e) => {
-				if (!confirm('Alle Aufgaben löschen?')) e.preventDefault();
-			}}
-		>
-			<button type="submit" class="admin-btn admin-btn-danger-outline">Alle löschen</button>
-		</form>
 	</AdminHeader>
 
 	{#if data.blobError}

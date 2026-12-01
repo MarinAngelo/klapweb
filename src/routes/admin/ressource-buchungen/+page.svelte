@@ -116,15 +116,6 @@
 			on:click={() => (showCreate = !showCreate)}
 			class="admin-btn admin-btn-primary">+ Neue Buchung</button
 		>
-		<form
-			method="POST"
-			action="?/deleteAll"
-			on:submit={(e) => {
-				if (!confirm('Alle Buchungen löschen?')) e.preventDefault();
-			}}
-		>
-			<button type="submit" class="admin-btn admin-btn-danger-outline">Alle löschen</button>
-		</form>
 	</AdminHeader>
 
 	{#if data.blobError}

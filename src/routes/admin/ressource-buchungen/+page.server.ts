@@ -227,12 +227,6 @@ export const actions: Actions = {
 		await sendAbreiseErinnerung(buchung, fetch, true);
 	},
 
-	deleteAll: async () => {
-		const all = await listAlleRessourceBuchungen();
-		await Promise.all(all.map((b) => deleteRessourceBuchung(b.id)));
-		return { ok: true };
-	},
-
 	create: async ({ request, fetch }) => {
 		const fd = await request.formData();
 		const ressourceUid = (fd.get('ressourceUid') as string)?.trim();

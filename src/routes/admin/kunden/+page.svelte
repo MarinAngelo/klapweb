@@ -157,17 +157,7 @@
 <svelte:head><title>{$_('Kundenliste')}</title></svelte:head>
 
 <div class="admin-container">
-	<AdminHeader title={$_('Kunden')} count={data.customers.length}>
-		<form
-			method="POST"
-			action="?/deleteAll"
-			on:submit={(e) => {
-				if (!confirm($_('Alle Kunden löschen?'))) e.preventDefault();
-			}}
-		>
-			<button type="submit" class="admin-btn admin-btn-danger-outline">{$_('Alle löschen')}</button>
-		</form>
-	</AdminHeader>
+	<AdminHeader title={$_('Kunden')} count={data.customers.length}></AdminHeader>
 
 	{#if data.blobError}
 		<p class="admin-notice admin-notice-error admin-mono">{$_('Fehler')}: {data.blobError}</p>
