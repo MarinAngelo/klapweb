@@ -79,7 +79,8 @@ export function documentFromRecord(record: ManualInvoiceRecord): InvoiceDocument
 			adresse: record.adresse,
 			plz: record.plz,
 			ort: record.ort,
-			land: record.land
+			land: record.land,
+			extraLines: record.extraLines
 		},
 		items: record.items,
 		notes: record.notes,
@@ -130,6 +131,7 @@ export async function createInvoice(input: CreateInvoiceInput): Promise<CreatedI
 				plz: r.plz || undefined,
 				ort: r.ort || undefined,
 				land: r.land || undefined,
+				...(r.extraLines?.length ? { extraLines: r.extraLines } : {}),
 				total,
 				items: input.items,
 				notes: input.notes || undefined,

@@ -2016,6 +2016,7 @@ export const translations: Record<string, Record<string, string>> = {
 	Bar: { 'de-ch': 'Bar', 'en-us': 'Cash' },
 	Bestellung: { 'de-ch': 'Bestellung', 'en-us': 'Order' },
 	Kunde: { 'de-ch': 'Kunde', 'en-us': 'Customer' },
+	'z. B. Domainname': { 'de-ch': 'z. B. Domainname', 'en-us': 'e.g. domain name' },
 	'Ihre gespeicherten Angaben wurden übernommen. Bitte prüfen Sie die Daten auf Gültigkeit und korrigieren Sie sie, wenn nötig.':
 		{
 			'de-ch':

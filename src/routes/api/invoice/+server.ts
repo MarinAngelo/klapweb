@@ -344,6 +344,8 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 		: isShopOrder && serviceKey
 			? [`page:${serviceKey}`]
 			: [];
+	// Project name: registered domain (form), else empty → set in the order intake before «Erledigt»
+	const project = (data['projektname'] || data['registrierter_domainname'] || '').trim();
 	const recipient = {
 		vorname: data['vorname'],
 		nachname: data['nachname'],
@@ -354,7 +356,7 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 		plz: data['plz'],
 		ort: data['ort'],
 		land: data['land'],
-		extraLines: data['projektname'] ? [`Projektname: ${data['projektname']}`] : []
+		extraLines: project ? [`Projektname: ${project}`] : []
 	};
 	const orderNumber = `B-${Date.now()}`;
 	const customerEmail = data['email'] ?? '';
@@ -396,7 +398,8 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 		currency: invoiceCurrency,
 		label: orderLabel,
 		orderRefs,
-		tokens
+		tokens,
+		...(project ? { project } : {})
 	};
 
 	// «Rechnung erst bei erledigter Bestellung»: store the order, confirmation without invoice;

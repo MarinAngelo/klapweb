@@ -35,7 +35,8 @@
 		{ key: 'ort', label: 'Ort', type: 'text', required: true, span: 1 },
 		{ key: 'land', label: 'Land', type: 'select', required: true, span: 1 },
 		{ key: 'tel', label: 'Tel. Nr.', type: 'tel', required: true, span: 1 },
-		{ key: 'projektname', label: 'Projektname', type: 'text', required: true, span: 1 },
+		// «Projektname» is not asked: /api/invoice takes the registered domain, else it stays empty
+		// and is set later in the order intake (/admin/bestellungen)
 		{
 			key: 'registrierter_domainname',
 			label: 'Registrierter Domainname',

@@ -69,6 +69,8 @@ export interface ManualInvoiceRecord {
 	plz?: string;
 	ort?: string;
 	land?: string;
+	/** Additional lines below the address (e.g. «Projektname: …»), so the PDF can be rebuilt */
+	extraLines?: string[];
 	// Line items
 	items: InvoiceLineItem[];
 	// Optional notes
