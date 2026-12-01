@@ -5,6 +5,7 @@
 	import Heading from '$lib/components/Heading.svelte';
 	import InputField from '$lib/components/InputField.svelte';
 	import { t } from '$lib/i18n/translations';
+	import { DOMAIN_FIELDS, normalizeDomain } from '$lib/utils/domain';
 
 	export let data: {
 		dienstleistung: string;
@@ -294,8 +295,42 @@
 		if (emailEl?.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value)) {
 			errors['email'] = t('Bitte gültige E-Mail eingeben', lang, du, ich);
 		}
-		fieldErrors = { ...fieldErrors, ...errors };
+		// Domain names: cleaned («https://www.Beispiel.ch/» → «beispiel.ch»), must be valid
+		for (const key of DOMAIN_FIELDS) {
+			const el = document.querySelector<HTMLInputElement>(`[name="${key}"]`);
+			if (!el?.value.trim()) continue;
+			const domain = normalizeDomain(el.value);
+			if (domain) el.value = domain;
+			else errors[key] = t('Bitte gültigen Domainnamen eingeben, z. B. beispiel.ch', lang, du, ich);
+		}
+		// Errors of this tab are re-checked completely (fixed fields lose their message)
+		const invoiceKeys = new Set(invoiceFields.map((f) => f.key));
+		fieldErrors = {
+			...Object.fromEntries(Object.entries(fieldErrors).filter(([k]) => !invoiceKeys.has(k))),
+			...errors
+		};
 		return Object.keys(errors).length === 0;
+	}
+
+	/** Domain fields: clean the input as soon as the field is left (invalid → message at once) */
+	function normalizeDomainField(key: string, event: Event) {
+		if (!(DOMAIN_FIELDS as readonly string[]).includes(key)) return;
+		const el = event.currentTarget as HTMLInputElement;
+		const { [key]: _old, ...rest } = fieldErrors;
+		if (!el.value.trim()) {
+			fieldErrors = rest;
+			return;
+		}
+		const domain = normalizeDomain(el.value);
+		if (domain) {
+			el.value = domain;
+			fieldErrors = rest;
+		} else {
+			fieldErrors = {
+				...rest,
+				[key]: t('Bitte gültigen Domainnamen eingeben, z. B. beispiel.ch', lang, du, ich)
+			};
+		}
 	}
 
 	function validateExtra(): boolean {
@@ -648,6 +683,7 @@
 									name={f.key}
 									type={f.type}
 									value={prefill[f.key] ?? ''}
+									on:blur={(e) => normalizeDomainField(f.key, e)}
 									required={f.required}
 									class="mt-1 p-2 block w-full rounded-none border-b focus:border-b-2 focus:outline-none focus:ring-0 bg-page-bg text-page border-page text-[18px] sm:leading-5"
 								/>
