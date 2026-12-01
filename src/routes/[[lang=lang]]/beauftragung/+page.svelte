@@ -397,6 +397,8 @@
 	let stepBusy = false;
 	/** Values for the form (stored data after a correct code, else only the e-mail) */
 	let prefill: Record<string, string> = {};
+	/** Form filled with stored data (correct code) → hint to check them */
+	let prefilledFromCode = false;
 
 	async function requestCode() {
 		stepError = '';
@@ -429,11 +431,13 @@
 			return;
 		}
 		prefill = result.data;
+		prefilledFromCode = true;
 		step = 'form';
 	}
 
 	function skipCode() {
 		prefill = { email: emailInput.trim() };
+		prefilledFromCode = false;
 		step = 'form';
 	}
 
@@ -540,6 +544,16 @@
 			</button>
 		</form>
 	{:else}
+		{#if prefilledFromCode}
+			<p role="note" class="panel-tinted mt-8 mb-0 rounded-lg border-l-4 p-4">
+				{t(
+					'Ihre gespeicherten Angaben wurden übernommen. Bitte prüfen Sie die Daten auf Gültigkeit und korrigieren Sie sie, wenn nötig.',
+					lang,
+					du,
+					ich
+				)}
+			</p>
+		{/if}
 		<form on:submit={handleSubmit} novalidate class="mt-8 space-y-6">
 			<!-- Tab navigation (only when extra fields exist) -->
 			{#if hasTabs}
