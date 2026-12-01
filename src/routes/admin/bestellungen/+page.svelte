@@ -107,6 +107,7 @@
 							<th>{$_('Datum')}</th>
 							<th>{$_('Kunde')}</th>
 							<th>{$_('Bestellung')}</th>
+							<th>{$_('Projektname')}</th>
 							<th class="text-right">{$_('Total')}</th>
 							<th>{$_('Zahlung')}</th>
 							<th>{$_('Bestellstatus')}</th>
@@ -130,6 +131,23 @@
 										{/each}
 									</ul>
 									<div class="admin-muted text-xs">{order.orderNumber}</div>
+								</td>
+								<td>
+									{#if order.invoiceId}
+										{order.project || '–'}
+									{:else}
+										<form method="POST" action="?/setProject" use:enhance={handleStatus}>
+											<input type="hidden" name="id" value={order.id} />
+											<input
+												name="project"
+												value={order.project}
+												placeholder={$_('z. B. Domainname')}
+												aria-label={$_('Projektname')}
+												class="admin-input admin-input-sm"
+												on:change={(e) => e.currentTarget.form?.requestSubmit()}
+											/>
+										</form>
+									{/if}
 								</td>
 								<td class="nowrap text-right tabular-nums">
 									{order.currency}

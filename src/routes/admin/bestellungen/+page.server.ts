@@ -5,6 +5,7 @@ import {
 	allowedStatuses,
 	listOrders,
 	orderTotal,
+	setOrderProject,
 	setOrderStatus,
 	ORDER_STATUSES,
 	type OrderStatus
@@ -49,6 +50,7 @@ export const load: PageServerLoad = async ({ url }) => {
 			total: orderTotal(o),
 			currency: o.currency,
 			paymentMethod: o.paymentMethod,
+			project: o.project ?? '',
 			status: o.status,
 			allowed: allowedStatuses(o),
 			invoiceId: o.invoiceId ?? null,
@@ -63,6 +65,21 @@ export const load: PageServerLoad = async ({ url }) => {
 };
 
 export const actions: Actions = {
+	// Project name (on the invoice) — editable until the invoice exists
+	setProject: async ({ request }) => {
+		if (!FEATURE_ECOMMERCE) throw error(404, 'Nicht gefunden');
+		const form = await request.formData();
+		const id = String(form.get('id') ?? '');
+		if (!id) return fail(400, { error: 'Ungültige Angaben' });
+		try {
+			await setOrderProject(id, String(form.get('project') ?? ''));
+		} catch (e) {
+			console.error('Projektname speichern fehlgeschlagen:', e);
+			return fail(500, { error: 'Konnte nicht gespeichert werden' });
+		}
+		return { success: true };
+	},
+
 	setStatus: async ({ request, fetch }) => {
 		if (!FEATURE_ECOMMERCE) throw error(404, 'Nicht gefunden');
 		const form = await request.formData();

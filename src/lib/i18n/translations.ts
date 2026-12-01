@@ -2016,6 +2016,14 @@ export const translations: Record<string, Record<string, string>> = {
 	Bar: { 'de-ch': 'Bar', 'en-us': 'Cash' },
 	Bestellung: { 'de-ch': 'Bestellung', 'en-us': 'Order' },
 	Kunde: { 'de-ch': 'Kunde', 'en-us': 'Customer' },
+	'z. B. Domainname': { 'de-ch': 'z. B. Domainname', 'en-us': 'e.g. domain name' },
+	'Ihre gespeicherten Angaben wurden übernommen. Bitte prüfen Sie die Daten auf Gültigkeit und korrigieren Sie sie, wenn nötig.':
+		{
+			'de-ch':
+				'Ihre gespeicherten Angaben wurden übernommen. Bitte prüfen Sie die Daten auf Gültigkeit und korrigieren Sie sie, wenn nötig.',
+			'en-us':
+				'Your saved details have been filled in. Please check that they are still valid and correct them if necessary.'
+		},
 	'Geben Sie zuerst Ihre E-Mail-Adresse ein. Sind Sie schon Kunde, können Sie Ihre gespeicherten Angaben übernehmen.':
 		{
 			'de-ch':
@@ -3686,6 +3694,8 @@ export const translations: Record<string, Record<string, string>> = {
  * in Sie form → add the Du form here too.
  */
 export const duForms: Record<string, string> = {
+	'Ihre gespeicherten Angaben wurden übernommen. Bitte prüfen Sie die Daten auf Gültigkeit und korrigieren Sie sie, wenn nötig.':
+		'Deine gespeicherten Angaben wurden übernommen. Bitte prüfe die Daten auf Gültigkeit und korrigiere sie, wenn nötig.',
 	'Falls wir Sie bereits kennen, haben wir Ihnen einen Code an {email} geschickt. Mit dem Code übernehmen Sie Ihre gespeicherten Angaben.':
 		'Falls wir dich bereits kennen, haben wir dir einen Code an {email} geschickt. Mit dem Code übernimmst du deine gespeicherten Angaben.',
 	'Geben Sie zuerst Ihre E-Mail-Adresse ein. Sind Sie schon Kunde, können Sie Ihre gespeicherten Angaben übernehmen.':

@@ -40,6 +40,8 @@ export interface OrderRecord {
 	currency: string;
 	/** Short label of the order («Paket X + 2 weitere») */
 	label: string;
+	/** Project name (registered domain at checkout or set in the order intake); on the invoice */
+	project?: string;
 	/** Ordered refs ("page:<uid>", "leistung:<uid>") — package check (packageCheck.ts) */
 	orderRefs: string[];
 	/** Invoice once created */
@@ -124,7 +126,10 @@ async function completeOrder(
 		source: order.paymentMethod === 'bar' ? 'bar' : 'checkout',
 		orderNumber: order.orderNumber,
 		orderRefs: order.orderRefs,
-		recipient: order.recipient,
+		recipient: {
+			...order.recipient,
+			extraLines: order.project ? [`Projektname: ${order.project}`] : []
+		},
 		items: order.items,
 		currency: order.currency,
 		paymentMethod: order.paymentMethod,
@@ -206,4 +211,13 @@ export async function setOrderStatus(
 	}
 	await updateOrder(id, patch);
 	return hint;
+}
+
+/** Project name of an order — only before the invoice exists (it is printed on the invoice) */
+export async function setOrderProject(id: string, project: string): Promise<void> {
+	const order = await getOrder(id);
+	if (!order) throw new Error('Bestellung nicht gefunden');
+	if (order.invoiceId) throw new Error('Rechnung bereits erstellt');
+	const value = project.trim().slice(0, 200);
+	await updateOrder(id, { project: value || undefined });
 }
