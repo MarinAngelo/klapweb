@@ -2016,6 +2016,15 @@ export const translations: Record<string, Record<string, string>> = {
 	Bar: { 'de-ch': 'Bar', 'en-us': 'Cash' },
 	Bestellung: { 'de-ch': 'Bestellung', 'en-us': 'Order' },
 	Kunde: { 'de-ch': 'Kunde', 'en-us': 'Customer' },
+	'Mail erneut senden': { 'de-ch': 'Mail erneut senden', 'en-us': 'Send e-mail again' },
+	Gesendet: { 'de-ch': 'Gesendet', 'en-us': 'Sent' },
+	'E-Mail erneut senden': { 'de-ch': 'E-Mail erneut senden', 'en-us': 'Send e-mail again' },
+	'Die bestehende Rechnung wird angehängt.': {
+		'de-ch': 'Die bestehende Rechnung wird angehängt.',
+		'en-us': 'The existing invoice is attached.'
+	},
+	'Erneut senden': { 'de-ch': 'Erneut senden', 'en-us': 'Send again' },
+	'E-Mail erneut gesendet.': { 'de-ch': 'E-Mail erneut gesendet.', 'en-us': 'E-mail sent again.' },
 	'Kunde bearbeiten': { 'de-ch': 'Kunde bearbeiten', 'en-us': 'Edit customer' },
 	'Vorname und Nachname angeben': {
 		'de-ch': 'Vorname und Nachname angeben',

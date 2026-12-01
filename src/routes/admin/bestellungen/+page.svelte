@@ -42,6 +42,10 @@
 		cmsUsername: string;
 		cmsPassword: string;
 		withInvoice: boolean;
+		/** Order already «Erledigt» → send again */
+		resend: boolean;
+		/** First package order → CMS access fields */
+		cms: boolean;
 	};
 	let draft: Draft | null = null;
 	let draftError = '';
@@ -54,13 +58,8 @@
 			alert($_('Entwurf konnte nicht erstellt werden'));
 			return;
 		}
-		const d = (await resp.json()) as Omit<Draft, 'id' | 'cmsPassword' | 'withInvoice'>;
-		draft = {
-			...d,
-			id: order.id,
-			cmsPassword: '',
-			withInvoice: order.paymentMethod === 'rechnung' && !order.invoiceId
-		};
+		const d = (await resp.json()) as Omit<Draft, 'id' | 'cmsPassword'>;
+		draft = { ...d, id: order.id, cmsPassword: '' };
 	}
 
 	const handleComplete: SubmitFunction = () => {
@@ -245,6 +244,23 @@
 											{/each}
 										</select>
 									</form>
+									{#if order.status === 'erledigt' && order.email}
+										<button
+											type="button"
+											class="admin-link mt-1 text-xs"
+											on:click={() => openDraft(order)}
+										>
+											{$_('Mail erneut senden')}
+										</button>
+									{/if}
+									{#if order.mailsSent.length}
+										<div class="admin-muted text-xs">
+											{$_('Gesendet')}: {fmtDate(order.mailsSent[order.mailsSent.length - 1])}{order
+												.mailsSent.length > 1
+												? ` (${order.mailsSent.length}×)`
+												: ''}
+										</div>
+									{/if}
 								</td>
 							</tr>
 						{/each}
@@ -260,39 +276,48 @@
 	<!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
 	<div class="admin admin-modal-backdrop min-h-0" on:click={() => (draft = null)}>
 		<div class="admin-modal" role="dialog" aria-modal="true" on:click|stopPropagation>
-			<h2 class="mb-1">{$_('Abschluss-Mail')}</h2>
+			<h2 class="mb-1">{draft.resend ? $_('E-Mail erneut senden') : $_('Abschluss-Mail')}</h2>
 			<p class="admin-hint mb-4">
 				{$_('An')}: {draft.to} ·
 				{draft.withInvoice
-					? $_('Die Rechnung wird erstellt und angehängt.')
+					? draft.resend
+						? $_('Die bestehende Rechnung wird angehängt.')
+						: $_('Die Rechnung wird erstellt und angehängt.')
 					: $_('Ohne Rechnung im Anhang.')}
 			</p>
-			<form method="POST" action="?/complete" use:enhance={handleComplete} class="grid gap-3">
+			<form
+				method="POST"
+				action={draft.resend ? '?/resend' : '?/complete'}
+				use:enhance={handleComplete}
+				class="grid gap-3"
+			>
 				<input type="hidden" name="id" value={draft.id} />
-				<div class="grid gap-3 sm:grid-cols-3">
-					<label class="admin-label"
-						>{$_('CMS-URL')}
-						<input name="cmsUrl" bind:value={draft.cmsUrl} class="admin-input" />
-					</label>
-					<label class="admin-label"
-						>{$_('Benutzername')}
-						<input name="cmsUsername" bind:value={draft.cmsUsername} class="admin-input" />
-					</label>
-					<label class="admin-label"
-						>{$_('Passwort')}
-						<input
-							name="cmsPassword"
-							bind:value={draft.cmsPassword}
-							autocomplete="off"
-							class="admin-input"
-						/>
-					</label>
-				</div>
-				<p class="admin-hint m-0">
-					{$_(
-						'CMS-URL und Benutzername werden beim Kunden gespeichert, das Passwort nicht. Im Text werden {{CMS-URL}}, {{CMS-Benutzername}}, {{CMS-Passwort}} und {{Rechnungsnummer}} beim Senden ersetzt.'
-					)}
-				</p>
+				{#if draft.cms}
+					<div class="grid gap-3 sm:grid-cols-3">
+						<label class="admin-label"
+							>{$_('CMS-URL')}
+							<input name="cmsUrl" bind:value={draft.cmsUrl} class="admin-input" />
+						</label>
+						<label class="admin-label"
+							>{$_('Benutzername')}
+							<input name="cmsUsername" bind:value={draft.cmsUsername} class="admin-input" />
+						</label>
+						<label class="admin-label"
+							>{$_('Passwort')}
+							<input
+								name="cmsPassword"
+								bind:value={draft.cmsPassword}
+								autocomplete="off"
+								class="admin-input"
+							/>
+						</label>
+					</div>
+					<p class="admin-hint m-0">
+						{$_(
+							'CMS-URL und Benutzername werden beim Kunden gespeichert, das Passwort nicht. Im Text werden {{CMS-URL}}, {{CMS-Benutzername}}, {{CMS-Passwort}} und {{Rechnungsnummer}} beim Senden ersetzt.'
+						)}
+					</p>
+				{/if}
 				<label class="admin-label"
 					>{$_('Betreff')}
 					<input name="subject" bind:value={draft.subject} required class="admin-input" />
@@ -307,9 +332,11 @@
 					<button type="submit" disabled={draftBusy} class="admin-btn admin-btn-primary">
 						{draftBusy
 							? $_('Wird gesendet …')
-							: draft.withInvoice
-								? $_('Rechnung erstellen und senden')
-								: $_('Erledigt und senden')}
+							: draft.resend
+								? $_('Erneut senden')
+								: draft.withInvoice
+									? $_('Rechnung erstellen und senden')
+									: $_('Erledigt und senden')}
 					</button>
 					<button type="button" class="admin-btn" on:click={() => (draft = null)}>
 						{$_('Abbrechen')}

@@ -13,7 +13,9 @@ import { getStore } from '@netlify/blobs';
 import { env } from '$env/dynamic/private';
 import {
 	createInvoice,
+	documentFromRecord,
 	loadInvoiceSettings,
+	renderInvoicePdf,
 	sendInvoiceMail,
 	type InvoiceItem,
 	type InvoiceRecipient
@@ -56,6 +58,8 @@ export interface OrderRecord {
 	/** Invoice once created */
 	invoiceId?: string;
 	invoiceNumber?: string;
+	/** When the customer mail at «Erledigt» was sent (also resends), ISO times */
+	mailsSent?: string[];
 	/** Mail tokens of the order (invoice mail at «Erledigt» uses the same values) */
 	tokens?: Record<string, string>;
 }
@@ -294,21 +298,51 @@ export async function loadCompletionDraft(id: string, fetch: typeof globalThis.f
 	const customer = customers.find(
 		(c) => c.email?.toLowerCase() === order.recipient.email?.toLowerCase()
 	);
-	const draft = completionMailDraft({
-		name: [order.recipient.vorname, order.recipient.nachname].filter(Boolean).join(' '),
-		companyName: invoiceSettingsFrom(d).name,
-		style: textStyleFrom(d),
-		template: {
-			subject: (d.completion_email_subject as string) || null,
-			body: Array.isArray(d.completion_email_body)
-				? (d.completion_email_body as Array<{ text?: string }>)
-				: null
-		},
-		tokens: order.tokens ?? {},
-		withInvoice: order.paymentMethod === 'rechnung' && !order.invoiceId
-	});
+	// Resend after «Erledigt»: the existing invoice is attached («gegen Rechnung»)
+	const resend = order.status === 'erledigt';
+	const withInvoice =
+		order.paymentMethod === 'rechnung' && (resend ? !!order.invoiceId : !order.invoiceId);
+	const ctx = await loadFirstOrderContext(fetch);
+	const firstPackage = isFirstPackageOrder(order, ctx.all, ctx.packages, ctx.customers);
+	const name = [order.recipient.vorname, order.recipient.nachname].filter(Boolean).join(' ');
+	const companyName = invoiceSettingsFrom(d).name;
+	const style = textStyleFrom(d);
+	const draft = firstPackage
+		? completionMailDraft({
+				name,
+				companyName,
+				style,
+				template: {
+					subject: (d.completion_email_subject as string) || null,
+					body: Array.isArray(d.completion_email_body)
+						? (d.completion_email_body as Array<{ text?: string }>)
+						: null
+				},
+				tokens: order.tokens ?? {},
+				withInvoice
+			})
+		: (({ subject, text }) => ({ subject, text }))(
+				checkoutInvoiceMail({
+					invoiceNumber: '{{Rechnungsnummer}}',
+					name,
+					companyName,
+					style,
+					template: {
+						subject: (d.payment_rechnung_email_subject as string) || null,
+						body: Array.isArray(d.payment_rechnung_email_body)
+							? (d.payment_rechnung_email_body as Array<{ text?: string }>)
+							: null
+					},
+					tokens: Object.fromEntries(
+						Object.entries(order.tokens ?? {}).filter(([k]) => k !== 'Rechnungsnummer')
+					)
+				})
+			);
 	return {
 		...draft,
+		resend,
+		withInvoice,
+		cms: firstPackage,
 		to: order.recipient.email ?? '',
 		cmsUrl: customer?.cmsUrl ?? '',
 		cmsUsername: customer?.cmsUsername ?? order.recipient.email ?? ''
@@ -344,7 +378,10 @@ export async function setOrderStatus(
 				throw new Error('completion_required');
 			}
 		}
-		if (completion) await rememberCmsAccess(order, completion);
+		if (completion) {
+			await rememberCmsAccess(order, completion);
+			patch = { ...patch, mailsSent: [...(order.mailsSent ?? []), new Date().toISOString()] };
+		}
 		if (!order.invoiceId) {
 			patch = { ...patch, ...(await completeOrder(order, fetch, completion)) };
 			hint = completion
@@ -398,4 +435,34 @@ async function rememberCmsAccess(order: OrderRecord, c: CompletionInput): Promis
 		cmsUrl: c.cmsUrl.trim() || undefined,
 		cmsUsername: c.cmsUsername.trim() || undefined
 	}).catch((e) => console.error('CMS-Zugang beim Kunden speichern fehlgeschlagen:', e));
+}
+
+/**
+ * Sends the customer mail of a completed order again (edited draft). «Gegen Rechnung»: the
+ * existing invoice is attached, no new invoice is created.
+ */
+export async function resendOrderMail(
+	id: string,
+	input: CompletionInput,
+	fetch: typeof globalThis.fetch
+): Promise<void> {
+	const order = await getOrder(id);
+	if (!order) throw new Error('Bestellung nicht gefunden');
+	if (order.status !== 'erledigt') throw new Error('Nur erledigte Bestellungen');
+	if (!order.recipient.email) throw new Error('Keine E-Mail-Adresse');
+
+	let pdf: Uint8Array | null = null;
+	if (order.paymentMethod === 'rechnung' && order.invoiceId) {
+		const record = await getManualInvoice(order.invoiceId);
+		if (record) {
+			pdf = await renderInvoicePdf(documentFromRecord(record), await loadInvoiceSettings(fetch));
+		}
+	}
+	await rememberCmsAccess(order, input);
+	await sendCompletionMail(order, input, fetch, {
+		invoiceNumber: order.invoiceNumber ?? '',
+		id: order.invoiceId ?? null,
+		pdf
+	});
+	await updateOrder(id, { mailsSent: [...(order.mailsSent ?? []), new Date().toISOString()] });
 }
