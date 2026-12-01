@@ -668,7 +668,7 @@
 							name="payment"
 							value="rechnung"
 							bind:group={selectedPayment}
-							class="mt-1 shrink-0 accent-page"
+							class="mt-1 shrink-0"
 						/>
 						<div>
 							<p class="font-semibold">
@@ -699,7 +699,7 @@
 							name="payment"
 							value="bar"
 							bind:group={selectedPayment}
-							class="mt-1 shrink-0 accent-page"
+							class="mt-1 shrink-0"
 						/>
 						<div>
 							<p class="font-semibold">
