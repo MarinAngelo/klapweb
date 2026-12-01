@@ -36,6 +36,45 @@ textarea::placeholder {
 	opacity: 1;
 }
 
+/* Radio buttons (public frontend): same look as the checkboxes ($lib/components/Checkbox.svelte) —
+   border in the text colour, no white background, filled dot when selected. Admin keeps its UI kit.
+   Low specificity (:where) so components can still set size or spacing. */
+input[type='radio']:not(:where(.admin *)) {
+	appearance: none;
+	-webkit-appearance: none;
+	display: inline-grid;
+	place-content: center;
+	width: 20px;
+	height: 20px;
+	min-width: 20px;
+	margin: 0;
+	border: 2px solid var(--page-color, currentColor);
+	border-radius: 9999px;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+input[type='radio']:not(:where(.admin *))::before {
+	content: '';
+	width: 10px;
+	height: 10px;
+	border-radius: 9999px;
+	background: var(--page-color, currentColor);
+	transform: scale(0);
+	transition: transform 120ms ease-in-out;
+}
+input[type='radio']:not(:where(.admin *)):checked::before {
+	transform: scale(1);
+}
+input[type='radio']:not(:where(.admin *)):focus-visible {
+	outline: 2px solid var(--page-link-color, currentColor);
+	outline-offset: 2px;
+}
+input[type='radio']:not(:where(.admin *)):disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+
 /* Number-Input: native Spinner-Pfeile sind nicht thembar (immer hell) — ausblenden */
 input[type='number']::-webkit-inner-spin-button,
 input[type='number']::-webkit-outer-spin-button {

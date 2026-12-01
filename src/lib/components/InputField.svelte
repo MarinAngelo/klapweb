@@ -619,7 +619,7 @@
 							name={key}
 							value={option?.trim() ?? ''}
 							required={field.required}
-							class="form-radio text-indigo-600 focus:ring-indigo-500"
+							class="shrink-0"
 						/>
 						<span class="ml-2">{option?.trim() ?? ''}</span>
 					</label>
