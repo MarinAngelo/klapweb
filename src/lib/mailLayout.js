@@ -6,6 +6,7 @@
  * Plain JS without SvelteKit aliases: also imported by netlify/functions/send-reminders.ts.
  */
 import * as prismic from '@prismicio/client';
+import { THEME_DEFAULTS } from './themeDefaults.js';
 
 /**
  * @typedef {{
@@ -16,12 +17,13 @@ import * as prismic from '@prismicio/client';
  * }} MailTheme
  */
 
-/** Neutral fallback (no theme in the repository) */
+/** Fallback = standard colours of the website (app.css), so mails look like the site even
+ *  when the active theme leaves fields empty */
 const NEUTRAL = {
-	bg: '#ffffff',
-	color: '#27272a',
-	headerBg: '#27272a',
-	headerColor: '#ffffff'
+	bg: THEME_DEFAULTS.pageBgColor,
+	color: THEME_DEFAULTS.pageColor,
+	headerBg: THEME_DEFAULTS.headerBgColor,
+	headerColor: THEME_DEFAULTS.headerColor
 };
 
 /** @param {string} value */
@@ -56,11 +58,12 @@ export async function loadMailTheme(client, lang) {
 	}
 
 	const color = t.page_color || NEUTRAL.color;
+	if (!font && !t.page_color) font = THEME_DEFAULTS.pageFont;
 	return {
 		siteName: s.site_name || prismic.asText(s.site_title) || '',
 		bg: t.page_bg_color || NEUTRAL.bg,
 		color,
-		link: t.page_link_color || color,
+		link: t.page_link_color || (t.page_color ? color : THEME_DEFAULTS.pageLinkColor),
 		headerBg: t.header_bg_color || NEUTRAL.headerBg,
 		headerColor: t.header_color || NEUTRAL.headerColor,
 		font: `${font ? `'${font}', ` : ''}Arial, Helvetica, sans-serif`

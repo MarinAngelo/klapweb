@@ -21,6 +21,8 @@ import {
 import { getManualInvoice, updateManualInvoice } from './invoices';
 import { checkoutInvoiceMail, type MailTemplate } from './invoiceMails';
 import { getTextStyle } from './mailFrom';
+import { loadMailTheme } from '$lib/mailLayout.js';
+import { createClient } from '$lib/prismicio';
 
 export type OrderStatus = 'neu' | 'in_arbeit' | 'erledigt' | 'storniert';
 export const ORDER_STATUSES: OrderStatus[] = ['neu', 'in_arbeit', 'erledigt', 'storniert'];
@@ -136,6 +138,7 @@ async function completeOrder(
 			name: [order.recipient.vorname, order.recipient.nachname].filter(Boolean).join(' '),
 			companyName: settings.name,
 			style: await getTextStyle(),
+			theme: await loadMailTheme(createClient({ fetch })).catch(() => null),
 			template,
 			tokens: { ...(order.tokens ?? {}), Rechnungsnummer: created.invoiceNumber }
 		});
@@ -153,7 +156,6 @@ async function completeOrder(
 /** Settings «Rechnung E-Mail: Betreff/Text» (Online-Handel) */
 async function loadCheckoutTemplate(fetch: typeof globalThis.fetch): Promise<MailTemplate> {
 	try {
-		const { createClient } = await import('$lib/prismicio');
 		const d = (await createClient({ fetch }).getSingle('settings')).data as Record<string, unknown>;
 		return {
 			subject: (d.payment_rechnung_email_subject as string) || null,
