@@ -2016,6 +2016,7 @@ export const translations: Record<string, Record<string, string>> = {
 	Bar: { 'de-ch': 'Bar', 'en-us': 'Cash' },
 	Bestellung: { 'de-ch': 'Bestellung', 'en-us': 'Order' },
 	Kunde: { 'de-ch': 'Kunde', 'en-us': 'Customer' },
+	'CMS-Benutzername': { 'de-ch': 'CMS-Benutzername', 'en-us': 'CMS user name' },
 	'Entwurf konnte nicht erstellt werden': {
 		'de-ch': 'Entwurf konnte nicht erstellt werden',
 		'en-us': 'Draft could not be created'

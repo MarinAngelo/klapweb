@@ -16,7 +16,7 @@
 		'Adresse',
 		'Sprache',
 		'Quelle',
-		...(data.showPackage ? ['Hat ein Paket'] : []),
+		...(data.showPackage ? ['Hat ein Paket', 'CMS-URL', 'CMS-Benutzername'] : []),
 		''
 	];
 
@@ -273,6 +273,32 @@
 												on:change={(e) => e.currentTarget.form?.requestSubmit()}
 												aria-label={$_('Hat ein Paket')}
 												class="admin-checkbox"
+											/>
+										</form>
+									</td>
+									<td colspan="2">
+										<!-- CMS access (completion mail); saved when leaving a field -->
+										<form
+											method="POST"
+											action="?/setCms"
+											use:enhance={handleSetPackage}
+											class="flex gap-2"
+										>
+											<input type="hidden" name="id" value={c.id} />
+											<input
+												name="cmsUrl"
+												value={c.cmsUrl ?? ''}
+												placeholder="https://…"
+												aria-label={$_('CMS-URL')}
+												class="admin-input admin-input-sm min-w-40"
+												on:change={(e) => e.currentTarget.form?.requestSubmit()}
+											/>
+											<input
+												name="cmsUsername"
+												value={c.cmsUsername ?? ''}
+												aria-label={$_('CMS-Benutzername')}
+												class="admin-input admin-input-sm min-w-40"
+												on:change={(e) => e.currentTarget.form?.requestSubmit()}
 											/>
 										</form>
 									</td>
