@@ -302,6 +302,14 @@
 			const domain = normalizeDomain(el.value);
 			if (domain) el.value = domain;
 			else errors[key] = t('Bitte gültigen Domainnamen eingeben, z. B. beispiel.ch', lang, du, ich);
+			if (
+				key === 'gewuenschter_domainname' &&
+				domain &&
+				wishedDomain?.domain === domain &&
+				wishedDomain.status === 'vergeben'
+			) {
+				errors[key] = takenMessage(domain);
+			}
 		}
 		// Errors of this tab are re-checked completely (fixed fields lose their message)
 		const invoiceKeys = new Set(invoiceFields.map((f) => f.key));
@@ -312,6 +320,37 @@
 		return Object.keys(errors).length === 0;
 	}
 
+	/** «Gewünschter Domainname»: still registrable? (/api/checkout/domain-pruefen, RDAP/DNS) */
+	let wishedDomain: {
+		domain: string;
+		status: 'frei' | 'vergeben' | 'unbekannt' | 'pruefe';
+	} | null = null;
+
+	async function checkWishedDomain(domain: string) {
+		wishedDomain = { domain, status: 'pruefe' };
+		const resp = await fetch('/api/checkout/domain-pruefen', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ domain })
+		}).catch(() => null);
+		const result = resp?.ok
+			? ((await resp.json()) as { status: 'frei' | 'vergeben' | 'unbekannt' })
+			: null;
+		// Ignore answers for an older input
+		if (wishedDomain?.domain !== domain) return;
+		wishedDomain = { domain, status: result?.status ?? 'unbekannt' };
+		if (wishedDomain.status === 'vergeben') {
+			fieldErrors = { ...fieldErrors, gewuenschter_domainname: takenMessage(domain) };
+		}
+	}
+	const takenMessage = (domain: string) =>
+		t(
+			'{domain} ist bereits vergeben. Bitte wählen Sie einen anderen Namen.',
+			lang,
+			du,
+			ich
+		).replace('{domain}', domain);
+
 	/** Domain fields: clean the input as soon as the field is left (invalid → message at once) */
 	function normalizeDomainField(key: string, event: Event) {
 		if (!(DOMAIN_FIELDS as readonly string[]).includes(key)) return;
@@ -319,13 +358,16 @@
 		const { [key]: _old, ...rest } = fieldErrors;
 		if (!el.value.trim()) {
 			fieldErrors = rest;
+			if (key === 'gewuenschter_domainname') wishedDomain = null;
 			return;
 		}
 		const domain = normalizeDomain(el.value);
 		if (domain) {
 			el.value = domain;
 			fieldErrors = rest;
+			if (key === 'gewuenschter_domainname') checkWishedDomain(domain);
 		} else {
+			if (key === 'gewuenschter_domainname') wishedDomain = null;
 			fieldErrors = {
 				...rest,
 				[key]: t('Bitte gültigen Domainnamen eingeben, z. B. beispiel.ch', lang, du, ich)
@@ -690,6 +732,19 @@
 							{/if}
 							{#if fieldErrors[f.key]}
 								<p class="text-red-500 text-xs mt-1">{fieldErrors[f.key]}</p>
+							{:else if f.key === 'gewuenschter_domainname' && wishedDomain}
+								<p class="text-muted text-xs mt-1">
+									{wishedDomain.status === 'pruefe'
+										? t('Verfügbarkeit wird geprüft …', lang, du, ich)
+										: wishedDomain.status === 'frei'
+											? `✓ ${t('{domain} ist noch frei.', lang, du, ich).replace('{domain}', wishedDomain.domain)}`
+											: t(
+													'Die Verfügbarkeit von {domain} konnte nicht geprüft werden.',
+													lang,
+													du,
+													ich
+												).replace('{domain}', wishedDomain.domain)}
+								</p>
 							{/if}
 						</div>
 					{/each}
