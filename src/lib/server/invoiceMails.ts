@@ -119,6 +119,36 @@ export function orderConfirmationMail(
 	);
 }
 
+/** Checkout step 1: code to take over the stored data of a known customer (checkoutCode.ts) */
+export function checkoutCodeMail(c: Base & { code: string; minutes: number }): Mail {
+	return withHtml(
+		{
+			subject: `${duSie(c.style?.du, 'Ihr', 'Dein')} Code für die Bestellung${c.companyName ? ` – ${c.companyName}` : ''}`,
+			text: [
+				greetingLine(c.style, c.name),
+				'',
+				duSie(
+					c.style?.du,
+					`Mit diesem Code übernehmen Sie Ihre gespeicherten Angaben in die Bestellung:`,
+					`Mit diesem Code übernimmst du deine gespeicherten Angaben in die Bestellung:`
+				),
+				'',
+				c.code,
+				'',
+				duSie(
+					c.style?.du,
+					`Der Code ist ${c.minutes} Minuten gültig. Haben Sie keine Bestellung begonnen, können Sie diese E-Mail ignorieren.`,
+					`Der Code ist ${c.minutes} Minuten gültig. Hast du keine Bestellung begonnen, kannst du diese E-Mail ignorieren.`
+				),
+				'',
+				closingLine(c.style),
+				c.companyName
+			].join('\n')
+		},
+		c.theme
+	);
+}
+
 /** New shop order to the business (order intake /admin/bestellungen) */
 export function orderBusinessMail(c: {
 	orderNumber: string;

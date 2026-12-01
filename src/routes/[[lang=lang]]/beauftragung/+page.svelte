@@ -389,6 +389,60 @@
 		);
 	}
 
+	// --- Step 1: e-mail → code (known customers) → form prefilled (src/lib/server/checkoutCode.ts)
+	let step: 'email' | 'code' | 'form' = 'email';
+	let emailInput = '';
+	let codeInput = '';
+	let stepError = '';
+	let stepBusy = false;
+	/** Values for the form (stored data after a correct code, else only the e-mail) */
+	let prefill: Record<string, string> = {};
+
+	async function requestCode() {
+		stepError = '';
+		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.trim())) {
+			stepError = t('Bitte gültige E-Mail-Adresse eingeben', lang, du, ich);
+			return;
+		}
+		stepBusy = true;
+		await fetch('/api/checkout/kunde-code', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ email: emailInput.trim() })
+		}).catch(() => null);
+		stepBusy = false;
+		step = 'code';
+	}
+
+	async function useCode() {
+		stepError = '';
+		stepBusy = true;
+		const resp = await fetch('/api/checkout/kunde-daten', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ email: emailInput.trim(), code: codeInput })
+		}).catch(() => null);
+		stepBusy = false;
+		const result = resp?.ok ? ((await resp.json()) as { data?: Record<string, string> }) : null;
+		if (!result?.data) {
+			stepError = t('Der Code ist falsch oder abgelaufen.', lang, du, ich);
+			return;
+		}
+		prefill = result.data;
+		step = 'form';
+	}
+
+	function skipCode() {
+		prefill = { email: emailInput.trim() };
+		step = 'form';
+	}
+
+	// Stored phone «+41 79 …» → prefix (select) + number
+	$: telPrefix = vorwahlen.find((v) => prefill.tel?.startsWith(`${v.code} `))?.code ?? '';
+	$: telNumber = telPrefix
+		? (prefill.tel ?? '').slice(telPrefix.length).trim()
+		: (prefill.tel ?? '');
+
 	$: lang = $page.data.lang || 'de-ch';
 	// Settings «Anrede» / «Absender in Standardtexten» (layout data) → Du / Ich forms of t()
 	$: du = !!$page.data.addressDu;
@@ -402,140 +456,229 @@
 <Bounded as="section" class="bg-page-bg text-page">
 	<Heading tag="h1">{data.pageTitle || t('Beauftragung', lang, du, ich)}</Heading>
 
-	<form on:submit={handleSubmit} novalidate class="mt-8 space-y-6">
-		<!-- Tab navigation (only when extra fields exist) -->
-		{#if hasTabs}
-			<div class="scope-border-strong flex border-b">
-				<button
-					type="button"
-					on:click={() => (activeTab = 'rechnung')}
-					class="px-4 py-2 text-sm font-semibold border-b-2 transition-colors {activeTab ===
-					'rechnung'
-						? 'border-page'
-						: 'border-transparent text-muted'}"
+	{#if step === 'email'}
+		<!-- Step 1: e-mail only -->
+		<form on:submit|preventDefault={requestCode} novalidate class="mt-8 max-w-md space-y-4">
+			<p class="m-0">
+				{t(
+					'Geben Sie zuerst Ihre E-Mail-Adresse ein. Sind Sie schon Kunde, können Sie Ihre gespeicherten Angaben übernehmen.',
+					lang,
+					du,
+					ich
+				)}
+			</p>
+			<div>
+				<label class="block text-base font-bold" for="checkout-email"
+					>{t('E-Mail', lang, du, ich)} *</label
 				>
-					{t('Rechnungsadresse', lang, du, ich)}{hasInvoiceErrors ? ' ●' : ''}
+				<input
+					id="checkout-email"
+					type="email"
+					autocomplete="email"
+					required
+					bind:value={emailInput}
+					class="mt-1 p-2 block w-full rounded-none border-b focus:border-b-2 focus:outline-none focus:ring-0 bg-page-bg text-page border-page text-[18px] sm:leading-5"
+				/>
+			</div>
+			{#if stepError}<p class="text-red-600 text-sm">{stepError}</p>{/if}
+			<button
+				type="submit"
+				disabled={stepBusy}
+				class="btn-page button-prismic-link inline-block px-6 py-3 font-semibold rounded-full border transition duration-200 ease-in-out"
+			>
+				{stepBusy ? t('Bitte warten…', lang, du, ich) : t('Weiter', lang, du, ich)}
+			</button>
+		</form>
+	{:else if step === 'code'}
+		<!-- Step 2: neutral — never reveals whether the address is known -->
+		<form on:submit|preventDefault={useCode} novalidate class="mt-8 max-w-md space-y-4">
+			<p class="m-0">
+				{t(
+					'Falls wir Sie bereits kennen, haben wir Ihnen einen Code an {email} geschickt. Mit dem Code übernehmen Sie Ihre gespeicherten Angaben.',
+					lang,
+					du,
+					ich
+				).replace('{email}', emailInput.trim())}
+			</p>
+			<div>
+				<label class="block text-base font-bold" for="checkout-code"
+					>{t('Code', lang, du, ich)}</label
+				>
+				<input
+					id="checkout-code"
+					type="text"
+					inputmode="numeric"
+					autocomplete="one-time-code"
+					maxlength="6"
+					bind:value={codeInput}
+					class="mt-1 p-2 block w-full rounded-none border-b focus:border-b-2 focus:outline-none focus:ring-0 bg-page-bg text-page border-page text-[18px] tracking-widest sm:leading-5"
+				/>
+			</div>
+			{#if stepError}<p class="text-red-600 text-sm">{stepError}</p>{/if}
+			<div class="flex flex-wrap items-center gap-4">
+				<button
+					type="submit"
+					disabled={stepBusy || codeInput.replace(/\s/g, '').length !== 6}
+					class="btn-page button-prismic-link inline-block px-6 py-3 font-semibold rounded-full border transition duration-200 ease-in-out"
+				>
+					{stepBusy ? t('Bitte warten…', lang, du, ich) : t('Angaben übernehmen', lang, du, ich)}
 				</button>
-				<button
-					type="button"
-					on:click={() => (activeTab = 'weitere')}
-					class="px-4 py-2 text-sm font-semibold border-b-2 transition-colors {activeTab ===
-					'weitere'
-						? 'border-page'
-						: 'border-transparent text-muted'}"
-				>
-					{t('Weitere Angaben', lang, du, ich)}{hasExtraErrors ? ' ●' : ''}
+				<button type="button" class="underline" on:click={skipCode}>
+					{t('Ohne Code weiter', lang, du, ich)}
 				</button>
 			</div>
-		{/if}
+			<button
+				type="button"
+				class="text-muted text-sm underline"
+				on:click={() => {
+					step = 'email';
+					codeInput = '';
+					stepError = '';
+				}}
+			>
+				{t('Andere E-Mail-Adresse', lang, du, ich)}
+			</button>
+		</form>
+	{:else}
+		<form on:submit={handleSubmit} novalidate class="mt-8 space-y-6">
+			<!-- Tab navigation (only when extra fields exist) -->
+			{#if hasTabs}
+				<div class="scope-border-strong flex border-b">
+					<button
+						type="button"
+						on:click={() => (activeTab = 'rechnung')}
+						class="px-4 py-2 text-sm font-semibold border-b-2 transition-colors {activeTab ===
+						'rechnung'
+							? 'border-page'
+							: 'border-transparent text-muted'}"
+					>
+						{t('Rechnungsadresse', lang, du, ich)}{hasInvoiceErrors ? ' ●' : ''}
+					</button>
+					<button
+						type="button"
+						on:click={() => (activeTab = 'weitere')}
+						class="px-4 py-2 text-sm font-semibold border-b-2 transition-colors {activeTab ===
+						'weitere'
+							? 'border-page'
+							: 'border-transparent text-muted'}"
+					>
+						{t('Weitere Angaben', lang, du, ich)}{hasExtraErrors ? ' ●' : ''}
+					</button>
+				</div>
+			{/if}
 
-		<!-- Rechnungsadresse -->
-		<fieldset class:hidden={hasTabs && activeTab !== 'rechnung'}>
-			<div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8">
-				{#each invoiceFields as f}
-					<div class="mb-4 {f.span === 2 ? 'sm:col-span-2' : ''}">
-						<label class="block text-base font-bold" for={f.key}>
-							{t(f.label, lang, du, ich)}{f.required ? ' *' : ''}
-						</label>
-						{#if f.type === 'tel'}
-							<div class="flex mt-1">
+			<!-- Rechnungsadresse -->
+			<fieldset class:hidden={hasTabs && activeTab !== 'rechnung'}>
+				<div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8">
+					{#each invoiceFields as f}
+						<div class="mb-4 {f.span === 2 ? 'sm:col-span-2' : ''}">
+							<label class="block text-base font-bold" for={f.key}>
+								{t(f.label, lang, du, ich)}{f.required ? ' *' : ''}
+							</label>
+							{#if f.type === 'tel'}
+								<div class="flex mt-1">
+									<select
+										name="tel_vorwahl"
+										value={telPrefix || vorwahlen[0].code}
+										class="p-2 rounded-none border-b focus:border-b-2 focus:outline-none focus:ring-0 shrink-0 bg-page-bg text-page border-page text-[18px] w-[110px]"
+									>
+										{#each vorwahlen as v}
+											{#if v.code === '—'}<option disabled>──────────</option>{:else}<option
+													value={v.code}>{v.label}</option
+												>{/if}
+										{/each}
+									</select>
+									<input
+										id={f.key}
+										name={f.key}
+										type="tel"
+										value={telNumber}
+										required={f.required}
+										inputmode="numeric"
+										pattern="[0-9\s\-\+\(\)]*"
+										class="p-2 block w-full rounded-none border-b focus:border-b-2 focus:outline-none focus:ring-0 bg-page-bg text-page border-page text-[18px] sm:leading-5"
+									/>
+								</div>
+							{:else if f.type === 'select'}
 								<select
-									name="tel_vorwahl"
-									class="p-2 rounded-none border-b focus:border-b-2 focus:outline-none focus:ring-0 shrink-0 bg-page-bg text-page border-page text-[18px] w-[110px]"
+									id={f.key}
+									name={f.key}
+									value={prefill[f.key] ?? ''}
+									class="mt-1 p-2 block w-full rounded-none border-b focus:border-b-2 focus:outline-none focus:ring-0 bg-page-bg text-page border-page text-[18px] sm:leading-5"
 								>
-									{#each vorwahlen as v}
-										{#if v.code === '—'}<option disabled>──────────</option>{:else}<option
-												value={v.code}>{v.label}</option
+									<option value="">{t('Bitte wählen', lang, du, ich)}</option>
+									{#each laender as l}
+										{#if l === '—'}<option disabled>──────────</option>{:else}<option value={l}
+												>{l}</option
 											>{/if}
 									{/each}
 								</select>
+							{:else}
 								<input
 									id={f.key}
 									name={f.key}
-									type="tel"
+									type={f.type}
+									value={prefill[f.key] ?? ''}
 									required={f.required}
-									inputmode="numeric"
-									pattern="[0-9\s\-\+\(\)]*"
-									class="p-2 block w-full rounded-none border-b focus:border-b-2 focus:outline-none focus:ring-0 bg-page-bg text-page border-page text-[18px] sm:leading-5"
+									class="mt-1 p-2 block w-full rounded-none border-b focus:border-b-2 focus:outline-none focus:ring-0 bg-page-bg text-page border-page text-[18px] sm:leading-5"
 								/>
-							</div>
-						{:else if f.type === 'select'}
-							<select
-								id={f.key}
-								name={f.key}
-								class="mt-1 p-2 block w-full rounded-none border-b focus:border-b-2 focus:outline-none focus:ring-0 bg-page-bg text-page border-page text-[18px] sm:leading-5"
-							>
-								<option value="">{t('Bitte wählen', lang, du, ich)}</option>
-								{#each laender as l}
-									{#if l === '—'}<option disabled>──────────</option>{:else}<option value={l}
-											>{l}</option
-										>{/if}
-								{/each}
-							</select>
-						{:else}
-							<input
-								id={f.key}
-								name={f.key}
-								type={f.type}
-								required={f.required}
-								class="mt-1 p-2 block w-full rounded-none border-b focus:border-b-2 focus:outline-none focus:ring-0 bg-page-bg text-page border-page text-[18px] sm:leading-5"
-							/>
-						{/if}
-						{#if fieldErrors[f.key]}
-							<p class="text-red-500 text-xs mt-1">{fieldErrors[f.key]}</p>
-						{/if}
-					</div>
-				{/each}
-			</div>
-		</fieldset>
-
-		<!-- Weitere Angaben (extra fields from Settings) -->
-		{#if hasTabs}
-			<fieldset class:hidden={activeTab !== 'weitere'}>
-				<div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8">
-					{#each data.extraFields as field}
-						{@const key = extraFieldKey(field)}
-						{@const span = extraFieldSpan(field)}
-						{#if key}
-							<div class={span === 2 ? 'col-span-2' : ''}>
-								<InputField {field} />
-								{#if fieldErrors[key]}
-									<p class="text-red-500 text-xs mt-1">{fieldErrors[key]}</p>
-								{/if}
-							</div>
-						{/if}
+							{/if}
+							{#if fieldErrors[f.key]}
+								<p class="text-red-500 text-xs mt-1">{fieldErrors[f.key]}</p>
+							{/if}
+						</div>
 					{/each}
 				</div>
 			</fieldset>
-		{/if}
 
-		<!-- Kommentare (immer sichtbar) -->
-		{#if !data.eventCheckout || data.showCommentField}
-			<div>
-				<label class="block text-base font-bold mb-1" for="kommentare">
-					{t('Kommentare', lang, du, ich)}
-				</label>
-				<textarea
-					id="kommentare"
-					name="kommentare"
-					rows="4"
-					class="mt-1 p-2 block w-full rounded-none border-b focus:border-b-2 focus:outline-none focus:ring-0 resize-none bg-page-bg text-page border-page text-[18px]"
-				></textarea>
-			</div>
-		{/if}
+			<!-- Weitere Angaben (extra fields from Settings) -->
+			{#if hasTabs}
+				<fieldset class:hidden={activeTab !== 'weitere'}>
+					<div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8">
+						{#each data.extraFields as field}
+							{@const key = extraFieldKey(field)}
+							{@const span = extraFieldSpan(field)}
+							{#if key}
+								<div class={span === 2 ? 'col-span-2' : ''}>
+									<InputField {field} />
+									{#if fieldErrors[key]}
+										<p class="text-red-500 text-xs mt-1">{fieldErrors[key]}</p>
+									{/if}
+								</div>
+							{/if}
+						{/each}
+					</div>
+				</fieldset>
+			{/if}
 
-		<p class="text-xs text-muted">* {t('Pflichtfelder', lang, du, ich)}</p>
+			<!-- Kommentare (immer sichtbar) -->
+			{#if !data.eventCheckout || data.showCommentField}
+				<div>
+					<label class="block text-base font-bold mb-1" for="kommentare">
+						{t('Kommentare', lang, du, ich)}
+					</label>
+					<textarea
+						id="kommentare"
+						name="kommentare"
+						rows="4"
+						class="mt-1 p-2 block w-full rounded-none border-b focus:border-b-2 focus:outline-none focus:ring-0 resize-none bg-page-bg text-page border-page text-[18px]"
+					></textarea>
+				</div>
+			{/if}
 
-		<button
-			type="submit"
-			disabled={isSubmitting}
-			class="btn-page button-prismic-link inline-block px-6 py-3 font-semibold rounded-full border transition duration-200 ease-in-out"
-		>
-			{isSubmitting
-				? t('Bitte warten…', lang, du, ich)
-				: hasTabs && activeTab === 'rechnung'
-					? t('Weiter', lang, du, ich)
-					: t('Weiter zur Übersicht', lang, du, ich)}
-		</button>
-	</form>
+			<p class="text-xs text-muted">* {t('Pflichtfelder', lang, du, ich)}</p>
+
+			<button
+				type="submit"
+				disabled={isSubmitting}
+				class="btn-page button-prismic-link inline-block px-6 py-3 font-semibold rounded-full border transition duration-200 ease-in-out"
+			>
+				{isSubmitting
+					? t('Bitte warten…', lang, du, ich)
+					: hasTabs && activeTab === 'rechnung'
+						? t('Weiter', lang, du, ich)
+						: t('Weiter zur Übersicht', lang, du, ich)}
+			</button>
+		</form>
+	{/if}
 </Bounded>

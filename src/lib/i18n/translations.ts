@@ -2016,6 +2016,46 @@ export const translations: Record<string, Record<string, string>> = {
 	Bar: { 'de-ch': 'Bar', 'en-us': 'Cash' },
 	Bestellung: { 'de-ch': 'Bestellung', 'en-us': 'Order' },
 	Kunde: { 'de-ch': 'Kunde', 'en-us': 'Customer' },
+	'Geben Sie zuerst Ihre E-Mail-Adresse ein. Sind Sie schon Kunde, können Sie Ihre gespeicherten Angaben übernehmen.':
+		{
+			'de-ch':
+				'Geben Sie zuerst Ihre E-Mail-Adresse ein. Sind Sie schon Kunde, können Sie Ihre gespeicherten Angaben übernehmen.',
+			'en-us':
+				'First enter your e-mail address. If you are already a customer, you can use your saved details.'
+		},
+	'Falls wir Sie bereits kennen, haben wir Ihnen einen Code an {email} geschickt. Mit dem Code übernehmen Sie Ihre gespeicherten Angaben.':
+		{
+			'de-ch':
+				'Falls wir Sie bereits kennen, haben wir Ihnen einen Code an {email} geschickt. Mit dem Code übernehmen Sie Ihre gespeicherten Angaben.',
+			'en-us':
+				'If we already know you, we have sent a code to {email}. Use the code to fill in your saved details.'
+		},
+	'Der Code ist falsch oder abgelaufen.': {
+		'de-ch': 'Der Code ist falsch oder abgelaufen.',
+		'en-us': 'The code is wrong or has expired.'
+	},
+	'Angaben übernehmen': { 'de-ch': 'Angaben übernehmen', 'en-us': 'Use my details' },
+	'Ohne Code weiter': { 'de-ch': 'Ohne Code weiter', 'en-us': 'Continue without code' },
+	'Andere E-Mail-Adresse': {
+		'de-ch': 'Andere E-Mail-Adresse',
+		'en-us': 'Different e-mail address'
+	},
+	Code: { 'de-ch': 'Code', 'en-us': 'Code' },
+	'Bitte gültige E-Mail-Adresse eingeben': {
+		'de-ch': 'Bitte gültige E-Mail-Adresse eingeben',
+		'en-us': 'Please enter a valid e-mail address'
+	},
+	'Code für gespeicherte Angaben (Bestellung)': {
+		'de-ch': 'Code für gespeicherte Angaben (Bestellung)',
+		'en-us': 'Code for saved details (order)'
+	},
+	'Wenn ein bekannter Kunde im ersten Schritt der Bestellung seine E-Mail-Adresse eingibt. Mit dem Code werden seine gespeicherten Angaben ins Formular übernommen.':
+		{
+			'de-ch':
+				'Wenn ein bekannter Kunde im ersten Schritt der Bestellung seine E-Mail-Adresse eingibt. Mit dem Code werden seine gespeicherten Angaben ins Formular übernommen.',
+			'en-us':
+				'When a known customer enters their e-mail address in the first order step. The code fills the form with their saved details.'
+		},
 	'Sie erhalten die Rechnung per E-Mail, sobald Ihre Bestellung erledigt ist.': {
 		'de-ch': 'Sie erhalten die Rechnung per E-Mail, sobald Ihre Bestellung erledigt ist.',
 		'en-us': 'You will receive the invoice by e-mail as soon as your order is completed.'
@@ -3646,6 +3686,10 @@ export const translations: Record<string, Record<string, string>> = {
  * in Sie form → add the Du form here too.
  */
 export const duForms: Record<string, string> = {
+	'Falls wir Sie bereits kennen, haben wir Ihnen einen Code an {email} geschickt. Mit dem Code übernehmen Sie Ihre gespeicherten Angaben.':
+		'Falls wir dich bereits kennen, haben wir dir einen Code an {email} geschickt. Mit dem Code übernimmst du deine gespeicherten Angaben.',
+	'Geben Sie zuerst Ihre E-Mail-Adresse ein. Sind Sie schon Kunde, können Sie Ihre gespeicherten Angaben übernehmen.':
+		'Gib zuerst deine E-Mail-Adresse ein. Bist du schon Kunde, kannst du deine gespeicherten Angaben übernehmen.',
 	'Sie erhalten die Rechnung per E-Mail, sobald Ihre Bestellung erledigt ist.':
 		'Du erhältst die Rechnung per E-Mail, sobald deine Bestellung erledigt ist.',
 	'Bitte überweisen Sie den Betrag innerhalb von {tage} Tagen.':
@@ -3790,6 +3834,8 @@ export const duForms: Record<string, string> = {
  * key that also has a Du form). New public text with wir/uns/unser → add the Ich form here.
  */
 export const ichForms: Record<string, string> = {
+	'Falls wir Sie bereits kennen, haben wir Ihnen einen Code an {email} geschickt. Mit dem Code übernehmen Sie Ihre gespeicherten Angaben.':
+		'Falls ich Sie bereits kenne, habe ich Ihnen einen Code an {email} geschickt. Mit dem Code übernehmen Sie Ihre gespeicherten Angaben.',
 	'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.':
 		'Zur angegebenen E-Mail-Adresse finde ich kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.',
 	'Einzelne Leistungen setzen ein Paket voraus. Haben Sie bereits ein Paket, prüfen wir das bei der Bestellung anhand Ihrer E-Mail-Adresse.':
@@ -3824,6 +3870,8 @@ export const ichForms: Record<string, string> = {
 };
 
 export const duIchForms: Record<string, string> = {
+	'Falls wir Sie bereits kennen, haben wir Ihnen einen Code an {email} geschickt. Mit dem Code übernehmen Sie Ihre gespeicherten Angaben.':
+		'Falls ich dich bereits kenne, habe ich dir einen Code an {email} geschickt. Mit dem Code übernimmst du deine gespeicherten Angaben.',
 	'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.':
 		'Zur angegebenen E-Mail-Adresse finde ich kein Paket. Füge ein Paket zum Warenkorb hinzu oder bestelle mit der E-Mail-Adresse, mit der du dein Paket gekauft hast.',
 	'Einzelne Leistungen setzen ein Paket voraus. Haben Sie bereits ein Paket, prüfen wir das bei der Bestellung anhand Ihrer E-Mail-Adresse.':
