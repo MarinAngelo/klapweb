@@ -286,12 +286,12 @@
 		for (const f of invoiceFields) {
 			if (f.required) {
 				const el = document.querySelector<HTMLInputElement>(`[name="${f.key}"]`);
-				if (!el?.value.trim()) errors[f.key] = t('Bitte ausfüllen', lang);
+				if (!el?.value.trim()) errors[f.key] = t('Bitte ausfüllen', lang, du, ich);
 			}
 		}
 		const emailEl = document.querySelector<HTMLInputElement>('[name="email"]');
 		if (emailEl?.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value)) {
-			errors['email'] = t('Bitte gültige E-Mail eingeben', lang);
+			errors['email'] = t('Bitte gültige E-Mail eingeben', lang, du, ich);
 		}
 		fieldErrors = { ...fieldErrors, ...errors };
 		return Object.keys(errors).length === 0;
@@ -305,7 +305,7 @@
 				if (key) {
 					const el = document.querySelector<HTMLInputElement>(`[name="${key}"]`);
 					if (!el?.value.trim())
-						errors[key] = f.invalid_feedback_text || t('Bitte ausfüllen', lang);
+						errors[key] = f.invalid_feedback_text || t('Bitte ausfüllen', lang, du, ich);
 				}
 			}
 		}
@@ -374,7 +374,7 @@
 		const kommentare = (formData.get('kommentare') as string | null)?.trim();
 		if (kommentare) {
 			checkoutData.data['kommentare'] = kommentare;
-			checkoutData.labels['kommentare'] = t('Kommentare', lang);
+			checkoutData.labels['kommentare'] = t('Kommentare', lang, du, ich);
 		}
 
 		sessionStorage.setItem('checkoutData', JSON.stringify(checkoutData));
@@ -390,14 +390,17 @@
 	}
 
 	$: lang = $page.data.lang || 'de-ch';
+	// Settings «Anrede» / «Absender in Standardtexten» (layout data) → Du / Ich forms of t()
+	$: du = !!$page.data.addressDu;
+	$: ich = !!$page.data.senderIch;
 </script>
 
 <svelte:head>
-	<title>{data.pageTitle || t('Beauftragung', lang)}</title>
+	<title>{data.pageTitle || t('Beauftragung', lang, du, ich)}</title>
 </svelte:head>
 
 <Bounded as="section" class="bg-page-bg text-page">
-	<Heading tag="h1">{data.pageTitle || t('Beauftragung', lang)}</Heading>
+	<Heading tag="h1">{data.pageTitle || t('Beauftragung', lang, du, ich)}</Heading>
 
 	<form on:submit={handleSubmit} novalidate class="mt-8 space-y-6">
 		<!-- Tab navigation (only when extra fields exist) -->
@@ -411,7 +414,7 @@
 						? 'border-page'
 						: 'border-transparent text-muted'}"
 				>
-					{t('Rechnungsadresse', lang)}{hasInvoiceErrors ? ' ●' : ''}
+					{t('Rechnungsadresse', lang, du, ich)}{hasInvoiceErrors ? ' ●' : ''}
 				</button>
 				<button
 					type="button"
@@ -421,7 +424,7 @@
 						? 'border-page'
 						: 'border-transparent text-muted'}"
 				>
-					{t('Weitere Angaben', lang)}{hasExtraErrors ? ' ●' : ''}
+					{t('Weitere Angaben', lang, du, ich)}{hasExtraErrors ? ' ●' : ''}
 				</button>
 			</div>
 		{/if}
@@ -432,7 +435,7 @@
 				{#each invoiceFields as f}
 					<div class="mb-4 {f.span === 2 ? 'sm:col-span-2' : ''}">
 						<label class="block text-base font-bold" for={f.key}>
-							{t(f.label, lang)}{f.required ? ' *' : ''}
+							{t(f.label, lang, du, ich)}{f.required ? ' *' : ''}
 						</label>
 						{#if f.type === 'tel'}
 							<div class="flex mt-1">
@@ -462,7 +465,7 @@
 								name={f.key}
 								class="mt-1 p-2 block w-full rounded-none border-b focus:border-b-2 focus:outline-none focus:ring-0 bg-page-bg text-page border-page text-[18px] sm:leading-5"
 							>
-								<option value="">{t('Bitte wählen', lang)}</option>
+								<option value="">{t('Bitte wählen', lang, du, ich)}</option>
 								{#each laender as l}
 									{#if l === '—'}<option disabled>──────────</option>{:else}<option value={l}
 											>{l}</option
@@ -510,7 +513,7 @@
 		{#if !data.eventCheckout || data.showCommentField}
 			<div>
 				<label class="block text-base font-bold mb-1" for="kommentare">
-					{t('Kommentare', lang)}
+					{t('Kommentare', lang, du, ich)}
 				</label>
 				<textarea
 					id="kommentare"
@@ -521,7 +524,7 @@
 			</div>
 		{/if}
 
-		<p class="text-xs text-muted">* {t('Pflichtfelder', lang)}</p>
+		<p class="text-xs text-muted">* {t('Pflichtfelder', lang, du, ich)}</p>
 
 		<button
 			type="submit"
@@ -529,10 +532,10 @@
 			class="btn-page button-prismic-link inline-block px-6 py-3 font-semibold rounded-full border transition duration-200 ease-in-out"
 		>
 			{isSubmitting
-				? t('Bitte warten…', lang)
+				? t('Bitte warten…', lang, du, ich)
 				: hasTabs && activeTab === 'rechnung'
-					? t('Weiter', lang)
-					: t('Weiter zur Übersicht', lang)}
+					? t('Weiter', lang, du, ich)
+					: t('Weiter zur Übersicht', lang, du, ich)}
 		</button>
 	</form>
 </Bounded>

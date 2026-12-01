@@ -2016,6 +2016,14 @@ export const translations: Record<string, Record<string, string>> = {
 	Bar: { 'de-ch': 'Bar', 'en-us': 'Cash' },
 	Bestellung: { 'de-ch': 'Bestellung', 'en-us': 'Order' },
 	Kunde: { 'de-ch': 'Kunde', 'en-us': 'Customer' },
+	'Sie erhalten die Rechnung per E-Mail, sobald Ihre Bestellung erledigt ist.': {
+		'de-ch': 'Sie erhalten die Rechnung per E-Mail, sobald Ihre Bestellung erledigt ist.',
+		'en-us': 'You will receive the invoice by e-mail as soon as your order is completed.'
+	},
+	'Bitte überweisen Sie den Betrag innerhalb von {tage} Tagen.': {
+		'de-ch': 'Bitte überweisen Sie den Betrag innerhalb von {tage} Tagen.',
+		'en-us': 'Please transfer the amount within {tage} days.'
+	},
 	'Bestellung erledigt: Quittung (offen) erstellen?': {
 		'de-ch': 'Bestellung erledigt: Quittung (offen) erstellen?',
 		'en-us': 'Order done: create receipt (open)?'
@@ -3638,6 +3646,10 @@ export const translations: Record<string, Record<string, string>> = {
  * in Sie form → add the Du form here too.
  */
 export const duForms: Record<string, string> = {
+	'Sie erhalten die Rechnung per E-Mail, sobald Ihre Bestellung erledigt ist.':
+		'Du erhältst die Rechnung per E-Mail, sobald deine Bestellung erledigt ist.',
+	'Bitte überweisen Sie den Betrag innerhalb von {tage} Tagen.':
+		'Bitte überweise den Betrag innerhalb von {tage} Tagen.',
 	'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.':
 		'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Füge ein Paket zum Warenkorb hinzu oder bestelle mit der E-Mail-Adresse, mit der du dein Paket gekauft hast.',
 	'Einzelne Leistungen setzen ein Paket voraus. Haben Sie bereits ein Paket, prüfen wir das bei der Bestellung anhand Ihrer E-Mail-Adresse.':
