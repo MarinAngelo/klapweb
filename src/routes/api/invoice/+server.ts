@@ -3,7 +3,7 @@ import { createClient } from '$lib/prismicio';
 import { calcDisplayPrice } from '$lib/pricing';
 import { fetchExchangeRates } from '$lib/utils/exchangeRates.server';
 import { env } from '$env/dynamic/private';
-import { saveCustomer, listCustomers } from '$lib/server/customers';
+import { listCustomers, saveCustomer, updateCustomer } from '$lib/server/customers';
 import { updateManualInvoice } from '$lib/server/invoices';
 import {
 	createInvoice,
@@ -626,14 +626,26 @@ async function rememberCustomer(
 		const vorname = data['vorname']?.trim().toLowerCase();
 		const nachname = data['nachname']?.trim().toLowerCase();
 		const existing = await listCustomers();
-		const known = email
-			? existing.some((c) => c.email?.toLowerCase() === email)
-			: !!vorname &&
-				!!nachname &&
-				existing.some(
-					(c) => c.vorname?.toLowerCase() === vorname && c.nachname?.toLowerCase() === nachname
-				);
-		if (known) return;
+		// Known e-mail: take over changed details (the customer may have corrected them in the form)
+		const byEmail = email ? existing.find((c) => c.email?.toLowerCase() === email) : undefined;
+		if (byEmail) {
+			const patch: Record<string, string> = {};
+			for (const key of ['vorname', 'nachname', 'firma', 'adresse', 'plz', 'ort', 'land', 'tel']) {
+				const value = data[key]?.trim();
+				if (value && value !== (byEmail as unknown as Record<string, unknown>)[key])
+					patch[key] = value;
+			}
+			if (Object.keys(patch).length) await updateCustomer(byEmail.id, patch);
+			return;
+		}
+		const knownByName =
+			!email &&
+			!!vorname &&
+			!!nachname &&
+			existing.some(
+				(c) => c.vorname?.toLowerCase() === vorname && c.nachname?.toLowerCase() === nachname
+			);
+		if (knownByName) return;
 		await saveCustomer({
 			date: new Date().toISOString(),
 			paymentMethod,
@@ -648,7 +660,8 @@ async function rememberCustomer(
 			adresse: data['adresse'],
 			plz: data['plz'],
 			ort: data['ort'],
-			land: data['land']
+			land: data['land'],
+			tel: data['tel']
 		});
 	} catch (e) {
 		console.error('Kunde konnte nicht gespeichert werden:', e);
