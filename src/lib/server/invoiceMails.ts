@@ -119,6 +119,71 @@ export function orderConfirmationMail(
 	);
 }
 
+/**
+ * Completion mail of a first package order (order intake, «Erledigt»): draft for the admin.
+ * Order tokens are filled in; {{Rechnungsnummer}} and {{CMS-…}} stay as placeholders and are
+ * replaced when sending (completionMail), so the password is never stored.
+ */
+export function completionMailDraft(
+	c: Base & {
+		template: MailTemplate;
+		tokens: Record<string, string>;
+		/** «gegen Rechnung» (invoice attached) or «bar» (no attachment) */
+		withInvoice: boolean;
+	}
+): { subject: string; text: string } {
+	const keep = ['Rechnungsnummer', 'CMS-URL', 'CMS-Benutzername', 'CMS-Passwort'];
+	const tokens = Object.fromEntries(Object.entries(c.tokens).filter(([k]) => !keep.includes(k)));
+	const subject = c.template.subject
+		? applyTokens(c.template.subject, tokens)
+		: `${duSie(c.style?.du, 'Ihre', 'Deine')} Bestellung ${c.tokens.Bestellnummer ?? ''} ist erledigt${c.companyName ? ` – ${c.companyName}` : ''}`;
+	const text =
+		richTextToMail(c.template.body, tokens) ||
+		[
+			greetingLine(c.style, c.name),
+			'',
+			duSie(
+				c.style?.du,
+				`Ihre Bestellung ${c.tokens.Bestellnummer ?? ''} ist erledigt. Hier sind Ihre Zugangsdaten zum CMS:`,
+				`Deine Bestellung ${c.tokens.Bestellnummer ?? ''} ist erledigt. Hier sind deine Zugangsdaten zum CMS:`
+			),
+			'',
+			'CMS: {{CMS-URL}}',
+			duSie(
+				c.style?.du,
+				'Benutzername: {{CMS-Benutzername}}',
+				'Benutzername: {{CMS-Benutzername}}'
+			),
+			'Passwort: {{CMS-Passwort}}',
+			...(c.withInvoice
+				? [
+						'',
+						duSie(
+							c.style?.du,
+							'Die Rechnung {{Rechnungsnummer}} finden Sie im Anhang.',
+							'Die Rechnung {{Rechnungsnummer}} findest du im Anhang.'
+						)
+					]
+				: []),
+			'',
+			closingLine(c.style),
+			c.companyName
+		].join('\n');
+	return { subject, text };
+}
+
+/** Completion mail ready to send: edited draft + remaining placeholders filled in */
+export function completionMail(
+	draft: { subject: string; text: string },
+	tokens: Record<string, string>,
+	theme?: MailTheme | null
+): Mail {
+	return withHtml(
+		{ subject: applyTokens(draft.subject, tokens), text: applyTokens(draft.text, tokens) },
+		theme
+	);
+}
+
 /** Checkout step 1: code to take over the stored data of a known customer (checkoutCode.ts) */
 export function checkoutCodeMail(c: Base & { code: string; minutes: number }): Mail {
 	return withHtml(

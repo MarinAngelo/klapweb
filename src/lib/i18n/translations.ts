@@ -2016,6 +2016,60 @@ export const translations: Record<string, Record<string, string>> = {
 	Bar: { 'de-ch': 'Bar', 'en-us': 'Cash' },
 	Bestellung: { 'de-ch': 'Bestellung', 'en-us': 'Order' },
 	Kunde: { 'de-ch': 'Kunde', 'en-us': 'Customer' },
+	'Entwurf konnte nicht erstellt werden': {
+		'de-ch': 'Entwurf konnte nicht erstellt werden',
+		'en-us': 'Draft could not be created'
+	},
+	'Abschluss-Mail': { 'de-ch': 'Abschluss-Mail', 'en-us': 'Completion e-mail' },
+	'Die Rechnung wird erstellt und angehängt.': {
+		'de-ch': 'Die Rechnung wird erstellt und angehängt.',
+		'en-us': 'The invoice is created and attached.'
+	},
+	'Ohne Rechnung im Anhang.': {
+		'de-ch': 'Ohne Rechnung im Anhang.',
+		'en-us': 'Without invoice attached.'
+	},
+	'CMS-URL': { 'de-ch': 'CMS-URL', 'en-us': 'CMS URL' },
+	Benutzername: { 'de-ch': 'Benutzername', 'en-us': 'User name' },
+	'CMS-URL und Benutzername werden beim Kunden gespeichert, das Passwort nicht. Im Text werden {{CMS-URL}}, {{CMS-Benutzername}}, {{CMS-Passwort}} und {{Rechnungsnummer}} beim Senden ersetzt.':
+		{
+			'de-ch':
+				'CMS-URL und Benutzername werden beim Kunden gespeichert, das Passwort nicht. Im Text werden {{CMS-URL}}, {{CMS-Benutzername}}, {{CMS-Passwort}} und {{Rechnungsnummer}} beim Senden ersetzt.',
+			'en-us':
+				'CMS URL and user name are saved with the customer, the password is not. {{CMS-URL}}, {{CMS-Benutzername}}, {{CMS-Passwort}} and {{Rechnungsnummer}} in the text are replaced when sending.'
+		},
+	'Rechnung erstellen und senden': {
+		'de-ch': 'Rechnung erstellen und senden',
+		'en-us': 'Create and send invoice'
+	},
+	'Erledigt und senden': { 'de-ch': 'Erledigt und senden', 'en-us': 'Complete and send' },
+	'Quittung erstellt (offen) und Abschluss-Mail gesendet.': {
+		'de-ch': 'Quittung erstellt (offen) und Abschluss-Mail gesendet.',
+		'en-us': 'Receipt created (open) and completion e-mail sent.'
+	},
+	'Rechnung erstellt und mit der Abschluss-Mail gesendet.': {
+		'de-ch': 'Rechnung erstellt und mit der Abschluss-Mail gesendet.',
+		'en-us': 'Invoice created and sent with the completion e-mail.'
+	},
+	'Abschluss-Mail gesendet.': {
+		'de-ch': 'Abschluss-Mail gesendet.',
+		'en-us': 'Completion e-mail sent.'
+	},
+	'Betreff und Text angeben': {
+		'de-ch': 'Betreff und Text angeben',
+		'en-us': 'Enter subject and text'
+	},
+	'Abschluss-Mail (Erstbestellung mit Paket)': {
+		'de-ch': 'Abschluss-Mail (Erstbestellung mit Paket)',
+		'en-us': 'Completion e-mail (first package order)'
+	},
+	'Wenn eine Erstbestellung mit Paket im Bestelleingang auf «Erledigt» gesetzt wird. Du bearbeitest den Entwurf und ergänzt die CMS-Zugangsdaten vor dem Senden. Eigener Text: Einstellungen › Online-Handel (Abschluss E-Mail).':
+		{
+			'de-ch':
+				'Wenn eine Erstbestellung mit Paket im Bestelleingang auf «Erledigt» gesetzt wird. Du bearbeitest den Entwurf und ergänzt die CMS-Zugangsdaten vor dem Senden. Eigener Text: Einstellungen › Online-Handel (Abschluss E-Mail).',
+			'en-us':
+				'When a first package order is set to «Done» in the order intake. You edit the draft and add the CMS access before sending. Own text: settings › online shop (completion e-mail).'
+		},
 	'z. B. Domainname': { 'de-ch': 'z. B. Domainname', 'en-us': 'e.g. domain name' },
 	'Ihre gespeicherten Angaben wurden übernommen. Bitte prüfen Sie die Daten auf Gültigkeit und korrigieren Sie sie, wenn nötig.':
 		{

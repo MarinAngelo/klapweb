@@ -13,6 +13,8 @@ import {
 	dunningMail,
 	dunningOperatorMail,
 	checkoutCodeMail,
+	completionMail,
+	completionMailDraft,
 	orderBusinessMail,
 	orderConfirmationMail,
 	recurringInvoiceMail,
@@ -138,6 +140,33 @@ export const load: PageServerLoad = async ({ fetch }) => {
 					`E-Mail: ${SAMPLE.email}`
 				]
 			})
+		},
+		{
+			id: 'abschluss',
+			label: 'Abschluss-Mail (Erstbestellung mit Paket)',
+			when: 'Wenn eine Erstbestellung mit Paket im Bestelleingang auf «Erledigt» gesetzt wird. Du bearbeitest den Entwurf und ergänzt die CMS-Zugangsdaten vor dem Senden. Eigener Text: Einstellungen › Online-Handel (Abschluss E-Mail).',
+			to: SAMPLE.email,
+			attachment: pdf,
+			active: FEATURE_ECOMMERCE,
+			...completionMail(
+				completionMailDraft({
+					...base,
+					template: {
+						subject: (s.completion_email_subject as string) || null,
+						body: Array.isArray(s.completion_email_body) ? s.completion_email_body : null
+					},
+					tokens: { ...tokens, Bestellnummer: orderNr },
+					withInvoice: true
+				}),
+				{
+					...tokens,
+					Bestellnummer: orderNr,
+					'CMS-URL': 'https://beispiel.prismic.io',
+					'CMS-Benutzername': SAMPLE.email,
+					'CMS-Passwort': '••••••••'
+				},
+				theme
+			)
 		},
 		{
 			id: 'checkout-code',

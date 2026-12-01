@@ -3,11 +3,13 @@ import { error, fail } from '@sveltejs/kit';
 import { FEATURE_ECOMMERCE } from '$lib/server/features';
 import {
 	allowedStatuses,
-	listOrders,
+	isFirstPackageOrder,
+	loadFirstOrderContext,
 	orderTotal,
 	setOrderProject,
 	setOrderStatus,
 	ORDER_STATUSES,
+	type OrderRecord,
 	type OrderStatus
 } from '$lib/server/orders';
 import { listManualInvoices } from '$lib/server/invoices';
@@ -15,16 +17,23 @@ import { listManualInvoices } from '$lib/server/invoices';
 export const prerender = false;
 
 /** Order intake: shop orders (store `bestellungen`) with order status and invoice */
-export const load: PageServerLoad = async ({ url }) => {
+export const load: PageServerLoad = async ({ url, fetch }) => {
 	if (!FEATURE_ECOMMERCE) throw error(404, 'Nicht gefunden');
 
 	const filter = url.searchParams.get('status') as OrderStatus | null;
-	let orders: Awaited<ReturnType<typeof listOrders>> = [];
+	let orders: OrderRecord[] = [];
 	let paymentById = new Map<string, string>();
 	let loadError: string | null = null;
+	/** First package orders → «Erledigt» opens the completion mail draft */
+	let firstOrderIds = new Set<string>();
 	try {
-		const [list, invoices] = await Promise.all([listOrders(), listManualInvoices()]);
-		orders = list;
+		const [ctx, invoices] = await Promise.all([loadFirstOrderContext(fetch), listManualInvoices()]);
+		orders = ctx.all;
+		firstOrderIds = new Set(
+			ctx.all
+				.filter((o) => isFirstPackageOrder(o, ctx.all, ctx.packages, ctx.customers))
+				.map((o) => o.id)
+		);
 		paymentById = new Map(invoices.map((inv) => [inv.id, inv.paymentStatus]));
 	} catch (e) {
 		loadError = e instanceof Error ? e.message : String(e);
@@ -50,6 +59,7 @@ export const load: PageServerLoad = async ({ url }) => {
 			total: orderTotal(o),
 			currency: o.currency,
 			paymentMethod: o.paymentMethod,
+			needsCompletion: firstOrderIds.has(o.id) && o.status !== 'erledigt',
 			project: o.project ?? '',
 			status: o.status,
 			allowed: allowedStatuses(o),
@@ -65,6 +75,30 @@ export const load: PageServerLoad = async ({ url }) => {
 };
 
 export const actions: Actions = {
+	// «Erledigt» of a first package order: edited completion mail (password only in this request)
+	complete: async ({ request, fetch }) => {
+		if (!FEATURE_ECOMMERCE) throw error(404, 'Nicht gefunden');
+		const form = await request.formData();
+		const id = String(form.get('id') ?? '');
+		const field = (name: string) => String(form.get(name) ?? '');
+		if (!id || !field('subject').trim() || !field('text').trim()) {
+			return fail(400, { error: 'Betreff und Text angeben' });
+		}
+		try {
+			const hint = await setOrderStatus(id, 'erledigt', fetch, {
+				subject: field('subject'),
+				text: field('text'),
+				cmsUrl: field('cmsUrl'),
+				cmsUsername: field('cmsUsername'),
+				cmsPassword: field('cmsPassword')
+			});
+			return { success: true, hint };
+		} catch (e) {
+			console.error('Abschluss fehlgeschlagen:', e);
+			return fail(500, { error: 'Konnte nicht gespeichert werden' });
+		}
+	},
+
 	// Project name (on the invoice) — editable until the invoice exists
 	setProject: async ({ request }) => {
 		if (!FEATURE_ECOMMERCE) throw error(404, 'Nicht gefunden');

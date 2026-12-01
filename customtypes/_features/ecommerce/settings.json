@@ -293,6 +293,22 @@
 				"multi": "paragraph,strong,em,list-item,o-list-item"
 			}
 		},
+		"completion_email_subject": {
+			"type": "Text",
+			"config": {
+				"label": "Abschluss E-Mail: Betreff",
+				"placeholder": "Tokens: {{Bestellnummer}} {{Rechnungsnummer}} {{Dienstleistung}} {{Kundenname}} {{Vorname}} {{Nachname}} {{Betrag}} {{Firma}} {{CMS-URL}} {{CMS-Benutzername}} {{CMS-Passwort}}"
+			}
+		},
+		"completion_email_body": {
+			"type": "StructuredText",
+			"config": {
+				"label": "Abschluss E-Mail: Text",
+				"placeholder": "Tokens: {{Bestellnummer}} {{Rechnungsnummer}} {{Dienstleistung}} {{Kundenname}} {{Vorname}} {{Nachname}} {{Betrag}} {{Firma}} {{CMS-URL}} {{CMS-Benutzername}} {{CMS-Passwort}}",
+				"allowTargetBlank": false,
+				"multi": "paragraph,strong,em,list-item,o-list-item"
+			}
+		},
 		"payment_rechnung_confirmation_text": {
 			"type": "StructuredText",
 			"config": {
