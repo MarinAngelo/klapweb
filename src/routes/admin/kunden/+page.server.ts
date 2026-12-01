@@ -96,6 +96,45 @@ export const actions: Actions = {
 		return { success: true };
 	},
 
+	// Edit contact and address of a customer (e-mail must stay unique)
+	update: async ({ request }) => {
+		if (!FEATURE_KUNDENVERWALTUNG) throw error(404, 'Nicht gefunden');
+		const form = await request.formData();
+		const id = String(form.get('id') ?? '');
+		const value = (name: string) =>
+			String(form.get(name) ?? '')
+				.trim()
+				.slice(0, 300) || undefined;
+		const email = value('email');
+		if (!id || !value('vorname') || !value('nachname')) {
+			return fail(400, { error: 'Vorname und Nachname angeben' });
+		}
+		if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+			return fail(400, { error: 'Bitte gültige E-Mail eingeben' });
+		}
+		const all = await listCustomers();
+		if (email && all.some((c) => c.id !== id && c.email?.toLowerCase() === email.toLowerCase())) {
+			return fail(400, { error: 'Diese E-Mail gehört bereits zu einem anderen Kunden' });
+		}
+		try {
+			await updateCustomer(id, {
+				vorname: value('vorname'),
+				nachname: value('nachname'),
+				firma: value('firma'),
+				email,
+				tel: value('tel'),
+				adresse: value('adresse'),
+				plz: value('plz'),
+				ort: value('ort'),
+				land: value('land')
+			});
+		} catch (e) {
+			console.error('Kunde speichern fehlgeschlagen:', e);
+			return fail(500, { error: 'Konnte nicht gespeichert werden' });
+		}
+		return { success: true };
+	},
+
 	// CMS access of the customer's website (completion mail of a first package order); never a password
 	setCms: async ({ request }) => {
 		if (!FEATURE_KUNDENVERWALTUNG) throw error(404, 'Nicht gefunden');

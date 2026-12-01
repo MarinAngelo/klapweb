@@ -2016,6 +2016,15 @@ export const translations: Record<string, Record<string, string>> = {
 	Bar: { 'de-ch': 'Bar', 'en-us': 'Cash' },
 	Bestellung: { 'de-ch': 'Bestellung', 'en-us': 'Order' },
 	Kunde: { 'de-ch': 'Kunde', 'en-us': 'Customer' },
+	'Kunde bearbeiten': { 'de-ch': 'Kunde bearbeiten', 'en-us': 'Edit customer' },
+	'Vorname und Nachname angeben': {
+		'de-ch': 'Vorname und Nachname angeben',
+		'en-us': 'Enter first and last name'
+	},
+	'Diese E-Mail gehört bereits zu einem anderen Kunden': {
+		'de-ch': 'Diese E-Mail gehört bereits zu einem anderen Kunden',
+		'en-us': 'This e-mail already belongs to another customer'
+	},
 	'{domain} ist bereits vergeben. Bitte wählen Sie einen anderen Namen.': {
 		'de-ch': '{domain} ist bereits vergeben. Bitte wählen Sie einen anderen Namen.',
 		'en-us': '{domain} is already taken. Please choose another name.'
