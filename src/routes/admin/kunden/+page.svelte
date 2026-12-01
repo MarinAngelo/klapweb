@@ -91,6 +91,50 @@
 		};
 	};
 
+	// Edit dialog (contact + address)
+	type Customer = (typeof data.customers)[0];
+	let editing: Pick<
+		Customer,
+		'id' | 'vorname' | 'nachname' | 'firma' | 'email' | 'tel' | 'adresse' | 'plz' | 'ort' | 'land'
+	> | null = null;
+	let editError = '';
+	let editBusy = false;
+
+	function openEdit(c: Customer) {
+		editError = '';
+		editing = {
+			id: c.id,
+			vorname: c.vorname ?? '',
+			nachname: c.nachname ?? '',
+			firma: c.firma ?? '',
+			email: c.email ?? '',
+			tel: c.tel ?? '',
+			adresse: c.adresse ?? '',
+			plz: c.plz ?? '',
+			ort: c.ort ?? '',
+			land: c.land ?? ''
+		};
+	}
+
+	const handleUpdate: SubmitFunction = () => {
+		editBusy = true;
+		editError = '';
+		return async ({ result, update }) => {
+			editBusy = false;
+			if (result.type === 'success') {
+				editing = null;
+				await update({ reset: false });
+			} else if (result.type === 'failure') {
+				editError = $_(
+					(result.data as { error?: string } | undefined)?.error ??
+						'Konnte nicht gespeichert werden'
+				);
+			} else {
+				editError = $_('Konnte nicht gespeichert werden');
+			}
+		};
+	};
+
 	const handleSetPackage: SubmitFunction = () => {
 		return async ({ result, update }) => {
 			if (result.type === 'failure' || result.type === 'error') {
@@ -310,6 +354,9 @@
 										on:submit|preventDefault={(e) => confirmDelete(e, r.name)}
 									>
 										<input type="hidden" name="id" value={c.id} />
+										<button type="button" class="admin-link text-xs" on:click={() => openEdit(c)}
+											>{$_('Bearbeiten')}</button
+										>
 										<button type="submit" class="admin-link-danger text-xs">{$_('Löschen')}</button>
 									</form>
 								</td>
@@ -321,3 +368,67 @@
 		{/if}
 	</section>
 </div>
+
+{#if editing}
+	<!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
+	<div class="admin admin-modal-backdrop min-h-0" on:click={() => (editing = null)}>
+		<div class="admin-modal" role="dialog" aria-modal="true" on:click|stopPropagation>
+			<h2 class="mb-4">{$_('Kunde bearbeiten')}</h2>
+			<form
+				method="POST"
+				action="?/update"
+				use:enhance={handleUpdate}
+				class="grid gap-3 sm:grid-cols-2"
+			>
+				<input type="hidden" name="id" value={editing.id} />
+				<label class="admin-label"
+					>{$_('Vorname')} *
+					<input name="vorname" bind:value={editing.vorname} required class="admin-input" />
+				</label>
+				<label class="admin-label"
+					>{$_('Nachname')} *
+					<input name="nachname" bind:value={editing.nachname} required class="admin-input" />
+				</label>
+				<label class="admin-label"
+					>{$_('Firma')}
+					<input name="firma" bind:value={editing.firma} class="admin-input" />
+				</label>
+				<label class="admin-label"
+					>{$_('E-Mail')}
+					<input name="email" type="email" bind:value={editing.email} class="admin-input" />
+				</label>
+				<label class="admin-label"
+					>{$_('Telefon')}
+					<input name="tel" type="tel" bind:value={editing.tel} class="admin-input" />
+				</label>
+				<label class="admin-label sm:col-span-2"
+					>{$_('Adresse')}
+					<input name="adresse" bind:value={editing.adresse} class="admin-input" />
+				</label>
+				<label class="admin-label"
+					>{$_('PLZ')}
+					<input name="plz" bind:value={editing.plz} class="admin-input" />
+				</label>
+				<label class="admin-label"
+					>{$_('Ort')}
+					<input name="ort" bind:value={editing.ort} class="admin-input" />
+				</label>
+				<label class="admin-label"
+					>{$_('Land')}
+					<input name="land" bind:value={editing.land} class="admin-input" />
+				</label>
+				{#if editError}
+					<p class="admin-notice admin-notice-error sm:col-span-2">{editError}</p>
+				{/if}
+				<div class="flex flex-wrap gap-2 sm:col-span-2">
+					<button type="submit" disabled={editBusy} class="admin-btn admin-btn-primary">
+						{editBusy ? $_('Wird gespeichert …') : `✓ ${$_('Speichern')}`}
+					</button>
+					<button type="button" class="admin-btn" on:click={() => (editing = null)}>
+						{$_('Abbrechen')}
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+{/if}
