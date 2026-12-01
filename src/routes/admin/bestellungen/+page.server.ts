@@ -6,6 +6,7 @@ import {
 	isFirstPackageOrder,
 	loadFirstOrderContext,
 	orderTotal,
+	resendOrderMail,
 	setOrderProject,
 	setOrderStatus,
 	ORDER_STATUSES,
@@ -59,6 +60,7 @@ export const load: PageServerLoad = async ({ url, fetch }) => {
 			total: orderTotal(o),
 			currency: o.currency,
 			paymentMethod: o.paymentMethod,
+			mailsSent: o.mailsSent ?? [],
 			needsCompletion: firstOrderIds.has(o.id) && o.status !== 'erledigt',
 			project: o.project ?? '',
 			status: o.status,
@@ -75,6 +77,34 @@ export const load: PageServerLoad = async ({ url, fetch }) => {
 };
 
 export const actions: Actions = {
+	// Send the customer mail of a completed order again (edited draft, existing invoice attached)
+	resend: async ({ request, fetch }) => {
+		if (!FEATURE_ECOMMERCE) throw error(404, 'Nicht gefunden');
+		const form = await request.formData();
+		const id = String(form.get('id') ?? '');
+		const field = (name: string) => String(form.get(name) ?? '');
+		if (!id || !field('subject').trim() || !field('text').trim()) {
+			return fail(400, { error: 'Betreff und Text angeben' });
+		}
+		try {
+			await resendOrderMail(
+				id,
+				{
+					subject: field('subject'),
+					text: field('text'),
+					cmsUrl: field('cmsUrl'),
+					cmsUsername: field('cmsUsername'),
+					cmsPassword: field('cmsPassword')
+				},
+				fetch
+			);
+			return { success: true, hint: 'E-Mail erneut gesendet.' };
+		} catch (e) {
+			console.error('Erneut senden fehlgeschlagen:', e);
+			return fail(500, { error: 'Konnte nicht gespeichert werden' });
+		}
+	},
+
 	// «Erledigt» of a first package order: edited completion mail (password only in this request)
 	complete: async ({ request, fetch }) => {
 		if (!FEATURE_ECOMMERCE) throw error(404, 'Nicht gefunden');
