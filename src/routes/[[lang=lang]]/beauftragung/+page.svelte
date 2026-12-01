@@ -463,7 +463,11 @@
 
 	{#if step === 'email'}
 		<!-- Step 1: e-mail only -->
-		<form on:submit|preventDefault={requestCode} novalidate class="mt-8 max-w-md space-y-4">
+		<form
+			on:submit|preventDefault={requestCode}
+			novalidate
+			class="mx-auto mt-8 max-w-md space-y-4 text-center"
+		>
 			<p class="m-0">
 				{t(
 					'Geben Sie zuerst Ihre E-Mail-Adresse ein. Sind Sie schon Kunde, können Sie Ihre gespeicherten Angaben übernehmen.',
@@ -493,10 +497,20 @@
 			>
 				{stepBusy ? t('Bitte warten…', lang, du, ich) : t('Weiter', lang, du, ich)}
 			</button>
+			<!-- New customers skip the e-mail / code steps -->
+			<div>
+				<button type="button" class="underline" on:click={skipCode}>
+					{t('Ich bin Neukunde', lang, du, ich)}
+				</button>
+			</div>
 		</form>
 	{:else if step === 'code'}
 		<!-- Step 2: neutral — never reveals whether the address is known -->
-		<form on:submit|preventDefault={useCode} novalidate class="mt-8 max-w-md space-y-4">
+		<form
+			on:submit|preventDefault={useCode}
+			novalidate
+			class="mx-auto mt-8 max-w-md space-y-4 text-center"
+		>
 			<p class="m-0">
 				{t(
 					'Falls wir Sie bereits kennen, haben wir Ihnen einen Code an {email} geschickt. Mit dem Code übernehmen Sie Ihre gespeicherten Angaben.',
@@ -520,7 +534,7 @@
 				/>
 			</div>
 			{#if stepError}<p class="text-red-600 text-sm">{stepError}</p>{/if}
-			<div class="flex flex-wrap items-center gap-4">
+			<div class="flex flex-wrap items-center justify-center gap-4">
 				<button
 					type="submit"
 					disabled={stepBusy || codeInput.replace(/\s/g, '').length !== 6}
