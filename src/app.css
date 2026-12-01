@@ -1346,7 +1346,7 @@ p {
 		@apply cursor-pointer border-0 bg-transparent p-0 font-medium text-green-700 underline-offset-2 hover:text-green-900 hover:underline;
 	}
 	.admin-back {
-		@apply mb-4 inline-flex items-center gap-1 text-sm text-[var(--admin-muted)] hover:text-[var(--admin-text)];
+		@apply -ml-1.5 mb-4 inline-flex items-center gap-1 text-sm text-[var(--admin-muted)] hover:text-[var(--admin-text)];
 		text-decoration-line: none;
 	}
 
