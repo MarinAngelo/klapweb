@@ -12,6 +12,7 @@ import {
 	checkoutInvoiceMail,
 	dunningMail,
 	dunningOperatorMail,
+	checkoutCodeMail,
 	orderBusinessMail,
 	orderConfirmationMail,
 	recurringInvoiceMail,
@@ -137,6 +138,14 @@ export const load: PageServerLoad = async ({ fetch }) => {
 					`E-Mail: ${SAMPLE.email}`
 				]
 			})
+		},
+		{
+			id: 'checkout-code',
+			label: 'Code für gespeicherte Angaben (Bestellung)',
+			when: 'Wenn ein bekannter Kunde im ersten Schritt der Bestellung seine E-Mail-Adresse eingibt. Mit dem Code werden seine gespeicherten Angaben ins Formular übernommen.',
+			to: SAMPLE.email,
+			active: FEATURE_ECOMMERCE || FEATURE_GLOBAL_EVENTS,
+			...checkoutCodeMail({ ...base, name: undefined, code: '483920', minutes: 10 })
 		},
 		{
 			id: 'wiederkehrend',

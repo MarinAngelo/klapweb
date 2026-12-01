@@ -485,6 +485,12 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 - Zahlungsarten nur «gegen Rechnung» und «bar» — **keine Online-Zahlung, kein Stripe** (bewusst entfernt); Rechnung + PDF mit allen Positionen
 - **«Einzelne Leistungen nur mit Paket»** (Einstellungen › Online-Handel `leistung_requires_package`, Standard aus): Prüfung nur in `src/lib/server/packageCheck.ts` (`checkPackageRequirement`). Paket = Seite mit «E-Commerce aktiv» + Liste «Leistungen». Ok, wenn Paket im Warenkorb, frühere nicht stornierte Bestellung mit Paket (gleiche E-Mail; Rechnung speichert `orderRefs`) oder Kunde mit «Hat ein Paket» (`hasPackage`, `/admin/kunden`). Vorabprüfung `/api/checkout/paket-pruefen` (Hinweis in der Bestellübersicht, beide Zahlungsarten), verbindlich in `/api/invoice` (409 `package_required`)
 
+### Checkout: bekannte Kunden (E-Mail + Code)
+
+- `/beauftragung` Schritt 1 nur E-Mail → `/api/checkout/kunde-code`: bekannter Kunde (`kunden` oder `bestellungen`) → 6-stelliger Code per Mail (`checkoutCodeMail`, 10 Min., max. 5 Versuche, neuer Code frühestens nach 1 Min.); Antwort **immer neutral** `{ ok: true }` (verrät nicht, wer Kunde ist)
+- Schritt 2 Code → `/api/checkout/kunde-daten` → gespeicherte Angaben (letzte Bestellung vor Kundeneintrag, inkl. Telefon) füllen das Formular; «Ohne Code weiter» übernimmt nur die E-Mail. **Nie Kundendaten ohne Code herausgeben** (DSG)
+- Logik nur in `src/lib/server/checkoutCode.ts`, Blob-Store `checkout_codes` (Schlüssel = SHA-256 der E-Mail, nur Hash des Codes)
+
 ### E-Commerce Checkout-Anpassungen
 
 **"Rechnung"-Zahlungen:**
