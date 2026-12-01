@@ -42,6 +42,8 @@ export interface InvoiceRecipient {
 
 export interface InvoiceDocument {
 	invoiceNumber: string;
+	/** Shop order («B-…»), printed below the invoice number */
+	orderNumber?: string;
 	date?: string | Date;
 	currency: string;
 	recipient: InvoiceRecipient;
@@ -183,6 +185,10 @@ export async function renderInvoicePdf(
 	text('RECHNUNG', marginL, y, 20, fontBold);
 	y -= 22;
 	text(`Nr. ${invoice.invoiceNumber}`, marginL, y, 11, font, gray);
+	if (invoice.orderNumber) {
+		y -= 15;
+		text(`Bestellung ${invoice.orderNumber}`, marginL, y, 11, font, gray);
+	}
 	y -= 28;
 
 	// --- Recipient ---

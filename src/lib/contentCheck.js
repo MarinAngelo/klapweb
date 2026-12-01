@@ -18,6 +18,8 @@ export const TRANSLATED_TYPES = ['page', 'leistung', 'ressource'];
  * New token in the code → add it here, otherwise "Inhalte prüfen" reports it as unknown.
  */
 export const CODE_TOKENS = [
+	// Shop order confirmation (settings › Online-Handel)
+	'Bestellnummer',
 	// Resource bookings (confirmation, reminders)
 	'Name',
 	'Ressource',

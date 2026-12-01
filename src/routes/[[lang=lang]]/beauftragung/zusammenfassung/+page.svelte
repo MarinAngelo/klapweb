@@ -256,7 +256,9 @@
 		const serviceParam = encodeURIComponent(serviceKey);
 		const labelParam = encodeURIComponent(displayLabel);
 
-		if (selectedPayment === 'rechnung') {
+		// Shop orders (both payment methods) and event tickets «gegen Rechnung» → /api/invoice
+		// (prices on the server, order intake /admin/bestellungen); event tickets «bar» below
+		if (selectedPayment === 'rechnung' || (selectedPayment === 'bar' && !data.isEventCheckout)) {
 			try {
 				const resp = await fetch('/api/invoice', {
 					method: 'POST',
@@ -267,6 +269,7 @@
 						serviceKey,
 						selectedCurrency,
 						discountCode: appliedCode || undefined,
+						paymentMethod: selectedPayment,
 						...(isCart && { cart: data.cartSpec, lang }),
 						...(data.isEventCheckout && {
 							isEventCheckout: true,
@@ -299,7 +302,7 @@
 				if (isCart) clearCart();
 				sessionStorage.removeItem('preferredCurrency');
 				goto(
-					`/beauftragung/bestaetigung?method=rechnung&service=${serviceParam}&label=${labelParam}${noChromeParam}${eventCheckoutParam}${returnUrlParam}`
+					`/beauftragung/bestaetigung?method=${selectedPayment}&service=${serviceParam}&label=${labelParam}${noChromeParam}${eventCheckoutParam}${returnUrlParam}`
 				);
 			} catch {
 				orderError = t('Verbindungsfehler. Bitte versuchen Sie es erneut.', lang);

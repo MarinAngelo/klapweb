@@ -12,6 +12,8 @@ import {
 	checkoutInvoiceMail,
 	dunningMail,
 	dunningOperatorMail,
+	orderBusinessMail,
+	orderConfirmationMail,
 	recurringInvoiceMail,
 	recurringOperatorMail
 } from '$lib/server/invoiceMails';
@@ -57,6 +59,12 @@ export const load: PageServerLoad = async ({ fetch }) => {
 		Firma: co.name,
 		Zahlungsfrist: String(co.paymentTermsDays)
 	};
+	const orderNr = 'B-1700000000000';
+	const afterCompletion = s.invoice_after_completion === true;
+	const orderTemplate = {
+		subject: (s.order_confirmation_email_subject as string) || null,
+		body: Array.isArray(s.order_confirmation_email_body) ? s.order_confirmation_email_body : null
+	};
 	const dunningNote = `${nr} (${SAMPLE.name}): 1. Mahnung an ${SAMPLE.email} gesendet, neue Frist ${day(co.dunningTermsDays)}.`;
 
 	const mails: PreviewMail[] = [
@@ -80,16 +88,49 @@ export const load: PageServerLoad = async ({ fetch }) => {
 		},
 		{
 			id: 'bestellung-intern',
-			label: 'Neue Bestellung (an Sie)',
-			when: 'Nach jeder Bestellung gegen Rechnung auf der Website.',
+			label: 'Neue Event-Anmeldung gegen Rechnung (an Sie)',
+			when: 'Nach jeder Event-Anmeldung gegen Rechnung auf der Website.',
 			to: co.email,
 			attachment: pdf,
-			active: checkoutActive,
+			active: FEATURE_GLOBAL_EVENTS,
 			...checkoutBusinessMail({
 				invoiceNumber: nr,
 				customerName: SAMPLE.name,
 				customerEmail: SAMPLE.email,
 				service: 'Beispiel-Leistung',
+				fieldLines: [
+					`Vorname: ${SAMPLE.vorname}`,
+					`Nachname: ${SAMPLE.nachname}`,
+					`E-Mail: ${SAMPLE.email}`
+				]
+			})
+		},
+		{
+			id: 'bestellbestaetigung',
+			label: 'Bestellbestätigung (ohne Rechnung)',
+			when: 'Nach einer Bestellung im Online-Shop, wenn «Rechnung erst bei erledigter Bestellung» aktiv ist. Die Rechnung folgt, sobald die Bestellung im Bestelleingang auf «Erledigt» steht. Eigener Text: Einstellungen › Online-Handel (Bestellbestätigung E-Mail).',
+			to: SAMPLE.email,
+			active: FEATURE_ECOMMERCE && afterCompletion,
+			...orderConfirmationMail({
+				...base,
+				orderNumber: orderNr,
+				template: orderTemplate,
+				tokens: { ...tokens, Bestellnummer: orderNr }
+			})
+		},
+		{
+			id: 'bestellung-shop-intern',
+			label: 'Neue Bestellung im Online-Shop (an Sie)',
+			when: 'Nach jeder Bestellung im Online-Shop (gegen Rechnung und bar).',
+			to: co.email,
+			active: FEATURE_ECOMMERCE,
+			...orderBusinessMail({
+				orderNumber: orderNr,
+				invoiceNumber: afterCompletion ? undefined : nr,
+				customerName: SAMPLE.name,
+				customerEmail: SAMPLE.email,
+				service: 'Beispiel-Leistung',
+				paymentMethod: 'rechnung',
 				fieldLines: [
 					`Vorname: ${SAMPLE.vorname}`,
 					`Nachname: ${SAMPLE.nachname}`,

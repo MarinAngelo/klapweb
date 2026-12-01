@@ -33,6 +33,8 @@ export interface CreateInvoiceInput {
 	relatedId?: string;
 	/** Checkout: ordered items as cart refs ("page:<uid>", "leistung:<uid>") */
 	orderRefs?: string[];
+	/** Shop order («B-…»): on the PDF and in the invoice list */
+	orderNumber?: string;
 	recipient: InvoiceRecipient;
 	items: InvoiceItem[];
 	currency?: string;
@@ -66,6 +68,7 @@ export const newInvoiceNumber = (prefix = 'INV') => `${prefix}-${Date.now()}`;
 export function documentFromRecord(record: ManualInvoiceRecord): InvoiceDocument {
 	return {
 		invoiceNumber: record.invoiceNumber,
+		orderNumber: record.orderNumber,
 		date: record.date,
 		currency: record.currency || 'CHF',
 		recipient: {
@@ -91,6 +94,7 @@ export async function createInvoice(input: CreateInvoiceInput): Promise<CreatedI
 	const date = input.date || new Date().toISOString();
 	const document: InvoiceDocument = {
 		invoiceNumber,
+		orderNumber: input.orderNumber,
 		date,
 		currency,
 		recipient: input.recipient,
@@ -116,6 +120,7 @@ export async function createInvoice(input: CreateInvoiceInput): Promise<CreatedI
 				source: input.source,
 				relatedId: input.relatedId,
 				...(input.orderRefs?.length ? { orderRefs: input.orderRefs } : {}),
+				...(input.orderNumber ? { orderNumber: input.orderNumber } : {}),
 				reference: reference || undefined,
 				vorname: r.vorname ?? '',
 				nachname: r.nachname ?? '',

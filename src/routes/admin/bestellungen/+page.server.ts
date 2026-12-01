@@ -1,0 +1,80 @@
+import type { PageServerLoad, Actions } from './$types';
+import { error, fail } from '@sveltejs/kit';
+import { FEATURE_ECOMMERCE } from '$lib/server/features';
+import {
+	allowedStatuses,
+	listOrders,
+	orderTotal,
+	setOrderStatus,
+	ORDER_STATUSES,
+	type OrderStatus
+} from '$lib/server/orders';
+import { listManualInvoices } from '$lib/server/invoices';
+
+export const prerender = false;
+
+/** Order intake: shop orders (store `bestellungen`) with order status and invoice */
+export const load: PageServerLoad = async ({ url }) => {
+	if (!FEATURE_ECOMMERCE) throw error(404, 'Nicht gefunden');
+
+	const filter = url.searchParams.get('status') as OrderStatus | null;
+	let orders: Awaited<ReturnType<typeof listOrders>> = [];
+	let paymentById = new Map<string, string>();
+	let loadError: string | null = null;
+	try {
+		const [list, invoices] = await Promise.all([listOrders(), listManualInvoices()]);
+		orders = list;
+		paymentById = new Map(invoices.map((inv) => [inv.id, inv.paymentStatus]));
+	} catch (e) {
+		loadError = e instanceof Error ? e.message : String(e);
+		console.error('Bestellungen laden fehlgeschlagen:', e);
+	}
+
+	const counts = Object.fromEntries(
+		ORDER_STATUSES.map((s) => [s, orders.filter((o) => o.status === s).length])
+	) as Record<OrderStatus, number>;
+	const status = filter && ORDER_STATUSES.includes(filter) ? filter : null;
+
+	return {
+		orders: (status ? orders.filter((o) => o.status === status) : orders).map((o) => ({
+			id: o.id,
+			orderNumber: o.orderNumber,
+			date: o.date,
+			name: [o.recipient.vorname, o.recipient.nachname].filter(Boolean).join(' '),
+			firma: o.recipient.firma ?? '',
+			email: o.recipient.email ?? '',
+			items: o.items
+				.filter((i) => i.unitPrice >= 0)
+				.map((i) => ({ description: i.description, quantity: i.quantity })),
+			total: orderTotal(o),
+			currency: o.currency,
+			paymentMethod: o.paymentMethod,
+			status: o.status,
+			allowed: allowedStatuses(o),
+			invoiceId: o.invoiceId ?? null,
+			invoiceNumber: o.invoiceNumber ?? null,
+			paymentStatus: o.invoiceId ? (paymentById.get(o.invoiceId) ?? null) : null
+		})),
+		total: orders.length,
+		counts,
+		status,
+		loadError
+	};
+};
+
+export const actions: Actions = {
+	setStatus: async ({ request, fetch }) => {
+		if (!FEATURE_ECOMMERCE) throw error(404, 'Nicht gefunden');
+		const form = await request.formData();
+		const id = String(form.get('id') ?? '');
+		const status = String(form.get('status') ?? '') as OrderStatus;
+		if (!id || !ORDER_STATUSES.includes(status)) return fail(400, { error: 'Ungültige Angaben' });
+		try {
+			const hint = await setOrderStatus(id, status, fetch);
+			return { success: true, hint };
+		} catch (e) {
+			console.error('Bestellstatus speichern fehlgeschlagen:', e);
+			return fail(500, { error: 'Konnte nicht gespeichert werden' });
+		}
+	}
+};

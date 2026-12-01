@@ -8,12 +8,14 @@
  *
  * Has a package:
  * - the cart contains a package, or
- * - an earlier, not cancelled order with the same e-mail contains one (open invoices count), or
+ * - an earlier, not cancelled order with the same e-mail contains one (order intake, also
+ *   without invoice yet; older orders: invoices, open ones count), or
  * - the customer is marked «Hat ein Paket» in /admin/kunden (customers from before the shop).
  */
 import type { CartItemRef } from '$lib/utils/cartSpec';
 import { listManualInvoices } from './invoices';
 import { listCustomers } from './customers';
+import { listOrders } from './orders';
 
 type Client = {
 	getByUID: (type: any, uid: string, params?: { lang?: string }) => Promise<{ data: unknown }>;
@@ -68,11 +70,24 @@ export async function customerHasPackage(
 	const packageUids = new Set(packages.map((p) => p.uid));
 	const packageTitles = new Set(packages.map((p) => p.title.toLowerCase()));
 
-	const [customers, invoices] = await Promise.all([
+	const [customers, invoices, orders] = await Promise.all([
 		listCustomers().catch(() => []),
-		listManualInvoices().catch(() => [])
+		listManualInvoices().catch(() => []),
+		listOrders().catch(() => [])
 	]);
 	if (customers.some((c) => c.email?.toLowerCase() === mail && c.hasPackage === true)) return true;
+	// Orders of the order intake (also without invoice yet), not cancelled
+	const hasPackageRef = (refs: string[] | undefined) =>
+		!!refs?.some((ref) => ref.startsWith('page:') && packageUids.has(ref.slice(5)));
+	if (
+		orders.some(
+			(o) =>
+				o.recipient.email?.toLowerCase() === mail &&
+				o.status !== 'storniert' &&
+				hasPackageRef(o.orderRefs)
+		)
+	)
+		return true;
 
 	return invoices.some((inv) => {
 		if (inv.email?.toLowerCase() !== mail || inv.paymentStatus === 'storniert') return false;

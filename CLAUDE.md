@@ -447,6 +447,15 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 - `cancelTerms()`: `free` (in der Frist bzw. ohne Frist), `fee` (nach der Frist, Gebühr % × Preis → Rechnung mit QR über das Rechnungsmodul), `contact` (nach der Frist ohne Gebühr oder ohne Preis → keine Online-Stornierung), `past` (Termin begonnen)
 - `cancelBooking()`: gibt den Termin frei, setzt eine offene Rechnung der Buchung auf `storniert` (bezahlt → Hinweis «Rückerstattung prüfen» an den Betreiber), erstellt die Gebührenrechnung, informiert Kunde + Betreiber
 
+### Bestelleingang (`/admin/bestellungen`)
+
+- Admin-Bereich `bestellungen` (Feature `ecommerce`): jede Shop-Bestellung (Warenkorb, Kauf-Schaltfläche; **gegen Rechnung und bar, beide über `/api/invoice`**, Preise serverseitig) wird im Blob-Store `bestellungen` gespeichert (`src/lib/server/orders.ts`: `saveOrder`, `listOrders`, `setOrderStatus`). Nummer `B-<timestamp>`, Token `{{Bestellnummer}}`
+- Status `neu` → `in_arbeit` → `erledigt`, `storniert`; Dashboard-Kachel zeigt die Zahl der neuen (`countNewOrders()`)
+- **Rechnung:** Einstellung «Rechnung erst bei erledigter Bestellung» (`invoice_after_completion`, Online-Handel, Standard aus). Aus = Rechnung sofort beim Checkout (wie bisher; bar ohne Mail an den Kunden), Bestellung verknüpft (`invoiceId`). An = Checkout speichert nur die Bestellung + «Bestellbestätigung E-Mail» (`order_confirmation_email_*`, `orderConfirmationMail`); bei «Erledigt» erstellt `setOrderStatus()` die Rechnung (gegen Rechnung: Mail mit «Rechnung E-Mail»-Text; bar: Quittung «offen», ohne Mail)
+- **Sperre:** «Erledigt» mit Rechnung → nur noch «Storniert»; «Storniert» storniert eine unbezahlte Rechnung (bezahlt → Hinweis «Rückerstattung prüfen») und ist endgültig
+- Paket-Prüfung (`packageCheck.ts`) zählt nicht stornierte Bestellungen mit Paket (`orderRefs`), auch ohne Rechnung
+- Event-Tickets (gegen Rechnung über `/api/invoice`, bar über `/api/create-invoice-bar`, `source: 'event'`) und Terminbuchungen gehören nicht dazu; Mail-Vorschau unter `/admin/rechnungen/e-mails`
+
 ### Kunden-Management (`/admin/kunden`)
 
 - Feature `kundenverwaltung` (gating.json, ab Professionell) schaltet den Admin-Bereich frei. Kunden werden unabhängig davon von Checkout/Terminbuchung gespeichert
@@ -487,9 +496,9 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 
 **"Bar"-Zahlungen:**
 
-- Neue API `/api/create-invoice-bar` erstellt Rechnung + Kunde
-- Rechnung mit `paymentStatus: 'offen'`, `paymentMethod: 'bar'`
-- Kein E-Mail-Versand (Zahlung liegt vor)
+- Shop-Bestellungen bar laufen über `/api/invoice` (`paymentMethod: 'bar'`, siehe Bestelleingang)
+- `/api/create-invoice-bar` nur noch für Event-Tickets bar (Rechnung `source: 'event'` + Kunde + Anmeldung)
+- Rechnung mit `paymentStatus: 'offen'`, `paymentMethod: 'bar'`, kein Rechnungs-Mail an den Kunden
 
 **Duplikat-Prüfung:**
 

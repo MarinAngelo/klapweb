@@ -2013,6 +2013,85 @@ export const translations: Record<string, Record<string, string>> = {
 				'Individual services require a package. If you already have one, we check this with your e-mail address when you order.'
 		},
 	'Hat ein Paket': { 'de-ch': 'Hat ein Paket', 'en-us': 'Has a package' },
+	Bar: { 'de-ch': 'Bar', 'en-us': 'Cash' },
+	Bestellung: { 'de-ch': 'Bestellung', 'en-us': 'Order' },
+	Kunde: { 'de-ch': 'Kunde', 'en-us': 'Customer' },
+	'Bestellung erledigt: Quittung (offen) erstellen?': {
+		'de-ch': 'Bestellung erledigt: Quittung (offen) erstellen?',
+		'en-us': 'Order done: create receipt (open)?'
+	},
+	'Bestellung erledigt: Rechnung erstellen und an den Kunden senden?': {
+		'de-ch': 'Bestellung erledigt: Rechnung erstellen und an den Kunden senden?',
+		'en-us': 'Order done: create the invoice and send it to the customer?'
+	},
+	'Bestellung stornieren? Eine offene Rechnung wird ebenfalls storniert.': {
+		'de-ch': 'Bestellung stornieren? Eine offene Rechnung wird ebenfalls storniert.',
+		'en-us': 'Cancel the order? An open invoice is cancelled as well.'
+	},
+	'Rechnung bei «Erledigt»': { 'de-ch': 'Rechnung bei «Erledigt»', 'en-us': 'Invoice when «Done»' },
+	'Quittung erstellt (offen).': {
+		'de-ch': 'Quittung erstellt (offen).',
+		'en-us': 'Receipt created (open).'
+	},
+	'Rechnung erstellt und an den Kunden gesendet.': {
+		'de-ch': 'Rechnung erstellt und an den Kunden gesendet.',
+		'en-us': 'Invoice created and sent to the customer.'
+	},
+	'Die Rechnung ist bereits bezahlt: Rückerstattung prüfen.': {
+		'de-ch': 'Die Rechnung ist bereits bezahlt: Rückerstattung prüfen.',
+		'en-us': 'The invoice is already paid: check the refund.'
+	},
+	'Rechnung storniert.': { 'de-ch': 'Rechnung storniert.', 'en-us': 'Invoice cancelled.' },
+	'Bestellbestätigung (ohne Rechnung)': {
+		'de-ch': 'Bestellbestätigung (ohne Rechnung)',
+		'en-us': 'Order confirmation (without invoice)'
+	},
+	'Nach einer Bestellung im Online-Shop, wenn «Rechnung erst bei erledigter Bestellung» aktiv ist. Die Rechnung folgt, sobald die Bestellung im Bestelleingang auf «Erledigt» steht. Eigener Text: Einstellungen › Online-Handel (Bestellbestätigung E-Mail).':
+		{
+			'de-ch':
+				'Nach einer Bestellung im Online-Shop, wenn «Rechnung erst bei erledigter Bestellung» aktiv ist. Die Rechnung folgt, sobald die Bestellung im Bestelleingang auf «Erledigt» steht. Eigener Text: Einstellungen › Online-Handel (Bestellbestätigung E-Mail).',
+			'en-us':
+				'After an order in the online shop when «Invoice only for completed orders» is on. The invoice follows once the order is set to «Done» in the order intake. Own text: settings › online shop (order confirmation e-mail).'
+		},
+	'Neue Bestellung im Online-Shop (an Sie)': {
+		'de-ch': 'Neue Bestellung im Online-Shop (an Sie)',
+		'en-us': 'New order in the online shop (to you)'
+	},
+	'Nach jeder Bestellung im Online-Shop (gegen Rechnung und bar).': {
+		'de-ch': 'Nach jeder Bestellung im Online-Shop (gegen Rechnung und bar).',
+		'en-us': 'After every order in the online shop (invoice and cash).'
+	},
+	'Neue Event-Anmeldung gegen Rechnung (an Sie)': {
+		'de-ch': 'Neue Event-Anmeldung gegen Rechnung (an Sie)',
+		'en-us': 'New event registration by invoice (to you)'
+	},
+	'Nach jeder Event-Anmeldung gegen Rechnung auf der Website.': {
+		'de-ch': 'Nach jeder Event-Anmeldung gegen Rechnung auf der Website.',
+		'en-us': 'After every event registration by invoice on the website.'
+	},
+	'Bestellung nicht gefunden': { 'de-ch': 'Bestellung nicht gefunden', 'en-us': 'Order not found' },
+	Bestellungen: { 'de-ch': 'Bestellungen', 'en-us': 'Orders' },
+	Bestellstatus: { 'de-ch': 'Bestellstatus', 'en-us': 'Order status' },
+	Zahlung: { 'de-ch': 'Zahlung', 'en-us': 'Payment' },
+	neu: { 'de-ch': 'neu', 'en-us': 'new' },
+	'In Arbeit': { 'de-ch': 'In Arbeit', 'en-us': 'In progress' },
+	Storniert: { 'de-ch': 'Storniert', 'en-us': 'Cancelled' },
+	offen: { 'de-ch': 'offen', 'en-us': 'open' },
+	gemahnt: { 'de-ch': 'gemahnt', 'en-us': 'reminded' },
+	bezahlt: { 'de-ch': 'bezahlt', 'en-us': 'paid' },
+	storniert: { 'de-ch': 'storniert', 'en-us': 'cancelled' },
+	'Ungültige Angaben': { 'de-ch': 'Ungültige Angaben', 'en-us': 'Invalid data' },
+	'Eingegangene Bestellungen aus dem Online-Shop und ihr Status': {
+		'de-ch': 'Eingegangene Bestellungen aus dem Online-Shop und ihr Status',
+		'en-us': 'Incoming orders from the online shop and their status'
+	},
+	'Eingegangene Bestellungen aus dem Online-Shop (gegen Rechnung und bar). Den Bestellstatus setzt du hier, den Zahlungsstatus in den Rechnungen.':
+		{
+			'de-ch':
+				'Eingegangene Bestellungen aus dem Online-Shop (gegen Rechnung und bar). Den Bestellstatus setzt du hier, den Zahlungsstatus in den Rechnungen.',
+			'en-us':
+				'Incoming orders from the online shop (invoice and cash). Set the order status here, the payment status in the invoices.'
+		},
 	'Konnte nicht gespeichert werden': {
 		'de-ch': 'Konnte nicht gespeichert werden',
 		'en-us': 'Could not be saved'
