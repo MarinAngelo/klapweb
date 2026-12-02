@@ -2,7 +2,6 @@
 	import { page } from '$app/stores';
 	import { asText } from '@prismicio/client';
 	import Bounded from '$lib/components/Bounded.svelte';
-	import Button from '$lib/components/Button.svelte';
 	import { _ } from '$lib/stores/i18n';
 	import { reveal } from '$lib/actions/reveal';
 	import AddToCartButton from '$lib/components/AddToCartButton.svelte';
@@ -72,15 +71,18 @@
 			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-anim-stagger>
 				{#each visible as leistung, i (leistung.uid)}
 					<div
-						class="flex flex-col min-w-0 p-6 border border-border rounded-lg hover:shadow-lg transition-shadow duration-200"
+						class="card-link flex flex-col min-w-0 p-6 rounded-lg"
 						use:reveal={{
 							direction: 'up',
 							distance: '20px',
 							delay: i * 100
 						}}
 					>
+						<!-- Whole tile clickable (stretched link, .card-link in app.css) -->
 						<h2 class="h3">
-							{leistung.label}
+							<a href="{langPrefix}/leistung/{leistung.uid}" class="card-link-target no-underline"
+								>{leistung.label}</a
+							>
 						</h2>
 						{#if leistung.plans.length}
 							<p class="text-muted mt-1 text-sm">
@@ -103,14 +105,8 @@
 								<span class="text-sm font-normal opacity-60">{$_('exkl. MwSt.')}</span>
 							</p>
 						{/if}
-						<div class="mt-4 flex flex-wrap gap-3">
-							<Button
-								href="{langPrefix}/leistung/{leistung.uid}"
-								text={$_('Mehr erfahren')}
-								size="sm"
-								mb={false}
-							/>
-							{#if leistung.price !== null}
+						{#if leistung.price !== null}
+							<div class="mt-4 flex flex-wrap gap-3">
 								<AddToCartButton
 									item={{
 										type: 'leistung',
@@ -120,8 +116,8 @@
 										billingType: 'Einmalig'
 									}}
 								/>
-							{/if}
-						</div>
+							</div>
+						{/if}
 					</div>
 				{/each}
 			</div>
