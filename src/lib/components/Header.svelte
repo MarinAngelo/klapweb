@@ -8,6 +8,8 @@
 	import { afterUpdate, onMount } from 'svelte';
 	import { isMenuOpen } from '$lib/stores/isMenuOpen';
 	import { isLightboxOpen } from '$lib/stores/isLightboxOpen';
+	import { navDropdownOpen } from '$lib/stores/navDropdownOpen';
+	import { fade } from 'svelte/transition';
 	import { PrismicImage, PrismicText } from '@prismicio/svelte';
 	import { hexToRgba } from '$lib/utils/color';
 	import Bounded from './Bounded.svelte';
@@ -206,7 +208,15 @@
 	$: currentPath = $page.url.pathname;
 	$: hideHeaderOnLoad = $theme.hideHeaderOnLoad;
 	$: stickyHeader = prismicTheme?.data?.sticky_header ?? false;
+	// Theme «Hintergrund unscharf bei offenem Menü» (feature erweiterte_gestaltung): blur below the header
+	$: dropdownBlur =
+		!!$page.data.navDropdownBlurAllowed &&
+		((prismicTheme?.data as any)?.nav_dropdown_blur ?? false);
 </script>
+
+{#if dropdownBlur && $navDropdownOpen}
+	<div class="nav-dropdown-blur" transition:fade={{ duration: 200 }} aria-hidden="true"></div>
+{/if}
 
 <header
 	bind:this={headerEl}

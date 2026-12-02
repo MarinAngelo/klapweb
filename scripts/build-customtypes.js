@@ -470,7 +470,7 @@ function addLinkTargets(node) {
 
 // ── 1. Custom Types ──────────────────────────────────────────────────────────────
 
-const managedTypes = ['page', 'settings', 'navigation'];
+const managedTypes = ['page', 'settings', 'navigation', 'theme'];
 
 // ── Warnung: Slice-Choices in index.json aber nicht in base.json ─────────────────
 // Passiert wenn man in der Slice Machine UI einen Slice zur Page hinzufügt,

@@ -197,6 +197,13 @@
 				}
 			}
 		},
+		"theme": {
+			"fields": {
+				"nav_dropdown_blur": {
+					"feature": "erweiterte_gestaltung"
+				}
+			}
+		},
 		"newsletter": {
 			"feature": "newsletter"
 		}
@@ -369,6 +376,9 @@
 			"label": "Buchhaltung",
 			"feature": "buchhaltung"
 		},
-		"assistenz": { "label": "Assistenz", "feature": "assistenz" }
+		"assistenz": {
+			"label": "Assistenz",
+			"feature": "assistenz"
+		}
 	}
 }
