@@ -61,7 +61,18 @@ export async function load({ params, parent, fetch, cookies }) {
 			(a, b) => a.rank - b.rank || (a.label || '').localeCompare(b.label || '', lang.slice(0, 2))
 		);
 
-		return { leistungen: items.map(({ rank, ...item }) => item) };
+		// Packages for the filter, cheapest first
+		const planList = new Map<string, Plan>();
+		for (const plans of plansByLeistung.values()) {
+			for (const plan of plans) planList.set(plan.uid, plan);
+		}
+
+		return {
+			leistungen: items.map(({ rank, ...item }) => item),
+			plans: [...planList.values()]
+				.sort((a, b) => a.price - b.price)
+				.map(({ uid, title }) => ({ uid, title }))
+		};
 	} catch (e) {
 		console.error('Leistungen load error:', e);
 		throw error(500, { message: 'Fehler beim Laden der Leistungen.' });

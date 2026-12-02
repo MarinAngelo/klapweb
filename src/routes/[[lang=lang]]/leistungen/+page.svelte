@@ -11,6 +11,19 @@
 	export let data;
 
 	$: leistungen = data.leistungen ?? [];
+	$: plans = data.plans ?? [];
+
+	// Filter: package (only the services listed on that package page) + free-text search
+	let selectedPlan = '';
+	let query = '';
+	$: terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+	$: visible = leistungen.filter(
+		(l) =>
+			(!selectedPlan || l.plans.some((p) => p.uid === selectedPlan)) &&
+			terms.every((term) =>
+				`${l.label ?? ''} ${asText(l.beschreibung) ?? ''}`.toLowerCase().includes(term)
+			)
+	);
 	$: langPrefix = $page.params.lang ? `/${$page.params.lang}` : '';
 	$: currency = parseCurrencyCode($page.data.settings?.data?.invoice_currency) || 'CHF';
 </script>
@@ -34,8 +47,30 @@
 				<p>{$_('Keine Leistungen verfügbar')}</p>
 			</div>
 		{:else}
+			<div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+				<label class="block">
+					<span class="text-muted text-sm">{$_('Suchen')}</span>
+					<input type="search" class="form-input" bind:value={query} placeholder={$_('Suchen …')} />
+				</label>
+				{#if plans.length > 1}
+					<label class="block">
+						<span class="text-muted text-sm">{$_('Paket')}</span>
+						<select class="form-input" bind:value={selectedPlan}>
+							<option value="">{$_('Alle Pakete')}</option>
+							{#each plans as plan (plan.uid)}
+								<option value={plan.uid}>{plan.title}</option>
+							{/each}
+						</select>
+					</label>
+				{/if}
+			</div>
+
+			{#if visible.length === 0}
+				<p class="text-center py-12">{$_('Keine passenden Leistungen gefunden')}</p>
+			{/if}
+
 			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-anim-stagger>
-				{#each leistungen as leistung, i (leistung.uid)}
+				{#each visible as leistung, i (leistung.uid)}
 					<div
 						class="flex flex-col min-w-0 p-6 border border-border rounded-lg hover:shadow-lg transition-shadow duration-200"
 						use:reveal={{
