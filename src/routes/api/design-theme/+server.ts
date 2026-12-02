@@ -5,6 +5,9 @@ import * as prismic from '@prismicio/client';
 import { repositoryName } from '$lib/prismicio';
 
 const themeFields = [
+	'header_bg_color',
+	'header_color',
+	'header_link_color',
 	'header_bottom_curve',
 	'header_bottom_curve_color',
 	'header_bottom_curve_height',
@@ -27,7 +30,16 @@ function validateValues(input: unknown): ThemeValues | null {
 		if (!(field in input)) continue;
 		const value = (input as Record<string, unknown>)[field];
 		if (field === 'header_bottom_curve' && typeof value !== 'boolean') return null;
-		if (field === 'header_bottom_curve_color' && !isValidColor(value)) return null;
+		if (
+			[
+				'header_bg_color',
+				'header_color',
+				'header_link_color',
+				'header_bottom_curve_color'
+			].includes(field) &&
+			!isValidColor(value)
+		)
+			return null;
 		if (
 			[
 				'header_bottom_curve_height',
