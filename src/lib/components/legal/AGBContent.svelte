@@ -61,7 +61,12 @@
 		{lang === 'en-us' ? 'Terms and Conditions' : 'Allgemeine Geschäftsbedingungen (AGB)'}
 	</h1>
 
-	<PrismicRichText field={Array.isArray(agbField) && agbField.length > 0 ? agbField : fallback} />
+	{#if Array.isArray(agbField) && agbField.length > 0}
+		<PrismicRichText field={agbField} />
+	{:else if !cancelParagraphs.length}
+		<!-- «being updated» only when the page would otherwise be empty -->
+		<PrismicRichText field={fallback} />
+	{/if}
 
 	{#if cancelParagraphs.length}
 		<!-- Generated from the cancellation settings of the appointment booking -->
