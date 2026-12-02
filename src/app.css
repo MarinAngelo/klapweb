@@ -390,6 +390,44 @@ a:not([href^='mailto:']):not(.site-title-link):not(.dropdown-link):not(.nav-link
 	color: var(--page-link-hover-color) !important;
 }
 
+/* Clickable tile: the link with .card-link-target covers the whole tile (::after);
+   other links/buttons inside stay clickable on top. Hover/focus = stronger frame.
+   Colours: --card-link-color (hover, default page colour), --card-link-border (resting frame) */
+.card-link {
+	position: relative;
+	border: 1px solid
+		var(
+			--card-link-border,
+			color-mix(in srgb, var(--card-link-color, var(--page-color)) 20%, transparent)
+		);
+	transition: border-color 0.2s;
+}
+.card-link:hover,
+.card-link:focus-within {
+	border-color: var(--card-link-color, var(--page-color));
+}
+.card-link:has(.card-link-target:focus-visible) {
+	outline: 2px solid var(--card-link-color, var(--page-color));
+	outline-offset: 2px;
+}
+.card-link .card-link-target,
+.card-link .card-link-target:hover {
+	color: inherit !important;
+	padding: 0;
+	outline: none;
+}
+.card-link .card-link-target::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+}
+.card-link a:not(.card-link-target),
+.card-link button {
+	position: relative;
+	z-index: 1;
+}
+
 /* Globale Tabellen-Bausteine: von Seiten und Komponenten wiederverwenden. */
 .table-tools {
 	display: flex;
