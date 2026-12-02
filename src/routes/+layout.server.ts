@@ -273,6 +273,8 @@ export async function load({ params, fetch, cookies, url, locals }) {
 			chatBotName,
 			chatGreeting,
 			klapstudioActive,
+			// Cart icon only with feature ecommerce (local cart may stem from another branch on localhost)
+			cartActive: FEATURE_ECOMMERCE,
 			consentInUse,
 			locales: allLocales,
 			variables,
