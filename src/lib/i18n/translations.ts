@@ -274,6 +274,10 @@ export const translations: Record<string, Record<string, string>> = {
 	'Verzögerung (ms)': { 'de-ch': 'Verzögerung (ms)', 'en-us': 'Delay (ms)' },
 	'Vollbreite auf Mobile': { 'de-ch': 'Vollbreite auf Mobile', 'en-us': 'Full width on mobile' },
 	'Ganze Kachel klickbar': { 'de-ch': 'Ganze Kachel klickbar', 'en-us': 'Whole tile clickable' },
+	'Text in Farben der Animation': {
+		'de-ch': 'Text in Farben der Animation',
+		'en-us': 'Text in the animation colours'
+	},
 	'Überlappend mit Kopfzeile': {
 		'de-ch': 'Überlappend mit Kopfzeile',
 		'en-us': 'Overlapping with header'

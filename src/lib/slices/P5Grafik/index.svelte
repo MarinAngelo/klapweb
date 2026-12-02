@@ -15,7 +15,7 @@
 	import PrismicRichText from '$lib/components/PrismicRichText.svelte';
 	import P5Canvas from '$lib/components/P5Canvas.svelte';
 	import { mapAnimation } from '$lib/utils/animationMapper';
-	import { getSketch } from '$lib/sketches';
+	import { getSketch, HUE_SKETCHES } from '$lib/sketches';
 	import { presetFontNames, presetFontUrls } from '$lib/utils/presetFonts';
 
 	export let slice: any;
@@ -57,6 +57,12 @@
 	$: canvasBg = p.hintergrundfarbe || 'var(--page-bg-color)';
 
 	const sketch = getSketch(p.sketch_name, sketchParams);
+
+	// «Text in Farben der Animation»: only sketches that publish their hue (--flow-hue-*)
+	const flowText = isTitelbereich && p.text_flow_colors === true && HUE_SKETCHES.has(p.sketch_name);
+	// Button text + frame: hue in the middle of the screen (the button is centred)
+	const flowButtonColor =
+		'hsl(calc((var(--flow-hue-start, 0) + var(--flow-hue-end, 64)) / 2) 84% 69%)';
 
 	// ---------------------------------------------------------------------------
 	// Titelbereich-Variation
@@ -215,7 +221,7 @@
 							style:zoom={$isMobile && mobileFontScale !== 1.0 ? mobileFontScale : undefined}
 						>
 							{#if p.text}
-								<div style:--page-color={color} style:color>
+								<div class:flow-text={flowText} style:--page-color={color} style:color>
 									<PrismicRichText field={p.text} />
 								</div>
 							{/if}
@@ -225,7 +231,7 @@
 								<Button
 									link={p.button_link}
 									text={p.button_text || $_('Mehr erfahren')}
-									color={buttonColor || get(theme).pageButtonColor}
+									color={flowText ? flowButtonColor : buttonColor || get(theme).pageButtonColor}
 									bgColor={buttonBgColor || get(theme).pageButtonBgColor}
 									hoverColor={buttonHoverColor || get(theme).pageButtonHoverColor}
 									hoverBgColor={buttonHoverBgColor || get(theme).pageButtonHoverBgColor}
@@ -248,3 +254,24 @@
 		<P5Canvas {sketch} width="100%" height="100%" />
 	</section>
 {/if}
+
+<style>
+	/* «Text in Farben der Animation»: gradient with the particle colours (HSB 55/95 =
+	   HSL 84 %/69 %), fixed to the viewport like the canvas → each letter has the colour of the
+	   particles below it. Fallback = first frame (before p5 has loaded) */
+	.flow-text :global(:is(h1, h2, h3, h4, p, li)) {
+		--flow-start: var(--flow-hue-start, 0);
+		--flow-end: var(--flow-hue-end, 64);
+		background-image: linear-gradient(
+			90deg,
+			hsl(var(--flow-start) 84% 69%),
+			hsl(calc((var(--flow-start) + var(--flow-end)) / 2) 84% 69%),
+			hsl(var(--flow-end) 84% 69%)
+		);
+		background-attachment: fixed;
+		-webkit-background-clip: text;
+		background-clip: text;
+		-webkit-text-fill-color: transparent;
+		color: transparent;
+	}
+</style>

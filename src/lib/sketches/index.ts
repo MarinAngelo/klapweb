@@ -68,6 +68,13 @@ export type SketchParams = {
 	color: string | null;
 };
 
+/**
+ * Sketches that publish their current colour on the slice section as CSS variables
+ * `--flow-hue-start` / `--flow-hue-end` (hue at the left / right edge, degrees). Used by the P5
+ * slice switch «Überschriften in Farben der Animation» (text_flow_colors).
+ */
+export const HUE_SKETCHES = new Set(['Particle Flow']);
+
 type SketchFactory = (params: SketchParams) => (p5: p5Type, el: HTMLDivElement) => void;
 
 // Step 2: register new sketches here.

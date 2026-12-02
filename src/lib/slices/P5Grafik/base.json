@@ -224,6 +224,15 @@
 						"placeholder": ""
 					}
 				},
+				"text_flow_colors": {
+					"type": "Boolean",
+					"config": {
+						"label": "Text in Farben der Animation",
+						"placeholder_false": "Nein",
+						"placeholder_true": "Ja",
+						"default_value": false
+					}
+				},
 				"preset_font": {
 					"type": "Select",
 					"config": {

@@ -16,6 +16,11 @@ export function particleFlowSketch(
 	return (p5, el) => {
 		type Particle = { x: number; y: number; alpha: number; size: number };
 		let particles: Particle[] = [];
+		// Colour for the text (HUE_SKETCHES): CSS variables on the slice section, set directly
+		let section: HTMLElement | null = null;
+		const reducedMotion =
+			typeof window !== 'undefined' &&
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 		function spawnParticle(): Particle {
 			return {
@@ -31,6 +36,7 @@ export function particleFlowSketch(
 			p5.colorMode(p5.HSB, 360, 100, 100, 100);
 			p5.noStroke();
 			for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(spawnParticle());
+			section = el.closest<HTMLElement>('[data-slice-type]');
 		};
 
 		p5.draw = () => {
@@ -43,6 +49,13 @@ export function particleFlowSketch(
 			}
 
 			const t = p5.frameCount * 0.004;
+
+			// Same hue as the particles at the left / right edge (reduced motion: fixed colour)
+			if (section && (!reducedMotion || p5.frameCount === 1)) {
+				const hueStart = (p5.frameCount * 0.3) % 360;
+				section.style.setProperty('--flow-hue-start', hueStart.toFixed(1));
+				section.style.setProperty('--flow-hue-end', (hueStart + p5.width * 0.05).toFixed(1));
+			}
 
 			for (const pt of particles) {
 				// Perlin noise → angle in [0, 4π]
