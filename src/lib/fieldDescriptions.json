@@ -191,6 +191,10 @@
 		"de-ch": "Legt eine eindeutige Kennung fest, die für die Zuordnung und Verlinkung verwendet wird.",
 		"en-us": "Creates a unique name used to connect and link this item."
 	},
+	"P5Grafik.text_flow_colors": {
+		"de-ch": "Färbt den Text (Überschriften und Absätze) mit einem Farbverlauf in den Farben der Animation, dazu Schrift und Rahmen der Schaltfläche. Die Farben wandern im selben Takt wie die Partikel durch das Farbspektrum, jeder Buchstabe hat ungefähr die Farbe der Partikel darunter. Die Hover-Farben der Schaltfläche bleiben wie eingestellt. Wirkt nur mit dem Sketch «Particle Flow». Die hellen Farben sind auf dunklem Hintergrund gut lesbar, auf hellem Hintergrund nicht verwenden.",
+		"en-us": "Colours the text (headings and paragraphs) with a gradient in the colours of the animation, plus the button text and frame. The colours move through the colour spectrum in step with the particles; each letter roughly has the colour of the particles below it. The button hover colours stay as set. Only works with the «Particle Flow» sketch. The light colours read well on a dark background; do not use on a light background."
+	},
 	"page.hide_legal_bar": {
 		"de-ch": "Nur zusammen mit «Landing Page»: blendet auf dieser Seite auch die Leiste mit Datenschutzerklärung, Impressum und Cookie-Einstellungen aus, die Seite zeigt dann nur noch ihren Inhalt. Achtung: Impressum und Datenschutzerklärung müssen für Besucher leicht erreichbar sein – verlinke sie in diesem Fall selbst auf der Seite.",
 		"en-us": "Only together with «Landing Page»: also hides the bar with privacy policy, legal notice and cookie settings on this page, so the page shows only its content. Note: the legal notice and privacy policy must be easy to reach for visitors – link them on the page yourself in this case."
