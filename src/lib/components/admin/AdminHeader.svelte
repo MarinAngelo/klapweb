@@ -2,6 +2,7 @@
 	import { _ } from '$lib/stores/i18n';
 	import AdminTheme from './AdminTheme.svelte';
 	import AdminThemeToggle from './AdminThemeToggle.svelte';
+	import SvgIcons from '$lib/components/SvgIcons.svelte';
 
 	/** Page title (already translated) */
 	export let title: string;
@@ -19,7 +20,13 @@
 <AdminTheme />
 
 {#if back}
-	<a href={backHref} class="admin-back">← {$_('Dashboard')}</a>
+	<!-- Same look as the back link of the customer account (KontoPage) -->
+	<a href={backHref} class="admin-back group">
+		<span class="transition-transform group-hover:-translate-x-0.5">
+			<SvgIcons name="back" size="1.25em" />
+		</span>
+		<span class="group-hover:underline">{$_('Dashboard')}</span>
+	</a>
 {/if}
 <div class="admin-header">
 	<h1>

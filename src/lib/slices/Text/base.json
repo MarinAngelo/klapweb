@@ -126,10 +126,10 @@
 						"label": "Sichtbar für Leistung (Plan)",
 						"options": [
 							"Terminbuchung",
-							"E-Commerce",
+							"Onlinehandel",
 							"P5.js",
 							"Variablen",
-							"Ressourcen-Buchung",
+							"Ressourcenverwaltung",
 							"Eventmanagement"
 						]
 					}
@@ -282,10 +282,10 @@
 						"label": "Sichtbar für Leistung (Plan)",
 						"options": [
 							"Terminbuchung",
-							"E-Commerce",
+							"Onlinehandel",
 							"P5.js",
 							"Variablen",
-							"Ressourcen-Buchung",
+							"Ressourcenverwaltung",
 							"Eventmanagement"
 						]
 					}
@@ -365,10 +365,10 @@
 						"label": "Sichtbar für Leistung (Plan)",
 						"options": [
 							"Terminbuchung",
-							"E-Commerce",
+							"Onlinehandel",
 							"P5.js",
 							"Variablen",
-							"Ressourcen-Buchung",
+							"Ressourcenverwaltung",
 							"Eventmanagement"
 						]
 					}

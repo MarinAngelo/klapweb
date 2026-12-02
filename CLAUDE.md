@@ -447,6 +447,17 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 - `cancelTerms()`: `free` (in der Frist bzw. ohne Frist), `fee` (nach der Frist, Gebühr % × Preis → Rechnung mit QR über das Rechnungsmodul), `contact` (nach der Frist ohne Gebühr oder ohne Preis → keine Online-Stornierung), `past` (Termin begonnen)
 - `cancelBooking()`: gibt den Termin frei, setzt eine offene Rechnung der Buchung auf `storniert` (bezahlt → Hinweis «Rückerstattung prüfen» an den Betreiber), erstellt die Gebührenrechnung, informiert Kunde + Betreiber
 
+### Bestelleingang (`/admin/bestellungen`)
+
+- Admin-Bereich `bestellungen` (Feature `ecommerce`): jede Shop-Bestellung (Warenkorb, Kauf-Schaltfläche; **gegen Rechnung und bar, beide über `/api/invoice`**, Preise serverseitig) wird im Blob-Store `bestellungen` gespeichert (`src/lib/server/orders.ts`: `saveOrder`, `listOrders`, `setOrderStatus`). Nummer `B-<timestamp>`, Token `{{Bestellnummer}}`
+- Status `neu` → `in_arbeit` → `erledigt`, `storniert`; Dashboard-Kachel zeigt die Zahl der neuen (`countNewOrders()`)
+- **Rechnung:** Einstellung «Rechnung erst bei erledigter Bestellung» (`invoice_after_completion`, Online-Handel, Standard aus). Aus = Rechnung sofort beim Checkout (wie bisher; bar ohne Mail an den Kunden), Bestellung verknüpft (`invoiceId`). An = Checkout speichert nur die Bestellung + «Bestellbestätigung E-Mail» (`order_confirmation_email_*`, `orderConfirmationMail`); bei «Erledigt» erstellt `setOrderStatus()` die Rechnung (gegen Rechnung: Mail mit «Rechnung E-Mail»-Text; bar: Quittung «offen», ohne Mail)
+- **Abschluss-Mail (Erstbestellung mit Paket):** «Erledigt» einer ersten Bestellung mit Paket (`isFirstPackageOrder`: Paket in `orderRefs`, keine frühere nicht stornierte Paket-Bestellung dieser E-Mail, Kunde nicht «Hat ein Paket») geht nur über den Entwurf im Bestelleingang (`/admin/bestellungen/entwurf` → `loadCompletionDraft`, Aktion `complete`; ohne Entwurf `completion_required`). Vorlage Einstellungen › Online-Handel «Abschluss E-Mail» (`completion_email_*`, `completionMailDraft`/`completionMail`); `{{CMS-URL}}`, `{{CMS-Benutzername}}`, `{{CMS-Passwort}}`, `{{Rechnungsnummer}}` erst beim Senden ersetzt. CMS-URL + Benutzername beim Kunden (`cmsUrl`, `cmsUsername`), **Passwort nie speichern**. Gegen Rechnung: Rechnung angehängt; bar bzw. Rechnung schon beim Checkout: ohne Anhang
+- **Projektname:** kein Formularfeld; `/api/invoice` übernimmt «Registrierter Domainname», sonst leer → im Bestelleingang editierbar, solange keine Rechnung existiert (`setOrderProject`), erscheint als «Projektname: …» auf der Rechnung (Rechnung speichert `extraLines`, damit das PDF im Admin gleich aussieht)
+- **Sperre:** «Erledigt» mit Rechnung → nur noch «Storniert»; «Storniert» storniert eine unbezahlte Rechnung (bezahlt → Hinweis «Rückerstattung prüfen») und ist endgültig
+- Paket-Prüfung (`packageCheck.ts`) zählt nicht stornierte Bestellungen mit Paket (`orderRefs`), auch ohne Rechnung
+- Event-Tickets (gegen Rechnung über `/api/invoice`, bar über `/api/create-invoice-bar`, `source: 'event'`) und Terminbuchungen gehören nicht dazu; Mail-Vorschau unter `/admin/rechnungen/e-mails`
+
 ### Kunden-Management (`/admin/kunden`)
 
 - Feature `kundenverwaltung` (gating.json, ab Professionell) schaltet den Admin-Bereich frei. Kunden werden unabhängig davon von Checkout/Terminbuchung gespeichert
@@ -474,6 +485,13 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 - Transport nur als Referenzen `?warenkorb=leistung:<uid>,page:<uid>` (`src/lib/utils/cartSpec.ts`) → Beauftragung → Zusammenfassung → `/api/invoice` (`cart`). **Preise immer serverseitig** via `src/lib/server/cartLines.ts`, nie aus dem Browser
 - Pakete im Warenkorb bringen ihre Zusatzleistungen (Pflicht) mit; Rabatt-Code gilt für Hauptpositionen, nicht für Zusatzleistungen
 - Zahlungsarten nur «gegen Rechnung» und «bar» — **keine Online-Zahlung, kein Stripe** (bewusst entfernt); Rechnung + PDF mit allen Positionen
+- **«Einzelne Leistungen nur mit Paket»** (Einstellungen › Online-Handel `leistung_requires_package`, Standard aus): Prüfung nur in `src/lib/server/packageCheck.ts` (`checkPackageRequirement`). Paket = Seite mit «E-Commerce aktiv» + Liste «Leistungen». Ok, wenn Paket im Warenkorb, frühere nicht stornierte Bestellung mit Paket (gleiche E-Mail; Rechnung speichert `orderRefs`) oder Kunde mit «Hat ein Paket» (`hasPackage`, `/admin/kunden`). Vorabprüfung `/api/checkout/paket-pruefen` (Hinweis in der Bestellübersicht, beide Zahlungsarten), verbindlich in `/api/invoice` (409 `package_required`)
+
+### Checkout: bekannte Kunden (E-Mail + Code)
+
+- `/beauftragung` Schritt 1 nur E-Mail → `/api/checkout/kunde-code`: bekannter Kunde (`kunden` oder `bestellungen`) → 6-stelliger Code per Mail (`checkoutCodeMail`, 10 Min., max. 5 Versuche, neuer Code frühestens nach 1 Min.); Antwort **immer neutral** `{ ok: true }` (verrät nicht, wer Kunde ist)
+- Schritt 2 Code → `/api/checkout/kunde-daten` → gespeicherte Angaben (letzte Bestellung vor Kundeneintrag, inkl. Telefon) füllen das Formular; «Ohne Code weiter» übernimmt nur die E-Mail. **Nie Kundendaten ohne Code herausgeben** (DSG)
+- Logik nur in `src/lib/server/checkoutCode.ts`, Blob-Store `checkout_codes` (Schlüssel = SHA-256 der E-Mail, nur Hash des Codes)
 
 ### E-Commerce Checkout-Anpassungen
 
@@ -486,9 +504,9 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 
 **"Bar"-Zahlungen:**
 
-- Neue API `/api/create-invoice-bar` erstellt Rechnung + Kunde
-- Rechnung mit `paymentStatus: 'offen'`, `paymentMethod: 'bar'`
-- Kein E-Mail-Versand (Zahlung liegt vor)
+- Shop-Bestellungen bar laufen über `/api/invoice` (`paymentMethod: 'bar'`, siehe Bestelleingang)
+- `/api/create-invoice-bar` nur noch für Event-Tickets bar (Rechnung `source: 'event'` + Kunde + Anmeldung)
+- Rechnung mit `paymentStatus: 'offen'`, `paymentMethod: 'bar'`, kein Rechnungs-Mail an den Kunden
 
 **Duplikat-Prüfung:**
 

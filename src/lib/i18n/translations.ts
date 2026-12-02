@@ -1993,6 +1993,259 @@ export const translations: Record<string, Record<string, string>> = {
 	exklusiv: { 'de-ch': 'exklusiv', 'en-us': 'exclusive' },
 	'Eingeschaltet auf': { 'de-ch': 'Eingeschaltet auf', 'en-us': 'Switched on in' },
 	'keinem Branch': { 'de-ch': 'keinem Branch', 'en-us': 'no branch' },
+	'Enthalten in': { 'de-ch': 'Enthalten in', 'en-us': 'Included in' },
+	'Für einzelne Leistungen braucht es ein Paket.': {
+		'de-ch': 'Für einzelne Leistungen braucht es ein Paket.',
+		'en-us': 'Individual services require a package.'
+	},
+	'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.':
+		{
+			'de-ch':
+				'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.',
+			'en-us':
+				'We could not find a package for this e-mail address. Add a package to your cart or order with the e-mail address you used to buy your package.'
+		},
+	'Einzelne Leistungen setzen ein Paket voraus. Haben Sie bereits ein Paket, prüfen wir das bei der Bestellung anhand Ihrer E-Mail-Adresse.':
+		{
+			'de-ch':
+				'Einzelne Leistungen setzen ein Paket voraus. Haben Sie bereits ein Paket, prüfen wir das bei der Bestellung anhand Ihrer E-Mail-Adresse.',
+			'en-us':
+				'Individual services require a package. If you already have one, we check this with your e-mail address when you order.'
+		},
+	'Hat ein Paket': { 'de-ch': 'Hat ein Paket', 'en-us': 'Has a package' },
+	Bar: { 'de-ch': 'Bar', 'en-us': 'Cash' },
+	Bestellung: { 'de-ch': 'Bestellung', 'en-us': 'Order' },
+	Kunde: { 'de-ch': 'Kunde', 'en-us': 'Customer' },
+	'Mail erneut senden': { 'de-ch': 'Mail erneut senden', 'en-us': 'Send e-mail again' },
+	Gesendet: { 'de-ch': 'Gesendet', 'en-us': 'Sent' },
+	'E-Mail erneut senden': { 'de-ch': 'E-Mail erneut senden', 'en-us': 'Send e-mail again' },
+	'Die bestehende Rechnung wird angehängt.': {
+		'de-ch': 'Die bestehende Rechnung wird angehängt.',
+		'en-us': 'The existing invoice is attached.'
+	},
+	'Erneut senden': { 'de-ch': 'Erneut senden', 'en-us': 'Send again' },
+	'E-Mail erneut gesendet.': { 'de-ch': 'E-Mail erneut gesendet.', 'en-us': 'E-mail sent again.' },
+	'Kunde bearbeiten': { 'de-ch': 'Kunde bearbeiten', 'en-us': 'Edit customer' },
+	'Vorname und Nachname angeben': {
+		'de-ch': 'Vorname und Nachname angeben',
+		'en-us': 'Enter first and last name'
+	},
+	'Diese E-Mail gehört bereits zu einem anderen Kunden': {
+		'de-ch': 'Diese E-Mail gehört bereits zu einem anderen Kunden',
+		'en-us': 'This e-mail already belongs to another customer'
+	},
+	'{domain} ist bereits vergeben. Bitte wählen Sie einen anderen Namen.': {
+		'de-ch': '{domain} ist bereits vergeben. Bitte wählen Sie einen anderen Namen.',
+		'en-us': '{domain} is already taken. Please choose another name.'
+	},
+	'Verfügbarkeit wird geprüft …': {
+		'de-ch': 'Verfügbarkeit wird geprüft …',
+		'en-us': 'Checking availability …'
+	},
+	'{domain} ist noch frei.': {
+		'de-ch': '{domain} ist noch frei.',
+		'en-us': '{domain} is still available.'
+	},
+	'Die Verfügbarkeit von {domain} konnte nicht geprüft werden.': {
+		'de-ch': 'Die Verfügbarkeit von {domain} konnte nicht geprüft werden.',
+		'en-us': 'The availability of {domain} could not be checked.'
+	},
+	'Bitte gültigen Domainnamen eingeben, z. B. beispiel.ch': {
+		'de-ch': 'Bitte gültigen Domainnamen eingeben, z. B. beispiel.ch',
+		'en-us': 'Please enter a valid domain name, e.g. example.com'
+	},
+	'Ich bin Neukunde': { 'de-ch': 'Ich bin Neukunde', 'en-us': 'I am a new customer' },
+	'CMS-Benutzername': { 'de-ch': 'CMS-Benutzername', 'en-us': 'CMS user name' },
+	'Entwurf konnte nicht erstellt werden': {
+		'de-ch': 'Entwurf konnte nicht erstellt werden',
+		'en-us': 'Draft could not be created'
+	},
+	'Abschluss-Mail': { 'de-ch': 'Abschluss-Mail', 'en-us': 'Completion e-mail' },
+	'Die Rechnung wird erstellt und angehängt.': {
+		'de-ch': 'Die Rechnung wird erstellt und angehängt.',
+		'en-us': 'The invoice is created and attached.'
+	},
+	'Ohne Rechnung im Anhang.': {
+		'de-ch': 'Ohne Rechnung im Anhang.',
+		'en-us': 'Without invoice attached.'
+	},
+	'CMS-URL': { 'de-ch': 'CMS-URL', 'en-us': 'CMS URL' },
+	Benutzername: { 'de-ch': 'Benutzername', 'en-us': 'User name' },
+	'CMS-URL und Benutzername werden beim Kunden gespeichert, das Passwort nicht. Im Text werden {{CMS-URL}}, {{CMS-Benutzername}}, {{CMS-Passwort}} und {{Rechnungsnummer}} beim Senden ersetzt.':
+		{
+			'de-ch':
+				'CMS-URL und Benutzername werden beim Kunden gespeichert, das Passwort nicht. Im Text werden {{CMS-URL}}, {{CMS-Benutzername}}, {{CMS-Passwort}} und {{Rechnungsnummer}} beim Senden ersetzt.',
+			'en-us':
+				'CMS URL and user name are saved with the customer, the password is not. {{CMS-URL}}, {{CMS-Benutzername}}, {{CMS-Passwort}} and {{Rechnungsnummer}} in the text are replaced when sending.'
+		},
+	'Rechnung erstellen und senden': {
+		'de-ch': 'Rechnung erstellen und senden',
+		'en-us': 'Create and send invoice'
+	},
+	'Erledigt und senden': { 'de-ch': 'Erledigt und senden', 'en-us': 'Complete and send' },
+	'Quittung erstellt (offen) und Abschluss-Mail gesendet.': {
+		'de-ch': 'Quittung erstellt (offen) und Abschluss-Mail gesendet.',
+		'en-us': 'Receipt created (open) and completion e-mail sent.'
+	},
+	'Rechnung erstellt und mit der Abschluss-Mail gesendet.': {
+		'de-ch': 'Rechnung erstellt und mit der Abschluss-Mail gesendet.',
+		'en-us': 'Invoice created and sent with the completion e-mail.'
+	},
+	'Abschluss-Mail gesendet.': {
+		'de-ch': 'Abschluss-Mail gesendet.',
+		'en-us': 'Completion e-mail sent.'
+	},
+	'Betreff und Text angeben': {
+		'de-ch': 'Betreff und Text angeben',
+		'en-us': 'Enter subject and text'
+	},
+	'Abschluss-Mail (Erstbestellung mit Paket)': {
+		'de-ch': 'Abschluss-Mail (Erstbestellung mit Paket)',
+		'en-us': 'Completion e-mail (first package order)'
+	},
+	'Wenn eine Erstbestellung mit Paket im Bestelleingang auf «Erledigt» gesetzt wird. Du bearbeitest den Entwurf und ergänzt die CMS-Zugangsdaten vor dem Senden. Eigener Text: Einstellungen › Online-Handel (Abschluss E-Mail).':
+		{
+			'de-ch':
+				'Wenn eine Erstbestellung mit Paket im Bestelleingang auf «Erledigt» gesetzt wird. Du bearbeitest den Entwurf und ergänzt die CMS-Zugangsdaten vor dem Senden. Eigener Text: Einstellungen › Online-Handel (Abschluss E-Mail).',
+			'en-us':
+				'When a first package order is set to «Done» in the order intake. You edit the draft and add the CMS access before sending. Own text: settings › online shop (completion e-mail).'
+		},
+	'z. B. Domainname': { 'de-ch': 'z. B. Domainname', 'en-us': 'e.g. domain name' },
+	'Ihre gespeicherten Angaben wurden übernommen. Bitte prüfen Sie die Daten auf Gültigkeit und korrigieren Sie sie, wenn nötig.':
+		{
+			'de-ch':
+				'Ihre gespeicherten Angaben wurden übernommen. Bitte prüfen Sie die Daten auf Gültigkeit und korrigieren Sie sie, wenn nötig.',
+			'en-us':
+				'Your saved details have been filled in. Please check that they are still valid and correct them if necessary.'
+		},
+	'Geben Sie zuerst Ihre E-Mail-Adresse ein. Sind Sie schon Kunde, können Sie Ihre gespeicherten Angaben übernehmen.':
+		{
+			'de-ch':
+				'Geben Sie zuerst Ihre E-Mail-Adresse ein. Sind Sie schon Kunde, können Sie Ihre gespeicherten Angaben übernehmen.',
+			'en-us':
+				'First enter your e-mail address. If you are already a customer, you can use your saved details.'
+		},
+	'Falls wir Sie bereits kennen, haben wir Ihnen einen Code an {email} geschickt. Mit dem Code übernehmen Sie Ihre gespeicherten Angaben.':
+		{
+			'de-ch':
+				'Falls wir Sie bereits kennen, haben wir Ihnen einen Code an {email} geschickt. Mit dem Code übernehmen Sie Ihre gespeicherten Angaben.',
+			'en-us':
+				'If we already know you, we have sent a code to {email}. Use the code to fill in your saved details.'
+		},
+	'Der Code ist falsch oder abgelaufen.': {
+		'de-ch': 'Der Code ist falsch oder abgelaufen.',
+		'en-us': 'The code is wrong or has expired.'
+	},
+	'Angaben übernehmen': { 'de-ch': 'Angaben übernehmen', 'en-us': 'Use my details' },
+	'Ohne Code weiter': { 'de-ch': 'Ohne Code weiter', 'en-us': 'Continue without code' },
+	'Andere E-Mail-Adresse': {
+		'de-ch': 'Andere E-Mail-Adresse',
+		'en-us': 'Different e-mail address'
+	},
+	Code: { 'de-ch': 'Code', 'en-us': 'Code' },
+	'Bitte gültige E-Mail-Adresse eingeben': {
+		'de-ch': 'Bitte gültige E-Mail-Adresse eingeben',
+		'en-us': 'Please enter a valid e-mail address'
+	},
+	'Code für gespeicherte Angaben (Bestellung)': {
+		'de-ch': 'Code für gespeicherte Angaben (Bestellung)',
+		'en-us': 'Code for saved details (order)'
+	},
+	'Wenn ein bekannter Kunde im ersten Schritt der Bestellung seine E-Mail-Adresse eingibt. Mit dem Code werden seine gespeicherten Angaben ins Formular übernommen.':
+		{
+			'de-ch':
+				'Wenn ein bekannter Kunde im ersten Schritt der Bestellung seine E-Mail-Adresse eingibt. Mit dem Code werden seine gespeicherten Angaben ins Formular übernommen.',
+			'en-us':
+				'When a known customer enters their e-mail address in the first order step. The code fills the form with their saved details.'
+		},
+	'Sie erhalten die Rechnung per E-Mail, sobald Ihre Bestellung erledigt ist.': {
+		'de-ch': 'Sie erhalten die Rechnung per E-Mail, sobald Ihre Bestellung erledigt ist.',
+		'en-us': 'You will receive the invoice by e-mail as soon as your order is completed.'
+	},
+	'Bitte überweisen Sie den Betrag innerhalb von {tage} Tagen.': {
+		'de-ch': 'Bitte überweisen Sie den Betrag innerhalb von {tage} Tagen.',
+		'en-us': 'Please transfer the amount within {tage} days.'
+	},
+	'Bestellung erledigt: Quittung (offen) erstellen?': {
+		'de-ch': 'Bestellung erledigt: Quittung (offen) erstellen?',
+		'en-us': 'Order done: create receipt (open)?'
+	},
+	'Bestellung erledigt: Rechnung erstellen und an den Kunden senden?': {
+		'de-ch': 'Bestellung erledigt: Rechnung erstellen und an den Kunden senden?',
+		'en-us': 'Order done: create the invoice and send it to the customer?'
+	},
+	'Bestellung stornieren? Eine offene Rechnung wird ebenfalls storniert.': {
+		'de-ch': 'Bestellung stornieren? Eine offene Rechnung wird ebenfalls storniert.',
+		'en-us': 'Cancel the order? An open invoice is cancelled as well.'
+	},
+	'Rechnung bei «Erledigt»': { 'de-ch': 'Rechnung bei «Erledigt»', 'en-us': 'Invoice when «Done»' },
+	'Quittung erstellt (offen).': {
+		'de-ch': 'Quittung erstellt (offen).',
+		'en-us': 'Receipt created (open).'
+	},
+	'Rechnung erstellt und an den Kunden gesendet.': {
+		'de-ch': 'Rechnung erstellt und an den Kunden gesendet.',
+		'en-us': 'Invoice created and sent to the customer.'
+	},
+	'Die Rechnung ist bereits bezahlt: Rückerstattung prüfen.': {
+		'de-ch': 'Die Rechnung ist bereits bezahlt: Rückerstattung prüfen.',
+		'en-us': 'The invoice is already paid: check the refund.'
+	},
+	'Rechnung storniert.': { 'de-ch': 'Rechnung storniert.', 'en-us': 'Invoice cancelled.' },
+	'Bestellbestätigung (ohne Rechnung)': {
+		'de-ch': 'Bestellbestätigung (ohne Rechnung)',
+		'en-us': 'Order confirmation (without invoice)'
+	},
+	'Nach einer Bestellung im Online-Shop, wenn «Rechnung erst bei erledigter Bestellung» aktiv ist. Die Rechnung folgt, sobald die Bestellung im Bestelleingang auf «Erledigt» steht. Eigener Text: Einstellungen › Online-Handel (Bestellbestätigung E-Mail).':
+		{
+			'de-ch':
+				'Nach einer Bestellung im Online-Shop, wenn «Rechnung erst bei erledigter Bestellung» aktiv ist. Die Rechnung folgt, sobald die Bestellung im Bestelleingang auf «Erledigt» steht. Eigener Text: Einstellungen › Online-Handel (Bestellbestätigung E-Mail).',
+			'en-us':
+				'After an order in the online shop when «Invoice only for completed orders» is on. The invoice follows once the order is set to «Done» in the order intake. Own text: settings › online shop (order confirmation e-mail).'
+		},
+	'Neue Bestellung im Online-Shop (an Sie)': {
+		'de-ch': 'Neue Bestellung im Online-Shop (an Sie)',
+		'en-us': 'New order in the online shop (to you)'
+	},
+	'Nach jeder Bestellung im Online-Shop (gegen Rechnung und bar).': {
+		'de-ch': 'Nach jeder Bestellung im Online-Shop (gegen Rechnung und bar).',
+		'en-us': 'After every order in the online shop (invoice and cash).'
+	},
+	'Neue Event-Anmeldung gegen Rechnung (an Sie)': {
+		'de-ch': 'Neue Event-Anmeldung gegen Rechnung (an Sie)',
+		'en-us': 'New event registration by invoice (to you)'
+	},
+	'Nach jeder Event-Anmeldung gegen Rechnung auf der Website.': {
+		'de-ch': 'Nach jeder Event-Anmeldung gegen Rechnung auf der Website.',
+		'en-us': 'After every event registration by invoice on the website.'
+	},
+	'Bestellung nicht gefunden': { 'de-ch': 'Bestellung nicht gefunden', 'en-us': 'Order not found' },
+	Bestellungen: { 'de-ch': 'Bestellungen', 'en-us': 'Orders' },
+	Bestellstatus: { 'de-ch': 'Bestellstatus', 'en-us': 'Order status' },
+	Zahlung: { 'de-ch': 'Zahlung', 'en-us': 'Payment' },
+	neu: { 'de-ch': 'neu', 'en-us': 'new' },
+	'In Arbeit': { 'de-ch': 'In Arbeit', 'en-us': 'In progress' },
+	Storniert: { 'de-ch': 'Storniert', 'en-us': 'Cancelled' },
+	offen: { 'de-ch': 'offen', 'en-us': 'open' },
+	gemahnt: { 'de-ch': 'gemahnt', 'en-us': 'reminded' },
+	bezahlt: { 'de-ch': 'bezahlt', 'en-us': 'paid' },
+	storniert: { 'de-ch': 'storniert', 'en-us': 'cancelled' },
+	'Ungültige Angaben': { 'de-ch': 'Ungültige Angaben', 'en-us': 'Invalid data' },
+	'Eingegangene Bestellungen aus dem Online-Shop und ihr Status': {
+		'de-ch': 'Eingegangene Bestellungen aus dem Online-Shop und ihr Status',
+		'en-us': 'Incoming orders from the online shop and their status'
+	},
+	'Eingegangene Bestellungen aus dem Online-Shop (gegen Rechnung und bar). Den Bestellstatus setzt du hier, den Zahlungsstatus in den Rechnungen.':
+		{
+			'de-ch':
+				'Eingegangene Bestellungen aus dem Online-Shop (gegen Rechnung und bar). Den Bestellstatus setzt du hier, den Zahlungsstatus in den Rechnungen.',
+			'en-us':
+				'Incoming orders from the online shop (invoice and cash). Set the order status here, the payment status in the invoices.'
+		},
+	'Konnte nicht gespeichert werden': {
+		'de-ch': 'Konnte nicht gespeichert werden',
+		'en-us': 'Could not be saved'
+	},
 	'nur dieser Branch': { 'de-ch': 'nur dieser Branch', 'en-us': 'this branch only' },
 	'Features nur auf diesem Branch': {
 		'de-ch': 'Features nur auf diesem Branch',
@@ -3535,6 +3788,22 @@ export const translations: Record<string, Record<string, string>> = {
  * in Sie form → add the Du form here too.
  */
 export const duForms: Record<string, string> = {
+	'{domain} ist bereits vergeben. Bitte wählen Sie einen anderen Namen.':
+		'{domain} ist bereits vergeben. Bitte wähle einen anderen Namen.',
+	'Ihre gespeicherten Angaben wurden übernommen. Bitte prüfen Sie die Daten auf Gültigkeit und korrigieren Sie sie, wenn nötig.':
+		'Deine gespeicherten Angaben wurden übernommen. Bitte prüfe die Daten auf Gültigkeit und korrigiere sie, wenn nötig.',
+	'Falls wir Sie bereits kennen, haben wir Ihnen einen Code an {email} geschickt. Mit dem Code übernehmen Sie Ihre gespeicherten Angaben.':
+		'Falls wir dich bereits kennen, haben wir dir einen Code an {email} geschickt. Mit dem Code übernimmst du deine gespeicherten Angaben.',
+	'Geben Sie zuerst Ihre E-Mail-Adresse ein. Sind Sie schon Kunde, können Sie Ihre gespeicherten Angaben übernehmen.':
+		'Gib zuerst deine E-Mail-Adresse ein. Bist du schon Kunde, kannst du deine gespeicherten Angaben übernehmen.',
+	'Sie erhalten die Rechnung per E-Mail, sobald Ihre Bestellung erledigt ist.':
+		'Du erhältst die Rechnung per E-Mail, sobald deine Bestellung erledigt ist.',
+	'Bitte überweisen Sie den Betrag innerhalb von {tage} Tagen.':
+		'Bitte überweise den Betrag innerhalb von {tage} Tagen.',
+	'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.':
+		'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Füge ein Paket zum Warenkorb hinzu oder bestelle mit der E-Mail-Adresse, mit der du dein Paket gekauft hast.',
+	'Einzelne Leistungen setzen ein Paket voraus. Haben Sie bereits ein Paket, prüfen wir das bei der Bestellung anhand Ihrer E-Mail-Adresse.':
+		'Einzelne Leistungen setzen ein Paket voraus. Hast du bereits ein Paket, prüfen wir das bei der Bestellung anhand deiner E-Mail-Adresse.',
 	'Für Ihr Konto sind noch keine Bereiche verfügbar.':
 		'Für dein Konto sind noch keine Bereiche verfügbar.',
 	'Bitte prüfen Sie Ihr Postfach ({email}) und klicken Sie auf den Bestätigungslink.':
@@ -3671,6 +3940,12 @@ export const duForms: Record<string, string> = {
  * key that also has a Du form). New public text with wir/uns/unser → add the Ich form here.
  */
 export const ichForms: Record<string, string> = {
+	'Falls wir Sie bereits kennen, haben wir Ihnen einen Code an {email} geschickt. Mit dem Code übernehmen Sie Ihre gespeicherten Angaben.':
+		'Falls ich Sie bereits kenne, habe ich Ihnen einen Code an {email} geschickt. Mit dem Code übernehmen Sie Ihre gespeicherten Angaben.',
+	'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.':
+		'Zur angegebenen E-Mail-Adresse finde ich kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.',
+	'Einzelne Leistungen setzen ein Paket voraus. Haben Sie bereits ein Paket, prüfen wir das bei der Bestellung anhand Ihrer E-Mail-Adresse.':
+		'Einzelne Leistungen setzen ein Paket voraus. Haben Sie bereits ein Paket, prüfe ich das bei der Bestellung anhand Ihrer E-Mail-Adresse.',
 	'(Diese benötigen Sie für den Check-in und Check-out auf unserer Website.)':
 		'(Diese benötigen Sie für den Check-in und Check-out auf meiner Website.)',
 	'Wir melden uns in Kürze zur Zahlungsabwicklung.':
@@ -3701,6 +3976,12 @@ export const ichForms: Record<string, string> = {
 };
 
 export const duIchForms: Record<string, string> = {
+	'Falls wir Sie bereits kennen, haben wir Ihnen einen Code an {email} geschickt. Mit dem Code übernehmen Sie Ihre gespeicherten Angaben.':
+		'Falls ich dich bereits kenne, habe ich dir einen Code an {email} geschickt. Mit dem Code übernimmst du deine gespeicherten Angaben.',
+	'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.':
+		'Zur angegebenen E-Mail-Adresse finde ich kein Paket. Füge ein Paket zum Warenkorb hinzu oder bestelle mit der E-Mail-Adresse, mit der du dein Paket gekauft hast.',
+	'Einzelne Leistungen setzen ein Paket voraus. Haben Sie bereits ein Paket, prüfen wir das bei der Bestellung anhand Ihrer E-Mail-Adresse.':
+		'Einzelne Leistungen setzen ein Paket voraus. Hast du bereits ein Paket, prüfe ich das bei der Bestellung anhand deiner E-Mail-Adresse.',
 	'(Diese benötigen Sie für den Check-in und Check-out auf unserer Website.)':
 		'(Diese brauchst du für den Check-in und Check-out auf meiner Website.)',
 	'wir freuen uns auf Ihre Anreise am {anreise} (Abreise: {abreise}).':

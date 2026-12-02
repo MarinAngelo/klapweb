@@ -261,12 +261,5 @@ export const actions: Actions = {
 			});
 		}
 		return { booked: name };
-	},
-
-	deleteAll: async () => {
-		const all = await listBookings();
-		await Promise.all(all.map((b) => deleteBooking(b.terminId)));
-		invalidateTermineCache();
-		return { ok: true };
 	}
 };

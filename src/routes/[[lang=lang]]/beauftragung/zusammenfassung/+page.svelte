@@ -56,6 +56,29 @@
 		availableMethods.length === 1 ? availableMethods[0] : null;
 	let isLoading = false;
 	let orderError: string | null = null;
+	/** «Einzelne Leistungen nur mit Paket»: package pages to offer (null = no hint) */
+	let missingPackages: Array<{ uid: string; title: string }> | null = null;
+	$: langPrefix = $page.params.lang ? `/${$page.params.lang}` : '';
+
+	/** Pre-check before ordering (both payment methods); /api/invoice checks again */
+	async function packageMissing(): Promise<boolean> {
+		if (!isCart || !data.cartSpec) return false;
+		try {
+			const resp = await fetch('/api/checkout/paket-pruefen', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ cart: data.cartSpec, email: checkoutData?.data['email'], lang })
+			});
+			const result = (await resp.json()) as {
+				ok: boolean;
+				packages?: Array<{ uid: string; title: string }>;
+			};
+			missingPackages = result.ok ? null : (result.packages ?? []);
+			return !result.ok;
+		} catch {
+			return false;
+		}
+	}
 	let selectedCurrency: string = data.baseCurrency;
 	// User-defined price for range-priced events
 	let customEventPrice: number = data.priceRange ?? data.product?.price ?? 0;
@@ -90,14 +113,14 @@
 			} else if (resp.status === 410) {
 				appliedCode = '';
 				codeDiscountPct = 0;
-				codeError = t('Abgelaufener Rabatt-Code.', lang);
+				codeError = t('Abgelaufener Rabatt-Code.', lang, du, ich);
 			} else {
 				appliedCode = '';
 				codeDiscountPct = 0;
-				codeError = t('Ungültiger Rabatt-Code.', lang);
+				codeError = t('Ungültiger Rabatt-Code.', lang, du, ich);
 			}
 		} catch {
-			codeError = t('Verbindungsfehler bei Code-Prüfung.', lang);
+			codeError = t('Verbindungsfehler bei Code-Prüfung.', lang, du, ich);
 		} finally {
 			codeLoading = false;
 		}
@@ -216,8 +239,8 @@
 	$: returnUrlParam = returnUrlRaw ? `&return_url=${encodeURIComponent(returnUrlRaw)}` : '';
 
 	$: buttonText = isLoading
-		? t('Bitte warten…', lang)
-		: data.checkoutButtonText || t('Kostenpflichtig bestellen', lang);
+		? t('Bitte warten…', lang, du, ich)
+		: data.checkoutButtonText || t('Kostenpflichtig bestellen', lang, du, ich);
 
 	$: canOrder = agbAccepted && selectedPayment !== null && !isLoading;
 
@@ -225,11 +248,17 @@
 		if (!canOrder || !checkoutData) return;
 		isLoading = true;
 		orderError = null;
+		if (await packageMissing()) {
+			isLoading = false;
+			return;
+		}
 
 		const serviceParam = encodeURIComponent(serviceKey);
 		const labelParam = encodeURIComponent(displayLabel);
 
-		if (selectedPayment === 'rechnung') {
+		// Shop orders (both payment methods) and event tickets «gegen Rechnung» → /api/invoice
+		// (prices on the server, order intake /admin/bestellungen); event tickets «bar» below
+		if (selectedPayment === 'rechnung' || (selectedPayment === 'bar' && !data.isEventCheckout)) {
 			try {
 				const resp = await fetch('/api/invoice', {
 					method: 'POST',
@@ -240,6 +269,7 @@
 						serviceKey,
 						selectedCurrency,
 						discountCode: appliedCode || undefined,
+						paymentMethod: selectedPayment,
 						...(isCart && { cart: data.cartSpec, lang }),
 						...(data.isEventCheckout && {
 							isEventCheckout: true,
@@ -251,7 +281,14 @@
 				});
 				if (!resp.ok) {
 					const err = await resp.json().catch(() => ({}));
-					orderError = (err as { error?: string }).error ?? t('Ein Fehler ist aufgetreten.', lang);
+					if ((err as { code?: string }).code === 'package_required') {
+						missingPackages =
+							(err as { packages?: Array<{ uid: string; title: string }> }).packages ?? [];
+						isLoading = false;
+						return;
+					}
+					orderError =
+						(err as { error?: string }).error ?? t('Ein Fehler ist aufgetreten.', lang, du, ich);
 					isLoading = false;
 					return;
 				}
@@ -262,14 +299,18 @@
 						body: JSON.stringify({ eventUid: data.eventUid })
 					}).catch(() => {});
 				}
+				// No invoice number = «Rechnung erst bei erledigter Bestellung» → confirmation text without
+				// «Rechnung versandt»
+				const result = (await resp.json().catch(() => ({}))) as { invoiceNumber?: string };
+				const laterParam = result.invoiceNumber ? '' : '&rechnung=spaeter';
 				sessionStorage.removeItem('checkoutData');
 				if (isCart) clearCart();
 				sessionStorage.removeItem('preferredCurrency');
 				goto(
-					`/beauftragung/bestaetigung?method=rechnung&service=${serviceParam}&label=${labelParam}${noChromeParam}${eventCheckoutParam}${returnUrlParam}`
+					`/beauftragung/bestaetigung?method=${selectedPayment}&service=${serviceParam}&label=${labelParam}${laterParam}${noChromeParam}${eventCheckoutParam}${returnUrlParam}`
 				);
 			} catch {
-				orderError = t('Verbindungsfehler. Bitte versuchen Sie es erneut.', lang);
+				orderError = t('Verbindungsfehler. Bitte versuchen Sie es erneut.', lang, du, ich);
 				isLoading = false;
 			}
 			return;
@@ -330,7 +371,12 @@
 					body: params.toString()
 				});
 				if (!resp.ok) {
-					orderError = t('Übermittlung fehlgeschlagen. Bitte versuchen Sie es erneut.', lang);
+					orderError = t(
+						'Übermittlung fehlgeschlagen. Bitte versuchen Sie es erneut.',
+						lang,
+						du,
+						ich
+					);
 					isLoading = false;
 					return;
 				}
@@ -348,29 +394,32 @@
 					`/beauftragung/bestaetigung?method=bar&service=${serviceParam}&label=${labelParam}${noChromeParam}${eventCheckoutParam}${returnUrlParam}`
 				);
 			} catch {
-				orderError = t('Verbindungsfehler. Bitte versuchen Sie es erneut.', lang);
+				orderError = t('Verbindungsfehler. Bitte versuchen Sie es erneut.', lang, du, ich);
 				isLoading = false;
 			}
 		}
 	}
 
 	$: lang = $page.data.lang || 'de-ch';
+	// Settings «Anrede» / «Absender in Standardtexten» (layout data) → Du / Ich forms of t()
+	$: du = !!$page.data.addressDu;
+	$: ich = !!$page.data.senderIch;
 </script>
 
 <svelte:head>
-	<title>{data.pageTitle || t('Bestellübersicht', lang)}</title>
+	<title>{data.pageTitle || t('Bestellübersicht', lang, du, ich)}</title>
 </svelte:head>
 
 <Bounded as="section" class="bg-page-bg text-page">
 	{#if !checkoutData}
-		<p>{t('Laden…', lang)}</p>
+		<p>{t('Laden…', lang, du, ich)}</p>
 	{:else}
-		<Heading tag="h1">{data.pageTitle || t('Bestellübersicht', lang)}</Heading>
+		<Heading tag="h1">{data.pageTitle || t('Bestellübersicht', lang, du, ich)}</Heading>
 
 		<!-- Dienstleistung + Preis -->
 		<div class="border-page mb-10 p-6 border">
 			<p class="text-sm uppercase tracking-wide text-muted mb-1">
-				{data.eventTexts?.orderLabel ?? t('Ihre Bestellung', lang)}
+				{data.eventTexts?.orderLabel ?? t('Ihre Bestellung', lang, du, ich)}
 			</p>
 
 			{#if isMultiLine}
@@ -393,7 +442,9 @@
 								</p>
 							{/if}
 						</div>
-						<p class="text-sm text-muted mt-0.5">{t(line.billingType ?? 'Einmalig', lang)}</p>
+						<p class="text-sm text-muted mt-0.5">
+							{t(line.billingType ?? 'Einmalig', lang, du, ich)}
+						</p>
 					{:else}
 						<div
 							class="scope-border-strong flex items-baseline justify-between gap-4 mt-3 pt-3 border-t"
@@ -404,10 +455,12 @@
 									{formatPrice(lineDisplayPrices[i] ?? 0, selectedCurrency)}
 								</p>
 							{:else}
-								<p class="text-sm text-muted">{t('auf Anfrage', lang)}</p>
+								<p class="text-sm text-muted">{t('auf Anfrage', lang, du, ich)}</p>
 							{/if}
 						</div>
-						<p class="text-sm text-muted mt-0.5">{t(line.billingType ?? 'Einmalig', lang)}</p>
+						<p class="text-sm text-muted mt-0.5">
+							{t(line.billingType ?? 'Einmalig', lang, du, ich)}
+						</p>
 					{/if}
 				{/each}
 
@@ -416,7 +469,8 @@
 					<div class="border-page mt-4 pt-3 border-t">
 						{#each groupedTotals as [type, total]}
 							<div class="flex justify-between text-sm mt-1">
-								<span class="text-muted">{t('Total', lang)} {t(type, lang)}:</span>
+								<span class="text-muted">{t('Total', lang, du, ich)} {t(type, lang, du, ich)}:</span
+								>
 								<span class="font-semibold tabular-nums"
 									>{formatPrice(total, selectedCurrency)}</span
 								>
@@ -424,7 +478,7 @@
 						{/each}
 						{#if grandTotal !== null && groupedTotals.length > 1}
 							<div class="scope-border-strong flex justify-between mt-2 pt-2 border-t">
-								<span class="font-bold">{t('Total', lang)}</span>
+								<span class="font-bold">{t('Total', lang, du, ich)}</span>
 								<span class="font-bold tabular-nums"
 									>{formatPrice(grandTotal, selectedCurrency)}</span
 								>
@@ -440,7 +494,7 @@
 				{#if data.priceRange && data.product?.price != null}
 					<div class="border-page mt-3 pt-3 border-t">
 						<label class="block text-sm text-muted mb-1" for="custom-event-price"
-							>{t('Preis', lang)} ({data.baseCurrency}
+							>{t('Preis', lang, du, ich)} ({data.baseCurrency}
 							{data.product.price} – {data.priceRange})</label
 						>
 						<input
@@ -457,7 +511,9 @@
 				{/if}
 				{#if effectiveDisplayPrice !== null}
 					<div class="border-page flex justify-between mt-3 pt-3 border-t">
-						<span class="text-muted">{data.eventTexts?.priceLabel ?? t('Preis', lang)}</span>
+						<span class="text-muted"
+							>{data.eventTexts?.priceLabel ?? t('Preis', lang, du, ich)}</span
+						>
 						<span class="font-semibold tabular-nums">
 							{#if codeDiscountPct > 0}<span class="line-through opacity-40 text-base mr-1"
 									>{formatPrice(displayPrice, selectedCurrency)}</span
@@ -466,18 +522,22 @@
 								selectedCurrency
 							)}{#if data.product?.billingType === 'Jährlich'}&thinsp;/ {t(
 									'Jahr',
-									lang
+									lang,
+									du,
+									ich
 								)}{:else if data.product?.billingType === 'Monatlich'}&thinsp;/ {t(
 									'Monat',
-									lang
+									lang,
+									du,
+									ich
 								)}{/if}{#if data.paymentMethods.rechnung || data.paymentMethods.bar},&nbsp;<span
 									class="font-normal text-muted"
 									>{[
 										data.paymentMethods.rechnung
-											? (data.eventTexts?.rechnungLabel ?? t('Gegen Rechnung', lang))
+											? (data.eventTexts?.rechnungLabel ?? t('Gegen Rechnung', lang, du, ich))
 											: null,
 										data.paymentMethods.bar
-											? (data.eventTexts?.barLabel ?? t('Gegen Bar', lang))
+											? (data.eventTexts?.barLabel ?? t('Gegen Bar', lang, du, ich))
 											: null
 									]
 										.filter(Boolean)
@@ -488,8 +548,8 @@
 				{/if}
 				{#if data.product?.billingType}
 					<p class="text-sm text-muted mt-0.5">
-						{t('Abrechnungsart:', lang)}
-						<span class="font-medium">{t(data.product.billingType, lang)}</span>
+						{t('Abrechnungsart:', lang, du, ich)}
+						<span class="font-medium">{t(data.product.billingType, lang, du, ich)}</span>
 					</p>
 				{/if}
 			{/if}
@@ -497,20 +557,24 @@
 			{#if hasPrice}
 				{#if additionalCostDisplay}
 					<div class="scope-border-strong flex justify-between mt-2 pt-2 border-t">
-						<span class="text-muted">{data.additionalCostLabel ?? t('Zusatzkosten', lang)}</span>
+						<span class="text-muted"
+							>{data.additionalCostLabel ?? t('Zusatzkosten', lang, du, ich)}</span
+						>
 						<span class="tabular-nums">{formatPrice(additionalCostDisplay, selectedCurrency)}</span>
 					</div>
 					<div class="border-page flex justify-between mt-2 pt-2 border-t font-semibold">
-						<span>{t('Total', lang)}</span>
+						<span>{t('Total', lang, du, ich)}</span>
 						<span class="tabular-nums">{formatPrice(grandTotal, selectedCurrency)}</span>
 					</div>
 				{/if}
-				<p class="text-sm text-muted mt-2">{t('exkl. MwSt.', lang)}</p>
+				<p class="text-sm text-muted mt-2">{t('exkl. MwSt.', lang, du, ich)}</p>
 
 				<!-- Currency selector -->
 				{#if data.additionalCodes.length > 0}
 					<div class="mt-3 flex items-center gap-2">
-						<label for="currency-select" class="text-sm text-muted">{t('Währung:', lang)}</label>
+						<label for="currency-select" class="text-sm text-muted"
+							>{t('Währung:', lang, du, ich)}</label
+						>
 						<InputField
 							inputId="currency-select"
 							field={{
@@ -533,14 +597,14 @@
 					{#if appliedCode}
 						<div class="flex items-center gap-3">
 							<span class="text-sm text-page">
-								{t('Code angewendet:', lang)} «{appliedCode}» -{codeDiscountPct}%
+								{t('Code angewendet:', lang, du, ich)} «{appliedCode}» -{codeDiscountPct}%
 							</span>
 							<button
 								type="button"
 								class="text-xs underline text-muted hover:opacity-100"
 								on:click={removeCode}
 							>
-								{t('Entfernen', lang)}
+								{t('Entfernen', lang, du, ich)}
 							</button>
 						</div>
 					{:else}
@@ -548,7 +612,7 @@
 							<input
 								type="text"
 								bind:value={discountCodeInput}
-								placeholder={t('Rabatt-Code', lang)}
+								placeholder={t('Rabatt-Code', lang, du, ich)}
 								class="p-2 border-b focus:border-b-2 focus:outline-none focus:ring-0 text-sm bg-page-bg text-page border-page w-40"
 								on:keydown={(e) => e.key === 'Enter' && applyDiscountCode()}
 							/>
@@ -558,7 +622,7 @@
 								disabled={codeLoading || !discountCodeInput.trim()}
 								on:click={applyDiscountCode}
 							>
-								{codeLoading ? '…' : t('Anwenden', lang)}
+								{codeLoading ? '…' : t('Anwenden', lang, du, ich)}
 							</button>
 						</div>
 						{#if codeError}
@@ -567,13 +631,15 @@
 					{/if}
 				</div>
 			{:else if !isMultiLine}
-				<p class="text-sm text-muted mt-1">{t('Preis wird bei Rückfrage mitgeteilt.', lang)}</p>
+				<p class="text-sm text-muted mt-1">
+					{t('Preis wird bei Rückfrage mitgeteilt.', lang, du, ich)}
+				</p>
 			{/if}
 		</div>
 
 		<!-- Ihre Angaben -->
 		<div class="mb-10">
-			<Heading tag="h2">{t('Ihre Angaben', lang)}</Heading>
+			<Heading tag="h2">{t('Ihre Angaben', lang, du, ich)}</Heading>
 			<dl class="text-muted divide-y divide-page">
 				{#each Object.entries(checkoutData.data) as [key, value]}
 					{#if value && !hiddenKeys.has(key) && key !== 'dienstleistung'}
@@ -588,7 +654,7 @@
 
 		<!-- Zahlungsart wählen -->
 		<div class="mb-10">
-			<Heading tag="h2">{t('Zahlungsart', lang)}</Heading>
+			<Heading tag="h2">{t('Zahlungsart', lang, du, ich)}</Heading>
 			<div class="flex flex-col gap-4 mt-4">
 				<!-- Gegen Rechnung -->
 				{#if data.paymentMethods.rechnung}
@@ -602,15 +668,20 @@
 							name="payment"
 							value="rechnung"
 							bind:group={selectedPayment}
-							class="mt-1 shrink-0 accent-page"
+							class="mt-1 shrink-0"
 						/>
 						<div>
 							<p class="font-semibold">
-								{data.eventTexts?.rechnungLabel ?? t('Gegen Rechnung', lang)}
+								{data.eventTexts?.rechnungLabel ?? t('Gegen Rechnung', lang, du, ich)}
 							</p>
 							<p class="text-sm text-muted mt-0.5">
 								{data.eventTexts?.rechnungDescription ??
-									t('Sie erhalten eine PDF-Rechnung per E-Mail. Zahlungsfrist 30 Tage.', lang)}
+									t(
+										'Sie erhalten eine PDF-Rechnung per E-Mail. Zahlungsfrist 30 Tage.',
+										lang,
+										du,
+										ich
+									)}
 							</p>
 						</div>
 					</label>
@@ -628,14 +699,16 @@
 							name="payment"
 							value="bar"
 							bind:group={selectedPayment}
-							class="mt-1 shrink-0 accent-page"
+							class="mt-1 shrink-0"
 						/>
 						<div>
-							<p class="font-semibold">{data.eventTexts?.barLabel ?? t('Gegen Bar', lang)}</p>
+							<p class="font-semibold">
+								{data.eventTexts?.barLabel ?? t('Gegen Bar', lang, du, ich)}
+							</p>
 							<p class="text-sm text-muted mt-0.5">
 								{data.eventTexts?.barDescription ??
 									data.barDescription ??
-									t('Wir melden uns zur Terminvereinbarung.', lang)}
+									t('Wir melden uns zur Terminvereinbarung.', lang, du, ich)}
 							</p>
 						</div>
 					</label>
@@ -648,14 +721,38 @@
 			<label for="agb-accepted" class="flex items-start gap-3 cursor-pointer">
 				<Checkbox id="agb-accepted" bind:checked={agbAccepted} />
 				<span>
-					{t('Ich habe die', lang)}
-					<a href="/agb" class="underline">{t('AGB', lang)}</a>
-					{t('und die', lang)}
-					<a href="/datenschutzerklaerung" class="underline">{t('Datenschutz', lang)}</a>
-					{t('gelesen und akzeptiere diese.', lang)}
+					{t('Ich habe die', lang, du, ich)}
+					<a href="/agb" class="underline">{t('AGB', lang, du, ich)}</a>
+					{t('und die', lang, du, ich)}
+					<a href="/datenschutzerklaerung" class="underline">{t('Datenschutz', lang, du, ich)}</a>
+					{t('gelesen und akzeptiere diese.', lang, du, ich)}
 				</span>
 			</label>
 		</div>
+
+		<!-- «Einzelne Leistungen nur mit Paket» -->
+		{#if missingPackages}
+			<div role="alert" class="panel-tinted mb-4 rounded-lg border-l-4 p-4 text-sm">
+				<p class="m-0 font-bold">
+					{t('Für einzelne Leistungen braucht es ein Paket.', lang, du, ich)}
+				</p>
+				<p class="m-0 mt-1">
+					{t(
+						'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.',
+						lang,
+						!!$page.data.addressDu,
+						!!$page.data.senderIch
+					)}
+				</p>
+				{#if missingPackages.length}
+					<ul class="m-0 mt-2 pl-5">
+						{#each missingPackages as pkg}
+							<li><a href="{langPrefix}/{pkg.uid}">{pkg.title}</a></li>
+						{/each}
+					</ul>
+				{/if}
+			</div>
+		{/if}
 
 		<!-- Fehlermeldung -->
 		{#if orderError}
@@ -665,7 +762,7 @@
 		<!-- Buttons -->
 		<div class="flex flex-col sm:flex-row gap-4 items-start">
 			<Button
-				text={isLoading ? t('Bitte warten…', lang) : buttonText}
+				text={isLoading ? t('Bitte warten…', lang, du, ich) : buttonText}
 				link={undefined}
 				disabled={!canOrder}
 				color={undefined}

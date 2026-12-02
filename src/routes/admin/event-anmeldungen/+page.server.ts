@@ -37,11 +37,5 @@ export const actions: Actions = {
 		const id = form.get('id') as string;
 		if (id) await deleteEventRegistration(id);
 		return { ok: true };
-	},
-
-	deleteAll: async () => {
-		const all = await listEventRegistrations();
-		await Promise.all(all.map((r) => deleteEventRegistration(r.id)));
-		return { ok: true };
 	}
 };

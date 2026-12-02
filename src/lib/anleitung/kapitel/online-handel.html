@@ -62,7 +62,34 @@
 <h3>Ablauf für Käufer</h3>
 <p>Produktseite → Kauf-Schaltfläche → Beauftragungsseite (Angaben und Zusatzleistungen) → Bestellübersicht → Bestätigung.</p>
 <p>Bei «gegen Rechnung» wird automatisch eine Rechnung (mit QR-Zahlteil, wenn eingeschaltet) erstellt und per E-Mail verschickt.</p>
-<p>Bestellungen erscheinen im Admin-Bereich unter «Rechnungen» und die Käufer unter «Kunden».</p>
+<p>Neue Bestellungen erscheinen im Admin-Bereich unter «Bestellungen» (die Kachel zeigt die Zahl der neuen), die Rechnung dazu unter «Rechnungen» und die Käufer unter «Kunden».</p>
+
+<h3>Bekannte Kunden</h3>
+<p>Beim Bestellen geben Käufer zuerst nur ihre E-Mail-Adresse ein. Ist die Adresse von einer früheren Bestellung oder aus der Kundenliste bekannt, erhalten sie einen Code per E-Mail. Mit dem Code werden Name, Adresse und Telefon ins Formular übernommen und können noch geändert werden. Ohne Code geht es mit dem leeren Formular weiter.</p>
+<p>Die Website zeigt nie an, ob eine Adresse bekannt ist, und gibt gespeicherte Angaben nur mit dem Code heraus.</p>
+
+<h3>Bestelleingang</h3>
+<p>Unter «Bestellungen» setzt du pro Bestellung den Status: <strong>Neu</strong>, <strong>In Arbeit</strong>, <strong>Erledigt</strong> oder <strong>Storniert</strong>. Der Zahlungsstatus (offen, bezahlt) steht daneben und wird in den Rechnungen geändert.</p>
+<p>Wann die Rechnung entsteht, bestimmst du in den Einstellungen, Tab Online-Handel:</p>
+<ul>
+	<li data-field="settings.invoice_after_completion"></li>
+</ul>
+<ul>
+	<li><strong>Aus:</strong> Die Rechnung entsteht sofort bei der Bestellung und geht bei «gegen Rechnung» an den Kunden.</li>
+	<li><strong>Ein:</strong> Der Kunde erhält zuerst eine Bestellbestätigung ohne Rechnung. Setzt du die Bestellung auf «Erledigt», wird die Rechnung erstellt und verschickt. Bei Barzahlung entsteht eine Quittung (offen), ohne E-Mail.</li>
+</ul>
+<p>Den Text der Bestellbestätigung legst du ebenfalls dort fest (Platzhalter z. B. <code>{{Bestellnummer}}</code>, <code>{{Vorname}}</code>, <code>{{Betrag}}</code>):</p>
+<ul>
+	<li data-field="settings.order_confirmation_email_subject"></li>
+	<li data-field="settings.order_confirmation_email_body"></li>
+</ul>
+<p>Bei der <strong>ersten Bestellung eines Pakets</strong> öffnet «Erledigt» einen Entwurf der Abschluss-Mail. Dort ergänzt du CMS-URL, Benutzername und Passwort und passt den Text an. Erst «Rechnung erstellen und senden» (bzw. «Erledigt und senden» bei Barzahlung) verschickt die Mail. CMS-URL und Benutzername werden beim Kunden gespeichert, das Passwort nicht. Die Vorlage legst du in den Einstellungen fest:</p>
+<ul>
+	<li data-field="settings.completion_email_subject"></li>
+	<li data-field="settings.completion_email_body"></li>
+</ul>
+<p>Den <strong>Projektnamen</strong> fragt das Bestellformular nicht ab. Hat der Kunde einen registrierten Domainnamen angegeben, wird dieser übernommen. Sonst trägst du den Projektnamen im Bestelleingang ein, solange die Rechnung noch nicht erstellt ist. Er erscheint auf der Rechnung.</p>
+<p>Eine erledigte Bestellung mit Rechnung lässt sich nur noch stornieren. Dabei wird eine unbezahlte Rechnung mitstorniert; ist sie schon bezahlt, erhältst du den Hinweis, die Rückerstattung zu prüfen.</p>
 
 <h3>Warenkorb</h3>
 <ul>
@@ -72,3 +99,16 @@
 	<li>Die Rechnung enthält alle Positionen.</li>
 	<li>Ein Rabatt-Code gilt für die Hauptpositionen, nicht für Zusatzleistungen.</li>
 </ul>
+
+<h3>Einzelne Leistungen nur mit Paket</h3>
+<p>Schalte in den Einstellungen, Tab Online-Handel, dieses Feld ein, wenn einzelne Leistungen nur zusammen mit einem Paket gekauft werden dürfen:</p>
+<ul>
+	<li data-field="settings.leistung_requires_package"></li>
+</ul>
+<p>Als Paket gilt eine Produktseite mit Leistungen (z. B. deine Plan-Seiten). Eine Bestellung mit einzelnen Leistungen klappt, wenn:</p>
+<ul>
+	<li>ein Paket im selben Warenkorb liegt, oder</li>
+	<li>zur E-Mail-Adresse schon eine Bestellung mit Paket existiert (auch wenn sie noch nicht bezahlt ist), oder</li>
+	<li>der Kunde im Admin-Bereich unter «Kunden» den Haken <strong>Hat ein Paket</strong> hat. Setze ihn für Kunden, die ihr Paket vor dem Online-Shop gekauft haben.</li>
+</ul>
+<p>Sonst zeigt die Bestellübersicht einen Hinweis mit Links zu den Paketen, und die Bestellung wird nicht ausgelöst.</p>

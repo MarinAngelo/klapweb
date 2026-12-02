@@ -193,11 +193,5 @@ export const actions: Actions = {
 			if (annahme) await bonusEntfernen(annahme);
 			await deleteAnnahme(id);
 		}
-	},
-
-	deleteAll: async () => {
-		const all = await listAlleAnnahmen();
-		await Promise.all(all.map((a) => deleteAnnahme(a.id)));
-		return { ok: true };
 	}
 };

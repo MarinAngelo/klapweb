@@ -88,6 +88,163 @@ export function checkoutBusinessMail(c: {
 	};
 }
 
+/**
+ * Order confirmation without invoice (settings «Rechnung erst bei erledigter Bestellung»):
+ * own template «Bestellbestätigung E-Mail» or standard text
+ */
+export function orderConfirmationMail(
+	c: Base & { orderNumber: string; template: MailTemplate; tokens: Record<string, string> }
+): Mail {
+	return withHtml(
+		{
+			subject: c.template.subject
+				? applyTokens(c.template.subject, c.tokens)
+				: `${duSie(c.style?.du, 'Ihre', 'Deine')} Bestellung ${c.orderNumber}${c.companyName ? ` – ${c.companyName}` : ''}`,
+			text:
+				richTextToMail(c.template.body, c.tokens) ||
+				[
+					greetingLine(c.style, c.name),
+					'',
+					duSie(
+						c.style?.du,
+						`Vielen Dank für Ihre Bestellung (${c.orderNumber}). ${wirIch(c.style?.ich, 'Wir haben', 'Ich habe')} sie erhalten und ${wirIch(c.style?.ich, 'melden uns', 'melde mich')} bei Ihnen. Die Rechnung erhalten Sie, sobald die Bestellung erledigt ist.`,
+						`Vielen Dank für deine Bestellung (${c.orderNumber}). ${wirIch(c.style?.ich, 'Wir haben', 'Ich habe')} sie erhalten und ${wirIch(c.style?.ich, 'melden uns', 'melde mich')} bei dir. Die Rechnung erhältst du, sobald die Bestellung erledigt ist.`
+					),
+					'',
+					closingLine(c.style),
+					c.companyName
+				].join('\n')
+		},
+		c.theme
+	);
+}
+
+/**
+ * Completion mail of a first package order (order intake, «Erledigt»): draft for the admin.
+ * Order tokens are filled in; {{Rechnungsnummer}} and {{CMS-…}} stay as placeholders and are
+ * replaced when sending (completionMail), so the password is never stored.
+ */
+export function completionMailDraft(
+	c: Base & {
+		template: MailTemplate;
+		tokens: Record<string, string>;
+		/** «gegen Rechnung» (invoice attached) or «bar» (no attachment) */
+		withInvoice: boolean;
+	}
+): { subject: string; text: string } {
+	const keep = ['Rechnungsnummer', 'CMS-URL', 'CMS-Benutzername', 'CMS-Passwort'];
+	const tokens = Object.fromEntries(Object.entries(c.tokens).filter(([k]) => !keep.includes(k)));
+	const subject = c.template.subject
+		? applyTokens(c.template.subject, tokens)
+		: `${duSie(c.style?.du, 'Ihre', 'Deine')} Bestellung ${c.tokens.Bestellnummer ?? ''} ist erledigt${c.companyName ? ` – ${c.companyName}` : ''}`;
+	const text =
+		richTextToMail(c.template.body, tokens) ||
+		[
+			greetingLine(c.style, c.name),
+			'',
+			duSie(
+				c.style?.du,
+				`Ihre Bestellung ${c.tokens.Bestellnummer ?? ''} ist erledigt. Hier sind Ihre Zugangsdaten zum CMS:`,
+				`Deine Bestellung ${c.tokens.Bestellnummer ?? ''} ist erledigt. Hier sind deine Zugangsdaten zum CMS:`
+			),
+			'',
+			'CMS: {{CMS-URL}}',
+			duSie(
+				c.style?.du,
+				'Benutzername: {{CMS-Benutzername}}',
+				'Benutzername: {{CMS-Benutzername}}'
+			),
+			'Passwort: {{CMS-Passwort}}',
+			...(c.withInvoice
+				? [
+						'',
+						duSie(
+							c.style?.du,
+							'Die Rechnung {{Rechnungsnummer}} finden Sie im Anhang.',
+							'Die Rechnung {{Rechnungsnummer}} findest du im Anhang.'
+						)
+					]
+				: []),
+			'',
+			closingLine(c.style),
+			c.companyName
+		].join('\n');
+	return { subject, text };
+}
+
+/** Completion mail ready to send: edited draft + remaining placeholders filled in */
+export function completionMail(
+	draft: { subject: string; text: string },
+	tokens: Record<string, string>,
+	theme?: MailTheme | null
+): Mail {
+	return withHtml(
+		{ subject: applyTokens(draft.subject, tokens), text: applyTokens(draft.text, tokens) },
+		theme
+	);
+}
+
+/** Checkout step 1: code to take over the stored data of a known customer (checkoutCode.ts) */
+export function checkoutCodeMail(c: Base & { code: string; minutes: number }): Mail {
+	return withHtml(
+		{
+			subject: `${duSie(c.style?.du, 'Ihr', 'Dein')} Code für die Bestellung${c.companyName ? ` – ${c.companyName}` : ''}`,
+			text: [
+				greetingLine(c.style, c.name),
+				'',
+				duSie(
+					c.style?.du,
+					`Mit diesem Code übernehmen Sie Ihre gespeicherten Angaben in die Bestellung:`,
+					`Mit diesem Code übernimmst du deine gespeicherten Angaben in die Bestellung:`
+				),
+				'',
+				c.code,
+				'',
+				duSie(
+					c.style?.du,
+					`Der Code ist ${c.minutes} Minuten gültig. Haben Sie keine Bestellung begonnen, können Sie diese E-Mail ignorieren.`,
+					`Der Code ist ${c.minutes} Minuten gültig. Hast du keine Bestellung begonnen, kannst du diese E-Mail ignorieren.`
+				),
+				'',
+				closingLine(c.style),
+				c.companyName
+			].join('\n')
+		},
+		c.theme
+	);
+}
+
+/** New shop order to the business (order intake /admin/bestellungen) */
+export function orderBusinessMail(c: {
+	orderNumber: string;
+	customerName: string;
+	customerEmail: string;
+	service: string;
+	paymentMethod: 'rechnung' | 'bar';
+	/** Invoice already created (invoice immediately) */
+	invoiceNumber?: string;
+	/** «Label: Wert» of all form fields */
+	fieldLines: string[];
+}): Mail {
+	const payment = c.paymentMethod === 'bar' ? 'bar' : 'gegen Rechnung';
+	return {
+		subject: `Neue Bestellung (${payment}): ${c.orderNumber}`,
+		text: [
+			'Neue Bestellung eingegangen.',
+			'',
+			`Bestellnummer: ${c.orderNumber}`,
+			c.invoiceNumber
+				? `Rechnungsnummer: ${c.invoiceNumber}`
+				: 'Rechnung: wird erstellt, sobald die Bestellung im Bestelleingang auf «Erledigt» steht',
+			`Kunde: ${c.customerName} <${c.customerEmail}>`,
+			`Bestellt: ${c.service}`,
+			'',
+			'Alle Angaben:',
+			...c.fieldLines
+		].join('\n')
+	};
+}
+
 /** Yearly invoice created from a recurring template, to the customer */
 export function recurringInvoiceMail(c: Base & { invoiceNumber: string }): Mail {
 	return withHtml(

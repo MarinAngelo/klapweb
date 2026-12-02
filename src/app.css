@@ -36,6 +36,45 @@ textarea::placeholder {
 	opacity: 1;
 }
 
+/* Radio buttons (public frontend): same look as the checkboxes ($lib/components/Checkbox.svelte) —
+   border in the text colour, no white background, filled dot when selected. Admin keeps its UI kit.
+   Low specificity (:where) so components can still set size or spacing. */
+input[type='radio']:not(:where(.admin *)) {
+	appearance: none;
+	-webkit-appearance: none;
+	display: inline-grid;
+	place-content: center;
+	width: 20px;
+	height: 20px;
+	min-width: 20px;
+	margin: 0;
+	border: 2px solid var(--page-color, currentColor);
+	border-radius: 9999px;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+input[type='radio']:not(:where(.admin *))::before {
+	content: '';
+	width: 10px;
+	height: 10px;
+	border-radius: 9999px;
+	background: var(--page-color, currentColor);
+	transform: scale(0);
+	transition: transform 120ms ease-in-out;
+}
+input[type='radio']:not(:where(.admin *)):checked::before {
+	transform: scale(1);
+}
+input[type='radio']:not(:where(.admin *)):focus-visible {
+	outline: 2px solid var(--page-link-color, currentColor);
+	outline-offset: 2px;
+}
+input[type='radio']:not(:where(.admin *)):disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+
 /* Number-Input: native Spinner-Pfeile sind nicht thembar (immer hell) — ausblenden */
 input[type='number']::-webkit-inner-spin-button,
 input[type='number']::-webkit-outer-spin-button {
@@ -553,6 +592,29 @@ html.legal-landing .footer-shell {
 	color: var(--footer-color);
 	font-size: var(--footer-font-size-button-bar-rem);
 }
+/* Credits (built with / hosted on): smaller, set apart from the legal links; one line from md */
+.footer-credits {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.125rem;
+	line-height: 1.3;
+}
+.footer-credits .footer-buttonbar-p {
+	margin: 0;
+	font-size: calc(var(--footer-font-size-button-bar-rem) * 0.85);
+}
+@media (min-width: 768px) {
+	.footer-credits {
+		flex-direction: row;
+		justify-content: center;
+		gap: 0;
+	}
+	.footer-credits .footer-buttonbar-p + .footer-buttonbar-p::before {
+		content: '|';
+		margin: 0 0.75em;
+	}
+}
 /* after .footer-text-top: links inside keep the link color */
 .footer-nav-link,
 .footer-link {
@@ -574,6 +636,7 @@ a[href^='mailto:']:hover {
 
 	/* --- Fallback Styles, die im CMS verwendet werden --- */
 	/* Generelle Seitenfarben und Schriftarten */
+	/* Standard colours: also in src/lib/themeDefaults.js (e-mails) — change both together */
 	--page-color: #5f5fab;
 	--page-bg-color: #c7c9fe;
 	--page-font: 'Jura', sans-serif;
@@ -1345,7 +1408,7 @@ p {
 		@apply cursor-pointer border-0 bg-transparent p-0 font-medium text-green-700 underline-offset-2 hover:text-green-900 hover:underline;
 	}
 	.admin-back {
-		@apply mb-4 inline-flex items-center gap-1 text-sm text-[var(--admin-muted)] hover:text-[var(--admin-text)];
+		@apply -ml-1.5 mb-4 inline-flex items-center gap-1 text-sm text-[var(--admin-muted)] hover:text-[var(--admin-text)];
 		text-decoration-line: none;
 	}
 

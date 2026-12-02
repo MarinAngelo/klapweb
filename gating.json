@@ -24,27 +24,27 @@
 			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "RESEND_API_KEY", "ADMIN_SECRET"]
 		},
 		"manuelle_rechnungen": {
-			"label": "Manuelle Rechnungen",
-			"plans": ["individuell"],
+			"label": "Rechnungsstellung",
+			"plans": ["professional"],
 			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "RESEND_API_KEY", "ADMIN_SECRET"]
 		},
 		"ecommerce": {
-			"label": "E-Commerce",
+			"label": "Onlinehandel",
 			"plans": ["individuell"],
 			"linkTargets": ["leistung"],
 			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "RESEND_API_KEY"]
 		},
 		"p5js": {
 			"label": "P5.js",
-			"plans": ["individuell"]
+			"plans": []
 		},
 		"variablen": {
 			"label": "Variablen",
 			"plans": ["individuell"]
 		},
 		"ressourcenbuchung": {
-			"label": "Ressourcen-Buchung",
-			"plans": ["individuell"],
+			"label": "Ressourcenverwaltung",
+			"plans": [],
 			"linkTargets": ["ressource"],
 			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "RESEND_API_KEY", "ADMIN_SECRET"]
 		},
@@ -62,7 +62,7 @@
 			"plans": ["individuell"]
 		},
 		"klapstudio": {
-			"label": "KlapStudio Design Panel",
+			"label": "Design Panel",
 			"plans": ["klap-web-ch"]
 		},
 		"stundenabrechnung": {
@@ -86,7 +86,7 @@
 		},
 		"chatbot": {
 			"label": "Chat-Bot",
-			"plans": ["klap-web-ch"],
+			"plans": ["individuell"],
 			"env": ["ANTHROPIC_API_KEY"]
 		},
 		"newsletter": {
@@ -325,6 +325,10 @@
 		}
 	},
 	"admin_sections": {
+		"bestellungen": {
+			"label": "Bestellungen",
+			"feature": "ecommerce"
+		},
 		"rechnungen": {
 			"label": "Rechnungen",
 			"features": ["manuelle_rechnungen", "ecommerce", "global_events", "terminbuchung"]

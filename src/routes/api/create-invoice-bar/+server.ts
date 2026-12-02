@@ -74,7 +74,8 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 			status: 'gespeichert',
 			paymentStatus: 'offen',
 			paymentMethod: 'bar',
-			source: 'bar',
+			// Event tickets have their own area; 'bar' = shop order (order intake /admin/bestellungen)
+			source: isEventCheckout ? 'event' : 'bar',
 			vorname,
 			nachname,
 			firma: firma || undefined,
