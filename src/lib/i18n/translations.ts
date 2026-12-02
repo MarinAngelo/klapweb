@@ -3312,6 +3312,7 @@ export const translations: Record<string, Record<string, string>> = {
 		'en-us': 'Background colour (page)'
 	},
 	Schriftfarbe: { 'de-ch': 'Schriftfarbe', 'en-us': 'Text colour' },
+	Linkfarbe: { 'de-ch': 'Linkfarbe', 'en-us': 'Link colour' },
 	'Hintergrundfarbe (Slices+)': {
 		'de-ch': 'Hintergrundfarbe (Slices+)',
 		'en-us': 'Background colour (slices+)'

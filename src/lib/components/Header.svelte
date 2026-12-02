@@ -9,6 +9,7 @@
 	import { isMenuOpen } from '$lib/stores/isMenuOpen';
 	import { isLightboxOpen } from '$lib/stores/isLightboxOpen';
 	import { navDropdownOpen } from '$lib/stores/navDropdownOpen';
+	import { designPreview } from '$lib/stores/designPreview';
 	import { fade } from 'svelte/transition';
 	import { PrismicImage, PrismicText } from '@prismicio/svelte';
 	import { hexToRgba } from '$lib/utils/color';
@@ -89,7 +90,10 @@
 	$: siteSubtitleFontSize =
 		prismicTheme?.data?.site_sub_title_font_size || $theme.siteSubtitleFontSize;
 	$: headerLinkFontSize = prismicTheme?.data?.header_link_font_size || $theme.headerLinkFontSize;
-	$: headerLinkColor = prismicTheme?.data?.header_link_color || $theme.headerLinkColor;
+	$: headerLinkColor =
+		$designPreview.headerLinkColor ||
+		prismicTheme?.data?.header_link_color ||
+		$theme.headerLinkColor;
 	$: headerLinkHoverColor =
 		prismicTheme?.data?.header_link_hover_color || $theme.headerLinkHoverColor;
 
@@ -110,9 +114,10 @@
 		return !!bannerSlice;
 	})();
 
-	$: headerColor = $theme.headerColor;
+	$: headerColor = $designPreview.headerColor || $theme.headerColor;
 
-	$: headerBgColor = prismicTheme?.data?.header_bg_color || $theme.headerBgColor;
+	$: headerBgColor =
+		$designPreview.headerBgColor || prismicTheme?.data?.header_bg_color || $theme.headerBgColor;
 	$: bottomCurveEnabled = prismicTheme?.data?.header_bottom_curve === true;
 	$: bottomCurveColor = prismicTheme?.data?.header_bottom_curve_color || headerBgColor;
 	$: bottomCurveHeight = prismicTheme?.data?.header_bottom_curve_height ?? 32;
@@ -142,6 +147,9 @@
 	$: if (headerEl) {
 		headerEl.style.setProperty('--navbar-current-bg', computedBgColor);
 	}
+	// New colour (e.g. Design Panel preview): the binding above resets the background to the
+	// start opacity (transparent over a banner) → re-apply the scroll-dependent opacity
+	$: if (headerEl && headerBgColor) handleBgFadeScroll();
 
 	function updateHeaderHeight() {
 		// 1. ZUERST PRÜFEN: Mobile Landscape?

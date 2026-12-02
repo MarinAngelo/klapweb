@@ -4,6 +4,8 @@
 	import P5Canvas from '$lib/components/P5Canvas.svelte';
 	import { textBgColorSketch } from '$lib/sketches/text-bg-color';
 	import { theme } from '$lib/stores/theme';
+	import { page } from '$app/stores';
+	import { designPreview } from '$lib/stores/designPreview';
 	import { hexToRgba } from '$lib/utils/hexToRgba';
 	import { presetFontNames, presetFontUrls } from '$lib/utils/presetFonts';
 
@@ -128,6 +130,9 @@
 	let headerCurveWaves = 1;
 	let headerCurveStart = '0';
 	let headerSaveState: 'idle' | 'saving' | 'saved' | 'auth' | 'error' = 'idle';
+	let headerBgColorValue = '#000000';
+	let headerTextColorValue = '#000000';
+	let headerLinkColorValue = '#000000';
 	let headerCurveOriginal: {
 		svgStyle: string;
 		pathD: string;
@@ -411,6 +416,13 @@
 		if (activeSlice) restoreSlice(activeSlice);
 		activeSlice = null;
 		activeHeader = true;
+		// Current header colours: Prismic theme, else theme store (CSS variables can be empty)
+		const themeData = ($page.data.prismicTheme as any)?.data ?? {};
+		const toHex = (value: string | undefined) =>
+			(value && (value.startsWith('#') ? value.slice(0, 7) : rgbToHex(value))) || '#000000';
+		headerBgColorValue = toHex(themeData.header_bg_color || $theme.headerBgColor);
+		headerTextColorValue = toHex($theme.headerColor);
+		headerLinkColorValue = toHex(themeData.header_link_color || $theme.headerLinkColor);
 		const svg = headerElement.querySelector<SVGSVGElement>('.header-bottom-curve');
 		if (!svg) return;
 		headerCurveOriginal = {
@@ -436,6 +448,7 @@
 	}
 
 	function restoreHeader() {
+		designPreview.set({});
 		const svg = headerElement?.querySelector<SVGSVGElement>('.header-bottom-curve');
 		const path = svg?.querySelector<SVGPathElement>('path');
 		if (!svg || !path || !headerCurveOriginal) return;
@@ -453,6 +466,21 @@
 	function deselectHeader() {
 		restoreHeader();
 		activeHeader = false;
+	}
+
+	function setHeaderBgColor(event: Event) {
+		headerBgColorValue = (event.target as HTMLInputElement).value;
+		designPreview.update((p) => ({ ...p, headerBgColor: headerBgColorValue }));
+	}
+
+	function setHeaderTextColor(event: Event) {
+		headerTextColorValue = (event.target as HTMLInputElement).value;
+		designPreview.update((p) => ({ ...p, headerColor: headerTextColorValue }));
+	}
+
+	function setHeaderLinkColor(event: Event) {
+		headerLinkColorValue = (event.target as HTMLInputElement).value;
+		designPreview.update((p) => ({ ...p, headerLinkColor: headerLinkColorValue }));
 	}
 
 	function setHeaderCurveEnabled(event: Event) {
@@ -493,6 +521,12 @@
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
 				body: JSON.stringify({
+					// Colours only when changed in the panel (a fallback value must never land in Prismic)
+					...($designPreview.headerBgColor && { header_bg_color: $designPreview.headerBgColor }),
+					...($designPreview.headerColor && { header_color: $designPreview.headerColor }),
+					...($designPreview.headerLinkColor && {
+						header_link_color: $designPreview.headerLinkColor
+					}),
 					header_bottom_curve: headerCurveEnabled,
 					header_bottom_curve_color: headerCurveColor,
 					header_bottom_curve_height: headerCurveHeight,
@@ -767,6 +801,48 @@
 
 		{#if activeHeader}
 			<label class="row">
+				<span>{$_('Hintergrundfarbe')}</span>
+				<div class="color-wrap">
+					<input type="color" value={headerBgColorValue} on:input={setHeaderBgColor} />
+					<code>{headerBgColorValue}</code>
+					<button
+						class="copy-btn"
+						on:click={() => copy(headerBgColorValue, 'headerBg')}
+						title={$_('Kopieren')}
+					>
+						{copiedField === 'headerBg' ? '✓' : '⧉'}
+					</button>
+				</div>
+			</label>
+			<label class="row">
+				<span>{$_('Schriftfarbe')}</span>
+				<div class="color-wrap">
+					<input type="color" value={headerTextColorValue} on:input={setHeaderTextColor} />
+					<code>{headerTextColorValue}</code>
+					<button
+						class="copy-btn"
+						on:click={() => copy(headerTextColorValue, 'headerText')}
+						title={$_('Kopieren')}
+					>
+						{copiedField === 'headerText' ? '✓' : '⧉'}
+					</button>
+				</div>
+			</label>
+			<label class="row">
+				<span>{$_('Linkfarbe')}</span>
+				<div class="color-wrap">
+					<input type="color" value={headerLinkColorValue} on:input={setHeaderLinkColor} />
+					<code>{headerLinkColorValue}</code>
+					<button
+						class="copy-btn"
+						on:click={() => copy(headerLinkColorValue, 'headerLink')}
+						title={$_('Kopieren')}
+					>
+						{copiedField === 'headerLink' ? '✓' : '⧉'}
+					</button>
+				</div>
+			</label>
+			<label class="row">
 				<span>{$_('Untere Kante kurvig')}</span>
 				<input type="checkbox" checked={headerCurveEnabled} on:change={setHeaderCurveEnabled} />
 			</label>
@@ -775,6 +851,13 @@
 				<div class="color-wrap">
 					<input type="color" value={headerCurveColor} on:input={setHeaderCurveColor} />
 					<code>{headerCurveColor}</code>
+					<button
+						class="copy-btn"
+						on:click={() => copy(headerCurveColor, 'headerCurve')}
+						title={$_('Kopieren')}
+					>
+						{copiedField === 'headerCurve' ? '✓' : '⧉'}
+					</button>
 				</div>
 			</label>
 			<label class="row">
