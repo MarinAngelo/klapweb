@@ -61,10 +61,6 @@
 			"label": "Progressive Web App",
 			"plans": ["individuell"]
 		},
-		"klapstudio": {
-			"label": "Design Panel",
-			"plans": ["klap-web-ch"]
-		},
 		"stundenabrechnung": {
 			"label": "Stundenabrechnung",
 			"plans": [],
