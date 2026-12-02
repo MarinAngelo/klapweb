@@ -191,6 +191,10 @@
 		"de-ch": "Legt eine eindeutige Kennung fest, die für die Zuordnung und Verlinkung verwendet wird.",
 		"en-us": "Creates a unique name used to connect and link this item."
 	},
+	"P5Grafik.text_flow_drift": {
+		"de-ch": "Überschriften, Absätze und die Schaltfläche bewegen sich um wenige Pixel mit der Strömung der Partikel, wie ein leichtes Schweben. Wirkt nur mit dem Sketch «Particle Flow»; bei «Bewegung reduzieren» im Betriebssystem bleibt der Text still.",
+		"en-us": "Headings, paragraphs and the button move a few pixels with the flow of the particles, like a gentle drift. Only works with the «Particle Flow» sketch; with «reduce motion» in the operating system the text stays still."
+	},
 	"P5Grafik.text_flow_colors": {
 		"de-ch": "Färbt den Text (Überschriften und Absätze) mit einem Farbverlauf in den Farben der Animation, dazu Schrift und Rahmen der Schaltfläche. Die Farben wandern im selben Takt wie die Partikel durch das Farbspektrum, jeder Buchstabe hat ungefähr die Farbe der Partikel darunter. Die Hover-Farben der Schaltfläche bleiben wie eingestellt. Wirkt nur mit dem Sketch «Particle Flow». Die hellen Farben sind auf dunklem Hintergrund gut lesbar, auf hellem Hintergrund nicht verwenden.",
 		"en-us": "Colours the text (headings and paragraphs) with a gradient in the colours of the animation, plus the button text and frame. The colours move through the colour spectrum in step with the particles; each letter roughly has the colour of the particles below it. The button hover colours stay as set. Only works with the «Particle Flow» sketch. The light colours read well on a dark background; do not use on a light background."

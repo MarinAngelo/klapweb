@@ -73,6 +73,13 @@ export type SketchParams = {
  */
 export const HUE_SKETCHES = new Set(['Particle Flow']);
 
+/**
+ * Sketches that move text with their flow field («Text schwebt mit der Animation»,
+ * text_flow_drift): elements inside `[data-flow-drift]` (headings, paragraphs, list items) and
+ * every `[data-flow-drift-item]` are shifted a few pixels via `style.translate`.
+ */
+export const DRIFT_SKETCHES = new Set(['Particle Flow']);
+
 type SketchFactory = (params: SketchParams) => (p5: p5Type, el: HTMLDivElement) => void;
 
 // Step 2: register new sketches here.
