@@ -8,6 +8,7 @@
 	"features": ["assistenz", "stundenabrechnung"],
 	"featuresDisabled": [
 		"buchhaltung",
+		"chatbot",
 		"ecommerce",
 		"global_events",
 		"manuelle_rechnungen",
