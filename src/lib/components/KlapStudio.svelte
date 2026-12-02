@@ -341,6 +341,24 @@
 		}
 	}
 
+	/** Colour of a CSS variable as hex, resolved in the element's context (var() chains, names …) */
+	function resolveCssColor(
+		host: HTMLElement,
+		property: 'color' | 'backgroundColor',
+		variable: string
+	): string | null {
+		if (!getComputedStyle(host).getPropertyValue(variable).trim()) return null;
+		const probe = document.createElement('span');
+		probe.style.display = 'none';
+		probe.style[property] = `var(${variable})`;
+		host.appendChild(probe);
+		const value = getComputedStyle(probe)[property];
+		probe.remove();
+		// Fully transparent (e.g. hover background «transparent») → no colour of its own
+		if (/^rgba\(.*,\s*0\)$/.test(value)) return null;
+		return rgbToHex(value);
+	}
+
 	function rgbToHex(rgb: string): string | null {
 		if (!rgb || rgb === 'transparent') return null;
 		const m = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
@@ -409,11 +427,11 @@
 			const bc = getComputedStyle(entry.btnEl);
 			btnColor = rgbToHex(bc.color) ?? '#000000';
 			btnBgColor = rgbToHex(bc.backgroundColor) ?? '#000000';
-			// CSS vars are not readable via getComputedStyle — read from inline style directly
-			const rawHoverColor = entry.btnEl.style.getPropertyValue('--hover-text-color').trim();
-			const rawHoverBg = entry.btnEl.style.getPropertyValue('--hover-bg-color').trim();
-			btnHoverColor = rawHoverColor || btnColor;
-			btnHoverBgColor = rawHoverBg || btnBgColor;
+			// Hover colours are CSS variables that can hold var(--page-button-hover-color …) →
+			// resolve them to the real colour (shown + preset in the colour picker)
+			btnHoverColor = resolveCssColor(entry.btnEl, 'color', '--hover-text-color') ?? btnColor;
+			btnHoverBgColor =
+				resolveCssColor(entry.btnEl, 'backgroundColor', '--hover-bg-color') ?? btnBgColor;
 		}
 	}
 
