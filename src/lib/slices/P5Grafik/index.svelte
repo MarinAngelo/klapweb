@@ -221,7 +221,7 @@
 							{/if}
 						</div>
 						{#if isFilled.link(p.button_link)}
-							<div class="mt-10">
+							<div class="mt-14">
 								<Button
 									link={p.button_link}
 									text={p.button_text || $_('Mehr erfahren')}
