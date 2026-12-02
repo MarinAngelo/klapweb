@@ -236,7 +236,7 @@
 				</li>
 			{/if}
 
-			{#if $cartCount > 0}
+			{#if $page.data.cartActive && $cartCount > 0}
 				<li class="hidden lg:flex lg:items-center lg:ml-4">
 					<CartLink color={headerLinkColor} fontSize={headerLinkFontSize} />
 				</li>
