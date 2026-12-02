@@ -743,7 +743,7 @@
 {#if open}
 	<aside class="panel">
 		<div class="header">
-			<span class="title">{$_('Design Panel')}</span>
+			<span class="title">{$_('Design Studio')}</span>
 			<div class="header-actions">
 				<button
 					class="toggle"

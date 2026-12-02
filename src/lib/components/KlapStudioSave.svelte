@@ -22,7 +22,7 @@
 </script>
 
 <script lang="ts">
-	// «In Prismic speichern» of the Design Panel (KlapStudio) — same button in every section
+	// «In Prismic speichern» of the Design Studio (KlapStudio) — same button in every section
 	import { _ } from '$lib/stores/i18n';
 
 	export let state: StudioSaveState = 'idle';
