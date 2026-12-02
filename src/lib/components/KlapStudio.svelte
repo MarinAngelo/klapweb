@@ -1211,7 +1211,8 @@
 		position: fixed;
 		bottom: 1.5rem;
 		right: 1.5rem;
-		z-index: 9900;
+		/* Top of everything (header 9999, dev crosshair 1000001) */
+		z-index: 2147483647;
 		width: 260px;
 		background: rgba(20, 20, 25, 0.95);
 		color: #fff;
