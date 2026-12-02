@@ -26,6 +26,8 @@
 	const componentBodyColor = slice.primary?.component_body_color || 'var(--page-color)';
 	// Prüfe ob Hintergrundfarbe vom CMS kommt (nicht Fallback)
 	const hasCustomBgColor = !!slice.primary?.component_body_bg_color;
+	// «Ganze Kachel klickbar» (Standard): tile = link, no button
+	const cardsClickable = (slice.primary as any)?.cards_clickable === true;
 	// Grid-Spalten aus CMS (2 oder 3, Fallback: 2)
 	// Empty: «Buchbare Angebote» 3, other variations 2
 	const rawGridColumns = String((slice.primary as any)?.grid_columns ?? '');
@@ -461,6 +463,7 @@
 						buttonHoverColor={slice.primary?.button_hover_color}
 						buttonHoverBgColor={slice.primary?.button_hover_bg_color}
 						borderColor={slice.primary?.border_color}
+						clickable={cardsClickable}
 						revealOptions={anim.animate
 							? { ...anim.options, delay: (anim.options.delay ?? 0) + i * STAGGER_MS }
 							: { direction: 'none' }}

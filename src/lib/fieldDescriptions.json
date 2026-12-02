@@ -159,6 +159,10 @@
 		"de-ch": "Seite mit dem Formular, das ein Feld «Termin» enthält. «Buchen» öffnet diese Seite und zeigt dort nur die Termine des gewählten Angebots (mit Link «Alle Angebote anzeigen»). Leer = automatisch die erste Seite mit einem Formular der Variante «Mit Termin»; gibt es keine, erscheint keine Schaltfläche «Buchen».",
 		"en-us": "Page with the form containing a «Termin» field. «Buchen» (book) opens this page and shows only the appointments of the chosen offer (with a «Alle Angebote anzeigen» link to show all). Empty = automatically the first page with a form of the «Mit Termin» variation; if there is none, no «Buchen» button is shown."
 	},
+	"Kacheln.cards_clickable": {
+		"de-ch": "Macht jede Kachel als Ganzes zum Link auf die Adresse ihrer Schaltfläche. Die Schaltfläche selbst fällt weg; beim Darüberfahren hebt sich der Rahmen der Kachel hervor. Kacheln ohne Link bleiben unverändert.",
+		"en-us": "Turns each whole tile into a link to the address of its button. The button itself is hidden; on hover the tile's frame is highlighted. Tiles without a link stay unchanged."
+	},
 	"Kacheln.show_price": {
 		"de-ch": "Zeigt den «Preis» des Angebots in CHF in der Kachel. Angebote ohne Preis zeigen keinen Preis.",
 		"en-us": "Shows the offer's «Preis» (price) in CHF on the tile. Offers without a price show none."
