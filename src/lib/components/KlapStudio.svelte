@@ -138,6 +138,8 @@
 	let curveWaves = 1;
 	let curveStart = '0';
 	let frameSaveState: StudioSaveState = 'idle';
+	/** Curve values when the frame was selected (save sends only changed ones) */
+	let curveInitial: Record<string, boolean | number | string> = {};
 	/** Prismic theme field of the curve: header bottom edge, footer top edge */
 	const CURVE_FIELD: Record<Frame, string> = {
 		header: 'header_bottom_curve',
@@ -341,6 +343,24 @@
 		}
 	}
 
+	/** Colour of a CSS variable as hex, resolved in the element's context (var() chains, names …) */
+	function resolveCssColor(
+		host: HTMLElement,
+		property: 'color' | 'backgroundColor',
+		variable: string
+	): string | null {
+		if (!getComputedStyle(host).getPropertyValue(variable).trim()) return null;
+		const probe = document.createElement('span');
+		probe.style.display = 'none';
+		probe.style[property] = `var(${variable})`;
+		host.appendChild(probe);
+		const value = getComputedStyle(probe)[property];
+		probe.remove();
+		// Fully transparent (e.g. hover background «transparent») → no colour of its own
+		if (/^rgba\(.*,\s*0\)$/.test(value)) return null;
+		return rgbToHex(value);
+	}
+
 	function rgbToHex(rgb: string): string | null {
 		if (!rgb || rgb === 'transparent') return null;
 		const m = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
@@ -409,11 +429,11 @@
 			const bc = getComputedStyle(entry.btnEl);
 			btnColor = rgbToHex(bc.color) ?? '#000000';
 			btnBgColor = rgbToHex(bc.backgroundColor) ?? '#000000';
-			// CSS vars are not readable via getComputedStyle — read from inline style directly
-			const rawHoverColor = entry.btnEl.style.getPropertyValue('--hover-text-color').trim();
-			const rawHoverBg = entry.btnEl.style.getPropertyValue('--hover-bg-color').trim();
-			btnHoverColor = rawHoverColor || btnColor;
-			btnHoverBgColor = rawHoverBg || btnBgColor;
+			// Hover colours are CSS variables that can hold var(--page-button-hover-color …) →
+			// resolve them to the real colour (shown + preset in the colour picker)
+			btnHoverColor = resolveCssColor(entry.btnEl, 'color', '--hover-text-color') ?? btnColor;
+			btnHoverBgColor =
+				resolveCssColor(entry.btnEl, 'backgroundColor', '--hover-bg-color') ?? btnBgColor;
 		}
 	}
 
@@ -421,6 +441,7 @@
 	// is still switched off in Prismic (then there is no curve element to change directly).
 	// Store keys follow the frame: headerBgColor/footerBgColor, headerCurve/footerCurve …
 	function setPreview(key: string, value: unknown) {
+		frameSaveState = 'idle';
 		designPreview.update((p) => ({ ...p, [`${activeFrame}${key}`]: value }));
 	}
 
@@ -468,6 +489,19 @@
 			curveStart = $theme.footerTopCurveStart || '0';
 			element.scrollIntoView({ behavior: 'smooth', block: 'end' });
 		}
+		curveInitial = currentCurve();
+	}
+
+	/** Curve values as Prismic fields of the selected frame */
+	function currentCurve(): Record<string, boolean | number | string> {
+		const curve = activeFrame ? CURVE_FIELD[activeFrame] : '';
+		return {
+			[curve]: curveEnabled,
+			[`${curve}_height`]: curveHeight,
+			[`${curve}_amplitude`]: curveAmplitude,
+			[`${curve}_waves`]: curveWaves,
+			[`${curve}_start`]: curveStart
+		};
 	}
 
 	function restoreFrame() {
@@ -524,14 +558,10 @@
 		if (!activeFrame) return;
 		const frame = activeFrame;
 		const preview = $designPreview as Record<string, unknown>;
-		const curve = CURVE_FIELD[frame];
-		const values: Record<string, unknown> = {
-			[curve]: curveEnabled,
-			[`${curve}_height`]: curveHeight,
-			[`${curve}_amplitude`]: curveAmplitude,
-			[`${curve}_waves`]: curveWaves,
-			[`${curve}_start`]: curveStart
-		};
+		// Only what changed since selecting (like the page section) — no theme write without a change
+		const values: Record<string, unknown> = Object.fromEntries(
+			Object.entries(currentCurve()).filter(([field, value]) => curveInitial[field] !== value)
+		);
 		// Colours only when changed in the panel (a fallback value must never land in Prismic)
 		const bg = preview[`${frame}BgColor`];
 		if (bg) {
@@ -541,6 +571,10 @@
 		}
 		if (preview[`${frame}Color`]) values[`${frame}_color`] = preview[`${frame}Color`];
 		if (preview[`${frame}LinkColor`]) values[`${frame}_link_color`] = preview[`${frame}LinkColor`];
+		if (!Object.keys(values).length) {
+			frameSaveState = 'nothing';
+			return;
+		}
 		frameSaveState = 'saving';
 		// Authorised by the admin session cookie (log in under /admin first)
 		frameSaveState = (await postDesign('/api/design-theme', values)).state;
