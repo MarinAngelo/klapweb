@@ -124,7 +124,6 @@
 	let headerElement: HTMLElement | null = null;
 	let activeHeader = false;
 	let headerCurveEnabled = false;
-	let headerCurveColor = '#000000';
 	let headerCurveHeight = 32;
 	let headerCurveAmplitude = 16;
 	let headerCurveWaves = 1;
@@ -133,13 +132,6 @@
 	let headerBgColorValue = '#000000';
 	let headerTextColorValue = '#000000';
 	let headerLinkColorValue = '#000000';
-	let headerCurveOriginal: {
-		svgStyle: string;
-		pathD: string;
-		pathFill: string;
-		viewBox: string;
-		dataset: Record<string, string | undefined>;
-	} | null = null;
 	let sliceBgColor = '#000000';
 	let sliceTextColor = '#000000';
 	let btnColor = '#000000';
@@ -377,38 +369,19 @@
 		}
 	}
 
-	function curvePath(height: number, amplitude: number, waves: number, start: string): string {
-		const points = 32;
-		const values = Array.from({ length: points + 1 }, (_, index) => {
-			const x = (index / points) * 100;
-			const curve = (amplitude / 2) * (1 - Math.cos((index / points) * waves * Math.PI * 2));
-			const y = start === 'Maximale Höhe' ? height - curve : curve;
-			return `${x},${y}`;
-		});
-		return `M 0,0 L 100,0 L ${values.reverse().join(' L ')} Z`;
-	}
-
+	// Curve preview via the designPreview store (Header renders it) — works even when the curve
+	// is still switched off in Prismic (then there is no curve element to change directly)
 	function updateHeaderCurve() {
-		const svg = headerElement?.querySelector<SVGSVGElement>('.header-bottom-curve');
-		const path = svg?.querySelector<SVGPathElement>('path');
-		if (!svg || !path) return;
 		headerCurveAmplitude = Math.min(headerCurveHeight, Math.max(0, headerCurveAmplitude));
 		headerCurveWaves = Math.min(8, Math.max(1, headerCurveWaves));
-		path.setAttribute(
-			'd',
-			curvePath(headerCurveHeight, headerCurveAmplitude, headerCurveWaves, headerCurveStart)
-		);
-		path.setAttribute('fill', headerCurveColor);
-		svg.setAttribute('viewBox', `0 0 100 ${headerCurveHeight}`);
-		svg.dataset.curveEnabled = String(headerCurveEnabled);
-		svg.dataset.curveColor = headerCurveColor;
-		svg.dataset.curveHeight = String(headerCurveHeight);
-		svg.dataset.curveAmplitude = String(headerCurveAmplitude);
-		svg.dataset.curveWaves = String(headerCurveWaves);
-		svg.dataset.curveStart = headerCurveStart;
-		svg.style.height = `${headerCurveHeight}px`;
-		svg.style.bottom = `-${headerCurveHeight}px`;
-		svg.style.display = headerCurveEnabled ? 'block' : 'none';
+		designPreview.update((p) => ({
+			...p,
+			headerCurve: headerCurveEnabled,
+			headerCurveHeight,
+			headerCurveAmplitude,
+			headerCurveWaves,
+			headerCurveStart
+		}));
 	}
 
 	function selectHeader() {
@@ -416,51 +389,23 @@
 		if (activeSlice) restoreSlice(activeSlice);
 		activeSlice = null;
 		activeHeader = true;
-		// Current header colours: Prismic theme, else theme store (CSS variables can be empty)
+		designPreview.set({ headerSelected: true });
+		// Current values: Prismic theme, else theme store (CSS variables can be empty)
 		const themeData = ($page.data.prismicTheme as any)?.data ?? {};
 		const toHex = (value: string | undefined) =>
 			(value && (value.startsWith('#') ? value.slice(0, 7) : rgbToHex(value))) || '#000000';
 		headerBgColorValue = toHex(themeData.header_bg_color || $theme.headerBgColor);
 		headerTextColorValue = toHex($theme.headerColor);
 		headerLinkColorValue = toHex(themeData.header_link_color || $theme.headerLinkColor);
-		const svg = headerElement.querySelector<SVGSVGElement>('.header-bottom-curve');
-		if (!svg) return;
-		headerCurveOriginal = {
-			svgStyle: svg.style.cssText,
-			pathD: svg.querySelector('path')?.getAttribute('d') ?? '',
-			pathFill: svg.querySelector('path')?.getAttribute('fill') ?? '',
-			viewBox: svg.getAttribute('viewBox') ?? '',
-			dataset: {
-				curveEnabled: svg.dataset.curveEnabled,
-				curveColor: svg.dataset.curveColor,
-				curveHeight: svg.dataset.curveHeight,
-				curveAmplitude: svg.dataset.curveAmplitude,
-				curveWaves: svg.dataset.curveWaves,
-				curveStart: svg.dataset.curveStart
-			}
-		};
-		headerCurveEnabled = svg.dataset.curveEnabled === 'true';
-		headerCurveColor = svg.dataset.curveColor || getCssVar('--header-bg-color');
-		headerCurveHeight = Number(svg.dataset.curveHeight) || 32;
-		headerCurveAmplitude = Number(svg.dataset.curveAmplitude) || 16;
-		headerCurveWaves = Number(svg.dataset.curveWaves) || 1;
-		headerCurveStart = svg.dataset.curveStart || '0';
+		headerCurveEnabled = themeData.header_bottom_curve === true;
+		headerCurveHeight = Number(themeData.header_bottom_curve_height) || 32;
+		headerCurveAmplitude = Number(themeData.header_bottom_curve_amplitude ?? 16);
+		headerCurveWaves = Number(themeData.header_bottom_curve_waves) || 1;
+		headerCurveStart = themeData.header_bottom_curve_start || '0';
 	}
 
 	function restoreHeader() {
 		designPreview.set({});
-		const svg = headerElement?.querySelector<SVGSVGElement>('.header-bottom-curve');
-		const path = svg?.querySelector<SVGPathElement>('path');
-		if (!svg || !path || !headerCurveOriginal) return;
-		svg.style.cssText = headerCurveOriginal.svgStyle;
-		path.setAttribute('d', headerCurveOriginal.pathD);
-		path.setAttribute('fill', headerCurveOriginal.pathFill);
-		svg.setAttribute('viewBox', headerCurveOriginal.viewBox);
-		for (const [key, value] of Object.entries(headerCurveOriginal.dataset)) {
-			if (value === undefined) delete svg.dataset[key as keyof DOMStringMap];
-			else svg.dataset[key as keyof DOMStringMap] = value;
-		}
-		headerCurveOriginal = null;
 	}
 
 	function deselectHeader() {
@@ -485,11 +430,6 @@
 
 	function setHeaderCurveEnabled(event: Event) {
 		headerCurveEnabled = (event.target as HTMLInputElement).checked;
-		updateHeaderCurve();
-	}
-
-	function setHeaderCurveColor(event: Event) {
-		headerCurveColor = (event.target as HTMLInputElement).value;
 		updateHeaderCurve();
 	}
 
@@ -528,7 +468,6 @@
 						header_link_color: $designPreview.headerLinkColor
 					}),
 					header_bottom_curve: headerCurveEnabled,
-					header_bottom_curve_color: headerCurveColor,
 					header_bottom_curve_height: headerCurveHeight,
 					header_bottom_curve_amplitude: headerCurveAmplitude,
 					header_bottom_curve_waves: headerCurveWaves,
@@ -805,13 +744,6 @@
 				<div class="color-wrap">
 					<input type="color" value={headerBgColorValue} on:input={setHeaderBgColor} />
 					<code>{headerBgColorValue}</code>
-					<button
-						class="copy-btn"
-						on:click={() => copy(headerBgColorValue, 'headerBg')}
-						title={$_('Kopieren')}
-					>
-						{copiedField === 'headerBg' ? '✓' : '⧉'}
-					</button>
 				</div>
 			</label>
 			<label class="row">
@@ -819,13 +751,6 @@
 				<div class="color-wrap">
 					<input type="color" value={headerTextColorValue} on:input={setHeaderTextColor} />
 					<code>{headerTextColorValue}</code>
-					<button
-						class="copy-btn"
-						on:click={() => copy(headerTextColorValue, 'headerText')}
-						title={$_('Kopieren')}
-					>
-						{copiedField === 'headerText' ? '✓' : '⧉'}
-					</button>
 				</div>
 			</label>
 			<label class="row">
@@ -833,73 +758,54 @@
 				<div class="color-wrap">
 					<input type="color" value={headerLinkColorValue} on:input={setHeaderLinkColor} />
 					<code>{headerLinkColorValue}</code>
-					<button
-						class="copy-btn"
-						on:click={() => copy(headerLinkColorValue, 'headerLink')}
-						title={$_('Kopieren')}
-					>
-						{copiedField === 'headerLink' ? '✓' : '⧉'}
-					</button>
 				</div>
 			</label>
 			<label class="row">
 				<span>{$_('Untere Kante kurvig')}</span>
 				<input type="checkbox" checked={headerCurveEnabled} on:change={setHeaderCurveEnabled} />
 			</label>
-			<label class="row">
-				<span>{$_('Kurvenfarbe')}</span>
-				<div class="color-wrap">
-					<input type="color" value={headerCurveColor} on:input={setHeaderCurveColor} />
-					<code>{headerCurveColor}</code>
-					<button
-						class="copy-btn"
-						on:click={() => copy(headerCurveColor, 'headerCurve')}
-						title={$_('Kopieren')}
-					>
-						{copiedField === 'headerCurve' ? '✓' : '⧉'}
-					</button>
-				</div>
-			</label>
-			<label class="row">
-				<span>{$_('Kurvenhöhe')} ({headerCurveHeight}px)</span>
-				<input
-					type="range"
-					min="8"
-					max="160"
-					step="1"
-					value={headerCurveHeight}
-					on:input={setHeaderCurveHeight}
-				/>
-			</label>
-			<label class="row">
-				<span>{$_('Kurvenamplitude')} ({headerCurveAmplitude}px)</span>
-				<input
-					type="range"
-					min="0"
-					max={headerCurveHeight}
-					step="1"
-					value={headerCurveAmplitude}
-					on:input={setHeaderCurveAmplitude}
-				/>
-			</label>
-			<label class="row">
-				<span>{$_('Anzahl Kurven')} ({headerCurveWaves})</span>
-				<input
-					type="range"
-					min="1"
-					max="8"
-					step="1"
-					value={headerCurveWaves}
-					on:input={setHeaderCurveWaves}
-				/>
-			</label>
-			<label class="row">
-				<span>{$_('Kurvenstart links')}</span>
-				<select class="studio-select" value={headerCurveStart} on:change={setHeaderCurveStart}>
-					<option value="0">0</option>
-					<option value="Maximale Höhe">{$_('Maximale Höhe')}</option>
-				</select>
-			</label>
+			{#if headerCurveEnabled}
+				<label class="row">
+					<span>{$_('Kurvenhöhe')} ({headerCurveHeight}px)</span>
+					<input
+						type="range"
+						min="8"
+						max="160"
+						step="1"
+						value={headerCurveHeight}
+						on:input={setHeaderCurveHeight}
+					/>
+				</label>
+				<label class="row">
+					<span>{$_('Kurvenamplitude')} ({headerCurveAmplitude}px)</span>
+					<input
+						type="range"
+						min="0"
+						max={headerCurveHeight}
+						step="1"
+						value={headerCurveAmplitude}
+						on:input={setHeaderCurveAmplitude}
+					/>
+				</label>
+				<label class="row">
+					<span>{$_('Anzahl Kurven')} ({headerCurveWaves})</span>
+					<input
+						type="range"
+						min="1"
+						max="8"
+						step="1"
+						value={headerCurveWaves}
+						on:input={setHeaderCurveWaves}
+					/>
+				</label>
+				<label class="row">
+					<span>{$_('Kurvenstart links')}</span>
+					<select class="studio-select" value={headerCurveStart} on:change={setHeaderCurveStart}>
+						<option value="0">0</option>
+						<option value="Maximale Höhe">{$_('Maximale Höhe')}</option>
+					</select>
+				</label>
+			{/if}
 			<button
 				class="save-theme-btn"
 				on:click={saveHeaderTheme}

@@ -396,13 +396,6 @@
 					"default_value": false
 				}
 			},
-			"header_bottom_curve_color": {
-				"type": "Color",
-				"config": {
-					"label": "Kurvenfarbe",
-					"placeholder": "Leer = Kopfzeilenfarbe"
-				}
-			},
 			"header_bottom_curve_height": {
 				"type": "Number",
 				"config": {

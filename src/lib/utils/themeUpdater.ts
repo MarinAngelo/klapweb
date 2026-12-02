@@ -29,7 +29,6 @@ interface PrismicThemeData {
 	header_link_font_size?: number;
 	header_link_font?: { data?: { name?: string } };
 	header_bottom_curve?: boolean;
-	header_bottom_curve_color?: string;
 	header_bottom_curve_height?: number;
 	header_bottom_curve_amplitude?: number;
 	header_bottom_curve_waves?: number;
@@ -143,10 +142,7 @@ export function updateTheme(data: ThemeUpdateData): void {
 	// Bis das neue Footer-Schema publiziert ist, erbt der Footer die Header-Wave-Werte.
 	const footerTopCurve =
 		prismicThemeData.footer_top_curve ?? prismicThemeData.header_bottom_curve ?? false;
-	const footerTopCurveColor =
-		prismicThemeData.footer_top_curve_color ||
-		prismicThemeData.header_bottom_curve_color ||
-		footerBgColor;
+	const footerTopCurveColor = prismicThemeData.footer_top_curve_color || footerBgColor;
 	const footerTopCurveHeight =
 		prismicThemeData.footer_top_curve_height ?? prismicThemeData.header_bottom_curve_height ?? 32;
 	const footerTopCurveAmplitude =
@@ -167,7 +163,7 @@ export function updateTheme(data: ThemeUpdateData): void {
 	const footerLinkHoverColor =
 		prismicThemeData.footer_link_hover_color || getCssVar('--footer-link-hover-color');
 	const headerBottomCurve = prismicThemeData.header_bottom_curve ?? false;
-	const headerBottomCurveColor = prismicThemeData.header_bottom_curve_color || headerBgColor;
+	const headerBottomCurveColor = headerBgColor;
 	const headerBottomCurveHeight = prismicThemeData.header_bottom_curve_height ?? 32;
 	const headerBottomCurveAmplitude = prismicThemeData.header_bottom_curve_amplitude ?? 16;
 	const headerBottomCurveWaves = prismicThemeData.header_bottom_curve_waves ?? 1;
