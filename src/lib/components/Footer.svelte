@@ -65,7 +65,7 @@
 </script>
 
 {#if settings && navigation}
-	<div
+	<footer
 		class="footer-shell"
 		class:mt-40={!$theme.noMarginTop}
 		data-design-element="footer"
@@ -84,7 +84,7 @@
 				<path d={footerCurvePath} fill={footerCurveColor} />
 			</svg>
 		{/if}
-		<Bounded tag="footer" yPadding="none" class="footer-body">
+		<Bounded tag="div" yPadding="none" class="footer-body">
 			<div class="w-full h-full">
 				<div class="flex flex-col sm:flex-row sm:justify-center items-center lg:gap-4">
 					<ul class="flex flex-col items-center gap-0 mb-10">
@@ -138,47 +138,47 @@
 						&copy; {currentYear}
 						{responsiblePersonCompany}. {$_('Alle Rechte vorbehalten.')}
 					</p>
-
-					<hr class="border-current opacity-20 my-6" />
-
-					<div class="footer-credits">
-						<p class="footer-buttonbar-p">
-							{$_('Website erstellt mit')}
-							<a
-								href="https://svelte.dev"
-								target="_blank"
-								rel="noopener noreferrer nofollow"
-								class="footer-link hover:underline">Svelte</a
-							>
-							&nbsp;|&nbsp;
-							<a
-								href="https://prismic.io"
-								target="_blank"
-								rel="noopener noreferrer nofollow"
-								class="footer-link hover:underline">Prismic</a
-							>
-						</p>
-						<p class="footer-buttonbar-p">
-							{$_('Gehostet auf')}
-							<a
-								href="https://www.netlify.com/"
-								target="_blank"
-								rel="noopener noreferrer nofollow"
-								class="footer-link hover:underline">Netlify</a
-							>
-							&nbsp;|&nbsp;
-							<a
-								href="https://resend.com/"
-								target="_blank"
-								rel="noopener noreferrer nofollow"
-								class="footer-link hover:underline">Resend</a
-							>
-						</p>
-					</div>
 				</div>
 			</div>
 		</Bounded>
-	</div>
+		<!-- Credits: own band (tinted footer colour), full width -->
+		<Bounded tag="div" yPadding="none" class="footer-credits-bar">
+			<div class="footer-credits">
+				<p class="footer-buttonbar-p">
+					{$_('Website erstellt mit')}
+					<a
+						href="https://svelte.dev"
+						target="_blank"
+						rel="noopener noreferrer nofollow"
+						class="footer-link hover:underline">Svelte</a
+					>
+					&nbsp;|&nbsp;
+					<a
+						href="https://prismic.io"
+						target="_blank"
+						rel="noopener noreferrer nofollow"
+						class="footer-link hover:underline">Prismic</a
+					>
+				</p>
+				<p class="footer-buttonbar-p">
+					{$_('Gehostet auf')}
+					<a
+						href="https://www.netlify.com/"
+						target="_blank"
+						rel="noopener noreferrer nofollow"
+						class="footer-link hover:underline">Netlify</a
+					>
+					&nbsp;|&nbsp;
+					<a
+						href="https://resend.com/"
+						target="_blank"
+						rel="noopener noreferrer nofollow"
+						class="footer-link hover:underline">Resend</a
+					>
+				</p>
+			</div>
+		</Bounded>
+	</footer>
 {/if}
 
 <style>

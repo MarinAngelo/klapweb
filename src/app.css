@@ -608,7 +608,15 @@ html.legal-landing .footer-shell {
 	}
 }
 
-/* Credits (built with / hosted on): smaller, set apart from the legal links; one line from md */
+/* Credits (built with / hosted on): own full-width band, tinted towards the footer text colour */
+.footer-credits-bar {
+	background-color: color-mix(in srgb, var(--footer-color) 8%, var(--footer-bg-color));
+	color: var(--footer-color);
+	font-family: var(--page-font);
+	padding-top: 0.75rem;
+	padding-bottom: 0.75rem;
+}
+/* Smaller, set apart from the legal links; one line from md */
 .footer-credits {
 	display: flex;
 	flex-direction: column;
