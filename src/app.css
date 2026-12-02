@@ -592,6 +592,22 @@ html.legal-landing .footer-shell {
 	color: var(--footer-color);
 	font-size: var(--footer-font-size-button-bar-rem);
 }
+/* Open navigation dropdown (theme «nav_dropdown_blur»): page blurred, header (z-index 9999) stays sharp */
+.nav-dropdown-blur {
+	position: fixed;
+	inset: 0;
+	z-index: 9998;
+	pointer-events: none;
+	backdrop-filter: blur(6px);
+	-webkit-backdrop-filter: blur(6px);
+}
+@media (prefers-reduced-transparency: reduce) {
+	.nav-dropdown-blur {
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+	}
+}
+
 /* Credits (built with / hosted on): smaller, set apart from the legal links; one line from md */
 .footer-credits {
 	display: flex;

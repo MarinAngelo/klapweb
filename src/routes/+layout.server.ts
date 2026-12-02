@@ -6,6 +6,7 @@ import { loadVariablesData } from '$lib/variables.js';
 import {
 	FEATURE_CHATBOT,
 	FEATURE_ECOMMERCE,
+	FEATURE_ERWEITERTE_GESTALTUNG,
 	FEATURE_KLAPSTUDIO,
 	FEATURE_KUNDENKONTO,
 	FEATURE_PWA,
@@ -275,6 +276,8 @@ export async function load({ params, fetch, cookies, url, locals }) {
 			klapstudioActive,
 			// Cart icon only with feature ecommerce (local cart may stem from another branch on localhost)
 			cartActive: FEATURE_ECOMMERCE,
+			// Theme «Hintergrund unscharf bei offenem Menü» belongs to «Erweiterte Gestaltung»
+			navDropdownBlurAllowed: FEATURE_ERWEITERTE_GESTALTUNG,
 			consentInUse,
 			locales: allLocales,
 			variables,

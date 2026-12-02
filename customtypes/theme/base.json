@@ -453,6 +453,15 @@
 					"placeholder_true": "Ja",
 					"default_value": false
 				}
+			},
+			"nav_dropdown_blur": {
+				"type": "Boolean",
+				"config": {
+					"label": "Hintergrund unscharf bei offenem Menü",
+					"placeholder_false": "Nein",
+					"placeholder_true": "Ja",
+					"default_value": false
+				}
 			}
 		},
 		"Fusszeile": {
