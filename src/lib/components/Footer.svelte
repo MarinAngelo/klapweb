@@ -116,42 +116,46 @@
 					<FooterLegalLinks {settings} {lang} {mainLang} />
 
 					<p class="footer-buttonbar-p">
-						{$_('Website erstellt mit')}
-						<a
-							href="https://svelte.dev"
-							target="_blank"
-							rel="noopener noreferrer nofollow"
-							class="footer-link hover:underline">Svelte</a
-						>
-						&nbsp;|&nbsp;
-						<a
-							href="https://prismic.io"
-							target="_blank"
-							rel="noopener noreferrer nofollow"
-							class="footer-link hover:underline">Prismic</a
-						>
-					</p>
-					<p class="footer-buttonbar-p">
-						{$_('Gehostet auf')}
-						<a
-							href="https://www.netlify.com/"
-							target="_blank"
-							rel="noopener noreferrer nofollow"
-							class="footer-link hover:underline">Netlify</a
-						>
-						&nbsp;|&nbsp;
-						<a
-							href="https://resend.com/"
-							target="_blank"
-							rel="noopener noreferrer nofollow"
-							class="footer-link hover:underline">Resend</a
-						>
-					</p>
-
-					<p class="footer-buttonbar-p">
 						&copy; {currentYear}
 						{responsiblePersonCompany}. {$_('Alle Rechte vorbehalten.')}
 					</p>
+
+					<hr class="border-current opacity-20 my-6" />
+
+					<div class="footer-credits">
+						<p class="footer-buttonbar-p">
+							{$_('Website erstellt mit')}
+							<a
+								href="https://svelte.dev"
+								target="_blank"
+								rel="noopener noreferrer nofollow"
+								class="footer-link hover:underline">Svelte</a
+							>
+							&nbsp;|&nbsp;
+							<a
+								href="https://prismic.io"
+								target="_blank"
+								rel="noopener noreferrer nofollow"
+								class="footer-link hover:underline">Prismic</a
+							>
+						</p>
+						<p class="footer-buttonbar-p">
+							{$_('Gehostet auf')}
+							<a
+								href="https://www.netlify.com/"
+								target="_blank"
+								rel="noopener noreferrer nofollow"
+								class="footer-link hover:underline">Netlify</a
+							>
+							&nbsp;|&nbsp;
+							<a
+								href="https://resend.com/"
+								target="_blank"
+								rel="noopener noreferrer nofollow"
+								class="footer-link hover:underline">Resend</a
+							>
+						</p>
+					</div>
 				</div>
 			</div>
 		</Bounded>
