@@ -274,6 +274,13 @@ export const translations: Record<string, Record<string, string>> = {
 	'Verzögerung (ms)': { 'de-ch': 'Verzögerung (ms)', 'en-us': 'Delay (ms)' },
 	'Vollbreite auf Mobile': { 'de-ch': 'Vollbreite auf Mobile', 'en-us': 'Full width on mobile' },
 	'Ganze Kachel klickbar': { 'de-ch': 'Ganze Kachel klickbar', 'en-us': 'Whole tile clickable' },
+	'Untere Kante als Welle': { 'de-ch': 'Untere Kante als Welle', 'en-us': 'Wavy bottom edge' },
+	'Wellenhöhe (px)': { 'de-ch': 'Wellenhöhe (px)', 'en-us': 'Wave height (px)' },
+	'Anzahl Wellen': { 'de-ch': 'Anzahl Wellen', 'en-us': 'Number of waves' },
+	'Wellenstart am linken Rand': {
+		'de-ch': 'Wellenstart am linken Rand',
+		'en-us': 'Wave start at the left edge'
+	},
 	'Text in Farben der Animation': {
 		'de-ch': 'Text in Farben der Animation',
 		'en-us': 'Text in the animation colours'
