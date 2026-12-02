@@ -68,6 +68,8 @@
 
 	const color = p.color || 'var(--text-color)';
 	const bannerTop = p.banner_overlap ?? false;
+	// Banner under the header → centre the content in the visible part below the header
+	$: contentOffset = bannerTop && $headerHeight ? `${$headerHeight}px` : undefined;
 
 	$: if (isTitelbereich)
 		theme.update((t) => ({
@@ -179,7 +181,10 @@
 		{/if}
 
 		<!-- Titelbereich-Inhalt — wie im Titelbereich: absolute inset-0 statt margin-top -->
-		<div class="absolute inset-0 z-10 flex items-center justify-center">
+		<div
+			class="absolute inset-0 z-10 flex items-center justify-center"
+			style:padding-top={contentOffset}
+		>
 			<!-- Ganzer Bildschirm Mobile: Overlay füllt den gesamten Bereich -->
 			{#if mounted && isFullScreenMobile && !switchOffTextOverlay}
 				<div
