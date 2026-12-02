@@ -138,6 +138,8 @@
 	let curveWaves = 1;
 	let curveStart = '0';
 	let frameSaveState: StudioSaveState = 'idle';
+	/** Curve values when the frame was selected (save sends only changed ones) */
+	let curveInitial: Record<string, boolean | number | string> = {};
 	/** Prismic theme field of the curve: header bottom edge, footer top edge */
 	const CURVE_FIELD: Record<Frame, string> = {
 		header: 'header_bottom_curve',
@@ -439,6 +441,7 @@
 	// is still switched off in Prismic (then there is no curve element to change directly).
 	// Store keys follow the frame: headerBgColor/footerBgColor, headerCurve/footerCurve …
 	function setPreview(key: string, value: unknown) {
+		frameSaveState = 'idle';
 		designPreview.update((p) => ({ ...p, [`${activeFrame}${key}`]: value }));
 	}
 
@@ -486,6 +489,19 @@
 			curveStart = $theme.footerTopCurveStart || '0';
 			element.scrollIntoView({ behavior: 'smooth', block: 'end' });
 		}
+		curveInitial = currentCurve();
+	}
+
+	/** Curve values as Prismic fields of the selected frame */
+	function currentCurve(): Record<string, boolean | number | string> {
+		const curve = activeFrame ? CURVE_FIELD[activeFrame] : '';
+		return {
+			[curve]: curveEnabled,
+			[`${curve}_height`]: curveHeight,
+			[`${curve}_amplitude`]: curveAmplitude,
+			[`${curve}_waves`]: curveWaves,
+			[`${curve}_start`]: curveStart
+		};
 	}
 
 	function restoreFrame() {
@@ -542,14 +558,10 @@
 		if (!activeFrame) return;
 		const frame = activeFrame;
 		const preview = $designPreview as Record<string, unknown>;
-		const curve = CURVE_FIELD[frame];
-		const values: Record<string, unknown> = {
-			[curve]: curveEnabled,
-			[`${curve}_height`]: curveHeight,
-			[`${curve}_amplitude`]: curveAmplitude,
-			[`${curve}_waves`]: curveWaves,
-			[`${curve}_start`]: curveStart
-		};
+		// Only what changed since selecting (like the page section) — no theme write without a change
+		const values: Record<string, unknown> = Object.fromEntries(
+			Object.entries(currentCurve()).filter(([field, value]) => curveInitial[field] !== value)
+		);
 		// Colours only when changed in the panel (a fallback value must never land in Prismic)
 		const bg = preview[`${frame}BgColor`];
 		if (bg) {
@@ -559,6 +571,10 @@
 		}
 		if (preview[`${frame}Color`]) values[`${frame}_color`] = preview[`${frame}Color`];
 		if (preview[`${frame}LinkColor`]) values[`${frame}_link_color`] = preview[`${frame}LinkColor`];
+		if (!Object.keys(values).length) {
+			frameSaveState = 'nothing';
+			return;
+		}
 		frameSaveState = 'saving';
 		// Authorised by the admin session cookie (log in under /admin first)
 		frameSaveState = (await postDesign('/api/design-theme', values)).state;
