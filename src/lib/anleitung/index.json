@@ -272,11 +272,16 @@
 	},
 	{
 		"id": "erweiterte-gestaltung",
-		"title": "Design Panel und erweiterte Gestaltung",
+		"title": "Design Studio und erweiterte Gestaltung",
 		"feature": "erweiterte_gestaltung",
-		"covers": ["klapstudio", "variablen"],
-		"stand": "2026-11-12",
-		"sources": ["customtypes/_features/erweiterte_gestaltung", "customtypes/_features/variablen"]
+		"covers": ["variablen"],
+		"stand": "2026-12-02",
+		"sources": [
+			"customtypes/_features/erweiterte_gestaltung",
+			"customtypes/_features/variablen",
+			"customtypes/theme/base.json",
+			"src/lib/components/KlapStudio.svelte"
+		]
 	},
 	{
 		"id": "p5-grafik",

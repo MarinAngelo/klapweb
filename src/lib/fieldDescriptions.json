@@ -159,6 +159,10 @@
 		"de-ch": "Seite mit dem Formular, das ein Feld «Termin» enthält. «Buchen» öffnet diese Seite und zeigt dort nur die Termine des gewählten Angebots (mit Link «Alle Angebote anzeigen»). Leer = automatisch die erste Seite mit einem Formular der Variante «Mit Termin»; gibt es keine, erscheint keine Schaltfläche «Buchen».",
 		"en-us": "Page with the form containing a «Termin» field. «Buchen» (book) opens this page and shows only the appointments of the chosen offer (with a «Alle Angebote anzeigen» link to show all). Empty = automatically the first page with a form of the «Mit Termin» variation; if there is none, no «Buchen» button is shown."
 	},
+	"Kacheln.cards_clickable": {
+		"de-ch": "Macht jede Kachel als Ganzes zum Link auf die Adresse ihrer Schaltfläche. Die Schaltfläche selbst fällt weg; beim Darüberfahren hebt sich der Rahmen der Kachel hervor. Kacheln ohne Link bleiben unverändert.",
+		"en-us": "Turns each whole tile into a link to the address of its button. The button itself is hidden; on hover the tile's frame is highlighted. Tiles without a link stay unchanged."
+	},
 	"Kacheln.show_price": {
 		"de-ch": "Zeigt den «Preis» des Angebots in CHF in der Kachel. Angebote ohne Preis zeigen keinen Preis.",
 		"en-us": "Shows the offer's «Preis» (price) in CHF on the tile. Offers without a price show none."
@@ -186,6 +190,14 @@
 	"ort.uid": {
 		"de-ch": "Legt eine eindeutige Kennung fest, die für die Zuordnung und Verlinkung verwendet wird.",
 		"en-us": "Creates a unique name used to connect and link this item."
+	},
+	"P5Grafik.text_flow_drift": {
+		"de-ch": "Überschriften, Absätze und die Schaltfläche bewegen sich um wenige Pixel mit der Strömung der Partikel, wie ein leichtes Schweben. Wirkt nur mit dem Sketch «Particle Flow»; bei «Bewegung reduzieren» im Betriebssystem bleibt der Text still.",
+		"en-us": "Headings, paragraphs and the button move a few pixels with the flow of the particles, like a gentle drift. Only works with the «Particle Flow» sketch; with «reduce motion» in the operating system the text stays still."
+	},
+	"P5Grafik.text_flow_colors": {
+		"de-ch": "Färbt den Text (Überschriften und Absätze) mit einem Farbverlauf in den Farben der Animation, dazu Schrift und Rahmen der Schaltfläche. Die Farben wandern im selben Takt wie die Partikel durch das Farbspektrum, jeder Buchstabe hat ungefähr die Farbe der Partikel darunter. Die Hover-Farben der Schaltfläche bleiben wie eingestellt. Wirkt nur mit dem Sketch «Particle Flow». Die hellen Farben sind auf dunklem Hintergrund gut lesbar, auf hellem Hintergrund nicht verwenden.",
+		"en-us": "Colours the text (headings and paragraphs) with a gradient in the colours of the animation, plus the button text and frame. The colours move through the colour spectrum in step with the particles; each letter roughly has the colour of the particles below it. The button hover colours stay as set. Only works with the «Particle Flow» sketch. The light colours read well on a dark background; do not use on a light background."
 	},
 	"page.hide_legal_bar": {
 		"de-ch": "Nur zusammen mit «Landing Page»: blendet auf dieser Seite auch die Leiste mit Datenschutzerklärung, Impressum und Cookie-Einstellungen aus, die Seite zeigt dann nur noch ihren Inhalt. Achtung: Impressum und Datenschutzerklärung müssen für Besucher leicht erreichbar sein – verlinke sie in diesem Fall selbst auf der Seite.",
@@ -286,6 +298,22 @@
 	"Text.inner_apply": {
 		"de-ch": "Legt fest, wo die «Hintergrundfarbe» gilt. «Nein» = über die ganze Bildschirmbreite, als Farbband von Rand zu Rand. «Ja» = nur im Inhaltsbereich (höchstens so breit wie die Seite) als farbiger Kasten mit Innenabstand: Links und rechts davon bleibt die Seitenfarbe, die Abstände oben und unten liegen innerhalb des Kastens, auf dem Smartphone reicht er bis an den Rand. Die «Schriftfarbe» gilt in beiden Fällen.",
 		"en-us": "Sets where the «Hintergrundfarbe» (background colour) applies. «Nein» (no) = across the full screen width, as a colour band from edge to edge. «Ja» (yes) = only within the content area (at most as wide as the page), as a coloured box with inner padding: the page colour stays visible to the left and right, the top and bottom spacing sits inside the box, and on smartphones it reaches the screen edge. The «Schriftfarbe» (text colour) applies either way."
+	},
+	"TextAndCta.wave_bottom": {
+		"de-ch": "Ersetzt die gerade Kante zum nächsten Inhalts-Element durch eine Welle. Die Welle hat die Hintergrundfarbe dieses Elements und ragt in das nächste hinein. Sichtbar nur, wenn sich die Hintergrundfarben der beiden Elemente unterscheiden.",
+		"en-us": "Replaces the straight edge to the next content element with a wave. The wave has this element's background colour and reaches into the next one. Only visible if the two elements have different background colours."
+	},
+	"TextAndCta.wave_height": {
+		"de-ch": "Höhe der Welle in Pixeln, von 8 bis 160. Leer = 32. Die Welle ragt so weit in das nächste Element hinein; bei hohen Werten dort genug Abstand oben einplanen.",
+		"en-us": "Height of the wave in pixels, from 8 to 160. Empty = 32. The wave reaches this far into the next element; with high values plan enough space at its top."
+	},
+	"TextAndCta.wave_count": {
+		"de-ch": "Wie viele Wellen über die ganze Breite laufen, von 1 bis 8. Leer = 1.",
+		"en-us": "How many waves run across the full width, from 1 to 8. Empty = 1."
+	},
+	"TextAndCta.wave_start": {
+		"de-ch": "«0» beginnt am linken Rand an der Kante, «Maximale Höhe» am tiefsten Punkt der Welle. Zwei aufeinanderfolgende Elemente mit unterschiedlichem Start wirken gegenläufig.",
+		"en-us": "«0» starts at the edge on the left, «Maximale Höhe» at the lowest point of the wave. Two consecutive elements with different starts look opposed."
 	},
 	"TextMitBild.inner_apply": {
 		"de-ch": "Legt fest, wo die «Hintergrundfarbe» gilt. «Nein» = über die ganze Bildschirmbreite, als Farbband von Rand zu Rand. «Ja» = nur im Inhaltsbereich (höchstens so breit wie die Seite) als farbiger Kasten: Links und rechts davon bleibt die Seitenfarbe, die Abstände oben und unten liegen innerhalb des Kastens, auf dem Smartphone reicht er bis an den Rand. Die «Schriftfarbe» gilt in beiden Fällen.",

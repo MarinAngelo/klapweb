@@ -5,6 +5,7 @@
 	import SvgIcons from './SvgIcons.svelte';
 	import { createEventDispatcher, onMount, onDestroy } from 'svelte';
 	import { headerHeight } from '$lib/stores/headerHeight';
+	import { openNavDropdowns } from '$lib/stores/navDropdownOpen';
 
 	export let item;
 	export let subItems;
@@ -97,7 +98,17 @@
 			window.addEventListener('close-dropdown', handleGlobalClose);
 		}
 	});
+	// Count open navigation menus (Header blurs the page while one is open)
+	let counted = false;
+	function setCounted(open: boolean) {
+		if (open === counted) return;
+		counted = open;
+		openNavDropdowns.update((n) => Math.max(0, n + (open ? 1 : -1)));
+	}
+	$: setCounted(isOpen && !selectMode);
+
 	onDestroy(() => {
+		setCounted(false);
 		if (typeof window !== 'undefined') {
 			window.removeEventListener('close-dropdown', handleGlobalClose);
 		}

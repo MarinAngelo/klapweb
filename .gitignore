@@ -17,6 +17,7 @@ gating.overrides.json
 customtypes/page/index.json
 customtypes/settings/index.json
 customtypes/navigation/index.json
+customtypes/theme/index.json
 customtypes/leistung/index.json
 customtypes/variablen/index.json
 customtypes/angebot/index.json

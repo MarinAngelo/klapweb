@@ -4,6 +4,9 @@
 	import P5Canvas from '$lib/components/P5Canvas.svelte';
 	import { textBgColorSketch } from '$lib/sketches/text-bg-color';
 	import { theme } from '$lib/stores/theme';
+	import { page } from '$app/stores';
+	import { designPreview } from '$lib/stores/designPreview';
+	import KlapStudioSave, { postDesign, type StudioSaveState } from './KlapStudioSave.svelte';
 	import { hexToRgba } from '$lib/utils/hexToRgba';
 	import { presetFontNames, presetFontUrls } from '$lib/utils/presetFonts';
 
@@ -29,6 +32,7 @@
 				document.documentElement.style.setProperty('--page-color', textColor);
 				sliceBgColor = bg;
 				sliceTextColor = text;
+				markSlice({ bg, text });
 				const bgTarget = activeSlice.innerEl ?? activeSlice.el;
 				bgTarget.style.setProperty('background-color', bg, 'important');
 				activeSlice.el.style.setProperty('color', text, 'important');
@@ -45,6 +49,8 @@
 				bgColor = bg;
 				textColor = text;
 				theme.update((t) => ({ ...t, pageBgColor: bg, pageColor: text }));
+				markPage('page_bg_color', bg);
+				markPage('page_color', text);
 				if (sectionBgActive) setSectionBgStyle(bg);
 			}
 		},
@@ -85,6 +91,7 @@
 		bgColor = (e.target as HTMLInputElement).value;
 		document.documentElement.style.setProperty('--page-bg-color', bgColor);
 		theme.update((t) => ({ ...t, pageBgColor: bgColor }));
+		markPage('page_bg_color', bgColor);
 		if (sectionBgActive) setSectionBgStyle(bgColor);
 	}
 
@@ -92,6 +99,7 @@
 		textColor = (e.target as HTMLInputElement).value;
 		document.documentElement.style.setProperty('--page-color', textColor);
 		theme.update((t) => ({ ...t, pageColor: textColor }));
+		markPage('page_color', textColor);
 	}
 
 	function toggleSectionBg() {
@@ -119,22 +127,44 @@
 
 	let sliceList: SliceEntry[] = [];
 	let activeSlice: SliceEntry | null = null;
+	// Header + footer share one editor (only one of them is selected at a time)
+	type Frame = 'header' | 'footer';
 	let headerElement: HTMLElement | null = null;
-	let activeHeader = false;
-	let headerCurveEnabled = false;
-	let headerCurveColor = '#000000';
-	let headerCurveHeight = 32;
-	let headerCurveAmplitude = 16;
-	let headerCurveWaves = 1;
-	let headerCurveStart = '0';
-	let headerSaveState: 'idle' | 'saving' | 'saved' | 'auth' | 'error' = 'idle';
-	let headerCurveOriginal: {
-		svgStyle: string;
-		pathD: string;
-		pathFill: string;
-		viewBox: string;
-		dataset: Record<string, string | undefined>;
-	} | null = null;
+	let footerElement: HTMLElement | null = null;
+	let activeFrame: Frame | null = null;
+	let curveEnabled = false;
+	let curveHeight = 32;
+	let curveAmplitude = 16;
+	let curveWaves = 1;
+	let curveStart = '0';
+	let frameSaveState: StudioSaveState = 'idle';
+	/** Curve values when the frame was selected (save sends only changed ones) */
+	let curveInitial: Record<string, boolean | number | string> = {};
+	/** Prismic theme field of the curve: header bottom edge, footer top edge */
+	const CURVE_FIELD: Record<Frame, string> = {
+		header: 'header_bottom_curve',
+		footer: 'footer_top_curve'
+	};
+	// Changed values per section (only these are written to Prismic)
+	let pageChanges: Record<string, string> = {};
+	let pageSaveState: StudioSaveState = 'idle';
+	let pageFontHint = false;
+	let sliceChanges: Record<string, string | number> = {};
+	let sliceSaveState: StudioSaveState = 'idle';
+	/** Where the selected slice lives in Prismic (null = not a slice of this page document) */
+	let sliceTarget: { documentId: string; sliceType: string; occurrence: number } | null = null;
+
+	function markPage(field: string, value: string) {
+		pageChanges = { ...pageChanges, [field]: value };
+		pageSaveState = 'idle';
+	}
+	function markSlice(values: Record<string, string | number>) {
+		sliceChanges = { ...sliceChanges, ...values };
+		sliceSaveState = 'idle';
+	}
+	let frameBgColor = '#000000';
+	let frameTextColor = '#000000';
+	let frameLinkColor = '#000000';
 	let sliceBgColor = '#000000';
 	let sliceTextColor = '#000000';
 	let btnColor = '#000000';
@@ -220,6 +250,16 @@
 
 	function reapplyGradient() {
 		if (!gradientEl) return;
+		markSlice({
+			gradColor1,
+			gradOpacity1: Number(gradOpacity1),
+			gradStop1: Number(gradStop1),
+			gradColor2,
+			gradOpacity2: Number(gradOpacity2),
+			gradStop2: Number(gradStop2),
+			gradType,
+			gradAngle: gradAngle.replace('deg', '°')
+		});
 		const r1 = hexToRgba(gradColor1, gradOpacity1);
 		const r2 = hexToRgba(gradColor2, gradOpacity2);
 		gradientEl.style.background =
@@ -240,6 +280,9 @@
 		}
 		if (activeSlice && ['hero', 'p5_grafik'].includes(activeSlice.el.dataset.sliceType ?? '')) {
 			activeSlice.el.style.fontFamily = `'${name}'`;
+			markSlice({ font: name });
+		} else {
+			markPage('preset_font', name);
 		}
 		document.documentElement.style.setProperty('--page-font', `'${name}', sans-serif`);
 		// Erzwinge Schriftwechsel auch im Header (überschreibt CMS-Font temporär)
@@ -268,6 +311,7 @@
 
 	function buildSliceList() {
 		headerElement = document.querySelector<HTMLElement>('[data-design-element="header"]');
+		footerElement = document.querySelector<HTMLElement>('[data-design-element="footer"]');
 		const els = Array.from(document.querySelectorAll<HTMLElement>('[data-slice-type]'));
 		const counts: Record<string, number> = {};
 		sliceList = els.map((el) => {
@@ -294,9 +338,27 @@
 		if (activeSlice && !sliceList.find((s) => s.el === activeSlice!.el)) {
 			activeSlice = null;
 		}
-		if (!headerElement) {
-			activeHeader = false;
+		if (activeFrame && !(activeFrame === 'header' ? headerElement : footerElement)) {
+			activeFrame = null;
 		}
+	}
+
+	/** Colour of a CSS variable as hex, resolved in the element's context (var() chains, names …) */
+	function resolveCssColor(
+		host: HTMLElement,
+		property: 'color' | 'backgroundColor',
+		variable: string
+	): string | null {
+		if (!getComputedStyle(host).getPropertyValue(variable).trim()) return null;
+		const probe = document.createElement('span');
+		probe.style.display = 'none';
+		probe.style[property] = `var(${variable})`;
+		host.appendChild(probe);
+		const value = getComputedStyle(probe)[property];
+		probe.remove();
+		// Fully transparent (e.g. hover background «transparent») → no colour of its own
+		if (/^rgba\(.*,\s*0\)$/.test(value)) return null;
+		return rgbToHex(value);
 	}
 
 	function rgbToHex(rgb: string): string | null {
@@ -307,12 +369,15 @@
 	}
 
 	function selectSlice(entry: SliceEntry) {
-		if (activeHeader) restoreHeader();
-		activeHeader = false;
+		if (activeFrame) restoreFrame();
+		activeFrame = null;
 		if (activeSlice) restoreSlice(activeSlice);
 		activeSlice = entry;
 		sketchActive = false;
 		entry.origStyle = entry.el.style.cssText;
+		sliceChanges = {};
+		sliceSaveState = 'idle';
+		sliceTarget = findSliceTarget(entry.el);
 
 		// Nur dann ein inneres Element suchen, wenn die Section selbst keine background-color hat.
 		// (z.B. TextMitBild hat background-color direkt auf <section> – ImageTextGrid-Kinder dürfen nicht überschrieben werden)
@@ -364,152 +429,196 @@
 			const bc = getComputedStyle(entry.btnEl);
 			btnColor = rgbToHex(bc.color) ?? '#000000';
 			btnBgColor = rgbToHex(bc.backgroundColor) ?? '#000000';
-			// CSS vars are not readable via getComputedStyle — read from inline style directly
-			const rawHoverColor = entry.btnEl.style.getPropertyValue('--hover-text-color').trim();
-			const rawHoverBg = entry.btnEl.style.getPropertyValue('--hover-bg-color').trim();
-			btnHoverColor = rawHoverColor || btnColor;
-			btnHoverBgColor = rawHoverBg || btnBgColor;
+			// Hover colours are CSS variables that can hold var(--page-button-hover-color …) →
+			// resolve them to the real colour (shown + preset in the colour picker)
+			btnHoverColor = resolveCssColor(entry.btnEl, 'color', '--hover-text-color') ?? btnColor;
+			btnHoverBgColor =
+				resolveCssColor(entry.btnEl, 'backgroundColor', '--hover-bg-color') ?? btnBgColor;
 		}
 	}
 
-	function curvePath(height: number, amplitude: number, waves: number, start: string): string {
-		const points = 32;
-		const values = Array.from({ length: points + 1 }, (_, index) => {
-			const x = (index / points) * 100;
-			const curve = (amplitude / 2) * (1 - Math.cos((index / points) * waves * Math.PI * 2));
-			const y = start === 'Maximale Höhe' ? height - curve : curve;
-			return `${x},${y}`;
-		});
-		return `M 0,0 L 100,0 L ${values.reverse().join(' L ')} Z`;
+	// Preview via the designPreview store (Header/Footer render it) — the curve works even when it
+	// is still switched off in Prismic (then there is no curve element to change directly).
+	// Store keys follow the frame: headerBgColor/footerBgColor, headerCurve/footerCurve …
+	function setPreview(key: string, value: unknown) {
+		frameSaveState = 'idle';
+		designPreview.update((p) => ({ ...p, [`${activeFrame}${key}`]: value }));
 	}
 
-	function updateHeaderCurve() {
-		const svg = headerElement?.querySelector<SVGSVGElement>('.header-bottom-curve');
-		const path = svg?.querySelector<SVGPathElement>('path');
-		if (!svg || !path) return;
-		headerCurveAmplitude = Math.min(headerCurveHeight, Math.max(0, headerCurveAmplitude));
-		headerCurveWaves = Math.min(8, Math.max(1, headerCurveWaves));
-		path.setAttribute(
-			'd',
-			curvePath(headerCurveHeight, headerCurveAmplitude, headerCurveWaves, headerCurveStart)
-		);
-		path.setAttribute('fill', headerCurveColor);
-		svg.setAttribute('viewBox', `0 0 100 ${headerCurveHeight}`);
-		svg.dataset.curveEnabled = String(headerCurveEnabled);
-		svg.dataset.curveColor = headerCurveColor;
-		svg.dataset.curveHeight = String(headerCurveHeight);
-		svg.dataset.curveAmplitude = String(headerCurveAmplitude);
-		svg.dataset.curveWaves = String(headerCurveWaves);
-		svg.dataset.curveStart = headerCurveStart;
-		svg.style.height = `${headerCurveHeight}px`;
-		svg.style.bottom = `-${headerCurveHeight}px`;
-		svg.style.display = headerCurveEnabled ? 'block' : 'none';
+	function updateCurve() {
+		curveAmplitude = Math.min(curveHeight, Math.max(0, curveAmplitude));
+		curveWaves = Math.min(8, Math.max(1, curveWaves));
+		setPreview('Curve', curveEnabled);
+		setPreview('CurveHeight', curveHeight);
+		setPreview('CurveAmplitude', curveAmplitude);
+		setPreview('CurveWaves', curveWaves);
+		setPreview('CurveStart', curveStart);
 	}
 
-	function selectHeader() {
-		if (!headerElement) return;
+	function selectFrame(frame: Frame) {
+		const element = frame === 'header' ? headerElement : footerElement;
+		if (!element) return;
 		if (activeSlice) restoreSlice(activeSlice);
 		activeSlice = null;
-		activeHeader = true;
-		const svg = headerElement.querySelector<SVGSVGElement>('.header-bottom-curve');
-		if (!svg) return;
-		headerCurveOriginal = {
-			svgStyle: svg.style.cssText,
-			pathD: svg.querySelector('path')?.getAttribute('d') ?? '',
-			pathFill: svg.querySelector('path')?.getAttribute('fill') ?? '',
-			viewBox: svg.getAttribute('viewBox') ?? '',
-			dataset: {
-				curveEnabled: svg.dataset.curveEnabled,
-				curveColor: svg.dataset.curveColor,
-				curveHeight: svg.dataset.curveHeight,
-				curveAmplitude: svg.dataset.curveAmplitude,
-				curveWaves: svg.dataset.curveWaves,
-				curveStart: svg.dataset.curveStart
-			}
+		activeFrame = frame;
+		frameSaveState = 'idle';
+		// Header selected → fully opaque (also over a banner)
+		designPreview.set(frame === 'header' ? { headerSelected: true } : {});
+		// Current values: Prismic theme, else theme store (CSS variables can be empty)
+		const themeData = ($page.data.prismicTheme as any)?.data ?? {};
+		const toHex = (value: string | undefined) =>
+			(value && (value.startsWith('#') ? value.slice(0, 7) : rgbToHex(value))) || '#000000';
+		if (frame === 'header') {
+			frameBgColor = toHex(themeData.header_bg_color || $theme.headerBgColor);
+			frameTextColor = toHex($theme.headerColor);
+			frameLinkColor = toHex(themeData.header_link_color || $theme.headerLinkColor);
+			curveEnabled = themeData.header_bottom_curve === true;
+			curveHeight = Number(themeData.header_bottom_curve_height) || 32;
+			curveAmplitude = Number(themeData.header_bottom_curve_amplitude ?? 16);
+			curveWaves = Number(themeData.header_bottom_curve_waves) || 1;
+			curveStart = themeData.header_bottom_curve_start || '0';
+		} else {
+			// Theme store holds the resolved footer values (incl. fallbacks of themeUpdater)
+			frameBgColor = toHex($theme.footerBgColor || getCssVar('--footer-bg-color'));
+			frameTextColor = toHex($theme.footerColor || getCssVar('--footer-color'));
+			frameLinkColor = toHex($theme.footerLinkColor || getCssVar('--footer-link-color'));
+			curveEnabled = $theme.footerTopCurve === true;
+			curveHeight = Number($theme.footerTopCurveHeight) || 32;
+			curveAmplitude = Number($theme.footerTopCurveAmplitude ?? 16);
+			curveWaves = Number($theme.footerTopCurveWaves) || 1;
+			curveStart = $theme.footerTopCurveStart || '0';
+			element.scrollIntoView({ behavior: 'smooth', block: 'end' });
+		}
+		curveInitial = currentCurve();
+	}
+
+	/** Curve values as Prismic fields of the selected frame */
+	function currentCurve(): Record<string, boolean | number | string> {
+		const curve = activeFrame ? CURVE_FIELD[activeFrame] : '';
+		return {
+			[curve]: curveEnabled,
+			[`${curve}_height`]: curveHeight,
+			[`${curve}_amplitude`]: curveAmplitude,
+			[`${curve}_waves`]: curveWaves,
+			[`${curve}_start`]: curveStart
 		};
-		headerCurveEnabled = svg.dataset.curveEnabled === 'true';
-		headerCurveColor = svg.dataset.curveColor || getCssVar('--header-bg-color');
-		headerCurveHeight = Number(svg.dataset.curveHeight) || 32;
-		headerCurveAmplitude = Number(svg.dataset.curveAmplitude) || 16;
-		headerCurveWaves = Number(svg.dataset.curveWaves) || 1;
-		headerCurveStart = svg.dataset.curveStart || '0';
 	}
 
-	function restoreHeader() {
-		const svg = headerElement?.querySelector<SVGSVGElement>('.header-bottom-curve');
-		const path = svg?.querySelector<SVGPathElement>('path');
-		if (!svg || !path || !headerCurveOriginal) return;
-		svg.style.cssText = headerCurveOriginal.svgStyle;
-		path.setAttribute('d', headerCurveOriginal.pathD);
-		path.setAttribute('fill', headerCurveOriginal.pathFill);
-		svg.setAttribute('viewBox', headerCurveOriginal.viewBox);
-		for (const [key, value] of Object.entries(headerCurveOriginal.dataset)) {
-			if (value === undefined) delete svg.dataset[key as keyof DOMStringMap];
-			else svg.dataset[key as keyof DOMStringMap] = value;
+	function restoreFrame() {
+		designPreview.set({});
+	}
+
+	function deselectFrame() {
+		restoreFrame();
+		activeFrame = null;
+	}
+
+	function setFrameBgColor(event: Event) {
+		frameBgColor = (event.target as HTMLInputElement).value;
+		setPreview('BgColor', frameBgColor);
+	}
+
+	function setFrameTextColor(event: Event) {
+		frameTextColor = (event.target as HTMLInputElement).value;
+		setPreview('Color', frameTextColor);
+	}
+
+	function setFrameLinkColor(event: Event) {
+		frameLinkColor = (event.target as HTMLInputElement).value;
+		setPreview('LinkColor', frameLinkColor);
+	}
+
+	function setCurveEnabled(event: Event) {
+		curveEnabled = (event.target as HTMLInputElement).checked;
+		updateCurve();
+	}
+
+	function setCurveHeight(event: Event) {
+		curveHeight = Number((event.target as HTMLInputElement).value);
+		updateCurve();
+	}
+
+	function setCurveAmplitude(event: Event) {
+		curveAmplitude = Number((event.target as HTMLInputElement).value);
+		updateCurve();
+	}
+
+	function setCurveWaves(event: Event) {
+		curveWaves = Number((event.target as HTMLInputElement).value);
+		updateCurve();
+	}
+
+	function setCurveStart(event: Event) {
+		curveStart = (event.target as HTMLSelectElement).value;
+		updateCurve();
+	}
+
+	/** Header or footer → active theme */
+	async function saveFrameTheme() {
+		if (!activeFrame) return;
+		const frame = activeFrame;
+		const preview = $designPreview as Record<string, unknown>;
+		// Only what changed since selecting (like the page section) — no theme write without a change
+		const values: Record<string, unknown> = Object.fromEntries(
+			Object.entries(currentCurve()).filter(([field, value]) => curveInitial[field] !== value)
+		);
+		// Colours only when changed in the panel (a fallback value must never land in Prismic)
+		const bg = preview[`${frame}BgColor`];
+		if (bg) {
+			values[`${frame}_bg_color`] = bg;
+			// Curve has the footer colour (as in the preview), even if Prismic had its own curve colour
+			if (frame === 'footer') values.footer_top_curve_color = bg;
 		}
-		headerCurveOriginal = null;
-	}
-
-	function deselectHeader() {
-		restoreHeader();
-		activeHeader = false;
-	}
-
-	function setHeaderCurveEnabled(event: Event) {
-		headerCurveEnabled = (event.target as HTMLInputElement).checked;
-		updateHeaderCurve();
-	}
-
-	function setHeaderCurveColor(event: Event) {
-		headerCurveColor = (event.target as HTMLInputElement).value;
-		updateHeaderCurve();
-	}
-
-	function setHeaderCurveHeight(event: Event) {
-		headerCurveHeight = Number((event.target as HTMLInputElement).value);
-		updateHeaderCurve();
-	}
-
-	function setHeaderCurveAmplitude(event: Event) {
-		headerCurveAmplitude = Number((event.target as HTMLInputElement).value);
-		updateHeaderCurve();
-	}
-
-	function setHeaderCurveWaves(event: Event) {
-		headerCurveWaves = Number((event.target as HTMLInputElement).value);
-		updateHeaderCurve();
-	}
-
-	function setHeaderCurveStart(event: Event) {
-		headerCurveStart = (event.target as HTMLSelectElement).value;
-		updateHeaderCurve();
-	}
-
-	async function saveHeaderTheme() {
-		headerSaveState = 'saving';
-		try {
-			// Authorised by the admin session cookie (log in under /admin first)
-			const response = await fetch('/api/design-theme', {
-				method: 'POST',
-				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({
-					header_bottom_curve: headerCurveEnabled,
-					header_bottom_curve_color: headerCurveColor,
-					header_bottom_curve_height: headerCurveHeight,
-					header_bottom_curve_amplitude: headerCurveAmplitude,
-					header_bottom_curve_waves: headerCurveWaves,
-					header_bottom_curve_start: headerCurveStart
-				})
-			});
-			if (response.status === 401) {
-				headerSaveState = 'auth';
-				return;
-			}
-			if (!response.ok) throw new Error('save failed');
-			headerSaveState = 'saved';
-		} catch {
-			headerSaveState = 'error';
+		if (preview[`${frame}Color`]) values[`${frame}_color`] = preview[`${frame}Color`];
+		if (preview[`${frame}LinkColor`]) values[`${frame}_link_color`] = preview[`${frame}LinkColor`];
+		if (!Object.keys(values).length) {
+			frameSaveState = 'nothing';
+			return;
 		}
+		frameSaveState = 'saving';
+		// Authorised by the admin session cookie (log in under /admin first)
+		frameSaveState = (await postDesign('/api/design-theme', values)).state;
+	}
+
+	/** Page colours + standard font → active theme */
+	async function savePageTheme() {
+		if (!Object.keys(pageChanges).length) {
+			pageSaveState = 'nothing';
+			return;
+		}
+		pageSaveState = 'saving';
+		const { state, data } = await postDesign('/api/design-theme', pageChanges);
+		pageSaveState = state;
+		pageFontHint = state === 'saved' && data.fontDocumentWins === true;
+	}
+
+	/**
+	 * The n-th element of this slice type in <main> is the n-th slice of that type in the page
+	 * document (KlapStudio only sees the DOM; slices carry data-slice-type)
+	 */
+	function findSliceTarget(el: HTMLElement): typeof sliceTarget {
+		const documentId = ($page.data.page as any)?.id;
+		const sliceType = el.dataset.sliceType;
+		const main = el.closest('main');
+		if (!documentId || !sliceType || !main) return null;
+		const sameType = Array.from(
+			main.querySelectorAll<HTMLElement>(`[data-slice-type="${sliceType}"]`)
+		).filter((node) => !node.parentElement?.closest('[data-slice-type]'));
+		const occurrence = sameType.indexOf(el);
+		return occurrence >= 0 ? { documentId, sliceType, occurrence } : null;
+	}
+
+	/** Changed values of the selected slice → its page document */
+	async function saveSlice() {
+		if (!sliceTarget) return;
+		if (!Object.keys(sliceChanges).length) {
+			sliceSaveState = 'nothing';
+			return;
+		}
+		sliceSaveState = 'saving';
+		sliceSaveState = (
+			await postDesign('/api/design-slice', { ...sliceTarget, values: sliceChanges })
+		).state;
 	}
 
 	function deselectSlice() {
@@ -536,6 +645,12 @@
 
 	function updateBlobStudio() {
 		if (!activeSlice?.blobPathEl) return;
+		markSlice({
+			blobScale: Number(blobScale),
+			blobX: Number(blobPositionX),
+			blobY: Number(blobPositionY),
+			blobRotation: Number(blobRotation)
+		});
 		activeSlice.blobPathEl.setAttribute(
 			'transform',
 			`translate(${blobPositionX * 2} ${blobPositionY * 2}) rotate(${blobRotation}) scale(${2 * (blobScale / 100)})`
@@ -564,6 +679,7 @@
 
 	function setSliceBg(e: Event) {
 		sliceBgColor = (e.target as HTMLInputElement).value;
+		markSlice({ bg: sliceBgColor });
 		if (!activeSlice) return;
 		const bgTarget = activeSlice.innerEl ?? activeSlice.el;
 		bgTarget.style.setProperty('background-color', sliceBgColor, 'important');
@@ -571,6 +687,7 @@
 
 	function setSliceText(e: Event) {
 		sliceTextColor = (e.target as HTMLInputElement).value;
+		markSlice({ text: sliceTextColor });
 		if (!activeSlice) return;
 		activeSlice.el.style.setProperty('color', sliceTextColor, 'important');
 		activeSlice.el.style.setProperty('--page-color', sliceTextColor, 'important');
@@ -585,18 +702,21 @@
 
 	function setZoomDesktop(e: Event) {
 		zoomDesktop = parseInt((e.target as HTMLInputElement).value);
+		markSlice({ zoomDesktop });
 		if (activeSlice?.textColEl)
 			activeSlice.textColEl.style.setProperty('--text-zoom-desktop', String(zoomDesktop / 100));
 	}
 
 	function setZoomMobile(e: Event) {
 		zoomMobile = parseInt((e.target as HTMLInputElement).value);
+		markSlice({ zoomMobile });
 		if (activeSlice?.textColEl)
 			activeSlice.textColEl.style.setProperty('--text-zoom-mobile', String(zoomMobile / 100));
 	}
 
 	function setBtnColor(e: Event) {
 		btnColor = (e.target as HTMLInputElement).value;
+		markSlice({ btnColor });
 		if (activeSlice?.btnEl) {
 			activeSlice.btnEl.style.setProperty('color', btnColor, 'important');
 			activeSlice.btnEl.style.setProperty('border-color', btnColor, 'important');
@@ -606,6 +726,7 @@
 
 	function setBtnBgColor(e: Event) {
 		btnBgColor = (e.target as HTMLInputElement).value;
+		markSlice({ btnBg: btnBgColor });
 		if (activeSlice?.btnEl) {
 			activeSlice.btnEl.style.setProperty('background-color', btnBgColor, 'important');
 		}
@@ -613,6 +734,7 @@
 
 	function setBtnHoverColor(e: Event) {
 		btnHoverColor = (e.target as HTMLInputElement).value;
+		markSlice({ btnHover: btnHoverColor });
 		if (activeSlice?.btnEl) {
 			activeSlice.btnEl.style.setProperty('--hover-text-color', btnHoverColor);
 		}
@@ -620,14 +742,15 @@
 
 	function setBtnHoverBgColor(e: Event) {
 		btnHoverBgColor = (e.target as HTMLInputElement).value;
+		markSlice({ btnHoverBg: btnHoverBgColor });
 		if (activeSlice?.btnEl) {
 			activeSlice.btnEl.style.setProperty('--hover-bg-color', btnHoverBgColor);
 		}
 	}
 
 	function clearSliceStyles() {
-		if (activeHeader) restoreHeader();
-		activeHeader = false;
+		if (activeFrame) restoreFrame();
+		activeFrame = null;
 		if (activeSlice) restoreSlice(activeSlice);
 		activeSlice = null;
 	}
@@ -654,7 +777,7 @@
 {#if open}
 	<aside class="panel">
 		<div class="header">
-			<span class="title">{$_('Design Panel')}</span>
+			<span class="title">{$_('Design Studio')}</span>
 			<div class="header-actions">
 				<button
 					class="toggle"
@@ -747,91 +870,113 @@
 			</div>
 		</div>
 
+		<KlapStudioSave state={pageSaveState} on:click={savePageTheme} />
+		{#if pageFontHint}
+			<p class="hint-sketch">
+				{$_('Gespeichert, aber im Theme ist ein Schrift-Dokument gewählt – es hat Vorrang.')}
+			</p>
+		{/if}
+
 		<!-- Divider -->
 		<div class="divider"></div>
 
-		<div class="section-label">{$_('Kopfzeile')}</div>
+		<div class="section-label">{$_('Kopf- und Fusszeile')}</div>
 		<div class="slice-list">
 			{#if headerElement}
 				<button
 					class="slice-btn"
-					class:active={activeHeader}
-					on:click={() => (activeHeader ? deselectHeader() : selectHeader())}
+					class:active={activeFrame === 'header'}
+					on:click={() => (activeFrame === 'header' ? deselectFrame() : selectFrame('header'))}
 				>
 					{$_('Kopfzeile')}
 				</button>
 			{:else}
 				<span class="hint-sketch">{$_('Keine Kopfzeile gefunden')}</span>
 			{/if}
+			{#if footerElement}
+				<button
+					class="slice-btn"
+					class:active={activeFrame === 'footer'}
+					on:click={() => (activeFrame === 'footer' ? deselectFrame() : selectFrame('footer'))}
+				>
+					{$_('Fusszeile')}
+				</button>
+			{:else}
+				<span class="hint-sketch">{$_('Keine Fusszeile gefunden')}</span>
+			{/if}
 		</div>
 
-		{#if activeHeader}
+		{#if activeFrame}
 			<label class="row">
-				<span>{$_('Untere Kante kurvig')}</span>
-				<input type="checkbox" checked={headerCurveEnabled} on:change={setHeaderCurveEnabled} />
-			</label>
-			<label class="row">
-				<span>{$_('Kurvenfarbe')}</span>
+				<span>{$_('Hintergrundfarbe')}</span>
 				<div class="color-wrap">
-					<input type="color" value={headerCurveColor} on:input={setHeaderCurveColor} />
-					<code>{headerCurveColor}</code>
+					<input type="color" value={frameBgColor} on:input={setFrameBgColor} />
+					<code>{frameBgColor}</code>
 				</div>
 			</label>
 			<label class="row">
-				<span>{$_('Kurvenhöhe')} ({headerCurveHeight}px)</span>
-				<input
-					type="range"
-					min="8"
-					max="160"
-					step="1"
-					value={headerCurveHeight}
-					on:input={setHeaderCurveHeight}
-				/>
+				<span>{$_('Schriftfarbe')}</span>
+				<div class="color-wrap">
+					<input type="color" value={frameTextColor} on:input={setFrameTextColor} />
+					<code>{frameTextColor}</code>
+				</div>
 			</label>
 			<label class="row">
-				<span>{$_('Kurvenamplitude')} ({headerCurveAmplitude}px)</span>
-				<input
-					type="range"
-					min="0"
-					max={headerCurveHeight}
-					step="1"
-					value={headerCurveAmplitude}
-					on:input={setHeaderCurveAmplitude}
-				/>
+				<span>{$_('Linkfarbe')}</span>
+				<div class="color-wrap">
+					<input type="color" value={frameLinkColor} on:input={setFrameLinkColor} />
+					<code>{frameLinkColor}</code>
+				</div>
 			</label>
 			<label class="row">
-				<span>{$_('Anzahl Kurven')} ({headerCurveWaves})</span>
-				<input
-					type="range"
-					min="1"
-					max="8"
-					step="1"
-					value={headerCurveWaves}
-					on:input={setHeaderCurveWaves}
-				/>
+				<span
+					>{activeFrame === 'header' ? $_('Untere Kante kurvig') : $_('Obere Kante kurvig')}</span
+				>
+				<input type="checkbox" checked={curveEnabled} on:change={setCurveEnabled} />
 			</label>
-			<label class="row">
-				<span>{$_('Kurvenstart links')}</span>
-				<select class="studio-select" value={headerCurveStart} on:change={setHeaderCurveStart}>
-					<option value="0">0</option>
-					<option value="Maximale Höhe">{$_('Maximale Höhe')}</option>
-				</select>
-			</label>
-			<button
-				class="save-theme-btn"
-				on:click={saveHeaderTheme}
-				disabled={headerSaveState === 'saving'}
-			>
-				{headerSaveState === 'saving'
-					? $_('Speichert …')
-					: headerSaveState === 'saved'
-						? $_('In Prismic gespeichert')
-						: headerSaveState === 'auth'
-							? $_('Bitte zuerst unter /admin anmelden')
-							: headerSaveState === 'error'
-								? $_('Speichern fehlgeschlagen')
-								: $_('In Prismic speichern')}
-			</button>
+			{#if curveEnabled}
+				<label class="row">
+					<span>{$_('Kurvenhöhe')} ({curveHeight}px)</span>
+					<input
+						type="range"
+						min="8"
+						max="160"
+						step="1"
+						value={curveHeight}
+						on:input={setCurveHeight}
+					/>
+				</label>
+				<label class="row">
+					<span>{$_('Kurvenamplitude')} ({curveAmplitude}px)</span>
+					<input
+						type="range"
+						min="0"
+						max={curveHeight}
+						step="1"
+						value={curveAmplitude}
+						on:input={setCurveAmplitude}
+					/>
+				</label>
+				<label class="row">
+					<span>{$_('Anzahl Kurven')} ({curveWaves})</span>
+					<input
+						type="range"
+						min="1"
+						max="8"
+						step="1"
+						value={curveWaves}
+						on:input={setCurveWaves}
+					/>
+				</label>
+				<label class="row">
+					<span>{$_('Kurvenstart links')}</span>
+					<select class="studio-select" value={curveStart} on:change={setCurveStart}>
+						<option value="0">0</option>
+						<option value="Maximale Höhe">{$_('Maximale Höhe')}</option>
+					</select>
+				</label>
+			{/if}
+			<KlapStudioSave state={frameSaveState} on:click={saveFrameTheme} />
 		{/if}
 
 		<!-- Slice-level colors -->
@@ -1129,6 +1274,16 @@
 				/>
 			</label>
 		{/if}
+
+		{#if activeSlice}
+			{#if sliceTarget}
+				<KlapStudioSave state={sliceSaveState} on:click={saveSlice} />
+			{:else}
+				<p class="hint-sketch">
+					{$_('Dieses Inhalts-Element gehört nicht zum Seiten-Dokument – nicht speicherbar.')}
+				</p>
+			{/if}
+		{/if}
 	</aside>
 {/if}
 
@@ -1137,7 +1292,8 @@
 		position: fixed;
 		bottom: 1.5rem;
 		right: 1.5rem;
-		z-index: 9900;
+		/* Top of everything (header 9999, dev crosshair 1000001) */
+		z-index: 2147483647;
 		width: 260px;
 		background: rgba(20, 20, 25, 0.95);
 		color: #fff;

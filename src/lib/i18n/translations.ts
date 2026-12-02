@@ -273,6 +273,22 @@ export const translations: Record<string, Record<string, string>> = {
 	'Vertikaler Abstand': { 'de-ch': 'Vertikaler Abstand', 'en-us': 'Vertical spacing' },
 	'Verzögerung (ms)': { 'de-ch': 'Verzögerung (ms)', 'en-us': 'Delay (ms)' },
 	'Vollbreite auf Mobile': { 'de-ch': 'Vollbreite auf Mobile', 'en-us': 'Full width on mobile' },
+	'Ganze Kachel klickbar': { 'de-ch': 'Ganze Kachel klickbar', 'en-us': 'Whole tile clickable' },
+	'Untere Kante als Welle': { 'de-ch': 'Untere Kante als Welle', 'en-us': 'Wavy bottom edge' },
+	'Wellenhöhe (px)': { 'de-ch': 'Wellenhöhe (px)', 'en-us': 'Wave height (px)' },
+	'Anzahl Wellen': { 'de-ch': 'Anzahl Wellen', 'en-us': 'Number of waves' },
+	'Wellenstart am linken Rand': {
+		'de-ch': 'Wellenstart am linken Rand',
+		'en-us': 'Wave start at the left edge'
+	},
+	'Text in Farben der Animation': {
+		'de-ch': 'Text in Farben der Animation',
+		'en-us': 'Text in the animation colours'
+	},
+	'Text schwebt mit der Animation': {
+		'de-ch': 'Text schwebt mit der Animation',
+		'en-us': 'Text drifts with the animation'
+	},
 	'Überlappend mit Kopfzeile': {
 		'de-ch': 'Überlappend mit Kopfzeile',
 		'en-us': 'Overlapping with header'
@@ -1375,6 +1391,12 @@ export const translations: Record<string, Record<string, string>> = {
 	'Entdecken Sie unser Leistungsportfolio': {
 		'de-ch': 'Entdecken Sie unser Leistungsportfolio',
 		'en-us': 'Discover our range of services'
+	},
+	Paket: { 'de-ch': 'Paket', 'en-us': 'Package' },
+	'Alle Pakete': { 'de-ch': 'Alle Pakete', 'en-us': 'All packages' },
+	'Keine passenden Leistungen gefunden': {
+		'de-ch': 'Keine passenden Leistungen gefunden',
+		'en-us': 'No matching services found'
 	},
 	'Keine Leistungen verfügbar': {
 		'de-ch': 'Keine Leistungen verfügbar',
@@ -3288,7 +3310,7 @@ export const translations: Record<string, Record<string, string>> = {
 	// Admin-Login
 	Admin: { 'de-ch': 'Admin', 'en-us': 'Admin' },
 	'Falsches Passwort.': { 'de-ch': 'Falsches Passwort.', 'en-us': 'Wrong password.' },
-	// KlapStudio Design Panel
+	// KlapStudio Design Studio
 	Kurvenhöhe: { 'de-ch': 'Kurvenhöhe', 'en-us': 'Curve height' },
 	Kurvenamplitude: { 'de-ch': 'Kurvenamplitude', 'en-us': 'Curve amplitude' },
 	'Anzahl Kurven': { 'de-ch': 'Anzahl Kurven', 'en-us': 'Number of curves' },
@@ -3298,7 +3320,7 @@ export const translations: Record<string, Record<string, string>> = {
 	'Endfarbe Position': { 'de-ch': 'Endfarbe Position', 'en-us': 'End colour position' },
 	Desktop: { 'de-ch': 'Desktop', 'en-us': 'Desktop' },
 	Mobile: { 'de-ch': 'Mobile', 'en-us': 'Mobile' },
-	'Design Panel': { 'de-ch': 'Design Panel', 'en-us': 'Design panel' },
+	'Design Studio': { 'de-ch': 'Design Studio', 'en-us': 'Design Studio' },
 	Dunkel: { 'de-ch': 'Dunkel', 'en-us': 'Dark' },
 	Hell: { 'de-ch': 'Hell', 'en-us': 'Light' },
 	'Maus X = Hintergrund · Maus Y = Schrift': {
@@ -3312,6 +3334,7 @@ export const translations: Record<string, Record<string, string>> = {
 		'en-us': 'Background colour (page)'
 	},
 	Schriftfarbe: { 'de-ch': 'Schriftfarbe', 'en-us': 'Text colour' },
+	Linkfarbe: { 'de-ch': 'Linkfarbe', 'en-us': 'Link colour' },
 	'Hintergrundfarbe (Slices+)': {
 		'de-ch': 'Hintergrundfarbe (Slices+)',
 		'en-us': 'Background colour (slices+)'
@@ -3319,6 +3342,10 @@ export const translations: Record<string, Record<string, string>> = {
 	Kopfzeile: { 'de-ch': 'Kopfzeile', 'en-us': 'Header' },
 	'Keine Kopfzeile gefunden': { 'de-ch': 'Keine Kopfzeile gefunden', 'en-us': 'No header found' },
 	'Untere Kante kurvig': { 'de-ch': 'Untere Kante kurvig', 'en-us': 'Curved bottom edge' },
+	Fusszeile: { 'de-ch': 'Fusszeile', 'en-us': 'Footer' },
+	'Keine Fusszeile gefunden': { 'de-ch': 'Keine Fusszeile gefunden', 'en-us': 'No footer found' },
+	'Kopf- und Fusszeile': { 'de-ch': 'Kopf- und Fusszeile', 'en-us': 'Header and footer' },
+	'Obere Kante kurvig': { 'de-ch': 'Obere Kante kurvig', 'en-us': 'Curved top edge' },
 	Kurvenfarbe: { 'de-ch': 'Kurvenfarbe', 'en-us': 'Curve colour' },
 	'Kurvenstart links': { 'de-ch': 'Kurvenstart links', 'en-us': 'Curve start (left)' },
 	'Maximale Höhe': { 'de-ch': 'Maximale Höhe', 'en-us': 'Maximum height' },
@@ -3370,6 +3397,15 @@ export const translations: Record<string, Record<string, string>> = {
 	},
 	'Speichern fehlgeschlagen': { 'de-ch': 'Speichern fehlgeschlagen', 'en-us': 'Saving failed' },
 	'In Prismic speichern': { 'de-ch': 'In Prismic speichern', 'en-us': 'Save in Prismic' },
+	'Keine Änderungen': { 'de-ch': 'Keine Änderungen', 'en-us': 'No changes' },
+	'Gespeichert, aber im Theme ist ein Schrift-Dokument gewählt – es hat Vorrang.': {
+		'de-ch': 'Gespeichert, aber im Theme ist ein Schrift-Dokument gewählt – es hat Vorrang.',
+		'en-us': 'Saved, but the theme has a font document selected – it takes precedence.'
+	},
+	'Dieses Inhalts-Element gehört nicht zum Seiten-Dokument – nicht speicherbar.': {
+		'de-ch': 'Dieses Inhalts-Element gehört nicht zum Seiten-Dokument – nicht speicherbar.',
+		'en-us': 'This content element is not part of the page document – cannot be saved.'
+	},
 	AUS: { 'de-ch': 'AUS', 'en-us': 'OFF' },
 	AN: { 'de-ch': 'AN', 'en-us': 'ON' },
 	// Kacheln «Buchbare Angebote» + offer preselection in the Termin field

@@ -2,7 +2,6 @@
 	import { page } from '$app/stores';
 	import { asText } from '@prismicio/client';
 	import Bounded from '$lib/components/Bounded.svelte';
-	import Button from '$lib/components/Button.svelte';
 	import { _ } from '$lib/stores/i18n';
 	import { reveal } from '$lib/actions/reveal';
 	import AddToCartButton from '$lib/components/AddToCartButton.svelte';
@@ -11,6 +10,19 @@
 	export let data;
 
 	$: leistungen = data.leistungen ?? [];
+	$: plans = data.plans ?? [];
+
+	// Filter: package (only the services listed on that package page) + free-text search
+	let selectedPlan = '';
+	let query = '';
+	$: terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+	$: visible = leistungen.filter(
+		(l) =>
+			(!selectedPlan || l.plans.some((p) => p.uid === selectedPlan)) &&
+			terms.every((term) =>
+				`${l.label ?? ''} ${asText(l.beschreibung) ?? ''}`.toLowerCase().includes(term)
+			)
+	);
 	$: langPrefix = $page.params.lang ? `/${$page.params.lang}` : '';
 	$: currency = parseCurrencyCode($page.data.settings?.data?.invoice_currency) || 'CHF';
 </script>
@@ -34,18 +46,43 @@
 				<p>{$_('Keine Leistungen verfügbar')}</p>
 			</div>
 		{:else}
+			<div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+				<label class="block">
+					<span class="text-muted text-sm">{$_('Suchen')}</span>
+					<input type="search" class="form-input" bind:value={query} placeholder={$_('Suchen …')} />
+				</label>
+				{#if plans.length > 1}
+					<label class="block">
+						<span class="text-muted text-sm">{$_('Paket')}</span>
+						<select class="form-input" bind:value={selectedPlan}>
+							<option value="">{$_('Alle Pakete')}</option>
+							{#each plans as plan (plan.uid)}
+								<option value={plan.uid}>{plan.title}</option>
+							{/each}
+						</select>
+					</label>
+				{/if}
+			</div>
+
+			{#if visible.length === 0}
+				<p class="text-center py-12">{$_('Keine passenden Leistungen gefunden')}</p>
+			{/if}
+
 			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-anim-stagger>
-				{#each leistungen as leistung, i (leistung.uid)}
+				{#each visible as leistung, i (leistung.uid)}
 					<div
-						class="flex flex-col min-w-0 p-6 border border-border rounded-lg hover:shadow-lg transition-shadow duration-200"
+						class="card-link flex flex-col min-w-0 p-6 rounded-lg"
 						use:reveal={{
 							direction: 'up',
 							distance: '20px',
 							delay: i * 100
 						}}
 					>
+						<!-- Whole tile clickable (stretched link, .card-link in app.css) -->
 						<h2 class="h3">
-							{leistung.label}
+							<a href="{langPrefix}/leistung/{leistung.uid}" class="card-link-target no-underline"
+								>{leistung.label}</a
+							>
 						</h2>
 						{#if leistung.plans.length}
 							<p class="text-muted mt-1 text-sm">
@@ -68,14 +105,8 @@
 								<span class="text-sm font-normal opacity-60">{$_('exkl. MwSt.')}</span>
 							</p>
 						{/if}
-						<div class="mt-4 flex flex-wrap gap-3">
-							<Button
-								href="{langPrefix}/leistung/{leistung.uid}"
-								text={$_('Mehr erfahren')}
-								size="sm"
-								mb={false}
-							/>
-							{#if leistung.price !== null}
+						{#if leistung.price !== null}
+							<div class="mt-4 flex flex-wrap gap-3">
 								<AddToCartButton
 									item={{
 										type: 'leistung',
@@ -85,8 +116,8 @@
 										billingType: 'Einmalig'
 									}}
 								/>
-							{/if}
-						</div>
+							</div>
+						{/if}
 					</div>
 				{/each}
 			</div>

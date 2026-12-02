@@ -61,10 +61,6 @@
 			"label": "Progressive Web App",
 			"plans": ["individuell"]
 		},
-		"klapstudio": {
-			"label": "Design Panel",
-			"plans": ["klap-web-ch"]
-		},
 		"stundenabrechnung": {
 			"label": "Stundenabrechnung",
 			"plans": [],
@@ -194,6 +190,13 @@
 				},
 				"invoice_dunning_terms_days": {
 					"features": ["manuelle_rechnungen", "ecommerce", "global_events", "terminbuchung"]
+				}
+			}
+		},
+		"theme": {
+			"fields": {
+				"nav_dropdown_blur": {
+					"feature": "erweiterte_gestaltung"
 				}
 			}
 		},
@@ -369,6 +372,9 @@
 			"label": "Buchhaltung",
 			"feature": "buchhaltung"
 		},
-		"assistenz": { "label": "Assistenz", "feature": "assistenz" }
+		"assistenz": {
+			"label": "Assistenz",
+			"feature": "assistenz"
+		}
 	}
 }

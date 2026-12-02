@@ -8,6 +8,9 @@
 	import { afterUpdate, onMount } from 'svelte';
 	import { isMenuOpen } from '$lib/stores/isMenuOpen';
 	import { isLightboxOpen } from '$lib/stores/isLightboxOpen';
+	import { navDropdownOpen } from '$lib/stores/navDropdownOpen';
+	import { designPreview } from '$lib/stores/designPreview';
+	import { fade } from 'svelte/transition';
 	import { PrismicImage, PrismicText } from '@prismicio/svelte';
 	import { hexToRgba } from '$lib/utils/color';
 	import Bounded from './Bounded.svelte';
@@ -87,7 +90,10 @@
 	$: siteSubtitleFontSize =
 		prismicTheme?.data?.site_sub_title_font_size || $theme.siteSubtitleFontSize;
 	$: headerLinkFontSize = prismicTheme?.data?.header_link_font_size || $theme.headerLinkFontSize;
-	$: headerLinkColor = prismicTheme?.data?.header_link_color || $theme.headerLinkColor;
+	$: headerLinkColor =
+		$designPreview.headerLinkColor ||
+		prismicTheme?.data?.header_link_color ||
+		$theme.headerLinkColor;
 	$: headerLinkHoverColor =
 		prismicTheme?.data?.header_link_hover_color || $theme.headerLinkHoverColor;
 
@@ -108,15 +114,24 @@
 		return !!bannerSlice;
 	})();
 
-	$: headerColor = $theme.headerColor;
+	$: headerColor = $designPreview.headerColor || $theme.headerColor;
 
-	$: headerBgColor = prismicTheme?.data?.header_bg_color || $theme.headerBgColor;
-	$: bottomCurveEnabled = prismicTheme?.data?.header_bottom_curve === true;
-	$: bottomCurveColor = prismicTheme?.data?.header_bottom_curve_color || headerBgColor;
-	$: bottomCurveHeight = prismicTheme?.data?.header_bottom_curve_height ?? 32;
-	$: bottomCurveAmplitude = prismicTheme?.data?.header_bottom_curve_amplitude ?? 16;
-	$: bottomCurveWaves = prismicTheme?.data?.header_bottom_curve_waves ?? 1;
-	$: bottomCurveStartAtMax = prismicTheme?.data?.header_bottom_curve_start === 'Maximale Höhe';
+	$: headerBgColor =
+		$designPreview.headerBgColor || prismicTheme?.data?.header_bg_color || $theme.headerBgColor;
+	// Design Studio preview ($designPreview) wins over the saved theme values
+	$: bottomCurveEnabled =
+		$designPreview.headerCurve ?? prismicTheme?.data?.header_bottom_curve === true;
+	// The curve is part of the header surface → always the header background colour
+	$: bottomCurveColor = headerBgColor;
+	$: bottomCurveHeight =
+		$designPreview.headerCurveHeight ?? prismicTheme?.data?.header_bottom_curve_height ?? 32;
+	$: bottomCurveAmplitude =
+		$designPreview.headerCurveAmplitude ?? prismicTheme?.data?.header_bottom_curve_amplitude ?? 16;
+	$: bottomCurveWaves =
+		$designPreview.headerCurveWaves ?? prismicTheme?.data?.header_bottom_curve_waves ?? 1;
+	$: bottomCurveStartAtMax =
+		($designPreview.headerCurveStart ?? prismicTheme?.data?.header_bottom_curve_start) ===
+		'Maximale Höhe';
 	// Header surface and wave share one fully opaque layer whose opacity is faded as a whole:
 	// the wave can overlap the surface by 1px (no hairline on fractional device pixel ratios)
 	// without the overlap looking darker while the header is semi-transparent.
@@ -134,12 +149,16 @@
 		return `M 0,0 L 100,0 L ${values.reverse().join(' L ')} Z`;
 	})();
 	// headerBgOpacity wird nur aus dem Titelbereich-Slice gesetzt, nicht aus prismicTheme
-	$: headerBgOpacity = $theme.headerBgOpacity;
+	// Opaque while the header is edited in the Design Studio (otherwise invisible over a banner)
+	$: headerBgOpacity = $designPreview.headerSelected ? 1 : $theme.headerBgOpacity;
 	// Wechsle zwischen transparent und fester Farbe basierend auf Menü-Status
 	$: computedBgColor = $isMenuOpen ? headerBgColor : hexToRgba(headerBgColor, headerBgOpacity);
 	$: if (headerEl) {
 		headerEl.style.setProperty('--navbar-current-bg', computedBgColor);
 	}
+	// New colour (e.g. Design Studio preview): the binding above resets the background to the
+	// start opacity (transparent over a banner) → re-apply the scroll-dependent opacity
+	$: if (headerEl && headerBgColor && headerBgOpacity >= 0) handleBgFadeScroll();
 
 	function updateHeaderHeight() {
 		// 1. ZUERST PRÜFEN: Mobile Landscape?
@@ -206,7 +225,15 @@
 	$: currentPath = $page.url.pathname;
 	$: hideHeaderOnLoad = $theme.hideHeaderOnLoad;
 	$: stickyHeader = prismicTheme?.data?.sticky_header ?? false;
+	// Theme «Hintergrund unscharf bei offenem Menü» (feature erweiterte_gestaltung): blur below the header
+	$: dropdownBlur =
+		!!$page.data.navDropdownBlurAllowed &&
+		((prismicTheme?.data as any)?.nav_dropdown_blur ?? false);
 </script>
+
+{#if dropdownBlur && $navDropdownOpen}
+	<div class="nav-dropdown-blur" transition:fade={{ duration: 200 }} aria-hidden="true"></div>
+{/if}
 
 <header
 	bind:this={headerEl}
@@ -236,7 +263,7 @@
 				preserveAspectRatio="none"
 				style:height="{bottomCurveHeight}px"
 			>
-				<path d={bottomCurvePath} fill={bottomCurveColor || headerBgColor} />
+				<path d={bottomCurvePath} fill={bottomCurveColor} />
 			</svg>
 		</div>
 	{/if}

@@ -245,6 +245,8 @@ Details: `docs/git-strategie.md`
 | `customtypes/_plans/{plan}/customtypes/{type}/index.json`       | Quelle für Custom Types mit Plan-Gate (z.B. `ort`)              | Ja        |
 | `src/lib/generated/prismic-field-reference.json`                | Generiert (planabhängig, auch bei `npm run build`) — gitignored | Nein      |
 
+**Page, Settings, Navigation, Theme:** Quelle `customtypes/<typ>/base.json`, `index.json` generiert (Feld-Gates in `gating.json` → `customTypes.<typ>.fields`, z.B. `theme.nav_dropdown_blur` → `erweiterte_gestaltung`). Änderungen am Modell in `base.json`, nie in `index.json`.
+
 **Gated Custom Types:** `customtypes/{type}/index.json` ist nur eine Kopie der Quelle in `_features/` bzw. `_plans/` und wird bei inaktivem Gate gelöscht. Änderungen in der Slice Machine UI landen in der Kopie → das Script überschreibt sie nicht, sondern warnt mit dem `cp`-Befehl, um sie in die Quelle zu übernehmen. Neuer Custom Type mit Plan-Gate: Quelle unter `_plans/{plan}/…` anlegen + Pfad in `.gitignore` ergänzen.
 
 ### gating.json — Struktur
