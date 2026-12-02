@@ -6,6 +6,7 @@
 	import { theme } from '$lib/stores/theme';
 	import { page } from '$app/stores';
 	import { designPreview } from '$lib/stores/designPreview';
+	import KlapStudioSave, { postDesign, type StudioSaveState } from './KlapStudioSave.svelte';
 	import { hexToRgba } from '$lib/utils/hexToRgba';
 	import { presetFontNames, presetFontUrls } from '$lib/utils/presetFonts';
 
@@ -31,6 +32,7 @@
 				document.documentElement.style.setProperty('--page-color', textColor);
 				sliceBgColor = bg;
 				sliceTextColor = text;
+				markSlice({ bg, text });
 				const bgTarget = activeSlice.innerEl ?? activeSlice.el;
 				bgTarget.style.setProperty('background-color', bg, 'important');
 				activeSlice.el.style.setProperty('color', text, 'important');
@@ -47,6 +49,8 @@
 				bgColor = bg;
 				textColor = text;
 				theme.update((t) => ({ ...t, pageBgColor: bg, pageColor: text }));
+				markPage('page_bg_color', bg);
+				markPage('page_color', text);
 				if (sectionBgActive) setSectionBgStyle(bg);
 			}
 		},
@@ -87,6 +91,7 @@
 		bgColor = (e.target as HTMLInputElement).value;
 		document.documentElement.style.setProperty('--page-bg-color', bgColor);
 		theme.update((t) => ({ ...t, pageBgColor: bgColor }));
+		markPage('page_bg_color', bgColor);
 		if (sectionBgActive) setSectionBgStyle(bgColor);
 	}
 
@@ -94,6 +99,7 @@
 		textColor = (e.target as HTMLInputElement).value;
 		document.documentElement.style.setProperty('--page-color', textColor);
 		theme.update((t) => ({ ...t, pageColor: textColor }));
+		markPage('page_color', textColor);
 	}
 
 	function toggleSectionBg() {
@@ -128,7 +134,24 @@
 	let headerCurveAmplitude = 16;
 	let headerCurveWaves = 1;
 	let headerCurveStart = '0';
-	let headerSaveState: 'idle' | 'saving' | 'saved' | 'auth' | 'error' = 'idle';
+	let headerSaveState: StudioSaveState = 'idle';
+	// Changed values per section (only these are written to Prismic)
+	let pageChanges: Record<string, string> = {};
+	let pageSaveState: StudioSaveState = 'idle';
+	let pageFontHint = false;
+	let sliceChanges: Record<string, string | number> = {};
+	let sliceSaveState: StudioSaveState = 'idle';
+	/** Where the selected slice lives in Prismic (null = not a slice of this page document) */
+	let sliceTarget: { documentId: string; sliceType: string; occurrence: number } | null = null;
+
+	function markPage(field: string, value: string) {
+		pageChanges = { ...pageChanges, [field]: value };
+		pageSaveState = 'idle';
+	}
+	function markSlice(values: Record<string, string | number>) {
+		sliceChanges = { ...sliceChanges, ...values };
+		sliceSaveState = 'idle';
+	}
 	let headerBgColorValue = '#000000';
 	let headerTextColorValue = '#000000';
 	let headerLinkColorValue = '#000000';
@@ -217,6 +240,16 @@
 
 	function reapplyGradient() {
 		if (!gradientEl) return;
+		markSlice({
+			gradColor1,
+			gradOpacity1: Number(gradOpacity1),
+			gradStop1: Number(gradStop1),
+			gradColor2,
+			gradOpacity2: Number(gradOpacity2),
+			gradStop2: Number(gradStop2),
+			gradType,
+			gradAngle: gradAngle.replace('deg', '°')
+		});
 		const r1 = hexToRgba(gradColor1, gradOpacity1);
 		const r2 = hexToRgba(gradColor2, gradOpacity2);
 		gradientEl.style.background =
@@ -237,6 +270,9 @@
 		}
 		if (activeSlice && ['hero', 'p5_grafik'].includes(activeSlice.el.dataset.sliceType ?? '')) {
 			activeSlice.el.style.fontFamily = `'${name}'`;
+			markSlice({ font: name });
+		} else {
+			markPage('preset_font', name);
 		}
 		document.documentElement.style.setProperty('--page-font', `'${name}', sans-serif`);
 		// Erzwinge Schriftwechsel auch im Header (überschreibt CMS-Font temporär)
@@ -310,6 +346,9 @@
 		activeSlice = entry;
 		sketchActive = false;
 		entry.origStyle = entry.el.style.cssText;
+		sliceChanges = {};
+		sliceSaveState = 'idle';
+		sliceTarget = findSliceTarget(entry.el);
 
 		// Nur dann ein inneres Element suchen, wenn die Section selbst keine background-color hat.
 		// (z.B. TextMitBild hat background-color direkt auf <section> – ImageTextGrid-Kinder dürfen nicht überschrieben werden)
@@ -455,34 +494,63 @@
 
 	async function saveHeaderTheme() {
 		headerSaveState = 'saving';
-		try {
-			// Authorised by the admin session cookie (log in under /admin first)
-			const response = await fetch('/api/design-theme', {
-				method: 'POST',
-				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({
-					// Colours only when changed in the panel (a fallback value must never land in Prismic)
-					...($designPreview.headerBgColor && { header_bg_color: $designPreview.headerBgColor }),
-					...($designPreview.headerColor && { header_color: $designPreview.headerColor }),
-					...($designPreview.headerLinkColor && {
-						header_link_color: $designPreview.headerLinkColor
-					}),
-					header_bottom_curve: headerCurveEnabled,
-					header_bottom_curve_height: headerCurveHeight,
-					header_bottom_curve_amplitude: headerCurveAmplitude,
-					header_bottom_curve_waves: headerCurveWaves,
-					header_bottom_curve_start: headerCurveStart
-				})
-			});
-			if (response.status === 401) {
-				headerSaveState = 'auth';
-				return;
-			}
-			if (!response.ok) throw new Error('save failed');
-			headerSaveState = 'saved';
-		} catch {
-			headerSaveState = 'error';
+		// Authorised by the admin session cookie (log in under /admin first)
+		headerSaveState = (
+			await postDesign('/api/design-theme', {
+				// Colours only when changed in the panel (a fallback value must never land in Prismic)
+				...($designPreview.headerBgColor && { header_bg_color: $designPreview.headerBgColor }),
+				...($designPreview.headerColor && { header_color: $designPreview.headerColor }),
+				...($designPreview.headerLinkColor && {
+					header_link_color: $designPreview.headerLinkColor
+				}),
+				header_bottom_curve: headerCurveEnabled,
+				header_bottom_curve_height: headerCurveHeight,
+				header_bottom_curve_amplitude: headerCurveAmplitude,
+				header_bottom_curve_waves: headerCurveWaves,
+				header_bottom_curve_start: headerCurveStart
+			})
+		).state;
+	}
+
+	/** Page colours + standard font → active theme */
+	async function savePageTheme() {
+		if (!Object.keys(pageChanges).length) {
+			pageSaveState = 'nothing';
+			return;
 		}
+		pageSaveState = 'saving';
+		const { state, data } = await postDesign('/api/design-theme', pageChanges);
+		pageSaveState = state;
+		pageFontHint = state === 'saved' && data.fontDocumentWins === true;
+	}
+
+	/**
+	 * The n-th element of this slice type in <main> is the n-th slice of that type in the page
+	 * document (KlapStudio only sees the DOM; slices carry data-slice-type)
+	 */
+	function findSliceTarget(el: HTMLElement): typeof sliceTarget {
+		const documentId = ($page.data.page as any)?.id;
+		const sliceType = el.dataset.sliceType;
+		const main = el.closest('main');
+		if (!documentId || !sliceType || !main) return null;
+		const sameType = Array.from(
+			main.querySelectorAll<HTMLElement>(`[data-slice-type="${sliceType}"]`)
+		).filter((node) => !node.parentElement?.closest('[data-slice-type]'));
+		const occurrence = sameType.indexOf(el);
+		return occurrence >= 0 ? { documentId, sliceType, occurrence } : null;
+	}
+
+	/** Changed values of the selected slice → its page document */
+	async function saveSlice() {
+		if (!sliceTarget) return;
+		if (!Object.keys(sliceChanges).length) {
+			sliceSaveState = 'nothing';
+			return;
+		}
+		sliceSaveState = 'saving';
+		sliceSaveState = (
+			await postDesign('/api/design-slice', { ...sliceTarget, values: sliceChanges })
+		).state;
 	}
 
 	function deselectSlice() {
@@ -509,6 +577,12 @@
 
 	function updateBlobStudio() {
 		if (!activeSlice?.blobPathEl) return;
+		markSlice({
+			blobScale: Number(blobScale),
+			blobX: Number(blobPositionX),
+			blobY: Number(blobPositionY),
+			blobRotation: Number(blobRotation)
+		});
 		activeSlice.blobPathEl.setAttribute(
 			'transform',
 			`translate(${blobPositionX * 2} ${blobPositionY * 2}) rotate(${blobRotation}) scale(${2 * (blobScale / 100)})`
@@ -537,6 +611,7 @@
 
 	function setSliceBg(e: Event) {
 		sliceBgColor = (e.target as HTMLInputElement).value;
+		markSlice({ bg: sliceBgColor });
 		if (!activeSlice) return;
 		const bgTarget = activeSlice.innerEl ?? activeSlice.el;
 		bgTarget.style.setProperty('background-color', sliceBgColor, 'important');
@@ -544,6 +619,7 @@
 
 	function setSliceText(e: Event) {
 		sliceTextColor = (e.target as HTMLInputElement).value;
+		markSlice({ text: sliceTextColor });
 		if (!activeSlice) return;
 		activeSlice.el.style.setProperty('color', sliceTextColor, 'important');
 		activeSlice.el.style.setProperty('--page-color', sliceTextColor, 'important');
@@ -558,18 +634,21 @@
 
 	function setZoomDesktop(e: Event) {
 		zoomDesktop = parseInt((e.target as HTMLInputElement).value);
+		markSlice({ zoomDesktop });
 		if (activeSlice?.textColEl)
 			activeSlice.textColEl.style.setProperty('--text-zoom-desktop', String(zoomDesktop / 100));
 	}
 
 	function setZoomMobile(e: Event) {
 		zoomMobile = parseInt((e.target as HTMLInputElement).value);
+		markSlice({ zoomMobile });
 		if (activeSlice?.textColEl)
 			activeSlice.textColEl.style.setProperty('--text-zoom-mobile', String(zoomMobile / 100));
 	}
 
 	function setBtnColor(e: Event) {
 		btnColor = (e.target as HTMLInputElement).value;
+		markSlice({ btnColor });
 		if (activeSlice?.btnEl) {
 			activeSlice.btnEl.style.setProperty('color', btnColor, 'important');
 			activeSlice.btnEl.style.setProperty('border-color', btnColor, 'important');
@@ -579,6 +658,7 @@
 
 	function setBtnBgColor(e: Event) {
 		btnBgColor = (e.target as HTMLInputElement).value;
+		markSlice({ btnBg: btnBgColor });
 		if (activeSlice?.btnEl) {
 			activeSlice.btnEl.style.setProperty('background-color', btnBgColor, 'important');
 		}
@@ -586,6 +666,7 @@
 
 	function setBtnHoverColor(e: Event) {
 		btnHoverColor = (e.target as HTMLInputElement).value;
+		markSlice({ btnHover: btnHoverColor });
 		if (activeSlice?.btnEl) {
 			activeSlice.btnEl.style.setProperty('--hover-text-color', btnHoverColor);
 		}
@@ -593,6 +674,7 @@
 
 	function setBtnHoverBgColor(e: Event) {
 		btnHoverBgColor = (e.target as HTMLInputElement).value;
+		markSlice({ btnHoverBg: btnHoverBgColor });
 		if (activeSlice?.btnEl) {
 			activeSlice.btnEl.style.setProperty('--hover-bg-color', btnHoverBgColor);
 		}
@@ -720,6 +802,13 @@
 			</div>
 		</div>
 
+		<KlapStudioSave state={pageSaveState} on:click={savePageTheme} />
+		{#if pageFontHint}
+			<p class="hint-sketch">
+				{$_('Gespeichert, aber im Theme ist ein Schrift-Dokument gewählt – es hat Vorrang.')}
+			</p>
+		{/if}
+
 		<!-- Divider -->
 		<div class="divider"></div>
 
@@ -806,21 +895,7 @@
 					</select>
 				</label>
 			{/if}
-			<button
-				class="save-theme-btn"
-				on:click={saveHeaderTheme}
-				disabled={headerSaveState === 'saving'}
-			>
-				{headerSaveState === 'saving'
-					? $_('Speichert …')
-					: headerSaveState === 'saved'
-						? $_('In Prismic gespeichert')
-						: headerSaveState === 'auth'
-							? $_('Bitte zuerst unter /admin anmelden')
-							: headerSaveState === 'error'
-								? $_('Speichern fehlgeschlagen')
-								: $_('In Prismic speichern')}
-			</button>
+			<KlapStudioSave state={headerSaveState} on:click={saveHeaderTheme} />
 		{/if}
 
 		<!-- Slice-level colors -->
@@ -1117,6 +1192,16 @@
 					on:input={setZoomMobile}
 				/>
 			</label>
+		{/if}
+
+		{#if activeSlice}
+			{#if sliceTarget}
+				<KlapStudioSave state={sliceSaveState} on:click={saveSlice} />
+			{:else}
+				<p class="hint-sketch">
+					{$_('Dieses Inhalts-Element gehört nicht zum Seiten-Dokument – nicht speicherbar.')}
+				</p>
+			{/if}
 		{/if}
 	</aside>
 {/if}

@@ -3,8 +3,12 @@ import { env } from '$env/dynamic/private';
 import { isAdmin } from '$lib/server/adminAuth';
 import * as prismic from '@prismicio/client';
 import { repositoryName } from '$lib/prismicio';
+import { presetFontNames } from '$lib/utils/presetFonts';
 
 const themeFields = [
+	'page_bg_color',
+	'page_color',
+	'preset_font',
 	'header_bg_color',
 	'header_color',
 	'header_link_color',
@@ -29,8 +33,15 @@ function validateValues(input: unknown): ThemeValues | null {
 		if (!(field in input)) continue;
 		const value = (input as Record<string, unknown>)[field];
 		if (field === 'header_bottom_curve' && typeof value !== 'boolean') return null;
+		if (field === 'preset_font' && !presetFontNames.includes(value as string)) return null;
 		if (
-			['header_bg_color', 'header_color', 'header_link_color'].includes(field) &&
+			[
+				'page_bg_color',
+				'page_color',
+				'header_bg_color',
+				'header_color',
+				'header_link_color'
+			].includes(field) &&
 			!isValidColor(value)
 		)
 			return null;
@@ -92,7 +103,10 @@ export async function POST({ request, cookies }) {
 			document.document.data = { ...theme.data, ...values } as never;
 		}
 		await client.migrate(migration);
-		return json({ saved: true, documents: activeThemes.length });
+		// A font document («Schrift», page_font) wins over the preset font → tell the panel
+		const fontDocumentWins =
+			'preset_font' in values && activeThemes.some((t) => (t.data as any)?.page_font?.id);
+		return json({ saved: true, documents: activeThemes.length, fontDocumentWins });
 	} catch (error) {
 		console.error('Prismic Theme konnte nicht gespeichert werden:', error);
 		return json({ error: 'Prismic Theme konnte nicht gespeichert werden.' }, { status: 502 });

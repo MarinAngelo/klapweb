@@ -3371,6 +3371,15 @@ export const translations: Record<string, Record<string, string>> = {
 	},
 	'Speichern fehlgeschlagen': { 'de-ch': 'Speichern fehlgeschlagen', 'en-us': 'Saving failed' },
 	'In Prismic speichern': { 'de-ch': 'In Prismic speichern', 'en-us': 'Save in Prismic' },
+	'Keine Änderungen': { 'de-ch': 'Keine Änderungen', 'en-us': 'No changes' },
+	'Gespeichert, aber im Theme ist ein Schrift-Dokument gewählt – es hat Vorrang.': {
+		'de-ch': 'Gespeichert, aber im Theme ist ein Schrift-Dokument gewählt – es hat Vorrang.',
+		'en-us': 'Saved, but the theme has a font document selected – it takes precedence.'
+	},
+	'Dieses Inhalts-Element gehört nicht zum Seiten-Dokument – nicht speicherbar.': {
+		'de-ch': 'Dieses Inhalts-Element gehört nicht zum Seiten-Dokument – nicht speicherbar.',
+		'en-us': 'This content element is not part of the page document – cannot be saved.'
+	},
 	AUS: { 'de-ch': 'AUS', 'en-us': 'OFF' },
 	AN: { 'de-ch': 'AN', 'en-us': 'ON' },
 	// Kacheln «Buchbare Angebote» + offer preselection in the Termin field
