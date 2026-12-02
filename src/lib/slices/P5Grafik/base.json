@@ -233,6 +233,15 @@
 						"default_value": false
 					}
 				},
+				"text_flow_drift": {
+					"type": "Boolean",
+					"config": {
+						"label": "Text schwebt mit der Animation",
+						"placeholder_false": "Nein",
+						"placeholder_true": "Ja",
+						"default_value": false
+					}
+				},
 				"preset_font": {
 					"type": "Select",
 					"config": {

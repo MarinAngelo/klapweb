@@ -278,6 +278,10 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Text in Farben der Animation',
 		'en-us': 'Text in the animation colours'
 	},
+	'Text schwebt mit der Animation': {
+		'de-ch': 'Text schwebt mit der Animation',
+		'en-us': 'Text drifts with the animation'
+	},
 	'Überlappend mit Kopfzeile': {
 		'de-ch': 'Überlappend mit Kopfzeile',
 		'en-us': 'Overlapping with header'

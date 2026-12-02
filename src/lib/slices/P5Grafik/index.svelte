@@ -15,7 +15,7 @@
 	import PrismicRichText from '$lib/components/PrismicRichText.svelte';
 	import P5Canvas from '$lib/components/P5Canvas.svelte';
 	import { mapAnimation } from '$lib/utils/animationMapper';
-	import { getSketch, HUE_SKETCHES } from '$lib/sketches';
+	import { getSketch, HUE_SKETCHES, DRIFT_SKETCHES } from '$lib/sketches';
 	import { presetFontNames, presetFontUrls } from '$lib/utils/presetFonts';
 
 	export let slice: any;
@@ -60,6 +60,9 @@
 
 	// «Text in Farben der Animation»: only sketches that publish their hue (--flow-hue-*)
 	const flowText = isTitelbereich && p.text_flow_colors === true && HUE_SKETCHES.has(p.sketch_name);
+	// «Text schwebt mit der Animation»: the sketch shifts the marked elements (data-flow-drift)
+	const flowDrift =
+		isTitelbereich && p.text_flow_drift === true && DRIFT_SKETCHES.has(p.sketch_name);
 	// Button text + frame: hue in the middle of the screen (the button is centred)
 	const flowButtonColor =
 		'hsl(calc((var(--flow-hue-start, 0) + var(--flow-hue-end, 64)) / 2) 84% 69%)';
@@ -221,13 +224,18 @@
 							style:zoom={$isMobile && mobileFontScale !== 1.0 ? mobileFontScale : undefined}
 						>
 							{#if p.text}
-								<div class:flow-text={flowText} style:--page-color={color} style:color>
+								<div
+									class:flow-text={flowText}
+									data-flow-drift={flowDrift || undefined}
+									style:--page-color={color}
+									style:color
+								>
 									<PrismicRichText field={p.text} />
 								</div>
 							{/if}
 						</div>
 						{#if isFilled.link(p.button_link)}
-							<div class="mt-14">
+							<div class="mt-14" data-flow-drift-item={flowDrift || undefined}>
 								<Button
 									link={p.button_link}
 									text={p.button_text || $_('Mehr erfahren')}
