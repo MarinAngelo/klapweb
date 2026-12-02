@@ -118,7 +118,7 @@
 
 	$: headerBgColor =
 		$designPreview.headerBgColor || prismicTheme?.data?.header_bg_color || $theme.headerBgColor;
-	// Design Panel preview ($designPreview) wins over the saved theme values
+	// Design Studio preview ($designPreview) wins over the saved theme values
 	$: bottomCurveEnabled =
 		$designPreview.headerCurve ?? prismicTheme?.data?.header_bottom_curve === true;
 	// The curve is part of the header surface → always the header background colour
@@ -149,14 +149,14 @@
 		return `M 0,0 L 100,0 L ${values.reverse().join(' L ')} Z`;
 	})();
 	// headerBgOpacity wird nur aus dem Titelbereich-Slice gesetzt, nicht aus prismicTheme
-	// Opaque while the header is edited in the Design Panel (otherwise invisible over a banner)
+	// Opaque while the header is edited in the Design Studio (otherwise invisible over a banner)
 	$: headerBgOpacity = $designPreview.headerSelected ? 1 : $theme.headerBgOpacity;
 	// Wechsle zwischen transparent und fester Farbe basierend auf Menü-Status
 	$: computedBgColor = $isMenuOpen ? headerBgColor : hexToRgba(headerBgColor, headerBgOpacity);
 	$: if (headerEl) {
 		headerEl.style.setProperty('--navbar-current-bg', computedBgColor);
 	}
-	// New colour (e.g. Design Panel preview): the binding above resets the background to the
+	// New colour (e.g. Design Studio preview): the binding above resets the background to the
 	// start opacity (transparent over a banner) → re-apply the scroll-dependent opacity
 	$: if (headerEl && headerBgColor && headerBgOpacity >= 0) handleBgFadeScroll();
 

@@ -31,7 +31,7 @@ function _check(featureName: string): boolean {
 }
 
 export const FEATURE_CHATBOT = _check('chatbot');
-// Design Panel (KlapStudio, Ctrl+Shift+K) is part of «Erweiterte Gestaltung»
+// Design Studio (KlapStudio, Ctrl+Shift+K) is part of «Erweiterte Gestaltung»
 export const FEATURE_KLAPSTUDIO = _check('erweiterte_gestaltung');
 export const FEATURE_TERMINBUCHUNG = _check('terminbuchung');
 export const FEATURE_ECOMMERCE = _check('ecommerce');

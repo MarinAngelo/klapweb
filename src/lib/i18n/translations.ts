@@ -3288,7 +3288,7 @@ export const translations: Record<string, Record<string, string>> = {
 	// Admin-Login
 	Admin: { 'de-ch': 'Admin', 'en-us': 'Admin' },
 	'Falsches Passwort.': { 'de-ch': 'Falsches Passwort.', 'en-us': 'Wrong password.' },
-	// KlapStudio Design Panel
+	// KlapStudio Design Studio
 	Kurvenhöhe: { 'de-ch': 'Kurvenhöhe', 'en-us': 'Curve height' },
 	Kurvenamplitude: { 'de-ch': 'Kurvenamplitude', 'en-us': 'Curve amplitude' },
 	'Anzahl Kurven': { 'de-ch': 'Anzahl Kurven', 'en-us': 'Number of curves' },
@@ -3298,7 +3298,7 @@ export const translations: Record<string, Record<string, string>> = {
 	'Endfarbe Position': { 'de-ch': 'Endfarbe Position', 'en-us': 'End colour position' },
 	Desktop: { 'de-ch': 'Desktop', 'en-us': 'Desktop' },
 	Mobile: { 'de-ch': 'Mobile', 'en-us': 'Mobile' },
-	'Design Panel': { 'de-ch': 'Design Panel', 'en-us': 'Design panel' },
+	'Design Studio': { 'de-ch': 'Design Studio', 'en-us': 'Design Studio' },
 	Dunkel: { 'de-ch': 'Dunkel', 'en-us': 'Dark' },
 	Hell: { 'de-ch': 'Hell', 'en-us': 'Light' },
 	'Maus X = Hintergrund · Maus Y = Schrift': {

@@ -24,7 +24,7 @@
 		return l?.link_type === 'Web' && l?.url ? { url: l.url, target: l.target } : null;
 	}
 
-	// Design Panel preview ($designPreview) wins over the saved theme values
+	// Design Studio preview ($designPreview) wins over the saved theme values
 	$: preview = $designPreview;
 	$: footerCurveEnabled = preview.footerCurve ?? $theme.footerTopCurve;
 	$: footerCurveColor =

@@ -1,5 +1,5 @@
 /**
- * Design Panel (KlapStudio) › «In Prismic speichern» for one content element (slice) of a page.
+ * Design Studio (KlapStudio) › «In Prismic speichern» for one content element (slice) of a page.
  *
  * The panel sends roles (bg, text, button colours, font, gradient, blob, zoom); each role is
  * written to the first matching field the slice really has (e.g. text → text_color or color).
