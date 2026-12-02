@@ -118,12 +118,20 @@
 
 	$: headerBgColor =
 		$designPreview.headerBgColor || prismicTheme?.data?.header_bg_color || $theme.headerBgColor;
-	$: bottomCurveEnabled = prismicTheme?.data?.header_bottom_curve === true;
-	$: bottomCurveColor = prismicTheme?.data?.header_bottom_curve_color || headerBgColor;
-	$: bottomCurveHeight = prismicTheme?.data?.header_bottom_curve_height ?? 32;
-	$: bottomCurveAmplitude = prismicTheme?.data?.header_bottom_curve_amplitude ?? 16;
-	$: bottomCurveWaves = prismicTheme?.data?.header_bottom_curve_waves ?? 1;
-	$: bottomCurveStartAtMax = prismicTheme?.data?.header_bottom_curve_start === 'Maximale Höhe';
+	// Design Panel preview ($designPreview) wins over the saved theme values
+	$: bottomCurveEnabled =
+		$designPreview.headerCurve ?? prismicTheme?.data?.header_bottom_curve === true;
+	// The curve is part of the header surface → always the header background colour
+	$: bottomCurveColor = headerBgColor;
+	$: bottomCurveHeight =
+		$designPreview.headerCurveHeight ?? prismicTheme?.data?.header_bottom_curve_height ?? 32;
+	$: bottomCurveAmplitude =
+		$designPreview.headerCurveAmplitude ?? prismicTheme?.data?.header_bottom_curve_amplitude ?? 16;
+	$: bottomCurveWaves =
+		$designPreview.headerCurveWaves ?? prismicTheme?.data?.header_bottom_curve_waves ?? 1;
+	$: bottomCurveStartAtMax =
+		($designPreview.headerCurveStart ?? prismicTheme?.data?.header_bottom_curve_start) ===
+		'Maximale Höhe';
 	// Header surface and wave share one fully opaque layer whose opacity is faded as a whole:
 	// the wave can overlap the surface by 1px (no hairline on fractional device pixel ratios)
 	// without the overlap looking darker while the header is semi-transparent.
@@ -141,7 +149,8 @@
 		return `M 0,0 L 100,0 L ${values.reverse().join(' L ')} Z`;
 	})();
 	// headerBgOpacity wird nur aus dem Titelbereich-Slice gesetzt, nicht aus prismicTheme
-	$: headerBgOpacity = $theme.headerBgOpacity;
+	// Opaque while the header is edited in the Design Panel (otherwise invisible over a banner)
+	$: headerBgOpacity = $designPreview.headerSelected ? 1 : $theme.headerBgOpacity;
 	// Wechsle zwischen transparent und fester Farbe basierend auf Menü-Status
 	$: computedBgColor = $isMenuOpen ? headerBgColor : hexToRgba(headerBgColor, headerBgOpacity);
 	$: if (headerEl) {
@@ -149,7 +158,7 @@
 	}
 	// New colour (e.g. Design Panel preview): the binding above resets the background to the
 	// start opacity (transparent over a banner) → re-apply the scroll-dependent opacity
-	$: if (headerEl && headerBgColor) handleBgFadeScroll();
+	$: if (headerEl && headerBgColor && headerBgOpacity >= 0) handleBgFadeScroll();
 
 	function updateHeaderHeight() {
 		// 1. ZUERST PRÜFEN: Mobile Landscape?
@@ -254,7 +263,7 @@
 				preserveAspectRatio="none"
 				style:height="{bottomCurveHeight}px"
 			>
-				<path d={bottomCurvePath} fill={bottomCurveColor || headerBgColor} />
+				<path d={bottomCurvePath} fill={bottomCurveColor} />
 			</svg>
 		</div>
 	{/if}

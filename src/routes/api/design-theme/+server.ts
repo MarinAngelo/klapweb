@@ -9,7 +9,6 @@ const themeFields = [
 	'header_color',
 	'header_link_color',
 	'header_bottom_curve',
-	'header_bottom_curve_color',
 	'header_bottom_curve_height',
 	'header_bottom_curve_amplitude',
 	'header_bottom_curve_waves',
@@ -31,12 +30,7 @@ function validateValues(input: unknown): ThemeValues | null {
 		const value = (input as Record<string, unknown>)[field];
 		if (field === 'header_bottom_curve' && typeof value !== 'boolean') return null;
 		if (
-			[
-				'header_bg_color',
-				'header_color',
-				'header_link_color',
-				'header_bottom_curve_color'
-			].includes(field) &&
+			['header_bg_color', 'header_color', 'header_link_color'].includes(field) &&
 			!isValidColor(value)
 		)
 			return null;
@@ -92,7 +86,9 @@ export async function POST({ request, cookies }) {
 
 		const migration = prismic.createMigration();
 		for (const theme of activeThemes) {
-			const document = migration.updateDocument(theme as never);
+			// Pass the title: without it the Migration API request carries no document name
+			const title = String(theme.data?.theme_name || theme.uid || 'Theme');
+			const document = migration.updateDocument(theme as never, title);
 			document.document.data = { ...theme.data, ...values } as never;
 		}
 		await client.migrate(migration);
