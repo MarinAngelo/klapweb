@@ -195,6 +195,38 @@
 						"label": "Hintergrund wenn Maus drüber",
 						"placeholder": "Hex-Farbcode (#RRGGBB)"
 					}
+				},
+				"wave_bottom": {
+					"type": "Boolean",
+					"config": {
+						"label": "Untere Kante als Welle",
+						"placeholder_false": "Nein",
+						"placeholder_true": "Ja",
+						"default_value": false
+					}
+				},
+				"wave_height": {
+					"type": "Number",
+					"config": {
+						"label": "Wellenhöhe (px)",
+						"placeholder": "32"
+					}
+				},
+				"wave_count": {
+					"type": "Number",
+					"config": {
+						"label": "Anzahl Wellen",
+						"placeholder": "1"
+					}
+				},
+				"wave_start": {
+					"type": "Select",
+					"config": {
+						"label": "Wellenstart am linken Rand",
+						"placeholder": "0",
+						"options": ["0", "Maximale Höhe"],
+						"default_value": "0"
+					}
 				}
 			},
 			"items": {},
