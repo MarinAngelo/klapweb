@@ -1376,6 +1376,12 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Entdecken Sie unser Leistungsportfolio',
 		'en-us': 'Discover our range of services'
 	},
+	Paket: { 'de-ch': 'Paket', 'en-us': 'Package' },
+	'Alle Pakete': { 'de-ch': 'Alle Pakete', 'en-us': 'All packages' },
+	'Keine passenden Leistungen gefunden': {
+		'de-ch': 'Keine passenden Leistungen gefunden',
+		'en-us': 'No matching services found'
+	},
 	'Keine Leistungen verfügbar': {
 		'de-ch': 'Keine Leistungen verfügbar',
 		'en-us': 'No services available'
