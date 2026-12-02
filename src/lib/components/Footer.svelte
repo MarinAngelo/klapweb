@@ -2,6 +2,7 @@
 	import { PrismicText } from '@prismicio/svelte';
 	import PrismicLink from '$lib/components/PrismicLink.svelte';
 	import { theme } from '$lib/stores/theme';
+	import { designPreview } from '$lib/stores/designPreview';
 	import type { Content } from '@prismicio/client';
 	import { page } from '$app/stores';
 	import { _ } from '$lib/stores/i18n';
@@ -23,17 +24,28 @@
 		return l?.link_type === 'Web' && l?.url ? { url: l.url, target: l.target } : null;
 	}
 
-	$: ({ footerColor } = $theme);
-	$: footerCurveEnabled = $theme.footerTopCurve;
+	// Design Panel preview ($designPreview) wins over the saved theme values
+	$: preview = $designPreview;
+	$: footerCurveEnabled = preview.footerCurve ?? $theme.footerTopCurve;
 	$: footerCurveColor =
-		$theme.footerTopCurveColor || $theme.footerBgColor || 'var(--footer-bg-color)';
-	$: footerCurveHeight = Math.max(0, Number($theme.footerTopCurveHeight ?? 32));
+		preview.footerBgColor ||
+		$theme.footerTopCurveColor ||
+		$theme.footerBgColor ||
+		'var(--footer-bg-color)';
+	$: footerCurveHeight = Math.max(
+		0,
+		Number(preview.footerCurveHeight ?? $theme.footerTopCurveHeight ?? 32)
+	);
 	$: footerCurveAmplitude = Math.min(
 		footerCurveHeight,
-		Math.max(0, Number($theme.footerTopCurveAmplitude ?? 16))
+		Math.max(0, Number(preview.footerCurveAmplitude ?? $theme.footerTopCurveAmplitude ?? 16))
 	);
-	$: footerCurveWaves = Math.min(8, Math.max(1, Number($theme.footerTopCurveWaves ?? 1)));
-	$: footerCurveStartAtMax = $theme.footerTopCurveStart === 'Maximale Höhe';
+	$: footerCurveWaves = Math.min(
+		8,
+		Math.max(1, Number(preview.footerCurveWaves ?? $theme.footerTopCurveWaves ?? 1))
+	);
+	$: footerCurveStartAtMax =
+		(preview.footerCurveStart ?? $theme.footerTopCurveStart) === 'Maximale Höhe';
 	$: footerCurvePath = (() => {
 		const points = 32;
 		const values = Array.from({ length: points + 1 }, (_, index) => {
@@ -53,7 +65,14 @@
 </script>
 
 {#if settings && navigation}
-	<div class="footer-shell" class:mt-40={!$theme.noMarginTop}>
+	<div
+		class="footer-shell"
+		class:mt-40={!$theme.noMarginTop}
+		data-design-element="footer"
+		style:--footer-bg-color={preview.footerBgColor}
+		style:--footer-color={preview.footerColor}
+		style:--footer-link-color={preview.footerLinkColor}
+	>
 		{#if footerCurveEnabled && footerCurveHeight > 0}
 			<svg
 				class="footer-top-curve"

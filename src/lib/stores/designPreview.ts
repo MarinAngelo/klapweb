@@ -15,4 +15,12 @@ export const designPreview = writable<{
 	headerCurveAmplitude?: number;
 	headerCurveWaves?: number;
 	headerCurveStart?: string;
+	footerBgColor?: string;
+	footerColor?: string;
+	footerLinkColor?: string;
+	footerCurve?: boolean;
+	footerCurveHeight?: number;
+	footerCurveAmplitude?: number;
+	footerCurveWaves?: number;
+	footerCurveStart?: string;
 }>({});
