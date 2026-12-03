@@ -1020,7 +1020,7 @@
 						<div class="space-y-4">
 							<fieldset class="admin-fieldset">
 								<legend>Kundenangaben</legend>
-								<div class="grid grid-cols-2 gap-4 mt-4">
+								<div class="mt-4 grid gap-4 sm:grid-cols-2">
 									<input
 										type="text"
 										placeholder="Vorname"
@@ -1217,7 +1217,7 @@
 					{:else if editModalTab === 'view'}
 						<!-- View Mode -->
 						<div class="space-y-4 text-sm">
-							<div class="grid grid-cols-2 gap-4">
+							<div class="grid gap-4 sm:grid-cols-2">
 								<div>
 									<strong>Kunde:</strong>
 									{editingInvoice.vorname}

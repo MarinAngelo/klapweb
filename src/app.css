@@ -1358,14 +1358,17 @@ p {
 		--admin-dark-hover: #c3c8cf;
 		--admin-on-dark: #1a1d22;
 	}
+	/* Mobile: long words (e.g. «Passwortgeschützte») hyphenate instead of widening the page */
 	.admin {
 		@apply min-h-screen bg-[var(--admin-page)] font-sans text-[var(--admin-text)];
+		overflow-wrap: break-word;
+		hyphens: auto;
 	}
 	.admin-container {
-		@apply mx-auto w-full max-w-6xl px-4 py-8 md:px-6;
+		@apply mx-auto w-full max-w-6xl px-3 py-6 sm:px-4 md:px-6 md:py-8;
 	}
 	.admin-container-narrow {
-		@apply mx-auto w-full max-w-2xl px-4 py-8 md:px-6;
+		@apply mx-auto w-full max-w-2xl px-3 py-6 sm:px-4 md:px-6 md:py-8;
 	}
 
 	/* Element defaults via :where() → low specificity, utility/admin classes still win;
@@ -1395,8 +1398,9 @@ p {
 	.admin-header {
 		@apply mb-6 flex flex-wrap items-center gap-3;
 	}
+	/* Mobile: actions on their own line, left-aligned; from sm on the right of the title */
 	.admin-header-actions {
-		@apply ml-auto flex flex-wrap items-center gap-2;
+		@apply flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto;
 	}
 	.admin-count {
 		@apply text-sm font-normal text-[var(--admin-faint)];
@@ -1407,7 +1411,7 @@ p {
 
 	/* Cards / sections */
 	.admin-card {
-		@apply mb-6 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)] p-5 shadow-sm md:p-6;
+		@apply mb-6 min-w-0 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)] p-4 shadow-sm md:p-6;
 	}
 	.admin-card-title {
 		@apply mb-4 flex flex-wrap items-center gap-2;
@@ -1482,7 +1486,7 @@ p {
 		@apply mt-1 text-xs text-[var(--admin-faint)];
 	}
 	.admin-input {
-		@apply block w-full rounded-md border border-[var(--admin-border-strong)] bg-[var(--admin-surface)] px-3 py-2 text-sm text-[var(--admin-text)] focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500;
+		@apply block w-full max-w-full rounded-md border border-[var(--admin-border-strong)] bg-[var(--admin-surface)] px-3 py-2 text-sm text-[var(--admin-text)] focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500;
 	}
 	.admin-input-sm {
 		@apply px-2 py-1 text-xs;
@@ -1492,6 +1496,7 @@ p {
 	}
 	.admin-fieldset {
 		@apply mb-4 rounded-md border border-[var(--admin-border)] bg-[var(--admin-subtle)] p-4;
+		--admin-scroll-cover: var(--admin-subtle);
 	}
 	.admin-fieldset > legend {
 		@apply px-2 text-sm font-semibold text-[var(--admin-label)];
@@ -1511,8 +1516,30 @@ p {
 	}
 
 	/* Tables */
+	/* Mobile: tables scroll sideways inside the card;
+	   relative → absolutely positioned children (sr-only) stay inside the scroll area */
 	.admin-table-wrap {
-		@apply overflow-x-auto;
+		@apply relative overflow-x-auto;
+		-webkit-overflow-scrolling: touch;
+		/* Scroll shadows: a soft edge shows that the table continues sideways
+		   (covers scroll with the content, shadows stay at the edges) */
+		--admin-scroll-shadow: color-mix(in srgb, var(--admin-text) 18%, transparent);
+		background:
+			linear-gradient(to right, var(--admin-scroll-cover, var(--admin-surface)) 30%, transparent)
+				left / 2rem 100% no-repeat local,
+			linear-gradient(to left, var(--admin-scroll-cover, var(--admin-surface)) 30%, transparent)
+				right / 2rem 100% no-repeat local,
+			radial-gradient(farthest-side at 0 50%, var(--admin-scroll-shadow), transparent) left /
+				0.75rem 100% no-repeat scroll,
+			radial-gradient(farthest-side at 100% 50%, var(--admin-scroll-shadow), transparent) right /
+				0.75rem 100% no-repeat scroll;
+	}
+	.admin-table-wrap > .admin-table {
+		hyphens: manual;
+	}
+	/* Full-width inputs in table cells would shrink to nothing on narrow screens */
+	.admin-table td > .admin-input:not([class*=' w-']) {
+		min-width: 7rem;
 	}
 	.admin-table {
 		@apply w-full border-collapse text-left text-sm;
@@ -1592,10 +1619,10 @@ p {
 		@apply mb-6 grid grid-cols-2 gap-4 md:grid-cols-4;
 	}
 	.admin-stat {
-		@apply rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)] p-4 text-center shadow-sm;
+		@apply min-w-0 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)] p-3 text-center shadow-sm md:p-4;
 	}
 	.admin-stat-value {
-		@apply block text-2xl font-bold text-[var(--admin-text)];
+		@apply block text-xl font-bold text-[var(--admin-text)] md:text-2xl;
 	}
 	.admin-stat-label {
 		@apply text-xs text-[var(--admin-muted)];
@@ -1622,10 +1649,10 @@ p {
 
 	/* Tabs (e.g. in modals) */
 	.admin-tabs {
-		@apply mb-4 flex gap-2 border-b border-[var(--admin-border)];
+		@apply mb-4 flex gap-2 overflow-x-auto border-b border-[var(--admin-border)];
 	}
 	.admin-tab {
-		@apply -mb-px cursor-pointer border-0 border-b-2 border-transparent bg-transparent px-4 py-2 text-sm font-medium text-[var(--admin-muted)] hover:text-[var(--admin-text)] disabled:opacity-50;
+		@apply -mb-px shrink-0 cursor-pointer whitespace-nowrap border-0 border-b-2 border-transparent bg-transparent px-3 py-2 md:px-4 text-sm font-medium text-[var(--admin-muted)] hover:text-[var(--admin-text)] disabled:opacity-50;
 	}
 	.admin-tab.is-active {
 		@apply border-blue-600 text-blue-700;
@@ -1633,10 +1660,10 @@ p {
 
 	/* Modal */
 	.admin-modal-backdrop {
-		@apply fixed inset-0 z-[10000] flex items-center justify-center bg-[color-mix(in_srgb,var(--admin-dark)_40%,transparent)] p-4;
+		@apply fixed inset-0 z-[10000] flex items-center justify-center bg-[color-mix(in_srgb,var(--admin-dark)_40%,transparent)] p-2 sm:p-4;
 	}
 	.admin-modal {
-		@apply max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-[var(--admin-surface)] p-6 text-[var(--admin-text)] shadow-xl;
+		@apply max-h-[95vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-[var(--admin-surface)] p-4 text-[var(--admin-text)] shadow-xl sm:max-h-[90vh] md:p-6;
 	}
 }
 
