@@ -8,6 +8,7 @@
 	import { _ } from '$lib/stores/i18n';
 	import { sliceOverrides } from '$lib/stores/designPreview';
 	import { designFields, type DesignField } from '$lib/utils/sliceModels';
+	import { hoverAreaOfField, hoverPreview } from '$lib/utils/studioHover';
 	import KlapStudioSave, { postDesign, type StudioSaveState } from './KlapStudioSave.svelte';
 
 	export let slice: {
@@ -198,7 +199,11 @@
 
 	{#each shownFields as field (field.key)}
 		{@const value = current(field.key, changes)}
-		<div class="field" class:changed={field.key in changes}>
+		<div
+			class="field"
+			class:changed={field.key in changes}
+			use:hoverPreview={hoverAreaOfField(field.key)}
+		>
 			<div class="field-head">
 				<span class="field-label" title={field.key}>{field.label}</span>
 				{#if field.key in changes}

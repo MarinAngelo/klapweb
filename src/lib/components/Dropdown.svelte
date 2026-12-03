@@ -333,7 +333,8 @@
 		}
 	}
 
-	:global(.dropdown-link:hover) {
+	:global(.dropdown-link:hover),
+	:global(.dropdown-link:focus-visible) {
 		color: var(--header-link-hover-color) !important;
 		text-decoration: underline !important;
 	}
@@ -392,6 +393,7 @@
 	}
 
 	.select-dropdown-menu button:hover,
+	.select-dropdown-menu button:focus-visible,
 	.select-dropdown-menu button.active {
 		background-color: color-mix(in srgb, var(--page-color) 8%, var(--page-bg-color));
 	}

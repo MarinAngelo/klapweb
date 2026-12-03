@@ -94,6 +94,7 @@ Regeln:
 - **Seiten mit Inhalts-Elementen** immer über `$lib/components/SliceZone.svelte` rendern (nicht `@prismicio/svelte`): setzt die Felder für alle Slices um (`COMMON_SLICE_FIELDS` in `build-customtypes.js`: `invert_colors` «Seitenfarben umkehren», `y_padding` «Vertikaler innerer Abstand» — `SliceShell` gibt ihn per Kontext an das äusserste `Bounded` des Slices, ausser der Slice setzt `yPaddingSize`/`yPaddingSame` selbst oder `yPadding="none"`)
 - **Seitenfarben in Slices/Komponenten** nie aus `$theme.pageColor`/`$theme.pageBgColor`, sondern `pageColors()` (`$lib/stores/pageColors`) — sonst greift «Seitenfarben umkehren» nicht
 - **Keine Tailwind-Palette-Farben** (`text-gray-500`, `bg-red-100` …) im öffentlichen Frontend — sie ignorieren das Theme. Ausnahme: Fehlermeldungen (`text-red-600`) und Admin
+- **Fokus = Hover:** jede eigene `:hover`-Regel auch für `:focus-visible` schreiben (`:is(:hover, :focus-visible)`), nie `:focus` (bliebe nach Mausklick stehen). Tailwind `hover:`/`group-hover:` gelten automatisch auch bei `:focus-visible` (Plugin in `tailwind.config.ts`)
 - **Kein `opacity-*` für Text** — zu wenig Kontrast; `.text-muted` verwenden (`opacity-*` nur für dekorative Elemente/Platzhalter)
 - **Text auf eigenem Hintergrund** (Panels, Buttons) braucht eine kontrastgeprüfte Farbe: neue Fälle in `updateContrastColors()` ergänzen, nicht per Hand abdunkeln
 - Wiederkehrende Kombinationen (≥ 2 Komponenten) als Klasse in `app.css`, nicht kopieren; komponenten-lokale `<style>`-Blöcke nur für wirklich Einmaliges
@@ -104,6 +105,7 @@ Regeln:
 - Feature `erweiterte_gestaltung`; Seite (Farben, Schrift), Kopf-/Fusszeile (Theme) und **alle Inhalts-Elemente** der Seite
 - Inhalts-Elemente generisch aus dem Modell (`KlapStudioSliceFields.svelte`, `$lib/utils/sliceModels.ts`, lädt `model.json` erst beim Öffnen): alle Felder vom Typ Color, Boolean, Select, Number der Variante → **neues Gestaltungsfeld im Slice-Modell erscheint automatisch**, kein Studio-Code nötig. Schieberegler statt Zahlenfeld: Bereich in `RANGES` ergänzen
 - **Farbsketch** (`text-bg-color.ts`, Maus X/Y → Hintergrund/Schrift) wirkt auf die Auswahl: Inhalts-Element (Ziel-Farbfelder wählbar, `applyColors()` in `KlapStudioSliceFields`), Kopf-/Fusszeile, sonst Seite. Der Sketch selbst setzt keine CSS-Variablen
+- **Hover-Vorschau:** `<html data-studio-hover="links buttons header footer">` (`$lib/utils/studioHover.ts`, Regeln in `app.css` › «Design Studio: Hover-Vorschau») zeigt Hover-Farben ohne Maus auf dem Element — automatisch beim Hover-Farbfeld (`use:hoverPreview`, Feld-ID mit `hover`), dauerhaft per Knopf ◐. Neue Hover-Regel für Links/Schaltflächen → dort ergänzen
 - Vorschau nur über Daten: `sliceOverrides` (`$lib/stores/designPreview`) → `SliceZone` mischt die Werte in `primary` und mountet das Element neu — **keine DOM-Eingriffe** in Slices aus dem Studio
 - Speichern: `/api/design-slice` (Admin-Session, `PRISMIC_WRITE_TOKEN`) prüft jedes Feld gegen das Modell, Slice per `id` im Seiten-Dokument → «Migration Release»
 

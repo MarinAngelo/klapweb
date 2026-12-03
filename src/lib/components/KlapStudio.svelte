@@ -10,6 +10,12 @@
 	import KlapStudioSliceFields from './KlapStudioSliceFields.svelte';
 	import { presetFontNames, presetFontUrls } from '$lib/utils/presetFonts';
 	import { renderableSlices } from '$lib/utils/renderableSlices';
+	import {
+		ALL_HOVER_AREAS,
+		hoverAreaOfField,
+		hoverPreview,
+		studioHoverAuto
+	} from '$lib/utils/studioHover';
 
 	export let open = false;
 
@@ -470,6 +476,14 @@
 		activeSliceId = null;
 	}
 
+	// ── Hover preview (mouse can't be on the link and in the panel at once) ───────
+	let hoverPinned = false;
+	$: hoverAreas = open ? (hoverPinned ? ALL_HOVER_AREAS.join(' ') : $studioHoverAuto) : '';
+	$: if (typeof document !== 'undefined') {
+		if (hoverAreas) document.documentElement.dataset.studioHover = hoverAreas;
+		else delete document.documentElement.dataset.studioHover;
+	}
+
 	// ── Copy helper ────────────────────────────────────────────────────────────
 	let copiedField: string | null = null;
 	function copy(value: string, field: string) {
@@ -484,6 +498,8 @@
 		clearSliceStyles();
 	}
 	onDestroy(() => {
+		// onDestroy also runs during SSR (no document there)
+		if (typeof document !== 'undefined') delete document.documentElement.dataset.studioHover;
 		clearSectionBgStyle();
 		clearSliceStyles();
 	});
@@ -499,6 +515,12 @@
 					class:on={sketchActive}
 					on:click={() => (sketchActive = !sketchActive)}
 					title={$_('Farbsketch ein/aus')}>⬡</button
+				>
+				<button
+					class="toggle"
+					class:on={hoverPinned}
+					on:click={() => (hoverPinned = !hoverPinned)}
+					title={$_('Hover-Zustand anzeigen (Farben wenn Maus darüber)')}>◐</button
 				>
 				<button
 					class="close"
@@ -593,7 +615,7 @@
 		</label>
 
 		{#each PAGE_COLORS as color (color.field)}
-			<label class="row">
+			<label class="row" use:hoverPreview={hoverAreaOfField(color.field)}>
 				<span>{$_(color.label)}</span>
 				<div class="color-wrap">
 					<input
@@ -673,7 +695,7 @@
 					<code>{frameLinkColor}</code>
 				</div>
 			</label>
-			<label class="row">
+			<label class="row" use:hoverPreview={activeFrame}>
 				<span>{$_('Linkfarbe wenn Maus darüber')}</span>
 				<div class="color-wrap">
 					<input type="color" value={frameLinkHoverColor} on:input={setFrameLinkHoverColor} />

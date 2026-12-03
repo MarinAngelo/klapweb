@@ -26,7 +26,8 @@
 	a {
 		color: var(--page-link-color);
 	}
-	a:hover {
+	a:hover,
+	a:focus-visible {
 		color: var(--page-link-hover-color);
 	}
 </style>

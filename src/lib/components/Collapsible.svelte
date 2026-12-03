@@ -39,7 +39,8 @@
 		transition: opacity 0.2s;
 	}
 
-	.collapsible-trigger:hover {
+	.collapsible-trigger:hover,
+	.collapsible-trigger:focus-visible {
 		opacity: 0.8;
 	}
 

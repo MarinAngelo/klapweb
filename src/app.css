@@ -332,7 +332,9 @@ p:has(span.rt-kompakt) {
 }
 
 /* Hauptnavigation - Hover-Effekt für Links */
-.nav-link:hover {
+/* Focus = hover: every hover rule also applies to :focus-visible (Tab) */
+.nav-link:hover,
+.nav-link:focus-visible {
 	color: var(--header-link-hover-color) !important;
 	text-decoration: underline !important;
 }
@@ -383,10 +385,10 @@ a:not(.footer-nav-link):not(.footer-link):not(.button-prismic-link):not(.nav-lin
 
 a[data-type='prismic-link']:not(.dropdown-link):not(.nav-link):not(.button-prismic-link):not(
 		.footer-nav-link
-	):not(.footer-link):hover,
+	):not(.footer-link):is(:hover, :focus-visible),
 a:not([href^='mailto:']):not(.site-title-link):not(.dropdown-link):not(.nav-link):not(
 		.button-prismic-link
-	):not(.footer-nav-link):not(.footer-link):not(.admin *):hover {
+	):not(.footer-nav-link):not(.footer-link):not(.admin *):is(:hover, :focus-visible) {
 	color: var(--page-link-hover-color) !important;
 }
 
@@ -483,7 +485,9 @@ a:not([href^='mailto:']):not(.site-title-link):not(.dropdown-link):not(.nav-link
 }
 
 .table-sort-direction:hover,
-.table-tool-reset:hover {
+.table-sort-direction:focus-visible,
+.table-tool-reset:hover,
+.table-tool-reset:focus-visible {
 	background-color: color-mix(in srgb, var(--page-color) 8%, var(--page-bg-color));
 }
 
@@ -519,7 +523,7 @@ a:not([href^='mailto:']):not(.site-title-link):not(.dropdown-link):not(.nav-link
 	cursor: pointer;
 }
 
-.table-pagination-button:hover:not(:disabled),
+.table-pagination-button:is(:hover, :focus-visible):not(:disabled),
 .table-pagination-current {
 	background-color: color-mix(in srgb, var(--page-color) 10%, var(--page-bg-color));
 }
@@ -684,10 +688,36 @@ html.legal-landing .footer-shell {
 }
 
 /* Footer-Link Hover */
-.footer-nav-link:hover,
-.footer-buttonbar-p a:hover,
-.footer-link:hover,
-a[href^='mailto:']:hover {
+.footer-nav-link:is(:hover, :focus-visible),
+.footer-buttonbar-p a:is(:hover, :focus-visible),
+.footer-link:is(:hover, :focus-visible),
+a[href^='mailto:']:is(:hover, :focus-visible) {
+	color: var(--footer-link-hover-color) !important;
+}
+
+/* ── Design Studio: Hover-Vorschau ──
+   The studio sets <html data-studio-hover="links buttons header footer"> (studioHover.ts) to show
+   the hover colours without the mouse on the element. Same colours as the :hover rules above. */
+html[data-studio-hover~='links']
+	a:not([href^='mailto:']):not(.site-title-link):not(.dropdown-link):not(.nav-link):not(
+		.button-prismic-link
+	):not(.footer-nav-link):not(.footer-link):not(.admin *):not(.card-link-target),
+html[data-studio-hover~='links'] .toc-link {
+	color: var(--toc-link-hover-color, var(--page-link-hover-color)) !important;
+}
+html[data-studio-hover~='buttons'] .button-prismic-link:not(:disabled) {
+	color: var(--hover-text-color) !important;
+	background-color: var(--hover-bg-color) !important;
+	border-color: var(--hover-text-color) !important;
+}
+html[data-studio-hover~='header'] .nav-link,
+html[data-studio-hover~='header'] .dropdown-link {
+	color: var(--hover-text-color, var(--header-link-hover-color)) !important;
+}
+html[data-studio-hover~='footer'] .footer-nav-link,
+html[data-studio-hover~='footer'] .footer-buttonbar-p a,
+html[data-studio-hover~='footer'] .footer-link,
+html[data-studio-hover~='footer'] footer a[href^='mailto:'] {
 	color: var(--footer-link-hover-color) !important;
 }
 
