@@ -871,6 +871,13 @@ p {
 }
 
 @layer base {
+	/* Focus frame (Tab): one colour instead of the browser's two-coloured default ring.
+	   currentColor = colour of the focused element → fits page, header, footer and scope colours.
+	   Components with their own focus style (form fields, card links, buttons) override it. */
+	:focus-visible:not(:where(.admin *)) {
+		outline: 1px solid currentColor;
+		outline-offset: 3px;
+	}
 	h5 {
 		@apply text-lg tracking-tight font-semibold mb-2 mt-3;
 		color: var(--page-color);
