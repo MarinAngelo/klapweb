@@ -6,6 +6,7 @@
 	import type { SubmitFunction } from '@sveltejs/kit';
 	import AdminHeader from '$lib/components/admin/AdminHeader.svelte';
 	import Totale from '../Totale.svelte';
+	import Kontingente from '../Kontingente.svelte';
 	import { _ } from '$lib/stores/i18n';
 	import {
 		addMonate,
@@ -163,6 +164,7 @@
 	{#if resultat.saetze && resultat.erfasst}
 		<Totale total={resultat.total} titel={$_('Monatstotal')} />
 	{/if}
+	<Kontingente kontingente={resultat.kontingente} />
 
 	{#if resultat.zeilen.length === 0}
 		<section class="admin-card">

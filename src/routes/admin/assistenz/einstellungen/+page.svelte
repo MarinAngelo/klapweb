@@ -2,7 +2,14 @@
 	import type { ActionData, PageData } from './$types';
 	import AdminHeader from '$lib/components/admin/AdminHeader.svelte';
 	import { _ } from '$lib/stores/i18n';
-	import { ABZUG_FELDER, fmtChf, fmtStunden, monatName, type Saetze } from '$lib/assistenz';
+	import {
+		ABZUG_FELDER,
+		KONTINGENT_FELDER,
+		fmtChf,
+		fmtStunden,
+		monatName,
+		type Saetze
+	} from '$lib/assistenz';
 
 	export let data: PageData;
 	export let form: ActionData;
@@ -17,6 +24,8 @@
 	let entwurf: Saetze = { gueltigAb: '', tag: 0, nacht: 0, abzuege: [] };
 	/** Percent per deduction field (key → input value) */
 	let prozente: Record<string, string> = {};
+	/** Hour quota inputs (form field name → input value) */
+	let kontingentWerte: Record<string, string> = {};
 	$: if (form && 'saved' in form && form.saved === 'saetze') editingSaetze = null;
 
 	$: saetzeNeuZuerst = [...data.config.saetze].sort((a, b) =>
@@ -52,6 +61,15 @@
 						.reduce((sum, a) => sum + a.prozent, 0)
 				)
 			])
+		);
+		kontingentWerte = Object.fromEntries(
+			KONTINGENT_FELDER.flatMap((f) => {
+				const k = vorlage?.kontingente?.find((k) => k.name === f.name);
+				return [
+					[`kontingent_${f.key}_tag`, k?.tagMax ? String(k.tagMax) : ''],
+					[`kontingent_${f.key}_nacht`, k?.nachtProNacht ? String(k.nachtProNacht) : '']
+				];
+			})
 		);
 		editingSaetze = s?.gueltigAb ?? '';
 	}
@@ -354,6 +372,35 @@
 					)}
 				</p>
 
+				<h3 class="mb-2 mt-4 text-sm font-semibold">{$_('Stundenkontingente')}</h3>
+				{#each KONTINGENT_FELDER as feld (feld.key)}
+					<div class="grid gap-3 sm:grid-cols-3">
+						<label>
+							<span class="admin-label">{feld.name}: {$_('Maximale Anzahl Tagesstunden')}</span>
+							<input
+								name="kontingent_{feld.key}_tag"
+								bind:value={kontingentWerte[`kontingent_${feld.key}_tag`]}
+								inputmode="decimal"
+								class="admin-input"
+							/>
+						</label>
+						<label>
+							<span class="admin-label">{feld.name}: {$_('Maximale Stunden je Nacht')}</span>
+							<input
+								name="kontingent_{feld.key}_nacht"
+								bind:value={kontingentWerte[`kontingent_${feld.key}_nacht`]}
+								inputmode="decimal"
+								class="admin-input"
+							/>
+						</label>
+					</div>
+				{/each}
+				<p class="admin-hint">
+					{$_(
+						'Tagesstunden pro Monat für alle Personen zusammen. Maximale Nachtstunden = Anzahl Nächte im Monat × Stunden je Nacht. Leer = kein Kontingent.'
+					)}
+				</p>
+
 				<div class="mt-4 flex gap-2">
 					<button type="submit" class="admin-btn admin-btn-dark">{$_('Speichern')}</button>
 					<button type="button" class="admin-btn" on:click={() => (editingSaetze = null)}
@@ -375,6 +422,7 @@
 							<th class="text-right">{$_('Nacht CHF / Stunde')}</th>
 							<th class="text-right">{$_('Ferienentschädigung')}</th>
 							<th>{$_('Abzüge')}</th>
+							<th>{$_('Stundenkontingente')}</th>
 							<th></th>
 						</tr>
 					</thead>
@@ -389,6 +437,13 @@
 									{#if s.abzuege.length}
 										{s.abzuege.map((a) => `${a.name} ${fmtStunden(a.prozent)} %`).join(' · ')}
 									{:else}–{/if}
+								</td>
+								<td>
+									{#each s.kontingente ?? [] as k, i}{i ? ' · ' : ''}{k.name}{k.tagMax
+											? ` ${$_('Tag')} ${fmtStunden(k.tagMax)} ${$_('Std.')}`
+											: ''}{k.nachtProNacht
+											? ` ${$_('Nacht')} ${fmtStunden(k.nachtProNacht)} ${$_('Std.')}/${$_('Nacht')}`
+											: ''}{:else}–{/each}
 								</td>
 								<td class="nowrap">
 									<button
