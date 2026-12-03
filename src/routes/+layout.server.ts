@@ -260,6 +260,8 @@ export async function load({ params, fetch, cookies, url, locals }) {
 			chatActive,
 			// «Ganze Website nicht indexieren» (Settings › SEO, main language): noindex on every page
 			siteNoIndex: (baseSettings.data as any)?.no_index_site === true,
+			// Default share image of the main language: fallback when page + current-language settings have none
+			mainShareImage: (baseSettings.data as any)?.meta_image?.url || '',
 			// «Anrede in Standardtexten» (main language) → Du form of the UI texts ($_ store)
 			addressDu: addressFormDu(baseSettings.data),
 			// «Absender in Standardtexten» (main language) → Ich form of the UI texts
