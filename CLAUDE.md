@@ -179,6 +179,11 @@ Regeln:
 - Package `@netlify/blobs` v10: Auto-Detection funktioniert nicht mit `adapter-auto`
 - `siteID` + `token` immer explizit via `$env/dynamic/private` übergeben (nie `process.env`)
 
+## Teilen-Bild (`meta_image`)
+
+- Reihenfolge (`+layout.svelte`): Bild der Seite → Einstellungen der Sprache → Einstellungen der Hauptsprache (`mainShareImage`, `+layout.server.ts`)
+- **Leeres `meta_image` auf Seiten ist gewollt** — Prismic-Prüfung `share_image` (Content checks / MCP) ignorieren, keine Seiten «reparieren». Prüfen nur: «Meta Image» in den Einstellungen der Hauptsprache gesetzt, mind. 1200×630
+
 ## Prismic-Vorschau
 
 - `/api/preview` setzt das Cookie `io.prismic.preview` mit **Ablauf nach 1 Stunde** (`maxAge`); `createClient({ cookies })` liest damit überall den Vorschau-Stand statt der veröffentlichten Fassung

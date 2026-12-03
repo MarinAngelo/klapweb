@@ -90,6 +90,7 @@
 		$page.data?.meta_image ||
 		$page.data?.page?.data?.meta_image?.url ||
 		settings?.data?.meta_image?.url ||
+		$page.data?.mainShareImage ||
 		'';
 	$: faviconUrl = settings?.data?.favicon?.url || '/favicon.png';
 	$: appleTouchIconUrl =
