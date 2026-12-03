@@ -10,6 +10,7 @@ export const designPreview = writable<{
 	headerBgColor?: string;
 	headerColor?: string;
 	headerLinkColor?: string;
+	headerLinkHoverColor?: string;
 	headerCurve?: boolean;
 	headerCurveHeight?: number;
 	headerCurveAmplitude?: number;
@@ -18,9 +19,17 @@ export const designPreview = writable<{
 	footerBgColor?: string;
 	footerColor?: string;
 	footerLinkColor?: string;
+	footerLinkHoverColor?: string;
 	footerCurve?: boolean;
 	footerCurveHeight?: number;
 	footerCurveAmplitude?: number;
 	footerCurveWaves?: number;
 	footerCurveStart?: string;
 }>({});
+
+/**
+ * Unsaved field values of content elements from the Design Studio, per slice id
+ * (field API-ID → value). SliceZone merges them into `slice.primary` and re-renders the slice,
+ * so every field of every slice can be previewed without slice-specific code.
+ */
+export const sliceOverrides = writable<Record<string, Record<string, unknown>>>({});

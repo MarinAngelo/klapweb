@@ -95,7 +95,9 @@
 		prismicTheme?.data?.header_link_color ||
 		$theme.headerLinkColor;
 	$: headerLinkHoverColor =
-		prismicTheme?.data?.header_link_hover_color || $theme.headerLinkHoverColor;
+		$designPreview.headerLinkHoverColor ||
+		prismicTheme?.data?.header_link_hover_color ||
+		$theme.headerLinkHoverColor;
 
 	// bannerTop direkt aus den Seitendaten lesen, nicht aus dem Store
 	// Alle Slice-Typen berücksichtigen, die als Vollbild-Banner fungieren können

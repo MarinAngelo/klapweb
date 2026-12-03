@@ -99,6 +99,14 @@ Regeln:
 - Wiederkehrende Kombinationen (≥ 2 Komponenten) als Klasse in `app.css`, nicht kopieren; komponenten-lokale `<style>`-Blöcke nur für wirklich Einmaliges
 - Theme-Farben unterstützen keine Opacity-Modifier (`bg-page/50`) — Tönungen über `color-mix()` in `app.css`
 
+## Design Studio (KlapStudio, Ctrl+Shift+K)
+
+- Feature `erweiterte_gestaltung`; Seite (Farben, Schrift), Kopf-/Fusszeile (Theme) und **alle Inhalts-Elemente** der Seite
+- Inhalts-Elemente generisch aus dem Modell (`KlapStudioSliceFields.svelte`, `$lib/utils/sliceModels.ts`, lädt `model.json` erst beim Öffnen): alle Felder vom Typ Color, Boolean, Select, Number der Variante → **neues Gestaltungsfeld im Slice-Modell erscheint automatisch**, kein Studio-Code nötig. Schieberegler statt Zahlenfeld: Bereich in `RANGES` ergänzen
+- **Farbsketch** (`text-bg-color.ts`, Maus X/Y → Hintergrund/Schrift) wirkt auf die Auswahl: Inhalts-Element (Ziel-Farbfelder wählbar, `applyColors()` in `KlapStudioSliceFields`), Kopf-/Fusszeile, sonst Seite. Der Sketch selbst setzt keine CSS-Variablen
+- Vorschau nur über Daten: `sliceOverrides` (`$lib/stores/designPreview`) → `SliceZone` mischt die Werte in `primary` und mountet das Element neu — **keine DOM-Eingriffe** in Slices aus dem Studio
+- Speichern: `/api/design-slice` (Admin-Session, `PRISMIC_WRITE_TOKEN`) prüft jedes Feld gegen das Modell, Slice per `id` im Seiten-Dokument → «Migration Release»
+
 ## Service Worker
 
 - Nur **einer**: SvelteKits `src/service-worker.ts` (Feature `pwa`, Registrierung in `svelte.config.js`), cacht auch Prismic-Bilder. Nie einen zweiten Service Worker registrieren — zwei auf demselben Scope ersetzen sich bei jedem Seitenaufruf (hängende Tabs)
