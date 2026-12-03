@@ -187,7 +187,7 @@
 		"id": "assistenz",
 		"title": "Assistenz",
 		"feature": "assistenz",
-		"stand": "2026-11-23",
+		"stand": "2026-12-03",
 		"sources": [
 			"src/lib/assistenz.ts",
 			"src/lib/server/assistenz.ts",

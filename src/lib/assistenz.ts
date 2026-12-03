@@ -41,6 +41,22 @@ export const ABZUG_FELDER = [
  */
 export const istSozialabzug = (name: string) => !/quellensteuer/i.test(name);
 
+/**
+ * Hour quotas granted by a payer (IV …), entered per rate version.
+ * Day hours: maximum per month; night: maximum hours per night (× nights of the month).
+ */
+export const KONTINGENT_FELDER = [{ key: 'iv', name: 'IV' }] as const;
+
+export type Kontingent = {
+	name: string;
+	/** Maximum day hours per month */
+	tagMax?: number;
+	/** Maximum hours per night */
+	nachtProNacht?: number;
+	/** Conversion rate night → day: extra day hours per unused night */
+	umwandlung?: number;
+};
+
 /** Rates and deductions valid from a month until the next version */
 export type Saetze = {
 	gueltigAb: Monat;
@@ -50,6 +66,8 @@ export type Saetze = {
 	/** Holiday pay in percent of day + night wage (e.g. 8.33), added to the gross wage */
 	ferien?: number;
 	abzuege: Abzug[];
+	/** Hour quotas (KONTINGENT_FELDER), all persons together */
+	kontingente?: Kontingent[];
 };
 
 export type AssistenzConfig = {
@@ -135,11 +153,26 @@ export type Betraege = {
 
 export type Zeile = Betraege & { person: Person; leer: boolean };
 
+/** Quota of a month: maximum, used and remaining hours (negative rest = exceeded) */
+export type KontingentStand = {
+	name: string;
+	/** `max` includes `zusatz` (day hours from unused nights × conversion rate) */
+	tag: {
+		max: number;
+		genutzt: number;
+		rest: number;
+		zusatz: number;
+		ungenutzteNaechte: number;
+	} | null;
+	nacht: { max: number; genutzt: number; rest: number; naechte: number } | null;
+};
+
 export type MonatsResultat = {
 	monat: Monat;
 	saetze: Saetze | null;
 	zeilen: Zeile[];
 	total: Betraege;
+	kontingente: KontingentStand[];
 	/** At least one value entered */
 	erfasst: boolean;
 };
@@ -210,6 +243,49 @@ export function berechneBetraege(
 	};
 }
 
+/** Number of days (= nights) of the month */
+export function tageImMonat(monat: Monat): number {
+	const [y, m] = monat.split('-').map(Number);
+	return new Date(Date.UTC(y, m, 0)).getUTCDate();
+}
+
+/**
+ * Quotas of the month compared with the hours of all persons:
+ * night maximum = nights of the month × maximum hours per night.
+ * Unused nights (unused night hours ÷ hours per night) × conversion rate enlarge the day quota,
+ * e.g. 30 nights, 19 used → 11 × 1.67 = 18.37 extra day hours.
+ */
+export function berechneKontingente(
+	saetze: Saetze | null,
+	monat: Monat,
+	total: Pick<Betraege, 'tag' | 'nacht'>
+): KontingentStand[] {
+	const naechte = tageImMonat(monat);
+	return (saetze?.kontingente ?? [])
+		.filter((k) => k.tagMax || k.nachtProNacht)
+		.map((k) => {
+			const nachtMax = k.nachtProNacht ? rappen(k.nachtProNacht * naechte) : 0;
+			const nachtRest = rappen(nachtMax - total.nacht);
+			const ungenutzteNaechte =
+				k.nachtProNacht && nachtRest > 0 ? rappen(nachtRest / k.nachtProNacht) : 0;
+			const zusatz = k.umwandlung ? rappen(ungenutzteNaechte * k.umwandlung) : 0;
+			const tagMax = k.tagMax ? rappen(k.tagMax + zusatz) : 0;
+			return {
+				name: k.name,
+				tag: tagMax
+					? {
+							max: tagMax,
+							genutzt: total.tag,
+							rest: rappen(tagMax - total.tag),
+							zusatz,
+							ungenutzteNaechte
+						}
+					: null,
+				nacht: nachtMax ? { max: nachtMax, genutzt: total.nacht, rest: nachtRest, naechte } : null
+			};
+		});
+}
+
 /**
  * Rows of a month: every person active in the month, plus anybody with hours
  * in it (e.g. «aktiv bis» set later). Order of the person list.
@@ -229,7 +305,14 @@ export function berechneMonat(
 			addiere(total, b);
 			return { ...b, person, leer: !hatStunden(stunden[person.id]) };
 		});
-	return { monat, saetze, zeilen, total, erfasst: zeilen.some((z) => !z.leer) };
+	return {
+		monat,
+		saetze,
+		zeilen,
+		total,
+		kontingente: berechneKontingente(saetze, monat, total),
+		erfasst: zeilen.some((z) => !z.leer)
+	};
 }
 
 export type JahresResultat = {

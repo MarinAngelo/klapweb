@@ -10,11 +10,13 @@ import { randomUUID } from 'crypto';
 import {
 	ABZUG_FELDER,
 	DEFAULT_CONFIG,
+	KONTINGENT_FELDER,
 	isMonat,
 	parseStunden,
 	rappen,
 	type Abzug,
 	type AssistenzConfig,
+	type Kontingent,
 	type Monat,
 	type MonatsStunden,
 	type Person,
@@ -231,12 +233,41 @@ function parseSaetze(form: FormData): Saetze | { error: string } {
 		}
 		if (prozent) abzuege.push({ name: feld.name, prozent: Math.round(prozent * 10000) / 10000 });
 	}
+	// Hour quotas: day hours per month, hours per night; empty = no quota
+	const kontingente: Kontingent[] = [];
+	for (const feld of KONTINGENT_FELDER) {
+		const tagMax = parseBetrag(form.get(`kontingent_${feld.key}_tag`));
+		const nachtProNacht = parseBetrag(form.get(`kontingent_${feld.key}_nacht`));
+		const umwandlung = parseBetrag(form.get(`kontingent_${feld.key}_umwandlung`));
+		if (tagMax !== undefined && (Number.isNaN(tagMax) || tagMax > 744)) {
+			return {
+				error: 'Kontingent: Tagesstunden pro Monat bitte als Zahl zwischen 0 und 744 eingeben.'
+			};
+		}
+		if (nachtProNacht !== undefined && (Number.isNaN(nachtProNacht) || nachtProNacht > 24)) {
+			return { error: 'Kontingent: Stunden je Nacht bitte als Zahl zwischen 0 und 24 eingeben.' };
+		}
+		if (umwandlung !== undefined && (Number.isNaN(umwandlung) || umwandlung > 24)) {
+			return {
+				error: 'Kontingent: Umwandlungssatz bitte als Zahl zwischen 0 und 24 eingeben, z.B. 1.67.'
+			};
+		}
+		if (tagMax || nachtProNacht) {
+			kontingente.push({
+				name: feld.name,
+				...(tagMax && { tagMax: rappen(tagMax) }),
+				...(nachtProNacht && { nachtProNacht: rappen(nachtProNacht) }),
+				...(umwandlung && { umwandlung: Math.round(umwandlung * 10000) / 10000 })
+			});
+		}
+	}
 	return {
 		gueltigAb,
 		tag: rappen(tag),
 		nacht: rappen(nacht),
 		...(ferien && { ferien: Math.round(ferien * 10000) / 10000 }),
-		abzuege
+		abzuege,
+		...(kontingente.length && { kontingente })
 	};
 }
 

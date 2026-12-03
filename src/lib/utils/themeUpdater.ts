@@ -45,7 +45,6 @@ interface PrismicThemeData {
 	footer_font_size_button_bar?: number;
 	footer_link_color?: string;
 	footer_link_hover_color?: string;
-	no_margin_top?: boolean;
 	page_link_active_color?: string;
 	page_link_visited_color?: string;
 	highlight_color?: string;
@@ -168,7 +167,6 @@ export function updateTheme(data: ThemeUpdateData): void {
 	const headerBottomCurveAmplitude = prismicThemeData.header_bottom_curve_amplitude ?? 16;
 	const headerBottomCurveWaves = prismicThemeData.header_bottom_curve_waves ?? 1;
 	const headerBottomCurveStart = prismicThemeData.header_bottom_curve_start || '0';
-	const noMarginTop = prismicThemeData.no_margin_top || false;
 	const pageLinkActiveColor =
 		prismicThemeData.page_link_active_color || getCssVar('--page-link-active-color');
 	const pageLinkVisitedColor =
@@ -218,7 +216,6 @@ export function updateTheme(data: ThemeUpdateData): void {
 		footerFontSizeButtonBar,
 		footerLinkColor,
 		footerLinkHoverColor,
-		noMarginTop,
 		pageLinkActiveColor,
 		pageLinkVisitedColor
 	};

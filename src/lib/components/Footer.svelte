@@ -67,7 +67,6 @@
 {#if settings && navigation}
 	<footer
 		class="footer-shell"
-		class:mt-40={!$theme.noMarginTop}
 		data-design-element="footer"
 		style:--footer-bg-color={preview.footerBgColor}
 		style:--footer-color={preview.footerColor}
