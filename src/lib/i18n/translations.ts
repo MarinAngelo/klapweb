@@ -3379,6 +3379,11 @@ export const translations: Record<string, Record<string, string>> = {
 	Endfarbe: { 'de-ch': 'Endfarbe', 'en-us': 'End colour' },
 	Schriftgrösse: { 'de-ch': 'Schriftgrösse', 'en-us': 'Font size' },
 	'Farbsketch ein/aus': { 'de-ch': 'Farbsketch ein/aus', 'en-us': 'Colour sketch on/off' },
+	'Zu viele Fehlversuche. Die Anmeldung ist vorübergehend gesperrt.': {
+		'de-ch': 'Zu viele Fehlversuche. Die Anmeldung ist vorübergehend gesperrt.',
+		'en-us': 'Too many failed attempts. Login is temporarily locked.'
+	},
+	'Erneut möglich in': { 'de-ch': 'Erneut möglich in', 'en-us': 'Possible again in' },
 	Seitenrand: { 'de-ch': 'Seitenrand', 'en-us': 'Page margin' },
 	'Hover-Zustand anzeigen (Farben wenn Maus darüber)': {
 		'de-ch': 'Hover-Zustand anzeigen (Farben wenn Maus darüber)',

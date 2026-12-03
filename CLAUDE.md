@@ -399,6 +399,7 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 - Admin, Kundenkonto, passwortgeschützte Seiten, Agency-Editor, Aufgabenliste: gemeinsame Komponenten `src/lib/components/auth/` — `RememberMe.svelte` („Angemeldet bleiben“, Feld `remember`), `CancelLogin.svelte` („Abbrechen“ + Escape → vorherige Seite dieser Website, sonst Startseite), `LoginCard.svelte` (Login im Website-Stil)
 - Dauer zentral in `src/lib/auth/remember.ts` (`REMEMBER_DAYS` = 14); Server liest den Haken mit `wantsRemember(formData)`. Ohne Haken: Admin 8 h, Seiten-Passwort 24 h, Agency 1 h, Kundenkonto Browser-Sitzung (Server max. 1 Tag)
 - Neue Anmeldung → dieselben Komponenten + `wantsRemember()` verwenden
+- **Schutz gegen Passwort-Raten** (Admin, Agency): `src/lib/server/loginThrottle.ts` — pro Anmeldung + IP (nur Hash gespeichert, Blob-Store `login_attempts`) nach 5 Fehlversuchen in 15 Min. gesperrt, jede weitere Sperre doppelt so lang (max. 24 h), richtiges Passwort setzt zurück; gesperrte IP wird gar nicht geprüft. Store nicht erreichbar → Anmeldung bleibt möglich. Neue Anmeldung mit gemeinsamem Passwort → `loginLockedMinutes` / `loginFailed` / `loginSucceeded` verwenden
 
 ## Admin-Panel — Rechnungen & Kunden
 
