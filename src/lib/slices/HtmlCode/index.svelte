@@ -37,7 +37,7 @@
 >
 	<div
 		class="html-code-container {mobileVollbreite
-			? '-mx-6 md:mx-0 px-6 md:px-0'
+			? '-mx-[var(--page-gutter)] md:mx-0 px-[var(--page-gutter)] md:px-0'
 			: ''} [--hr-color:var(--page-color)]"
 	>
 		{#if consentServiceId}

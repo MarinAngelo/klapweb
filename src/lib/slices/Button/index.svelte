@@ -120,7 +120,7 @@
 >
 	<div
 		class="{alignClass} flex-wrap items-center gap-3 {slice.primary.mobile_full_width
-			? '-mx-6 md:mx-0 px-6 md:px-0'
+			? '-mx-[var(--page-gutter)] md:mx-0 px-[var(--page-gutter)] md:px-0'
 			: ''}"
 	>
 		{#if slice.variation === 'suche'}

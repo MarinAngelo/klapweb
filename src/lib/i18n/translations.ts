@@ -3379,6 +3379,7 @@ export const translations: Record<string, Record<string, string>> = {
 	Endfarbe: { 'de-ch': 'Endfarbe', 'en-us': 'End colour' },
 	Schriftgrösse: { 'de-ch': 'Schriftgrösse', 'en-us': 'Font size' },
 	'Farbsketch ein/aus': { 'de-ch': 'Farbsketch ein/aus', 'en-us': 'Colour sketch on/off' },
+	Seitenrand: { 'de-ch': 'Seitenrand', 'en-us': 'Page margin' },
 	'Hover-Zustand anzeigen (Farben wenn Maus darüber)': {
 		'de-ch': 'Hover-Zustand anzeigen (Farben wenn Maus darüber)',
 		'en-us': 'Show hover state (colours on mouse-over)'

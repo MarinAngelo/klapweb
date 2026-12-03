@@ -722,6 +722,11 @@ html[data-studio-hover~='footer'] footer a[href^='mailto:'] {
 }
 
 :root {
+	/* Side margin of the content (theme «Seitenrand», src/lib/utils/pageGutter.ts) */
+	--page-gutter: 1.5rem;
+}
+
+:root {
 	--global-size-mobile: 16px;
 	--global-size-desktop: 16px;
 	--heading-opacity: 1;

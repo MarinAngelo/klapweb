@@ -4,6 +4,7 @@ import { isAdmin } from '$lib/server/adminAuth';
 import * as prismic from '@prismicio/client';
 import { repositoryName } from '$lib/prismicio';
 import { presetFontNames } from '$lib/utils/presetFonts';
+import { PAGE_GUTTERS } from '$lib/utils/pageGutter';
 
 /** Curve groups: header bottom edge, footer top edge (each with _height/_amplitude/_waves/_start) */
 const curveFields = ['header_bottom_curve', 'footer_top_curve'] as const;
@@ -18,6 +19,7 @@ const themeFields = [
 	'page_button_hover_color',
 	'page_button_hover_bg_color',
 	'preset_font',
+	'page_gutter',
 	'header_bg_color',
 	'header_color',
 	'header_link_color',
@@ -44,6 +46,8 @@ function isValidColor(value: unknown): value is string {
 
 function isValidValue(field: string, value: unknown): boolean {
 	if (field === 'preset_font') return presetFontNames.includes(value as string);
+	// '' = back to the standard margin
+	if (field === 'page_gutter') return value === '' || Object.hasOwn(PAGE_GUTTERS, value as string);
 	if (field.endsWith('_color')) return isValidColor(value);
 	if ((curveFields as readonly string[]).includes(field)) return typeof value === 'boolean';
 	if (field.endsWith('_start')) return value === '0' || value === 'Maximale Höhe';
@@ -102,7 +106,10 @@ export async function POST({ request, cookies }) {
 			// Pass the title: without it the Migration API request carries no document name
 			const title = String(theme.data?.theme_name || theme.uid || 'Theme');
 			const document = migration.updateDocument(theme as never, title);
-			document.document.data = { ...theme.data, ...values } as never;
+			// Empty select ('' = standard) is stored as null
+			const data = { ...theme.data, ...values } as Record<string, unknown>;
+			if (data.page_gutter === '') data.page_gutter = null;
+			document.document.data = data as never;
 		}
 		await client.migrate(migration);
 		// A font document («Schrift», page_font) wins over the preset font → tell the panel

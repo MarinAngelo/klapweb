@@ -1,4 +1,5 @@
 import { createClient } from '$lib/prismicio';
+import { pageGutter } from '$lib/utils/pageGutter';
 import { addressFormDu, senderFormIch } from '$lib/addressForm';
 import { error } from '@sveltejs/kit';
 import { buildTokenMap } from '$lib/utils/buildTokenMap.server';
@@ -210,6 +211,7 @@ export async function load({ params, fetch, cookies, url, locals }) {
 				// Seite – Schrift & Layout
 				pageFont && `--page-font:${pageFont}`,
 				containerMaxWidth && `--container-max-width:${containerMaxWidth}`,
+				(d as any).page_gutter && `--page-gutter:${pageGutter((d as any).page_gutter)}`,
 				// Kopfzeile
 				(d as any).site_title_font_size &&
 					`--site-title-font-size:${(d as any).site_title_font_size}`,
