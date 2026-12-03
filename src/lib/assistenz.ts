@@ -53,6 +53,8 @@ export type Kontingent = {
 	tagMax?: number;
 	/** Maximum hours per night */
 	nachtProNacht?: number;
+	/** Conversion rate night → day: extra day hours per unused night */
+	umwandlung?: number;
 };
 
 /** Rates and deductions valid from a month until the next version */
@@ -154,7 +156,14 @@ export type Zeile = Betraege & { person: Person; leer: boolean };
 /** Quota of a month: maximum, used and remaining hours (negative rest = exceeded) */
 export type KontingentStand = {
 	name: string;
-	tag: { max: number; genutzt: number; rest: number } | null;
+	/** `max` includes `zusatz` (day hours from unused nights × conversion rate) */
+	tag: {
+		max: number;
+		genutzt: number;
+		rest: number;
+		zusatz: number;
+		ungenutzteNaechte: number;
+	} | null;
 	nacht: { max: number; genutzt: number; rest: number; naechte: number } | null;
 };
 
@@ -243,6 +252,8 @@ export function tageImMonat(monat: Monat): number {
 /**
  * Quotas of the month compared with the hours of all persons:
  * night maximum = nights of the month × maximum hours per night.
+ * Unused nights (unused night hours ÷ hours per night) × conversion rate enlarge the day quota,
+ * e.g. 30 nights, 19 used → 11 × 1.67 = 18.37 extra day hours.
  */
 export function berechneKontingente(
 	saetze: Saetze | null,
@@ -254,14 +265,23 @@ export function berechneKontingente(
 		.filter((k) => k.tagMax || k.nachtProNacht)
 		.map((k) => {
 			const nachtMax = k.nachtProNacht ? rappen(k.nachtProNacht * naechte) : 0;
+			const nachtRest = rappen(nachtMax - total.nacht);
+			const ungenutzteNaechte =
+				k.nachtProNacht && nachtRest > 0 ? rappen(nachtRest / k.nachtProNacht) : 0;
+			const zusatz = k.umwandlung ? rappen(ungenutzteNaechte * k.umwandlung) : 0;
+			const tagMax = k.tagMax ? rappen(k.tagMax + zusatz) : 0;
 			return {
 				name: k.name,
-				tag: k.tagMax
-					? { max: k.tagMax, genutzt: total.tag, rest: rappen(k.tagMax - total.tag) }
+				tag: tagMax
+					? {
+							max: tagMax,
+							genutzt: total.tag,
+							rest: rappen(tagMax - total.tag),
+							zusatz,
+							ungenutzteNaechte
+						}
 					: null,
-				nacht: nachtMax
-					? { max: nachtMax, genutzt: total.nacht, rest: rappen(nachtMax - total.nacht), naechte }
-					: null
+				nacht: nachtMax ? { max: nachtMax, genutzt: total.nacht, rest: nachtRest, naechte } : null
 			};
 		});
 }

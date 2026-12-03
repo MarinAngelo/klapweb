@@ -3622,14 +3622,27 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Maximale Stunden je Nacht',
 		'en-us': 'Maximum hours per night'
 	},
-	'Tagesstunden pro Monat für alle Personen zusammen. Maximale Nachtstunden = Anzahl Nächte im Monat × Stunden je Nacht. Leer = kein Kontingent.':
+	'Tagesstunden pro Monat für alle Personen zusammen. Maximale Nachtstunden = Anzahl Nächte im Monat × Stunden je Nacht. Umwandlungssatz: jede nicht genutzte Nacht ergibt so viele zusätzliche Tagesstunden (z.B. 11 Nächte × 1.67 = 18.37 Std.). Leer = kein Kontingent.':
 		{
 			'de-ch':
-				'Tagesstunden pro Monat für alle Personen zusammen. Maximale Nachtstunden = Anzahl Nächte im Monat × Stunden je Nacht. Leer = kein Kontingent.',
+				'Tagesstunden pro Monat für alle Personen zusammen. Maximale Nachtstunden = Anzahl Nächte im Monat × Stunden je Nacht. Umwandlungssatz: jede nicht genutzte Nacht ergibt so viele zusätzliche Tagesstunden (z.B. 11 Nächte × 1.67 = 18.37 Std.). Leer = kein Kontingent.',
 			'en-us':
-				'Day hours per month for all persons together. Maximum night hours = nights in the month × hours per night. Empty = no quota.'
+				'Day hours per month for all persons together. Maximum night hours = nights in the month × hours per night. Conversion rate: every unused night adds this many day hours (e.g. 11 nights × 1.67 = 18.37 h). Empty = no quota.'
 		},
 	'nicht ausgeschöpft': { 'de-ch': 'nicht ausgeschöpft', 'en-us': 'not used up' },
+	'Umwandlungssatz Nacht zu Tagesstunden': {
+		'de-ch': 'Umwandlungssatz Nacht zu Tagesstunden',
+		'en-us': 'Conversion rate night to day hours'
+	},
+	Umwandlungssatz: { 'de-ch': 'Umwandlungssatz', 'en-us': 'Conversion rate' },
+	'inkl. {zusatz} Std. aus {naechte} nicht genutzten Nächten': {
+		'de-ch': 'inkl. {zusatz} Std. aus {naechte} nicht genutzten Nächten',
+		'en-us': 'incl. {zusatz} h from {naechte} unused nights'
+	},
+	'Kontingent: Umwandlungssatz bitte als Zahl zwischen 0 und 24 eingeben, z.B. 1.67.': {
+		'de-ch': 'Kontingent: Umwandlungssatz bitte als Zahl zwischen 0 und 24 eingeben, z.B. 1.67.',
+		'en-us': 'Quota: please enter the conversion rate as a number between 0 and 24, e.g. 1.67.'
+	},
 	überschritten: { 'de-ch': 'überschritten', 'en-us': 'exceeded' },
 	'Kontingent: Tagesstunden pro Monat bitte als Zahl zwischen 0 und 744 eingeben.': {
 		'de-ch': 'Kontingent: Tagesstunden pro Monat bitte als Zahl zwischen 0 und 744 eingeben.',

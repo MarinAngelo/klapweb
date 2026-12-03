@@ -67,7 +67,8 @@
 				const k = vorlage?.kontingente?.find((k) => k.name === f.name);
 				return [
 					[`kontingent_${f.key}_tag`, k?.tagMax ? String(k.tagMax) : ''],
-					[`kontingent_${f.key}_nacht`, k?.nachtProNacht ? String(k.nachtProNacht) : '']
+					[`kontingent_${f.key}_nacht`, k?.nachtProNacht ? String(k.nachtProNacht) : ''],
+					[`kontingent_${f.key}_umwandlung`, k?.umwandlung ? String(k.umwandlung) : '']
 				];
 			})
 		);
@@ -393,11 +394,23 @@
 								class="admin-input"
 							/>
 						</label>
+						<label>
+							<span class="admin-label"
+								>{feld.name}: {$_('Umwandlungssatz Nacht zu Tagesstunden')}</span
+							>
+							<input
+								name="kontingent_{feld.key}_umwandlung"
+								bind:value={kontingentWerte[`kontingent_${feld.key}_umwandlung`]}
+								inputmode="decimal"
+								placeholder="1.67"
+								class="admin-input"
+							/>
+						</label>
 					</div>
 				{/each}
 				<p class="admin-hint">
 					{$_(
-						'Tagesstunden pro Monat für alle Personen zusammen. Maximale Nachtstunden = Anzahl Nächte im Monat × Stunden je Nacht. Leer = kein Kontingent.'
+						'Tagesstunden pro Monat für alle Personen zusammen. Maximale Nachtstunden = Anzahl Nächte im Monat × Stunden je Nacht. Umwandlungssatz: jede nicht genutzte Nacht ergibt so viele zusätzliche Tagesstunden (z.B. 11 Nächte × 1.67 = 18.37 Std.). Leer = kein Kontingent.'
 					)}
 				</p>
 
@@ -443,6 +456,8 @@
 											? ` ${$_('Tag')} ${fmtStunden(k.tagMax)} ${$_('Std.')}`
 											: ''}{k.nachtProNacht
 											? ` ${$_('Nacht')} ${fmtStunden(k.nachtProNacht)} ${$_('Std.')}/${$_('Nacht')}`
+											: ''}{k.umwandlung
+											? ` · ${$_('Umwandlungssatz')} ${fmtStunden(k.umwandlung)}`
 											: ''}{:else}–{/each}
 								</td>
 								<td class="nowrap">
