@@ -66,7 +66,11 @@
 		animationOptions={anim.options}
 		class="bg-page-bg text-page {mobileVollbreite ? 'overflow-x-clip' : ''}"
 	>
-		<div class={mobileVollbreite ? '-mx-6 md:mx-0 px-6 md:px-0' : ''}>
+		<div
+			class={mobileVollbreite
+				? '-mx-[var(--page-gutter)] md:mx-0 px-[var(--page-gutter)] md:px-0'
+				: ''}
+		>
 			<table class="w-full border-collapse">
 				{#each mainRows as row}
 					<tr class="border-b border-page-13">

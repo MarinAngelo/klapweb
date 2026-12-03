@@ -115,7 +115,11 @@ END:VCALENDAR`;
 	animationOptions={anim.options}
 	class="text-page {mobileVollbreite ? 'overflow-x-clip' : ''}"
 >
-	<div class={mobileVollbreite ? '-mx-6 md:mx-0 px-6 md:px-0' : ''}>
+	<div
+		class={mobileVollbreite
+			? '-mx-[var(--page-gutter)] md:mx-0 px-[var(--page-gutter)] md:px-0'
+			: ''}
+	>
 		{#if primary.title}
 			<h2>{primary.title}</h2>
 		{/if}

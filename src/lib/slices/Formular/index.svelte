@@ -668,18 +668,26 @@
 			{/if}
 		</div>
 	{:else if isStunden}
-		<div class={mobileVollbreite ? '-mx-6 md:mx-0 px-6 md:px-0' : ''}>
+		<div
+			class={mobileVollbreite
+				? '-mx-[var(--page-gutter)] md:mx-0 px-[var(--page-gutter)] md:px-0'
+				: ''}
+		>
 			<StundenErfassung primary={stundenPrimary} idPrefix="stunden-{index ?? 0}" />
 		</div>
 	{:else if isNewsletterSignup}
-		<div class={mobileVollbreite ? '-mx-6 md:mx-0 px-6 md:px-0' : ''}>
+		<div
+			class={mobileVollbreite
+				? '-mx-[var(--page-gutter)] md:mx-0 px-[var(--page-gutter)] md:px-0'
+				: ''}
+		>
 			<NewsletterSignup primary={newsletterPrimary} {lang} idPrefix="newsletter-{index ?? 0}" />
 		</div>
 	{:else}
 		<!-- Standard: einspaltig -->
 		<div
 			class="grid grid-cols-1 items-center gap-8 {mobileVollbreite
-				? '-mx-6 md:mx-0 px-6 md:px-0'
+				? '-mx-[var(--page-gutter)] md:mx-0 px-[var(--page-gutter)] md:px-0'
 				: ''}"
 		>
 			<!-- Step 2 replaces the whole form (like a next page): title and intro hidden -->

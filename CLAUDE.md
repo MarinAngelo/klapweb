@@ -98,6 +98,7 @@ Regeln:
 - **Kein `opacity-*` für Text** — zu wenig Kontrast; `.text-muted` verwenden (`opacity-*` nur für dekorative Elemente/Platzhalter)
 - **Text auf eigenem Hintergrund** (Panels, Buttons) braucht eine kontrastgeprüfte Farbe: neue Fälle in `updateContrastColors()` ergänzen, nicht per Hand abdunkeln
 - Wiederkehrende Kombinationen (≥ 2 Komponenten) als Klasse in `app.css`, nicht kopieren; komponenten-lokale `<style>`-Blöcke nur für wirklich Einmaliges
+- **Seitenrand** (Abstand Inhalt ↔ Fensterrand): nur über `--page-gutter` (Theme «Seitenrand» `page_gutter`, Zuordnung in `src/lib/utils/pageGutter.ts`, Server + Browser + Design Studio). `Bounded` nutzt `px-[var(--page-gutter)]`; Vollbreite auf dem Handy mit `-mx-[var(--page-gutter)] md:mx-0` (+ `px-[var(--page-gutter)] md:px-0`) — nie `px-6`/`-mx-6` für den Seitenrand
 - Theme-Farben unterstützen keine Opacity-Modifier (`bg-page/50`) — Tönungen über `color-mix()` in `app.css`
 
 ## Design Studio (KlapStudio, Ctrl+Shift+K)

@@ -1,4 +1,5 @@
 import { theme } from '$lib/stores/theme';
+import { pageGutter } from '$lib/utils/pageGutter';
 import { get } from 'svelte/store';
 import { presetFontUrls } from '$lib/utils/presetFonts';
 import { mixHex, readableColor } from '$lib/utils/color';
@@ -56,6 +57,7 @@ interface PrismicThemeData {
 	button_padding_y?: number;
 	button_padding_x?: number;
 	container_width?: string;
+	page_gutter?: string;
 	preset_font?: string;
 	heading_opacity?: number;
 	// CMS-konfigurierbare Button-Stile
@@ -320,6 +322,7 @@ export function updateTheme(data: ThemeUpdateData): void {
 		};
 		const containerWidth = containerWidthMap[prismicThemeData.container_width ?? ''] ?? '72rem';
 		root.style.setProperty('--container-max-width', containerWidth);
+		root.style.setProperty('--page-gutter', pageGutter(prismicThemeData.page_gutter));
 
 		const presetFontUrl = prismicThemeData.preset_font
 			? (presetFontUrls[prismicThemeData.preset_font] ?? null)

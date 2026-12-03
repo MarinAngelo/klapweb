@@ -58,7 +58,7 @@
 >
 	<div
 		class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch {mobileVollbreite
-			? '-mx-6 md:mx-0'
+			? '-mx-[var(--page-gutter)] md:mx-0'
 			: ''}"
 	>
 		{#if mapLeft}

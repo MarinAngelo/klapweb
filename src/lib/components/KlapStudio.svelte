@@ -10,6 +10,7 @@
 	import KlapStudioSliceFields from './KlapStudioSliceFields.svelte';
 	import { presetFontNames, presetFontUrls } from '$lib/utils/presetFonts';
 	import { renderableSlices } from '$lib/utils/renderableSlices';
+	import { PAGE_GUTTERS, pageGutter } from '$lib/utils/pageGutter';
 	import {
 		ALL_HOVER_AREAS,
 		hoverAreaOfField,
@@ -65,6 +66,8 @@
 		bgColor = $theme.pageBgColor || getCssVar('--page-bg-color');
 		textColor = $theme.pageColor || getCssVar('--page-color');
 		readPageColors();
+		gutterOption =
+			pageChanges.page_gutter ?? (($page.data.prismicTheme as any)?.data?.page_gutter || '');
 		buildSliceList();
 	}
 
@@ -182,6 +185,14 @@
 		}
 	] as const;
 	let pageColorValues: Record<string, string> = {};
+
+	// Side margin of the content (theme «Seitenrand»), '' = standard
+	let gutterOption = '';
+	function setGutter(event: Event) {
+		gutterOption = (event.target as HTMLSelectElement).value;
+		document.documentElement.style.setProperty('--page-gutter', pageGutter(gutterOption));
+		markPage('page_gutter', gutterOption);
+	}
 
 	/** CSS colour value → #rrggbb ('' = none/transparent/unknown) */
 	function hexColor(value: string): string {
@@ -612,6 +623,16 @@
 					{copiedField === 'text' ? '✓' : '⧉'}
 				</button>
 			</div>
+		</label>
+
+		<label class="row">
+			<span>{$_('Seitenrand')}</span>
+			<select class="studio-select" value={gutterOption} on:change={setGutter}>
+				<option value="">– {$_('Standard')}</option>
+				{#each Object.keys(PAGE_GUTTERS) as option}
+					<option value={option}>{$_(option)}</option>
+				{/each}
+			</select>
 		</label>
 
 		{#each PAGE_COLORS as color (color.field)}
