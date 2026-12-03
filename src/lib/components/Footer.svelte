@@ -71,6 +71,7 @@
 		style:--footer-bg-color={preview.footerBgColor}
 		style:--footer-color={preview.footerColor}
 		style:--footer-link-color={preview.footerLinkColor}
+		style:--footer-link-hover-color={preview.footerLinkHoverColor}
 	>
 		{#if footerCurveEnabled && footerCurveHeight > 0}
 			<svg

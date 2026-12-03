@@ -3379,6 +3379,41 @@ export const translations: Record<string, Record<string, string>> = {
 	Endfarbe: { 'de-ch': 'Endfarbe', 'en-us': 'End colour' },
 	Schriftgrösse: { 'de-ch': 'Schriftgrösse', 'en-us': 'Font size' },
 	'Farbsketch ein/aus': { 'de-ch': 'Farbsketch ein/aus', 'en-us': 'Colour sketch on/off' },
+	'Linkfarbe wenn Maus darüber': {
+		'de-ch': 'Linkfarbe wenn Maus darüber',
+		'en-us': 'Link colour on hover'
+	},
+	'Schaltflächen-Schriftfarbe': {
+		'de-ch': 'Schaltflächen-Schriftfarbe',
+		'en-us': 'Button text colour'
+	},
+	'Schaltflächen-Hintergrundfarbe': {
+		'de-ch': 'Schaltflächen-Hintergrundfarbe',
+		'en-us': 'Button background colour'
+	},
+	'Schaltflächen-Schriftfarbe wenn Maus darüber': {
+		'de-ch': 'Schaltflächen-Schriftfarbe wenn Maus darüber',
+		'en-us': 'Button text colour on hover'
+	},
+	'Schaltflächen-Hintergrundfarbe wenn Maus darüber': {
+		'de-ch': 'Schaltflächen-Hintergrundfarbe wenn Maus darüber',
+		'en-us': 'Button background colour on hover'
+	},
+	'Wirkt auf': { 'de-ch': 'Wirkt auf', 'en-us': 'Applies to' },
+	'Doppelklick = sperren': { 'de-ch': 'Doppelklick = sperren', 'en-us': 'Double-click = lock' },
+	'Farbsketch X → Hintergrund': {
+		'de-ch': 'Farbsketch X → Hintergrund',
+		'en-us': 'Colour sketch X → background'
+	},
+	'Farbsketch Y → Schrift': {
+		'de-ch': 'Farbsketch Y → Schrift',
+		'en-us': 'Colour sketch Y → text'
+	},
+	'nicht ändern': { 'de-ch': 'nicht ändern', 'en-us': 'do not change' },
+	'Dieses Inhalts-Element hat keine Farbfelder für den Farbsketch.': {
+		'de-ch': 'Dieses Inhalts-Element hat keine Farbfelder für den Farbsketch.',
+		'en-us': 'This content element has no colour fields for the colour sketch.'
+	},
 	'Schliessen (Ctrl+Shift+K)': {
 		'de-ch': 'Schliessen (Ctrl+Shift+K)',
 		'en-us': 'Close (Ctrl+Shift+K)'
@@ -3389,6 +3424,23 @@ export const translations: Record<string, Record<string, string>> = {
 	},
 	'Fontnamen kopieren': { 'de-ch': 'Fontnamen kopieren', 'en-us': 'Copy font name' },
 	Kopieren: { 'de-ch': 'Kopieren', 'en-us': 'Copy' },
+	'Keine Inhalts-Elemente gefunden': {
+		'de-ch': 'Keine Inhalts-Elemente gefunden',
+		'en-us': 'No content elements found'
+	},
+	'Lädt …': { 'de-ch': 'Lädt …', 'en-us': 'Loading …' },
+	'Dieses Inhalts-Element hat keine Gestaltungsfelder.': {
+		'de-ch': 'Dieses Inhalts-Element hat keine Gestaltungsfelder.',
+		'en-us': 'This content element has no design fields.'
+	},
+	'Feld suchen …': { 'de-ch': 'Feld suchen …', 'en-us': 'Search field …' },
+	Leeren: { 'de-ch': 'Leeren', 'en-us': 'Clear' },
+	Ja: { 'de-ch': 'Ja', 'en-us': 'Yes' },
+	Nein: { 'de-ch': 'Nein', 'en-us': 'No' },
+	'Alle Änderungen verwerfen': {
+		'de-ch': 'Alle Änderungen verwerfen',
+		'en-us': 'Discard all changes'
+	},
 	'Speichert …': { 'de-ch': 'Speichert …', 'en-us': 'Saving …' },
 	'In Prismic gespeichert': { 'de-ch': 'In Prismic gespeichert', 'en-us': 'Saved in Prismic' },
 	'Bitte zuerst unter /admin anmelden': {
