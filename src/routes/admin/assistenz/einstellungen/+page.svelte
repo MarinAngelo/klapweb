@@ -32,6 +32,14 @@
 		b.gueltigAb.localeCompare(a.gueltigAb)
 	);
 
+	/** Latest stored quota per name (placeholder in the form) */
+	$: aktuelleKontingente = Object.fromEntries(
+		KONTINGENT_FELDER.map((f) => [
+			f.key,
+			saetzeNeuZuerst.flatMap((s) => s.kontingente ?? []).find((k) => k.name === f.name)
+		])
+	);
+
 	const ANSTELLUNGEN = ['Fix', 'Springer', 'Springerin'];
 	const monatsnamen = Array.from({ length: 12 }, (_, i) =>
 		new Date(Date.UTC(2000, i, 1)).toLocaleString('de-CH', { month: 'long', timeZone: 'UTC' })
@@ -381,6 +389,7 @@
 							<input
 								name="kontingent_{feld.key}_tag"
 								bind:value={kontingentWerte[`kontingent_${feld.key}_tag`]}
+								placeholder={aktuelleKontingente[feld.key]?.tagMax?.toString() ?? ''}
 								inputmode="decimal"
 								class="admin-input"
 							/>
@@ -390,6 +399,7 @@
 							<input
 								name="kontingent_{feld.key}_nacht"
 								bind:value={kontingentWerte[`kontingent_${feld.key}_nacht`]}
+								placeholder={aktuelleKontingente[feld.key]?.nachtProNacht?.toString() ?? ''}
 								inputmode="decimal"
 								class="admin-input"
 							/>
