@@ -238,6 +238,7 @@ function parseSaetze(form: FormData): Saetze | { error: string } {
 	for (const feld of KONTINGENT_FELDER) {
 		const tagMax = parseBetrag(form.get(`kontingent_${feld.key}_tag`));
 		const nachtProNacht = parseBetrag(form.get(`kontingent_${feld.key}_nacht`));
+		const umwandlung = parseBetrag(form.get(`kontingent_${feld.key}_umwandlung`));
 		if (tagMax !== undefined && (Number.isNaN(tagMax) || tagMax > 744)) {
 			return {
 				error: 'Kontingent: Tagesstunden pro Monat bitte als Zahl zwischen 0 und 744 eingeben.'
@@ -246,11 +247,17 @@ function parseSaetze(form: FormData): Saetze | { error: string } {
 		if (nachtProNacht !== undefined && (Number.isNaN(nachtProNacht) || nachtProNacht > 24)) {
 			return { error: 'Kontingent: Stunden je Nacht bitte als Zahl zwischen 0 und 24 eingeben.' };
 		}
+		if (umwandlung !== undefined && (Number.isNaN(umwandlung) || umwandlung > 24)) {
+			return {
+				error: 'Kontingent: Umwandlungssatz bitte als Zahl zwischen 0 und 24 eingeben, z.B. 1.67.'
+			};
+		}
 		if (tagMax || nachtProNacht) {
 			kontingente.push({
 				name: feld.name,
 				...(tagMax && { tagMax: rappen(tagMax) }),
-				...(nachtProNacht && { nachtProNacht: rappen(nachtProNacht) })
+				...(nachtProNacht && { nachtProNacht: rappen(nachtProNacht) }),
+				...(umwandlung && { umwandlung: Math.round(umwandlung * 10000) / 10000 })
 			});
 		}
 	}

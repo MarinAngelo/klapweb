@@ -6,7 +6,19 @@
 	export let kontingente: KontingentStand[];
 
 	$: zeilen = kontingente.flatMap((k) => [
-		...(k.tag ? [{ titel: `${k.name} ${$_('Tagstunden')}`, hinweis: '', ...k.tag }] : []),
+		...(k.tag
+			? [
+					{
+						titel: `${k.name} ${$_('Tagstunden')}`,
+						hinweis: k.tag.zusatz
+							? $_('inkl. {zusatz} Std. aus {naechte} nicht genutzten Nächten')
+									.replace('{zusatz}', fmtStunden(k.tag.zusatz))
+									.replace('{naechte}', fmtStunden(k.tag.ungenutzteNaechte))
+							: '',
+						...k.tag
+					}
+				]
+			: []),
 		...(k.nacht
 			? [
 					{
