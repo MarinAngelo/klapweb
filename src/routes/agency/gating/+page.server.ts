@@ -225,7 +225,8 @@ function collectGatingItems(gating: any): GatingItem[] {
 }
 
 export const actions = {
-	login: ({ request, cookies }) => agencyLogin(request, cookies, '/agency/gating'),
+	login: ({ request, cookies, getClientAddress }) =>
+		agencyLogin(request, cookies, '/agency/gating', getClientAddress()),
 
 	logout: ({ cookies }) => agencyLogout(cookies, '/agency/gating'),
 
