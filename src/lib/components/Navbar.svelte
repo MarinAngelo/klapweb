@@ -346,7 +346,8 @@
 		margin-bottom: 0;
 	}
 
-	nav :global(.nav-link:hover) {
+	nav :global(.nav-link:hover),
+	nav :global(.nav-link:focus-visible) {
 		color: var(--hover-text-color) !important;
 	}
 </style>

@@ -1,4 +1,5 @@
 import type { Config } from 'tailwindcss';
+import plugin from 'tailwindcss/plugin';
 
 export default {
 	content: ['./src/**/*.{html,js,svelte,ts}'],
@@ -32,5 +33,13 @@ export default {
 			}
 		}
 	},
-	plugins: []
+	plugins: [
+		// Focus = hover: keyboard users (Tab) see the same feedback as mouse users, and hover colours
+		// can be checked in the Design Studio via Tab. :focus-visible, not :focus (a mouse click must
+		// not leave the hover colour behind). Overrides the built-in variants.
+		plugin(({ addVariant }) => {
+			addVariant('hover', ['&:hover', '&:focus-visible']);
+			addVariant('group-hover', [':merge(.group):hover &', ':merge(.group):focus-visible &']);
+		})
+	]
 } satisfies Config;

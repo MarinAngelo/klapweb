@@ -136,7 +136,8 @@
 {/if}
 
 <style>
-	:global(.button-prismic-link:not(:disabled):hover) {
+	:global(.button-prismic-link:not(:disabled):hover),
+	:global(.button-prismic-link:not(:disabled):focus-visible) {
 		color: var(--hover-text-color) !important;
 		background-color: var(--hover-bg-color) !important;
 		border-color: var(--hover-text-color) !important;
