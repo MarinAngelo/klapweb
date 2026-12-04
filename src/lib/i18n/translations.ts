@@ -2844,6 +2844,28 @@ export const translations: Record<string, Record<string, string>> = {
 		},
 	'Beispiel-Termin': { 'de-ch': 'Beispiel-Termin', 'en-us': 'Sample appointment' },
 	Anrede: { 'de-ch': 'Anrede', 'en-us': 'Form of address' },
+	Adresszusatz: { 'de-ch': 'Adresszusatz', 'en-us': 'Address line 2' },
+	'AHV-Nr.': { 'de-ch': 'AHV-Nr.', 'en-us': 'AHV no.' },
+	'Bank-/Postverbindung (IBAN)': {
+		'de-ch': 'Bank-/Postverbindung (IBAN)',
+		'en-us': 'Bank/postal account (IBAN)'
+	},
+	'IBAN ungültig — Tippfehler? (z.B. CH93 0076 2011 6238 5295 7)': {
+		'de-ch': 'IBAN ungültig — Tippfehler? (z.B. CH93 0076 2011 6238 5295 7)',
+		'en-us': 'Invalid IBAN — typo? (e.g. CH93 0076 2011 6238 5295 7)'
+	},
+	'AHV-Nr.: 13 Ziffern, beginnt mit 756.': {
+		'de-ch': 'AHV-Nr.: 13 Ziffern, beginnt mit 756.',
+		'en-us': 'AHV no.: 13 digits, starts with 756.'
+	},
+	'AHV-Nr.: Prüfziffer (letzte Ziffer) stimmt nicht — Tippfehler?': {
+		'de-ch': 'AHV-Nr.: Prüfziffer (letzte Ziffer) stimmt nicht — Tippfehler?',
+		'en-us': 'AHV no.: check digit (last digit) does not match — typo?'
+	},
+	'Personalien (Adresse, AHV-Nr., Bankverbindung) über «Bearbeiten» erfassen.': {
+		'de-ch': 'Personalien (Adresse, AHV-Nr., Bankverbindung) über «Bearbeiten» erfassen.',
+		'en-us': 'Enter personal details (address, AHV no., bank account) via «Edit».'
+	},
 	'kein freier Termin gefunden — erfundenes Beispiel': {
 		'de-ch': 'kein freier Termin gefunden — erfundenes Beispiel',
 		'en-us': 'no free slot found — made-up example'

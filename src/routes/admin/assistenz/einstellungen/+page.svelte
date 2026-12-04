@@ -5,6 +5,9 @@
 	import {
 		ABZUG_FELDER,
 		KONTINGENT_FELDER,
+		PERSON_DETAILS,
+		type PersonDetail,
+		CHECKED_DETAILS,
 		fmtChf,
 		fmtStunden,
 		monatName,
@@ -41,6 +44,38 @@
 	);
 
 	const ANSTELLUNGEN = ['Fix', 'Springer', 'Springerin'];
+	const ANREDEN = ['Frau', 'Herr'];
+	const DETAIL_PLACEHOLDER: Record<string, string> = {
+		ahvNr: '756.1234.5678.97',
+		bank: 'CH93 0076 2011 6238 5295 7'
+	};
+	/** Error keys of checked fields, key `<person id>:<field>` → «Speichern» blocked */
+	let detailErrors: Record<string, string | null> = {};
+	$: blocked = (id: string) =>
+		Object.entries(detailErrors).some(([k, e]) => e && k.startsWith(`${id}:`));
+
+	/**
+	 * Check a field (AHV-Nr., IBAN). While typing only once it is complete (or to clear a shown
+	 * error), otherwise on leaving the field. The browser blocks submitting via setCustomValidity.
+	 */
+	function checkDetail(event: Event, id: string, key: PersonDetail, final: boolean) {
+		const check = CHECKED_DETAILS[key];
+		if (!check) return;
+		const input = event.currentTarget as HTMLInputElement;
+		const value = input.value.trim();
+		const error = value ? check.error(value) : null;
+		if (final || check.complete(value) || !error) {
+			detailErrors = { ...detailErrors, [`${id}:${key}`]: error };
+			if (final && !error && value) input.value = check.format(value);
+		}
+		input.setCustomValidity(error ? $_(error) : '');
+	}
+
+	/** Address line for the overview: «Vorname Nachname, PLZ Ort» */
+	const adresseKurz = (p: PageData['config']['personen'][number]) =>
+		[[p.vorname, p.nachname].filter(Boolean).join(' '), [p.plz, p.ort].filter(Boolean).join(' ')]
+			.filter(Boolean)
+			.join(', ');
 	const monatsnamen = Array.from({ length: 12 }, (_, i) =>
 		new Date(Date.UTC(2000, i, 1)).toLocaleString('de-CH', { month: 'long', timeZone: 'UTC' })
 	);
@@ -111,6 +146,9 @@
 
 		<datalist id="anstellungen">
 			{#each ANSTELLUNGEN as a}<option value={a}></option>{/each}
+		</datalist>
+		<datalist id="anreden">
+			{#each ANREDEN as a}<option value={a}></option>{/each}
 		</datalist>
 
 		{#each data.config.personen as p (p.id)}
@@ -183,6 +221,7 @@
 									<button
 										form="person-{p.id}"
 										type="submit"
+										disabled={blocked(p.id)}
 										class="admin-btn admin-btn-dark admin-btn-sm">{$_('Speichern')}</button
 									>
 									<button
@@ -192,9 +231,40 @@
 									>
 								</td>
 							</tr>
+							<tr>
+								<td colspan="5">
+									<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+										{#each PERSON_DETAILS as d (d.key)}
+											<label class="admin-label">
+												{$_(d.label)}
+												<input
+													form="person-{p.id}"
+													name={d.key}
+													value={p[d.key] ?? ''}
+													list={d.key === 'anrede' ? 'anreden' : undefined}
+													placeholder={DETAIL_PLACEHOLDER[d.key] ?? ''}
+													inputmode={d.key === 'ahvNr' ? 'numeric' : undefined}
+													class="admin-input"
+													aria-invalid={!!detailErrors[`${p.id}:${d.key}`] || undefined}
+													on:input={(e) => checkDetail(e, p.id, d.key, false)}
+													on:blur={(e) => checkDetail(e, p.id, d.key, true)}
+												/>
+												{#if detailErrors[`${p.id}:${d.key}`]}
+													<span class="admin-error-text"
+														>{$_(String(detailErrors[`${p.id}:${d.key}`]))}</span
+													>
+												{/if}
+											</label>
+										{/each}
+									</div>
+								</td>
+							</tr>
 						{:else}
-							<tr class:bg-yellow-50={form && 'id' in form && form.id === p.id}>
-								<td class="nowrap">{p.name}</td>
+							<tr>
+								<td class="nowrap">
+									{p.name}
+									{#if adresseKurz(p)}<br /><span class="admin-muted">{adresseKurz(p)}</span>{/if}
+								</td>
 								<td>{p.anstellung || '–'}</td>
 								<td class="nowrap">{p.aktivAb ? monatName(p.aktivAb) : '–'}</td>
 								<td class="nowrap">{p.aktivBis ? monatName(p.aktivBis) : '–'}</td>
@@ -288,6 +358,9 @@
 			</table>
 		</div>
 		<p class="admin-hint">{$_('«Aktiv ab» und «Aktiv bis» leer lassen = unbefristet.')}</p>
+		<p class="admin-hint">
+			{$_('Personalien (Adresse, AHV-Nr., Bankverbindung) über «Bearbeiten» erfassen.')}
+		</p>
 	</section>
 
 	<!-- ── Rates and deductions ───────────────────────────────────────── -->
