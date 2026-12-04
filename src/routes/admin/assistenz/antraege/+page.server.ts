@@ -1,6 +1,7 @@
 import type { Actions, PageServerLoad } from './$types';
 import { error, fail } from '@sveltejs/kit';
 import { FEATURE_ASSISTENZ } from '$lib/server/features';
+import { encryptionActive } from '$lib/server/assistenzCrypto';
 import { loadConfig } from '$lib/server/assistenz';
 import {
 	approveAntrag,
@@ -17,7 +18,8 @@ export const load: PageServerLoad = async () => {
 	const [antraege, config] = await Promise.all([listAntraege(), loadConfig()]);
 	return {
 		antraege,
-		personen: config.personen.map((p) => ({ id: p.id, name: p.name }))
+		personen: config.personen.map((p) => ({ id: p.id, name: p.name })),
+		encryptionActive: encryptionActive()
 	};
 };
 

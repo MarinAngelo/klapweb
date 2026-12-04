@@ -129,6 +129,13 @@
 	<AdminHeader title={$_('Personen & Sätze')} />
 	<a href="/admin/assistenz" class="admin-link mb-4 inline-block">← {$_('Assistenz')}</a>
 
+	{#if !data.encryptionActive}
+		<p class="admin-notice admin-notice-warn">
+			{$_(
+				'AHV-Nr. und IBAN werden unverschlüsselt gespeichert: ASSISTENZ_ENCRYPTION_KEY ist nicht gesetzt.'
+			)}
+		</p>
+	{/if}
 	{#if form?.error}
 		<p class="admin-notice admin-notice-error">{$_(String(form.error))}</p>
 	{:else if form && 'saved' in form}

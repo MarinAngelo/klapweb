@@ -74,7 +74,7 @@
 		"assistenz": {
 			"label": "Assistenz",
 			"plans": [],
-			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "ADMIN_SECRET"]
+			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "ADMIN_SECRET", "ASSISTENZ_ENCRYPTION_KEY"]
 		},
 		"suche": {
 			"label": "Website-Suche",
