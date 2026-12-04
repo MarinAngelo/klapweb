@@ -426,9 +426,9 @@ export const translations: Record<string, Record<string, string>> = {
 	},
 	'Beim Besuch dieser Website werden Zugriffsdaten gespeichert...': {
 		'de-ch':
-			'Beim Besuch dieser Website werden Zugriffsdaten gespeichert, die für die Bereitstellung der Website notwendig sind. Diese Daten umfassen Informationen wie die IP-Adresse, den Browsertyp, die Uhrzeit des Zugriffs und die angeforderten Seiten. Diese Informationen werden ausschließlich für die technische Bereitstellung der Website verwendet und nicht an Dritte weitergegeben.',
+			'Beim Besuch dieser Website werden Zugriffsdaten gespeichert, die für die Bereitstellung der Website notwendig sind. Diese Daten umfassen Informationen wie die IP-Adresse, den Browsertyp, die Uhrzeit des Zugriffs und die angeforderten Seiten. Diese Informationen werden ausschliesslich für die technische Bereitstellung der Website verwendet.',
 		'en-us':
-			'When visiting this website, access data is stored that is necessary for the provision of the website. This data includes information such as the IP address, browser type, time of access, and requested pages. This information is used solely for the technical provision of the website and is not shared with third parties.'
+			'When visiting this website, access data is stored that is necessary for the provision of the website. This data includes information such as the IP address, browser type, time of access, and requested pages. This information is used solely for the technical provision of the website.'
 	},
 	'Diese Website verarbeitet personenbezogene Daten gemäß den gesetzlichen Bestimmungen.': {
 		'de-ch':
@@ -3003,7 +3003,22 @@ export const translations: Record<string, Record<string, string>> = {
 				'Data subjects can request information about their data at any time and request its correction or deletion, unless a statutory retention obligation prevents this. Requests go to the responsible party named above.'
 		},
 	Geburtsdatum: { 'de-ch': 'Geburtsdatum', 'en-us': 'Date of birth' },
+	Hosting: { 'de-ch': 'Hosting', 'en-us': 'Hosting' },
+	'Diese Website wird bei Netlify, Inc. (San Francisco, USA) betrieben; die Zugriffsdaten und die über die Website übermittelten Angaben werden dabei in den USA verarbeitet. Netlify ist unter dem Swiss-U.S. Data Privacy Framework zertifiziert, für das der Bundesrat einen angemessenen Datenschutz festgestellt hat. Wo dieses nicht greift, gelten die Standardvertragsklauseln der EU-Kommission mit den Anpassungen für die Schweiz.':
+		{
+			'de-ch':
+				'Diese Website wird bei Netlify, Inc. (San Francisco, USA) betrieben; die Zugriffsdaten und die über die Website übermittelten Angaben werden dabei in den USA verarbeitet. Netlify ist unter dem Swiss-U.S. Data Privacy Framework zertifiziert, für das der Bundesrat einen angemessenen Datenschutz festgestellt hat. Wo dieses nicht greift, gelten die Standardvertragsklauseln der EU-Kommission mit den Anpassungen für die Schweiz.',
+			'en-us':
+				'This website is operated by Netlify, Inc. (San Francisco, USA); access data and details submitted via the website are processed in the USA. Netlify is certified under the Swiss-U.S. Data Privacy Framework, for which the Swiss Federal Council has found an adequate level of data protection. Where it does not apply, the standard contractual clauses of the European Commission with the adaptations for Switzerland apply.'
+		},
 	// ── Assistenz: Arbeitsvertrag ──
+	'Netlify und Resend verarbeiten die Daten in den USA. Grundlage der Übermittlung sind bei beiden Anbietern die Standardvertragsklauseln der EU-Kommission mit den Anpassungen für die Schweiz (Art. 16 Abs. 2 lit. d DSG): Es gilt das Schweizer Datenschutzgesetz, zuständig ist der Eidgenössische Datenschutz- und Öffentlichkeitsbeauftragte (EDÖB).':
+		{
+			'de-ch':
+				'Netlify und Resend verarbeiten die Daten in den USA. Grundlage der Übermittlung sind bei beiden Anbietern die Standardvertragsklauseln der EU-Kommission mit den Anpassungen für die Schweiz (Art. 16 Abs. 2 lit. d DSG): Es gilt das Schweizer Datenschutzgesetz, zuständig ist der Eidgenössische Datenschutz- und Öffentlichkeitsbeauftragte (EDÖB).',
+			'en-us':
+				'Netlify and Resend process the data in the USA. For both providers, the transfer is based on the standard contractual clauses of the European Commission with the adaptations for Switzerland (Art. 16 para. 2 let. d FADP): the Swiss Federal Act on Data Protection applies, and the Federal Data Protection and Information Commissioner (FDPIC) is the competent authority.'
+		},
 	'Speichern fehlgeschlagen.': { 'de-ch': 'Speichern fehlgeschlagen.', 'en-us': 'Saving failed.' },
 	'Foto oder Scan': { 'de-ch': 'Foto oder Scan', 'en-us': 'Photo or scan' },
 	'Mit Maus oder Finger': { 'de-ch': 'Mit Maus oder Finger', 'en-us': 'With mouse or finger' },
