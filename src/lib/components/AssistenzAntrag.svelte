@@ -8,6 +8,7 @@
 	import { page } from '$app/stores';
 	import { getLegalHref } from '$lib/utils/legalHref';
 	import {
+		ANSTELLUNGEN,
 		ANTRAG_REQUIRED,
 		CHECKED_DETAILS,
 		PERSON_DETAILS,
@@ -38,16 +39,18 @@
 	const AUTOCOMPLETE: Partial<Record<PersonDetail, string>> = {
 		vorname: 'given-name',
 		nachname: 'family-name',
+		email: 'email',
 		adresse: 'address-line1',
 		adresszusatz: 'address-line2',
 		plz: 'postal-code',
 		ort: 'address-level2'
 	};
 	/** Two fields side by side from md (PLZ + Ort, Vorname + Nachname) */
-	const WIDE: PersonDetail[] = ['anrede', 'adresse', 'adresszusatz', 'ahvNr', 'bank'];
+	const WIDE: PersonDetail[] = ['anrede', 'email', 'adresse', 'adresszusatz', 'ahvNr', 'bank'];
 
 	let values: Partial<Record<PersonDetail, string>> = {};
 	let errors: Partial<Record<PersonDetail, string | null>> = {};
+	let anstellung = '';
 	let website = ''; // honeypot
 	let privacyAccepted = false;
 	$: privacyHref = getLegalHref(
@@ -74,6 +77,14 @@
 		if (final && value && !error) values = { ...values, [key]: rule.format(value) };
 	}
 
+	/** Without bind:value (the input type differs per field, Svelte allows no dynamic type there) */
+
+	function setValue(key: PersonDetail, event: Event) {
+		values = { ...values, [key]: (event.currentTarget as HTMLInputElement).value };
+
+		check(key, false);
+	}
+
 	async function submit() {
 		for (const key of Object.keys(CHECKED_DETAILS) as PersonDetail[]) check(key, true);
 		if (hasFieldError) return;
@@ -87,11 +98,12 @@
 			const res = await fetch('/api/assistenz/antrag', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ ...values, website, privacy: privacyAccepted })
+				body: JSON.stringify({ ...values, anstellung, website, privacy: privacyAccepted })
 			});
 			if (res.ok) {
 				state = 'done';
 				values = {};
+				anstellung = '';
 				return;
 			}
 			const { error } = await res.json().catch(() => ({ error: '' }));
@@ -141,15 +153,15 @@
 					{:else}
 						<input
 							id="{idPrefix}-{d.key}"
-							type="text"
+							type={d.key === 'email' ? 'email' : 'text'}
 							{required}
-							bind:value={values[d.key]}
+							value={values[d.key] ?? ''}
 							placeholder={PLACEHOLDER[d.key] ?? ''}
 							autocomplete={AUTOCOMPLETE[d.key] ?? 'off'}
 							inputmode={d.key === 'ahvNr' || d.key === 'plz' ? 'numeric' : undefined}
 							aria-invalid={!!errors[d.key] || undefined}
 							aria-describedby={errors[d.key] ? `${idPrefix}-${d.key}-error` : undefined}
-							on:input={() => check(d.key, false)}
+							on:input={(e) => setValue(d.key, e)}
 							on:blur={() => check(d.key, true)}
 							class="form-input form-input-lg"
 						/>
@@ -161,6 +173,23 @@
 					{/if}
 				</div>
 			{/each}
+
+			<div class="md:col-span-2">
+				<label class="block text-base font-bold" for="{idPrefix}-anstellung">
+					{$_('Gewünschte Anstellungsform')} *
+				</label>
+				<select
+					id="{idPrefix}-anstellung"
+					required
+					bind:value={anstellung}
+					class="form-input form-input-lg md:max-w-xs"
+				>
+					<option value="" disabled>–</option>
+					{#each ANSTELLUNGEN as a}
+						<option value={a}>{a}</option>
+					{/each}
+				</select>
+			</div>
 
 			<!-- Honeypot: hidden from people and screen readers, bots fill it -->
 			<div class="form-honeypot" aria-hidden="true">

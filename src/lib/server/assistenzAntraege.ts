@@ -5,7 +5,7 @@
  * Sensitive (AHV number, bank) → stored encrypted (assistenzCrypto.ts), never in mails or logs.
  */
 import { randomUUID } from 'node:crypto';
-import { ANTRAG_REQUIRED, type AssistenzAntrag, type Person } from '$lib/assistenz';
+import { ANSTELLUNGEN, ANTRAG_REQUIRED, type AssistenzAntrag, type Person } from '$lib/assistenz';
 import {
 	addPerson,
 	getAssistenzStore,
@@ -24,10 +24,15 @@ export async function saveAntrag(form: Record<string, unknown>): Promise<string 
 	const details = parseDetails(form);
 	if ('error' in details) return details.error;
 	if (ANTRAG_REQUIRED.some((key) => !details[key])) return 'Bitte alle Pflichtfelder ausfüllen.';
+	const anstellung = String(form.anstellung ?? '');
+	if (!(ANSTELLUNGEN as readonly string[]).includes(anstellung)) {
+		return 'Bitte alle Pflichtfelder ausfüllen.';
+	}
 	const antrag: AssistenzAntrag = {
 		id: `${PREFIX}${Date.now()}-${randomUUID().slice(0, 8)}`,
 		createdAt: new Date().toISOString(),
-		details
+		details,
+		anstellung
 	};
 	await getAssistenzStore().setJSON(antrag.id, { ...antrag, details: encryptDetails(details) });
 	return null;

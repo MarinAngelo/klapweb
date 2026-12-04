@@ -3,6 +3,7 @@
 	import AdminHeader from '$lib/components/admin/AdminHeader.svelte';
 	import { _ } from '$lib/stores/i18n';
 	import {
+		anstellungOptionen,
 		CHECKED_DETAILS,
 		PERSON_DETAILS,
 		type AssistenzAntrag,
@@ -11,8 +12,6 @@
 
 	export let data: PageData;
 	export let form: ActionData;
-
-	const ANSTELLUNGEN = ['Fix', 'Springer', 'Springerin'];
 
 	const fullName = (a: AssistenzAntrag) =>
 		[a.details.vorname, a.details.nachname].filter(Boolean).join(' ');
@@ -81,14 +80,13 @@
 		<p class="admin-empty">{$_('Keine offenen Personalien.')}</p>
 	{/if}
 
-	<datalist id="anstellungen">
-		{#each ANSTELLUNGEN as v}<option value={v}></option>{/each}
-	</datalist>
-
 	{#each data.antraege as a (a.id)}
 		<section class="admin-card">
 			<h2 class="admin-card-title">{fullName(a) || '–'}</h2>
-			<p class="admin-muted">{$_('Eingegangen')}: {dateTime(a.createdAt)}</p>
+			<p class="admin-muted">
+				{$_('Eingegangen')}: {dateTime(a.createdAt)}{#if a.anstellung}
+					· {$_('Gewünschte Anstellungsform')}: {a.anstellung}{/if}
+			</p>
 
 			<form method="POST" action="?/approve" class="mt-4 flex flex-col gap-4">
 				<input type="hidden" name="id" value={a.id} />
@@ -128,12 +126,12 @@
 							</label>
 							<label class="admin-label">
 								{$_('Anstellung')}
-								<input
-									name="anstellung"
-									list="anstellungen"
-									placeholder="Fix"
-									class="admin-input"
-								/>
+								<select name="anstellung" value={a.anstellung ?? ''} class="admin-input">
+									<option value="">–</option>
+									{#each anstellungOptionen(a.anstellung) as option}
+										<option value={option}>{option}</option>
+									{/each}
+								</select>
 							</label>
 							<label class="admin-label">
 								{$_('Aktiv ab')}
