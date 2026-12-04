@@ -69,6 +69,14 @@
 			type: 'paragraph',
 			text: $_('Beim Besuch dieser Website werden Zugriffsdaten gespeichert...'),
 			spans: []
+		},
+		{ type: 'heading2', text: $_('Hosting'), spans: [] },
+		{
+			type: 'paragraph',
+			text: $_(
+				'Diese Website wird bei Netlify, Inc. (San Francisco, USA) betrieben; die Zugriffsdaten und die über die Website übermittelten Angaben werden dabei in den USA verarbeitet. Netlify ist unter dem Swiss-U.S. Data Privacy Framework zertifiziert, für das der Bundesrat einen angemessenen Datenschutz festgestellt hat. Wo dieses nicht greift, gelten die Standardvertragsklauseln der EU-Kommission mit den Anpassungen für die Schweiz.'
+			),
+			spans: []
 		}
 	];
 </script>
@@ -153,6 +161,11 @@
 		<p>
 			{$_(
 				'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc., USA) gespeichert. AHV-Nummer, Bankverbindung und Arbeitsverträge werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung. Den Arbeitsvertrag erhält die Assistenzperson nicht als Anhang, sondern über einen persönlichen Link, der nach 30 Tagen abläuft.'
+			)}
+		</p>
+		<p>
+			{$_(
+				'Netlify und Resend verarbeiten die Daten in den USA. Grundlage der Übermittlung sind bei beiden Anbietern die Standardvertragsklauseln der EU-Kommission mit den Anpassungen für die Schweiz (Art. 16 Abs. 2 lit. d DSG): Es gilt das Schweizer Datenschutzgesetz, zuständig ist der Eidgenössische Datenschutz- und Öffentlichkeitsbeauftragte (EDÖB).'
 			)}
 		</p>
 		<p>
