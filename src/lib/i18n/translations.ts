@@ -2963,6 +2963,45 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Bitte eine gültige E-Mail-Adresse eingeben.',
 		'en-us': 'Please enter a valid e-mail address.'
 	},
+	'Personalien von Assistenzpersonen': {
+		'de-ch': 'Personalien von Assistenzpersonen',
+		'en-us': 'Personal details of assistants'
+	},
+	'Assistenzpersonen können ihre Personalien über ein Formular auf dieser Website übermitteln. Verarbeitet werden Anrede, Vor- und Nachname, E-Mail-Adresse, Adresse, AHV-Nummer, Bankverbindung (IBAN) und die gewünschte Anstellungsform, nach der Anstellung zusätzlich die geleisteten Stunden und die Lohnangaben.':
+		{
+			'de-ch':
+				'Assistenzpersonen können ihre Personalien über ein Formular auf dieser Website übermitteln. Verarbeitet werden Anrede, Vor- und Nachname, E-Mail-Adresse, Adresse, AHV-Nummer, Bankverbindung (IBAN) und die gewünschte Anstellungsform, nach der Anstellung zusätzlich die geleisteten Stunden und die Lohnangaben.',
+			'en-us':
+				'Assistants can submit their personal details via a form on this website. Processed are form of address, first and last name, e-mail address, address, AHV number, bank account (IBAN) and the desired type of employment, after employment additionally the hours worked and salary details.'
+		},
+	'Zweck ist ausschliesslich die Anstellung und Lohnabrechnung: Lohnzahlung sowie Abrechnung mit AHV, IV und weiteren Sozialversicherungen. Die Angaben werden nicht an Dritte weitergegeben, ausser an Stellen, an die sie für diese Abrechnung gesetzlich übermittelt werden müssen.':
+		{
+			'de-ch':
+				'Zweck ist ausschliesslich die Anstellung und Lohnabrechnung: Lohnzahlung sowie Abrechnung mit AHV, IV und weiteren Sozialversicherungen. Die Angaben werden nicht an Dritte weitergegeben, ausser an Stellen, an die sie für diese Abrechnung gesetzlich übermittelt werden müssen.',
+			'en-us':
+				'The sole purpose is employment and payroll: salary payment and settlement with AHV, IV and other social insurances. The details are not passed on to third parties, except to offices to which they must be transmitted by law for this settlement.'
+		},
+	'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc., USA) gespeichert. AHV-Nummer und Bankverbindung werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung.':
+		{
+			'de-ch':
+				'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc., USA) gespeichert. AHV-Nummer und Bankverbindung werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung.',
+			'en-us':
+				'The details are stored with the hosting provider of this website (Netlify, Inc., USA). AHV number and bank account are additionally encrypted so that not even the hosting provider can read them. Only the responsible party has access, via a password-protected administration area. A notification about new details is sent by e-mail (Resend, Inc., USA) and contains only the name, never the AHV number or bank account.'
+		},
+	'Nicht übernommene Angaben werden gelöscht. Lohnrelevante Angaben werden während der Anstellung und danach so lange aufbewahrt, wie es die gesetzlichen Aufbewahrungspflichten verlangen (in der Regel 10 Jahre).':
+		{
+			'de-ch':
+				'Nicht übernommene Angaben werden gelöscht. Lohnrelevante Angaben werden während der Anstellung und danach so lange aufbewahrt, wie es die gesetzlichen Aufbewahrungspflichten verlangen (in der Regel 10 Jahre).',
+			'en-us':
+				'Details that are not adopted are deleted. Payroll-relevant details are kept during employment and afterwards as long as statutory retention obligations require (usually 10 years).'
+		},
+	'Betroffene Personen können jederzeit Auskunft über ihre Daten verlangen und deren Berichtigung oder Löschung beantragen, soweit keine gesetzliche Aufbewahrungspflicht entgegensteht. Anfragen gehen an die oben genannte verantwortliche Stelle.':
+		{
+			'de-ch':
+				'Betroffene Personen können jederzeit Auskunft über ihre Daten verlangen und deren Berichtigung oder Löschung beantragen, soweit keine gesetzliche Aufbewahrungspflicht entgegensteht. Anfragen gehen an die oben genannte verantwortliche Stelle.',
+			'en-us':
+				'Data subjects can request information about their data at any time and request its correction or deletion, unless a statutory retention obligation prevents this. Requests go to the responsible party named above.'
+		},
 	'Bank-/Postverbindung (IBAN)': {
 		'de-ch': 'Bank-/Postverbindung (IBAN)',
 		'en-us': 'Bank/postal account (IBAN)'

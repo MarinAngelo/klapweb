@@ -5,6 +5,7 @@ import { error } from '@sveltejs/kit';
 import { buildTokenMap } from '$lib/utils/buildTokenMap.server';
 import { loadVariablesData } from '$lib/variables.js';
 import {
+	FEATURE_ASSISTENZ,
 	FEATURE_CHATBOT,
 	FEATURE_ECOMMERCE,
 	FEATURE_ERWEITERTE_GESTALTUNG,
@@ -275,6 +276,8 @@ export async function load({ params, fetch, cookies, url, locals }) {
 				: null,
 			// Web app manifest only with feature pwa (otherwise browsers offer to install the site)
 			pwaActive: FEATURE_PWA,
+			// Privacy policy: section on personal details of assistants (feature assistenz)
+			assistenzActive: FEATURE_ASSISTENZ,
 			chatBotName,
 			chatGreeting,
 			klapstudioActive,

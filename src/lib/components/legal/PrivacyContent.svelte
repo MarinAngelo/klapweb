@@ -136,6 +136,36 @@
 	{/if}
 
 	<PrismicRichText field={privacyField && privacyField.length > 0 ? privacyField : fallback} />
+
+	<!-- Feature assistenz: personal details of assistants (form «Personalien Assistenz», admin) -->
+	{#if $page.data?.assistenzActive}
+		<h2>{$_('Personalien von Assistenzpersonen')}</h2>
+		<p>
+			{$_(
+				'Assistenzpersonen können ihre Personalien über ein Formular auf dieser Website übermitteln. Verarbeitet werden Anrede, Vor- und Nachname, E-Mail-Adresse, Adresse, AHV-Nummer, Bankverbindung (IBAN) und die gewünschte Anstellungsform, nach der Anstellung zusätzlich die geleisteten Stunden und die Lohnangaben.'
+			)}
+		</p>
+		<p>
+			{$_(
+				'Zweck ist ausschliesslich die Anstellung und Lohnabrechnung: Lohnzahlung sowie Abrechnung mit AHV, IV und weiteren Sozialversicherungen. Die Angaben werden nicht an Dritte weitergegeben, ausser an Stellen, an die sie für diese Abrechnung gesetzlich übermittelt werden müssen.'
+			)}
+		</p>
+		<p>
+			{$_(
+				'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc., USA) gespeichert. AHV-Nummer und Bankverbindung werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung.'
+			)}
+		</p>
+		<p>
+			{$_(
+				'Nicht übernommene Angaben werden gelöscht. Lohnrelevante Angaben werden während der Anstellung und danach so lange aufbewahrt, wie es die gesetzlichen Aufbewahrungspflichten verlangen (in der Regel 10 Jahre).'
+			)}
+		</p>
+		<p>
+			{$_(
+				'Betroffene Personen können jederzeit Auskunft über ihre Daten verlangen und deren Berichtigung oder Löschung beantragen, soweit keine gesetzliche Aufbewahrungspflicht entgegensteht. Anfragen gehen an die oben genannte verantwortliche Stelle.'
+			)}
+		</p>
+	{/if}
 </main>
 
 <style>
