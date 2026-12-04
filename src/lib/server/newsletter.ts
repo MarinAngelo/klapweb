@@ -13,7 +13,7 @@
  *   newsletter_abmeldungen — Key = SHA-256 der E-Mail (keine Klartext-Adressen als Key)
  *   newsletter_abonnenten  — bestätigte Anmeldungen aus dem Formular, Key = SHA-256 der E-Mail
  */
-import { getStore } from '@netlify/blobs';
+import { getBlobStore } from '$lib/server/blobStore';
 import { env } from '$env/dynamic/private';
 import { createHash, createHmac, timingSafeEqual } from 'crypto';
 import * as prismic from '@prismicio/client';
@@ -64,7 +64,7 @@ function store(name: string) {
 			`Netlify Blobs: NETLIFY_SITE_ID=${siteID ? 'gesetzt' : 'fehlt'}, NETLIFY_TOKEN=${token ? 'gesetzt' : 'fehlt'}`
 		);
 	}
-	return getStore({ name, siteID, token });
+	return getBlobStore({ name, siteID, token });
 }
 
 const normalizeEmail = (email: string) => email.trim().toLowerCase();

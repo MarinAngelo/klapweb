@@ -17,7 +17,7 @@
  *   - src/routes/api/invoice/+server.ts      (Rechnung, fire-and-forget after email)
  *   - src/routes/api/save-customer/+server.ts (Bar, called from zusammenfassung page)
  */
-import { getStore } from '@netlify/blobs';
+import { getBlobStore } from '$lib/server/blobStore';
 import { env } from '$env/dynamic/private';
 
 export interface CustomerRecord {
@@ -58,7 +58,7 @@ function getCustomerStore() {
 			`Netlify Blobs: NETLIFY_SITE_ID=${siteID ? 'gesetzt' : 'fehlt'}, NETLIFY_TOKEN=${token ? 'gesetzt' : 'fehlt'}`
 		);
 	}
-	return getStore({ name: 'kunden', siteID, token });
+	return getBlobStore({ name: 'kunden', siteID, token });
 }
 
 export async function saveCustomer(record: Omit<CustomerRecord, 'id'>): Promise<string> {

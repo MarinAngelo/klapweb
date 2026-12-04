@@ -22,7 +22,7 @@ import { messengerButtonsHtml } from '$lib/messengerLinks.js';
 import { getRessourceDocForBooking } from '$lib/server/ressourceMail';
 import { env } from '$env/dynamic/private';
 import { isAdmin } from '$lib/server/adminAuth';
-import { getStore } from '@netlify/blobs';
+import { getBlobStore } from '$lib/server/blobStore';
 import * as prismic from '@prismicio/client';
 import { Resend } from 'resend';
 import { readFileSync } from 'fs';
@@ -72,7 +72,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		type === 'abreise' ? dateInDays(1) : type === 'nach_ankunft' ? dateInDays(-1) : dateInDays(2);
 	const targetDateStr = url.searchParams.get('date') ?? defaultDate;
 
-	const store = getStore({ name: 'ressource_buchungen', siteID, token });
+	const store = getBlobStore({ name: 'ressource_buchungen', siteID, token });
 	const { blobs } = await store.list();
 	const allBookings = (
 		await Promise.all(blobs.map((b) => store.get(b.key, { type: 'json' }).catch(() => null)))

@@ -7,7 +7,7 @@
  *   (paymentStatus 'bezahlt'), date = paidAt (older invoices: invoice date). Never copied, so the
  *   books follow every status change.
  */
-import { getStore } from '@netlify/blobs';
+import { getBlobStore } from '$lib/server/blobStore';
 import { env } from '$env/dynamic/private';
 import { randomUUID } from 'crypto';
 import { listManualInvoices, type ManualInvoiceRecord } from '$lib/server/invoices';
@@ -62,7 +62,7 @@ function store(name: 'buchhaltung' | 'buchhaltung_belege') {
 			`Netlify Blobs: NETLIFY_SITE_ID=${siteID ? 'gesetzt' : 'fehlt'}, NETLIFY_TOKEN=${token ? 'gesetzt' : 'fehlt'}`
 		);
 	}
-	return getStore({ name, siteID, token, consistency: 'strong' });
+	return getBlobStore({ name, siteID, token, consistency: 'strong' });
 }
 
 const ID_RE = /^\d{13}_[0-9a-f-]{36}$/;

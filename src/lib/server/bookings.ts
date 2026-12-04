@@ -6,7 +6,7 @@
  *
  * Required Netlify environment variables: NETLIFY_SITE_ID, NETLIFY_TOKEN
  */
-import { getStore } from '@netlify/blobs';
+import { getBlobStore } from '$lib/server/blobStore';
 import { env } from '$env/dynamic/private';
 
 export interface BookingRecord {
@@ -59,7 +59,7 @@ function getBookingStore() {
 			`Netlify Blobs: NETLIFY_SITE_ID=${siteID ? 'gesetzt' : 'fehlt'}, NETLIFY_TOKEN=${token ? 'gesetzt' : 'fehlt'}`
 		);
 	}
-	return getStore({ name: 'buchungen', siteID, token });
+	return getBlobStore({ name: 'buchungen', siteID, token });
 }
 
 export async function bookSlot(record: BookingRecord): Promise<void> {
@@ -164,7 +164,7 @@ function getCancelledStore() {
 			`Netlify Blobs: NETLIFY_SITE_ID=${siteID ? 'gesetzt' : 'fehlt'}, NETLIFY_TOKEN=${token ? 'gesetzt' : 'fehlt'}`
 		);
 	}
-	return getStore({ name: 'cancelled_termine', siteID, token });
+	return getBlobStore({ name: 'cancelled_termine', siteID, token });
 }
 
 export async function cancelSlot(terminId: string): Promise<void> {
