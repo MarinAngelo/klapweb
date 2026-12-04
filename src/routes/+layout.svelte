@@ -78,20 +78,22 @@
 			? $_('Seite nicht gefunden')
 			: $_('Ein Fehler ist aufgetreten')
 		: '';
-	$: pageTitle =
-		errorTitle ||
-		$page.data?.meta_title ||
-		$page.data?.title ||
-		settings?.data?.meta_title ||
-		siteName;
-	$: finalTitle = pageTitle === siteName ? siteName : `${pageTitle} | ${siteName}`;
-	$: finalDesc = $page.data?.meta_description || asText(settings?.data?.meta_description) || '';
-	$: finalImage =
-		$page.data?.meta_image ||
-		$page.data?.page?.data?.meta_image?.url ||
-		settings?.data?.meta_image?.url ||
-		$page.data?.mainShareImage ||
+	// Page with «Keine Indexierung» (no_index, page-level): only its own SEO values — no title suffix,
+	// description or share image from the settings (site-wide «Ganze Website nicht indexieren» excluded)
+	$: pageNoIndex = $page.data?.no_index === true || $page.data?.page?.data?.no_index === true;
+	$: ownTitle = errorTitle || $page.data?.meta_title || $page.data?.title || '';
+	$: pageTitle = pageNoIndex
+		? ownTitle || siteName
+		: ownTitle || settings?.data?.meta_title || siteName;
+	$: finalTitle = pageNoIndex || pageTitle === siteName ? pageTitle : `${pageTitle} | ${siteName}`;
+	$: finalDesc =
+		$page.data?.meta_description ||
+		(pageNoIndex ? '' : asText(settings?.data?.meta_description)) ||
 		'';
+	$: ownImage = $page.data?.meta_image || $page.data?.page?.data?.meta_image?.url || '';
+	$: finalImage = pageNoIndex
+		? ownImage
+		: ownImage || settings?.data?.meta_image?.url || $page.data?.mainShareImage || '';
 	$: faviconUrl = settings?.data?.favicon?.url || '/favicon.png';
 	$: appleTouchIconUrl =
 		settings?.data?.app_icon?.['180']?.url || settings?.data?.app_icon?.url || null;
@@ -570,15 +572,17 @@
 
 	<meta property="og:title" content={finalTitle} />
 	<meta property="og:description" content={finalDesc} />
-	<meta property="og:image" content={finalImage} />
-	<meta property="og:image:width" content="1200" />
-	<meta property="og:image:height" content="630" />
+	{#if finalImage}
+		<meta property="og:image" content={finalImage} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+	{/if}
 	<meta property="og:url" content={currentUrl} />
 	<meta property="og:type" content="website" />
-	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:card" content={finalImage ? 'summary_large_image' : 'summary'} />
 	<meta name="twitter:title" content={finalTitle} />
 	<meta name="twitter:description" content={finalDesc} />
-	<meta name="twitter:image" content={finalImage} />
+	{#if finalImage}<meta name="twitter:image" content={finalImage} />{/if}
 
 	{#each localFontUrls as href}<link rel="stylesheet" {href} />{/each}
 </svelte:head>
