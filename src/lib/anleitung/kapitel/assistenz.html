@@ -10,7 +10,9 @@
 <p>Eine neue Person erscheint zuoberst. Mit ↑ und ↓ legst du die Reihenfolge in den Monatstabellen fest.</p>
 <p>Personalien erfasst du über <strong>Bearbeiten</strong> bei der Person, alle Felder freiwillig:</p>
 <ul>
-	<li><strong>Anrede, Vorname, Nachname, E-Mail</strong></li>
+	<li><strong>Anrede, Vorname, Nachname</strong></li>
+	<li><strong>Geburtsdatum, Zivilstand, Nationalität</strong> (für den Arbeitsvertrag)</li>
+	<li><strong>E-Mail</strong> (an diese Adresse geht der Arbeitsvertrag)</li>
 	<li><strong>Adresse, Adresszusatz, PLZ, Ort</strong></li>
 	<li><strong>AHV-Nr.:</strong> 13 Ziffern, z. B. 756.1234.5678.97, wird geprüft und einheitlich formatiert</li>
 	<li><strong>Bank-/Postverbindung (IBAN):</strong> z. B. CH93 0076 2011 6238 5295 7, auch ausländische IBAN; wird geprüft und in Vierergruppen formatiert</li>
@@ -20,12 +22,13 @@
 <h3>Personalien über die Website</h3>
 <p>Neue Assistenzpersonen können ihre Personalien selbst eintragen.</p>
 <h4>1. Formular auf einer Seite einfügen</h4>
-<p>Inhalts-Element <strong>Formular</strong>, Variante <strong>Personalien Assistenz</strong>. Überschrift, Einleitungstext, Text des Senden-Buttons und Text nach dem Senden sind frei wählbar. Pflicht sind Vorname, Nachname, E-Mail, «Gewünschte Anstellungsform» (Fix oder Springer*in), Adresse, PLZ, Ort, AHV-Nr., IBAN und die Checkbox «Ich akzeptiere die Datenschutzbestimmungen» (Link auf deine Datenschutzerklärung).</p>
+<p>Inhalts-Element <strong>Formular</strong>, Variante <strong>Personalien Assistenz</strong>. Überschrift, Einleitungstext, Text des Senden-Buttons und Text nach dem Senden sind frei wählbar. Pflicht sind Vorname, Nachname, Geburtsdatum, Zivilstand, Nationalität, E-Mail, «Gewünschte Anstellungsform» (Fix oder Springer*in), Adresse, PLZ, Ort, AHV-Nr., IBAN und die Checkbox «Ich akzeptiere die Datenschutzbestimmungen» (Link auf deine Datenschutzerklärung).</p>
 <h4>2. Angaben prüfen</h4>
 <p>Nach dem Absenden kommt eine E-Mail mit dem Namen (ohne AHV-Nr. und IBAN). In der Übersicht <strong>Personalien</strong> öffnen (die Zahl zeigt offene Angaben):</p>
 <ul>
 	<li><strong>Felder korrigieren</strong>, falls nötig</li>
 	<li><strong>Übernehmen als:</strong> «Neue Person» (mit Name, Anstellung — vorausgefüllt mit der gewünschten Anstellungsform — und Aktiv ab) oder eine bestehende Person — dann werden nur deren Personalien ersetzt</li>
+	<li><strong>Arbeitsvertrag erstellen und per E-Mail senden:</strong> ist eingeschaltet; Beginn (Pflicht), Probezeit, Arbeitszeit Tag und Anzahl Nächte eintragen. Beim Übernehmen entsteht der Vertrag, und die Person erhält eine E-Mail mit einem persönlichen Download-Link</li>
 	<li><strong>Ablehnen:</strong> löscht die Angaben, ohne sie zu übernehmen</li>
 </ul>
 
@@ -54,6 +57,26 @@
 	<li><strong>Monate mit bereits erfassten Stunden überschreiben:</strong> ohne Haken bleiben solche Monate unverändert</li>
 </ul>
 <p>Stundensätze aus der Datei werden nur übernommen, wenn noch keine erfasst sind. Auch der CSV-Export lässt sich wieder importieren.</p>
+
+<h3>Arbeitsvertrag</h3>
+<p>Der Arbeitsvertrag entsteht als PDF aus einer Vorlage und den Angaben der Person.</p>
+<h4>1. Arbeitgebende Person und Vorlage</h4>
+<p>In der Übersicht <strong>Arbeitsvertrag</strong> öffnen:</p>
+<ul>
+	<li><strong>Arbeitgebende Person:</strong> Vor- und Nachname, Adresse, PLZ, Ort, Geburtsdatum, Nationalität / Heimatort, AHV-Nr. — einmal erfassen, gilt für alle Verträge</li>
+	<li><strong>Unterschrift:</strong> entweder «Mit Maus oder Finger» direkt im Feld unterschreiben oder «Foto oder Scan»: auf weissem Papier unterschreiben, fotografieren, Bild wählen, mit «Nach links/rechts drehen» ausrichten, mit der Maus ein Rechteck um die Unterschrift ziehen. «Hintergrund entfernen» macht das Papier durchsichtig, mit dem Regler «Stärke» nachbessern, bis in der «Vorschau im Vertrag» nur noch die Unterschrift zu sehen ist. Dann «Unterschrift speichern». Sie steht dann in jedem neu erstellten Vertrag über der Linie «Arbeitgebende Person». Die Assistenzperson unterschreibt nur noch selbst, behält ein Exemplar und gibt dir eines zurück. Ohne Bild bleibt die Linie leer, und du unterschreibst die zurückgegebenen Exemplare von Hand</li>
+	<li><strong>Vorlage:</strong> der Vertragstext mit Platzhaltern wie {{Vorname}}, {{Beginn}} oder {{Stundenlohn}}. Vorbelegt mit dem Standardvertrag. Unter «Platzhalter und Formatierung» stehen alle Platzhalter und Zeichen für Titel, Kästchen und Tabellen. Fehlt ein Wert, steht im Vertrag «____» zum Ausfüllen von Hand. «Standardtext wiederherstellen» verwirft eigene Änderungen</li>
+</ul>
+<p>Stundenlohn, Nachtpauschale und Ferienzuschlag kommen aus den Stundensätzen, die zum Beginn gelten.</p>
+<h4>2. Vertrag erstellen und senden</h4>
+<p>Entweder beim Übernehmen von Personalien (siehe oben) oder unter <strong>Personen &amp; Sätze</strong> › <strong>Vertrag</strong> bei der Person:</p>
+<ul>
+	<li><strong>Beginn, Probezeit, Arbeitszeit Tag, Anzahl Nächte</strong> eintragen</li>
+	<li><strong>Download-Link per E-Mail senden:</strong> die Person erhält einen persönlichen Link, 30 Tage gültig. Der Vertrag wird nicht angehängt, weil er AHV-Nr. und IBAN enthält</li>
+	<li><strong>Erneut senden:</strong> schickt einen neuen Link, z. B. wenn der alte abgelaufen ist</li>
+</ul>
+<h4>3. Unterschriebenen Vertrag ablegen</h4>
+<p>Auf derselben Seite unter «Unterschriebenen Vertrag hochladen» das eingescannte PDF oder ein Foto hochladen (max. 10 MB). Alle Dokumente der Person stehen in der Liste zum Ansehen und Herunterladen.</p>
 
 <h3>Personen, die nicht mehr arbeiten</h3>
 <p>Nicht löschen, sondern «Aktiv bis» setzen. So bleiben frühere Monate vollständig. Löschen geht nur bei Personen ohne erfasste Stunden.</p>

@@ -15,6 +15,8 @@ export type Monat = string;
 
 import { formatIban, isValidIban } from './qrBill.js';
 
+import type { Arbeitgeber } from '$lib/assistenzVertrag';
+
 export type Person = {
 	id: string;
 	name: string;
@@ -34,6 +36,9 @@ export const PERSON_DETAILS = [
 	{ key: 'anrede', label: 'Anrede' },
 	{ key: 'vorname', label: 'Vorname' },
 	{ key: 'nachname', label: 'Nachname' },
+	{ key: 'geburtsdatum', label: 'Geburtsdatum' },
+	{ key: 'zivilstand', label: 'Zivilstand' },
+	{ key: 'nationalitaet', label: 'Nationalität' },
 	{ key: 'email', label: 'E-Mail' },
 	{ key: 'adresse', label: 'Adresse' },
 	{ key: 'adresszusatz', label: 'Adresszusatz' },
@@ -44,10 +49,43 @@ export const PERSON_DETAILS = [
 ] as const;
 export type PersonDetail = (typeof PERSON_DETAILS)[number]['key'];
 
+/** Detail fields with a fixed choice (select); an older stored value stays selectable */
+export const DETAIL_OPTIONS: Partial<Record<PersonDetail, readonly string[]>> = {
+	anrede: ['Frau', 'Herr'],
+	zivilstand: [
+		'ledig',
+		'verheiratet',
+		'in eingetragener Partnerschaft',
+		'getrennt',
+		'geschieden',
+		'verwitwet'
+	]
+};
+
+/** Input type per detail field (default text); dates are stored as YYYY-MM-DD */
+export const DETAIL_INPUT_TYPE: Partial<Record<PersonDetail, 'date' | 'email'>> = {
+	geburtsdatum: 'date',
+	email: 'email'
+};
+
+/** Placeholder per detail field */
+export const DETAIL_PLACEHOLDER: Partial<Record<PersonDetail, string>> = {
+	nationalitaet: 'z.B. Schweiz',
+	ahvNr: '756.1234.5678.97',
+	bank: 'CH93 0076 2011 6238 5295 7'
+};
+
+/** Swiss date 23.03.1985 from YYYY-MM-DD (other values unchanged) */
+export const datumCh = (iso?: string) =>
+	iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso.split('-').reverse().join('.') : (iso ?? '');
+
 /** Required in the application form (Formular «Personalien Assistenz») */
 export const ANTRAG_REQUIRED: readonly PersonDetail[] = [
 	'vorname',
 	'nachname',
+	'geburtsdatum',
+	'zivilstand',
+	'nationalitaet',
 	'email',
 	'adresse',
 	'plz',
@@ -75,6 +113,7 @@ export const anstellungOptionen = (current?: string): string[] =>
 		: [...ANSTELLUNGEN];
 
 export const EMAIL_ERROR = 'Bitte eine gültige E-Mail-Adresse eingeben.';
+export const DATE_ERROR = 'Bitte ein gültiges Datum eingeben.';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export const AHV_FORMAT_ERROR = 'AHV-Nr.: 13 Ziffern, beginnt mit 756.';
@@ -115,6 +154,15 @@ export const CHECKED_DETAILS: Partial<
 		error: ahvNrError,
 		format: (v) => formatAhvNr(v) ?? v,
 		complete: (v) => v.replace(/\D/g, '').length >= 13
+	},
+	geburtsdatum: {
+		error: (v) => {
+			const d = new Date(`${v}T00:00:00Z`);
+			const ok = /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(d.getTime());
+			return ok && v >= '1900-01-01' && d.getTime() < Date.now() ? null : DATE_ERROR;
+		},
+		format: (v) => v,
+		complete: (v) => v.length >= 10
 	},
 	email: {
 		error: (v) => (EMAIL_RE.test(v.trim()) ? null : EMAIL_ERROR),
@@ -183,6 +231,10 @@ export type AssistenzConfig = {
 	/** Order = display order */
 	personen: Person[];
 	saetze: Saetze[];
+	/** Employer data for the employment contract (AHV number stored encrypted) */
+	arbeitgeber?: Arbeitgeber;
+	/** Contract template with placeholders (empty = DEFAULT_VERTRAG) */
+	vertragVorlage?: string;
 };
 
 export type StundenEintrag = { tag?: number; nacht?: number };

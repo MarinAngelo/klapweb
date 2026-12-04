@@ -43,6 +43,7 @@
 				>{$_('Personalien')}{#if data.antraege}&nbsp;<span class="admin-count">{data.antraege}</span
 					>{/if}</a
 			>
+			<a href="/admin/assistenz/vertrag" class="admin-btn">{$_('Arbeitsvertrag')}</a>
 			<a href="/admin/assistenz/e-mails" class="admin-btn">{$_('E-Mail-Vorschau')}</a>
 			<a href="/admin/assistenz/import" class="admin-btn">↑ {$_('Import')}</a>
 		{/if}

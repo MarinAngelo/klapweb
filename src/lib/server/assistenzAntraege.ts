@@ -63,30 +63,33 @@ export async function deleteAntrag(id: string) {
 /**
  * Approve: details from the admin form (corrections allowed) → new person (`personId` = 'neu',
  * with name, Anstellung, Aktiv ab) or details of an existing person (rest of the person kept).
- * Returns an i18n error key or null; the application is deleted only on success.
+ * Returns the person id or an i18n error key; the application is deleted only on success.
  */
 export async function approveAntrag(
 	id: string,
 	form: Record<string, unknown>
-): Promise<string | null> {
+): Promise<{ error: string } | { personId: string }> {
 	const exists = await getAssistenzStore().get(id);
-	if (!exists) return 'Antrag nicht gefunden.';
+	if (!exists) return { error: 'Antrag nicht gefunden.' };
 
-	let error: string | null;
+	let personId: string;
 	if (form.personId === 'neu') {
-		error = await addPerson(form);
+		const result = await addPerson(form);
+		if ('error' in result) return result;
+		personId = result.id;
 	} else {
 		const person = (await loadConfig()).personen.find((p) => p.id === form.personId);
-		if (!person) return 'Person nicht gefunden.';
+		if (!person) return { error: 'Person nicht gefunden.' };
 		const keep: Pick<Person, 'name' | 'anstellung' | 'aktivAb' | 'aktivBis'> = {
 			name: person.name,
 			anstellung: person.anstellung,
 			aktivAb: person.aktivAb,
 			aktivBis: person.aktivBis
 		};
-		error = await updatePerson(person.id, { ...form, ...keep });
+		const error = await updatePerson(person.id, { ...form, ...keep });
+		if (error) return { error };
+		personId = person.id;
 	}
-	if (error) return error;
 	await deleteAntrag(id);
-	return null;
+	return { personId };
 }

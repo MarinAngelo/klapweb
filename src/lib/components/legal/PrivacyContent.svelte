@@ -142,7 +142,7 @@
 		<h2>{$_('Personalien von Assistenzpersonen')}</h2>
 		<p>
 			{$_(
-				'Assistenzpersonen können ihre Personalien über ein Formular auf dieser Website übermitteln. Verarbeitet werden Anrede, Vor- und Nachname, E-Mail-Adresse, Adresse, AHV-Nummer, Bankverbindung (IBAN) und die gewünschte Anstellungsform, nach der Anstellung zusätzlich die geleisteten Stunden und die Lohnangaben.'
+				'Assistenzpersonen können ihre Personalien über ein Formular auf dieser Website übermitteln. Verarbeitet werden Anrede, Vor- und Nachname, Geburtsdatum, Zivilstand, Nationalität, E-Mail-Adresse, Adresse, AHV-Nummer, Bankverbindung (IBAN) und die gewünschte Anstellungsform, nach der Anstellung zusätzlich der Arbeitsvertrag, die geleisteten Stunden und die Lohnangaben.'
 			)}
 		</p>
 		<p>
@@ -152,7 +152,7 @@
 		</p>
 		<p>
 			{$_(
-				'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc., USA) gespeichert. AHV-Nummer und Bankverbindung werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung.'
+				'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc., USA) gespeichert. AHV-Nummer, Bankverbindung und Arbeitsverträge werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung. Den Arbeitsvertrag erhält die Assistenzperson nicht als Anhang, sondern über einen persönlichen Link, der nach 30 Tagen abläuft.'
 			)}
 		</p>
 		<p>

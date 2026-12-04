@@ -91,3 +91,41 @@ export function decryptDetails<T extends WithDetails>(obj: T): T {
 /** Any sensitive field still in plain text although a key is set (→ re-save once) */
 export const needsEncryption = (obj: WithDetails) =>
 	encryptionActive() && ENCRYPTED_FIELDS.some((f) => obj[f] && !isEncrypted(obj[f]));
+
+const FILE_MAGIC = Buffer.from('KLAPENC1');
+
+/**
+ * Encrypts a file (contract PDF, signed scan): MAGIC + iv + tag + ciphertext.
+ * No key → unchanged (plain bytes).
+ */
+export function encryptBytes(data: Uint8Array, context: string): Uint8Array {
+	const k = key();
+	if (!k) return data;
+	const iv = randomBytes(12);
+	const cipher = createCipheriv('aes-256-gcm', k, iv);
+	cipher.setAAD(Buffer.from(context));
+	const encrypted = Buffer.concat([cipher.update(data), cipher.final()]);
+	return Buffer.concat([FILE_MAGIC, iv, cipher.getAuthTag(), encrypted]);
+}
+
+/** Decrypts a file from encryptBytes (plain bytes → unchanged). Throws on missing/wrong key */
+export function decryptBytes(data: Uint8Array, context: string): Uint8Array {
+	const buf = Buffer.from(data);
+	if (!buf.subarray(0, FILE_MAGIC.length).equals(FILE_MAGIC)) return data;
+	const k = key();
+	if (!k)
+		throw new Error(
+			'ASSISTENZ_ENCRYPTION_KEY fehlt — verschlüsselte Datei kann nicht gelesen werden.'
+		);
+	const at = FILE_MAGIC.length;
+	try {
+		const decipher = createDecipheriv('aes-256-gcm', k, buf.subarray(at, at + 12));
+		decipher.setAAD(Buffer.from(context));
+		decipher.setAuthTag(buf.subarray(at + 12, at + 28));
+		return Buffer.concat([decipher.update(buf.subarray(at + 28)), decipher.final()]);
+	} catch {
+		throw new Error(
+			'ASSISTENZ_ENCRYPTION_KEY ist falsch — verschlüsselte Datei kann nicht gelesen werden.'
+		);
+	}
+}

@@ -192,6 +192,8 @@
 			"src/lib/assistenz.ts",
 			"src/lib/server/assistenz.ts",
 			"src/lib/server/assistenzImport.ts",
+			"src/lib/assistenzVertrag.ts",
+			"src/lib/server/assistenzVertrag.ts",
 			"src/routes/admin/assistenz"
 		]
 	},

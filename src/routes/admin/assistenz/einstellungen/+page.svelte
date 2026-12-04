@@ -1,14 +1,13 @@
 <script lang="ts">
 	import type { ActionData, PageData } from './$types';
 	import AdminHeader from '$lib/components/admin/AdminHeader.svelte';
+	import AssistenzDetailField from '$lib/components/admin/AssistenzDetailField.svelte';
 	import { _ } from '$lib/stores/i18n';
 	import {
 		ABZUG_FELDER,
 		KONTINGENT_FELDER,
 		anstellungOptionen,
 		PERSON_DETAILS,
-		type PersonDetail,
-		CHECKED_DETAILS,
 		fmtChf,
 		fmtStunden,
 		monatName,
@@ -43,33 +42,6 @@
 			saetzeNeuZuerst.flatMap((s) => s.kontingente ?? []).find((k) => k.name === f.name)
 		])
 	);
-
-	const ANREDEN = ['Frau', 'Herr'];
-	const DETAIL_PLACEHOLDER: Record<string, string> = {
-		ahvNr: '756.1234.5678.97',
-		bank: 'CH93 0076 2011 6238 5295 7'
-	};
-	/** Error keys of checked fields, key `<person id>:<field>` → «Speichern» blocked */
-	let detailErrors: Record<string, string | null> = {};
-	$: blocked = (id: string) =>
-		Object.entries(detailErrors).some(([k, e]) => e && k.startsWith(`${id}:`));
-
-	/**
-	 * Check a field (AHV-Nr., IBAN). While typing only once it is complete (or to clear a shown
-	 * error), otherwise on leaving the field. The browser blocks submitting via setCustomValidity.
-	 */
-	function checkDetail(event: Event, id: string, key: PersonDetail, final: boolean) {
-		const check = CHECKED_DETAILS[key];
-		if (!check) return;
-		const input = event.currentTarget as HTMLInputElement;
-		const value = input.value.trim();
-		const error = value ? check.error(value) : null;
-		if (final || check.complete(value) || !error) {
-			detailErrors = { ...detailErrors, [`${id}:${key}`]: error };
-			if (final && !error && value) input.value = check.format(value);
-		}
-		input.setCustomValidity(error ? $_(error) : '');
-	}
 
 	/** Address line for the overview: «Vorname Nachname, PLZ Ort» */
 	const adresseKurz = (p: PageData['config']['personen'][number]) =>
@@ -151,10 +123,6 @@
 			)}
 		</p>
 
-		<datalist id="anreden">
-			{#each ANREDEN as a}<option value={a}></option>{/each}
-		</datalist>
-
 		{#each data.config.personen as p (p.id)}
 			<form id="person-{p.id}" method="POST" action="?/updatePerson" hidden>
 				<input type="hidden" name="id" value={p.id} />
@@ -229,7 +197,6 @@
 									<button
 										form="person-{p.id}"
 										type="submit"
-										disabled={blocked(p.id)}
 										class="admin-btn admin-btn-dark admin-btn-sm">{$_('Speichern')}</button
 									>
 									<button
@@ -243,26 +210,11 @@
 								<td colspan="5">
 									<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 										{#each PERSON_DETAILS as d (d.key)}
-											<label class="admin-label">
-												{$_(d.label)}
-												<input
-													form="person-{p.id}"
-													name={d.key}
-													value={p[d.key] ?? ''}
-													list={d.key === 'anrede' ? 'anreden' : undefined}
-													placeholder={DETAIL_PLACEHOLDER[d.key] ?? ''}
-													inputmode={d.key === 'ahvNr' ? 'numeric' : undefined}
-													class="admin-input"
-													aria-invalid={!!detailErrors[`${p.id}:${d.key}`] || undefined}
-													on:input={(e) => checkDetail(e, p.id, d.key, false)}
-													on:blur={(e) => checkDetail(e, p.id, d.key, true)}
-												/>
-												{#if detailErrors[`${p.id}:${d.key}`]}
-													<span class="admin-error-text"
-														>{$_(String(detailErrors[`${p.id}:${d.key}`]))}</span
-													>
-												{/if}
-											</label>
+											<AssistenzDetailField
+												key={d.key}
+												value={p[d.key] ?? ''}
+												form="person-{p.id}"
+											/>
 										{/each}
 									</div>
 								</td>
@@ -298,6 +250,9 @@
 										type="button"
 										class="admin-btn admin-btn-sm"
 										on:click={() => (editing = p.id)}>{$_('Bearbeiten')}</button
+									>
+									<a href="/admin/assistenz/person/{p.id}" class="admin-btn admin-btn-sm"
+										>{$_('Vertrag')}</a
 									>
 									<form
 										method="POST"

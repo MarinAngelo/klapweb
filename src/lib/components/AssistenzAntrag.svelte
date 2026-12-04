@@ -11,6 +11,9 @@
 		ANSTELLUNGEN,
 		ANTRAG_REQUIRED,
 		CHECKED_DETAILS,
+		DETAIL_INPUT_TYPE,
+		DETAIL_OPTIONS,
+		DETAIL_PLACEHOLDER,
 		PERSON_DETAILS,
 		type PersonDetail
 	} from '$lib/assistenz';
@@ -32,13 +35,10 @@
 	$: introText = primary.intro_text ?? EMPTY;
 	$: successText = primary.success_text ?? EMPTY;
 
-	const PLACEHOLDER: Partial<Record<PersonDetail, string>> = {
-		ahvNr: '756.1234.5678.97',
-		bank: 'CH93 0076 2011 6238 5295 7'
-	};
 	const AUTOCOMPLETE: Partial<Record<PersonDetail, string>> = {
 		vorname: 'given-name',
 		nachname: 'family-name',
+		geburtsdatum: 'bday',
 		email: 'email',
 		adresse: 'address-line1',
 		adresszusatz: 'address-line2',
@@ -46,7 +46,15 @@
 		ort: 'address-level2'
 	};
 	/** Two fields side by side from md (PLZ + Ort, Vorname + Nachname) */
-	const WIDE: PersonDetail[] = ['anrede', 'email', 'adresse', 'adresszusatz', 'ahvNr', 'bank'];
+	const WIDE: PersonDetail[] = [
+		'anrede',
+		'nationalitaet',
+		'email',
+		'adresse',
+		'adresszusatz',
+		'ahvNr',
+		'bank'
+	];
 
 	let values: Partial<Record<PersonDetail, string>> = {};
 	let errors: Partial<Record<PersonDetail, string | null>> = {};
@@ -140,23 +148,25 @@
 					<label class="block text-base font-bold" for="{idPrefix}-{d.key}">
 						{$_(d.label)}{required ? ' *' : ''}
 					</label>
-					{#if d.key === 'anrede'}
+					{#if DETAIL_OPTIONS[d.key]}
 						<select
 							id="{idPrefix}-{d.key}"
+							{required}
 							bind:value={values[d.key]}
 							class="form-input form-input-lg md:max-w-xs"
 						>
 							<option value="">–</option>
-							<option value="Frau">{$_('Frau')}</option>
-							<option value="Herr">{$_('Herr')}</option>
+							{#each DETAIL_OPTIONS[d.key] ?? [] as option}
+								<option value={option}>{$_(option)}</option>
+							{/each}
 						</select>
 					{:else}
 						<input
 							id="{idPrefix}-{d.key}"
-							type={d.key === 'email' ? 'email' : 'text'}
+							type={DETAIL_INPUT_TYPE[d.key] ?? 'text'}
 							{required}
 							value={values[d.key] ?? ''}
-							placeholder={PLACEHOLDER[d.key] ?? ''}
+							placeholder={DETAIL_PLACEHOLDER[d.key] ?? ''}
 							autocomplete={AUTOCOMPLETE[d.key] ?? 'off'}
 							inputmode={d.key === 'ahvNr' || d.key === 'plz' ? 'numeric' : undefined}
 							aria-invalid={!!errors[d.key] || undefined}
