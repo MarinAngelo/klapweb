@@ -34,6 +34,7 @@ export const PERSON_DETAILS = [
 	{ key: 'anrede', label: 'Anrede' },
 	{ key: 'vorname', label: 'Vorname' },
 	{ key: 'nachname', label: 'Nachname' },
+	{ key: 'email', label: 'E-Mail' },
 	{ key: 'adresse', label: 'Adresse' },
 	{ key: 'adresszusatz', label: 'Adresszusatz' },
 	{ key: 'plz', label: 'PLZ' },
@@ -47,6 +48,7 @@ export type PersonDetail = (typeof PERSON_DETAILS)[number]['key'];
 export const ANTRAG_REQUIRED: readonly PersonDetail[] = [
 	'vorname',
 	'nachname',
+	'email',
 	'adresse',
 	'plz',
 	'ort',
@@ -59,7 +61,21 @@ export type AssistenzAntrag = {
 	id: string;
 	createdAt: string;
 	details: Partial<Record<PersonDetail, string>>;
+	/** Desired employment (ANSTELLUNGEN) */
+	anstellung?: string;
 };
+
+/** Employment types offered (application form, suggestions in the admin); Anstellung stays free text */
+export const ANSTELLUNGEN = ['Fix', 'Springer*in'] as const;
+
+/** Select options for Anstellung: the offered types + an older free-text value (e.g. «Springerin») */
+export const anstellungOptionen = (current?: string): string[] =>
+	current && !(ANSTELLUNGEN as readonly string[]).includes(current)
+		? [...ANSTELLUNGEN, current]
+		: [...ANSTELLUNGEN];
+
+export const EMAIL_ERROR = 'Bitte eine gültige E-Mail-Adresse eingeben.';
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export const AHV_FORMAT_ERROR = 'AHV-Nr.: 13 Ziffern, beginnt mit 756.';
 export const AHV_CHECK_ERROR = 'AHV-Nr.: Prüfziffer (letzte Ziffer) stimmt nicht — Tippfehler?';
@@ -99,6 +115,12 @@ export const CHECKED_DETAILS: Partial<
 		error: ahvNrError,
 		format: (v) => formatAhvNr(v) ?? v,
 		complete: (v) => v.replace(/\D/g, '').length >= 13
+	},
+	email: {
+		error: (v) => (EMAIL_RE.test(v.trim()) ? null : EMAIL_ERROR),
+		format: (v) => v.trim().toLowerCase(),
+		// Only on leaving the field (no «complete» length)
+		complete: () => false
 	},
 	bank: {
 		error: (v) => (isValidIban(v) ? null : IBAN_ERROR),

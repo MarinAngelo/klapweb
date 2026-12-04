@@ -5,6 +5,7 @@
 	import {
 		ABZUG_FELDER,
 		KONTINGENT_FELDER,
+		anstellungOptionen,
 		PERSON_DETAILS,
 		type PersonDetail,
 		CHECKED_DETAILS,
@@ -43,7 +44,6 @@
 		])
 	);
 
-	const ANSTELLUNGEN = ['Fix', 'Springer', 'Springerin'];
 	const ANREDEN = ['Frau', 'Herr'];
 	const DETAIL_PLACEHOLDER: Record<string, string> = {
 		ahvNr: '756.1234.5678.97',
@@ -151,9 +151,6 @@
 			)}
 		</p>
 
-		<datalist id="anstellungen">
-			{#each ANSTELLUNGEN as a}<option value={a}></option>{/each}
-		</datalist>
 		<datalist id="anreden">
 			{#each ANREDEN as a}<option value={a}></option>{/each}
 		</datalist>
@@ -191,14 +188,18 @@
 									/>
 								</td>
 								<td>
-									<input
+									<select
 										form="person-{p.id}"
 										name="anstellung"
-										value={p.anstellung}
-										list="anstellungen"
+										value={p.anstellung ?? ''}
 										class="admin-input"
 										aria-label={$_('Anstellung')}
-									/>
+									>
+										<option value="">–</option>
+										{#each anstellungOptionen(p.anstellung) as option}
+											<option value={option}>{option}</option>
+										{/each}
+									</select>
 								</td>
 								<td>
 									<input
@@ -324,14 +325,17 @@
 							/>
 						</td>
 						<td>
-							<input
+							<select
 								form="person-neu"
 								name="anstellung"
-								list="anstellungen"
-								placeholder="Fix"
 								class="admin-input"
 								aria-label={$_('Anstellung')}
-							/>
+							>
+								<option value="">–</option>
+								{#each anstellungOptionen() as option}
+									<option value={option}>{option}</option>
+								{/each}
+							</select>
 						</td>
 						<td>
 							<input

@@ -2955,6 +2955,14 @@ export const translations: Record<string, Record<string, string>> = {
 				'AHV-Nr. und IBAN werden unverschlüsselt gespeichert: ASSISTENZ_ENCRYPTION_KEY ist nicht gesetzt.',
 			'en-us': 'AHV no. and IBAN are stored unencrypted: ASSISTENZ_ENCRYPTION_KEY is not set.'
 		},
+	'Gewünschte Anstellungsform': {
+		'de-ch': 'Gewünschte Anstellungsform',
+		'en-us': 'Desired type of employment'
+	},
+	'Bitte eine gültige E-Mail-Adresse eingeben.': {
+		'de-ch': 'Bitte eine gültige E-Mail-Adresse eingeben.',
+		'en-us': 'Please enter a valid e-mail address.'
+	},
 	'Bank-/Postverbindung (IBAN)': {
 		'de-ch': 'Bank-/Postverbindung (IBAN)',
 		'en-us': 'Bank/postal account (IBAN)'

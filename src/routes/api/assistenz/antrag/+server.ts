@@ -9,7 +9,7 @@ import { getMailFrom, getNotifyTo } from '$lib/server/mailFrom';
  * Personal details of a new assistant from the Formular variation «Personalien Assistenz».
  * Stored as application; an admin approves it in /admin/assistenz/antraege (→ person).
  *
- * Body: { anrede?, vorname, nachname, adresse, adresszusatz?, plz, ort, ahvNr, bank, website? }
+ * Body: { anrede?, vorname, nachname, email, anstellung, adresse, adresszusatz?, plz, ort, ahvNr, bank, website? }
  * + privacy: true (checkbox «Ich akzeptiere die Datenschutzbestimmungen»), `website` = honeypot
  * → { ok } | { error: i18n key }
  */
