@@ -20,6 +20,9 @@ import {
 	type Monat,
 	type MonatsStunden,
 	type Person,
+	type PersonDetail,
+	PERSON_DETAILS,
+	CHECKED_DETAILS,
 	type Saetze,
 	type StundenEintrag
 } from '$lib/assistenz';
@@ -151,9 +154,25 @@ function parsePerson(form: Record<string, unknown>): Omit<Person, 'id'> | { erro
 	if (aktivAb && aktivBis && aktivBis < aktivAb) {
 		return { error: '«Aktiv bis» muss nach «Aktiv ab» liegen.' };
 	}
+	const details: Partial<Record<PersonDetail, string>> = {};
+	for (const { key } of PERSON_DETAILS) {
+		const value = text(form[key]);
+		if (value) details[key] = value;
+	}
+	for (const [key, check] of Object.entries(CHECKED_DETAILS) as [
+		PersonDetail,
+		NonNullable<(typeof CHECKED_DETAILS)[PersonDetail]>
+	][]) {
+		const value = details[key];
+		if (!value) continue;
+		const fieldError = check.error(value);
+		if (fieldError) return { error: fieldError };
+		details[key] = check.format(value);
+	}
 	return {
 		name,
 		anstellung: text(form.anstellung),
+		...details,
 		...(aktivAb && { aktivAb }),
 		...(aktivBis && { aktivBis })
 	};

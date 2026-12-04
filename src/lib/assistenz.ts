@@ -13,6 +13,8 @@
 /** «YYYY-MM» */
 export type Monat = string;
 
+import { formatIban, isValidIban } from './qrBill.js';
+
 export type Person = {
 	id: string;
 	name: string;
@@ -21,6 +23,71 @@ export type Person = {
 	/** First and last month with work (inclusive); empty = open */
 	aktivAb?: Monat;
 	aktivBis?: Monat;
+} & Partial<Record<PersonDetail, string>>;
+
+/**
+ * Personal details of an assistant (for payslips), all optional free text. `name` above stays the
+ * display name (tables, import matching); these fields are only stored and shown in the settings.
+ * Sensitive (AHV number, bank) → never in mails, CSV exports or logs.
+ */
+export const PERSON_DETAILS = [
+	{ key: 'anrede', label: 'Anrede' },
+	{ key: 'vorname', label: 'Vorname' },
+	{ key: 'nachname', label: 'Nachname' },
+	{ key: 'adresse', label: 'Adresse' },
+	{ key: 'adresszusatz', label: 'Adresszusatz' },
+	{ key: 'plz', label: 'PLZ' },
+	{ key: 'ort', label: 'Ort' },
+	{ key: 'ahvNr', label: 'AHV-Nr.' },
+	{ key: 'bank', label: 'Bank-/Postverbindung (IBAN)' }
+] as const;
+export type PersonDetail = (typeof PERSON_DETAILS)[number]['key'];
+
+export const AHV_FORMAT_ERROR = 'AHV-Nr.: 13 Ziffern, beginnt mit 756.';
+export const AHV_CHECK_ERROR = 'AHV-Nr.: Prüfziffer (letzte Ziffer) stimmt nicht — Tippfehler?';
+
+/** Error key (translations.ts) for an AHV number, null = valid */
+export function ahvNrError(raw: string): string | null {
+	const digits = raw.replace(/\D/g, '');
+	if (!/^756\d{10}$/.test(digits)) return AHV_FORMAT_ERROR;
+	const sum = [...digits.slice(0, 12)].reduce((s, d, i) => s + Number(d) * (i % 2 ? 3 : 1), 0);
+	return (10 - (sum % 10)) % 10 === Number(digits[12]) ? null : AHV_CHECK_ERROR;
+}
+
+/** AHV number in the usual notation 756.1234.5678.97, null = invalid */
+export function formatAhvNr(raw: string): string | null {
+	if (ahvNrError(raw)) return null;
+	const d = raw.replace(/\D/g, '');
+	return `${d.slice(0, 3)}.${d.slice(3, 7)}.${d.slice(7, 11)}.${d.slice(11)}`;
+}
+
+export const IBAN_ERROR = 'IBAN ungültig — Tippfehler? (z.B. CH93 0076 2011 6238 5295 7)';
+
+/**
+ * Person details with a format check (settings form + server). `complete` = enough typed to check
+ * while typing (otherwise only on leaving the field), `format` = stored notation.
+ */
+export const CHECKED_DETAILS: Partial<
+	Record<
+		PersonDetail,
+		{
+			error: (v: string) => string | null;
+			format: (v: string) => string;
+			complete: (v: string) => boolean;
+		}
+	>
+> = {
+	ahvNr: {
+		error: ahvNrError,
+		format: (v) => formatAhvNr(v) ?? v,
+		complete: (v) => v.replace(/\D/g, '').length >= 13
+	},
+	bank: {
+		error: (v) => (isValidIban(v) ? null : IBAN_ERROR),
+		format: formatIban,
+		// CH/LI IBANs have 21 characters; other countries only on leaving the field
+		complete: (v) => /^(CH|LI)/i.test(v.trim()) && v.replace(/\s/g, '').length >= 21
+	}
 };
 
 export type Abzug = { name: string; prozent: number };
