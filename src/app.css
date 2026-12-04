@@ -979,6 +979,15 @@ p {
 	   Colors follow the page theme (--page-color / --page-bg-color). */
 
 	/* Text input / textarea with bottom border */
+	/* Honeypot field against bots: invisible for people and screen readers */
+	.form-honeypot {
+		position: absolute;
+		left: -10000px;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+
 	.form-input {
 		@apply mt-1 p-2 block w-full rounded-none border-b focus:border-b-2 focus:outline-none focus:ring-0 sm:text-sm;
 		background-color: var(--page-bg-color);

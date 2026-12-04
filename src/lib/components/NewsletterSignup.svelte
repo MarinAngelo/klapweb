@@ -107,7 +107,7 @@
 			/>
 
 			<!-- Honeypot: hidden from people and screen readers, bots fill it -->
-			<div class="honeypot" aria-hidden="true">
+			<div class="form-honeypot" aria-hidden="true">
 				<label for="{idPrefix}-website">Website</label>
 				<input
 					id="{idPrefix}-website"
@@ -149,14 +149,6 @@
 </div>
 
 <style>
-	.honeypot {
-		position: absolute;
-		left: -10000px;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-	}
-
 	.consent-text :global(p) {
 		margin: 0;
 	}

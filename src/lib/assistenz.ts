@@ -43,6 +43,24 @@ export const PERSON_DETAILS = [
 ] as const;
 export type PersonDetail = (typeof PERSON_DETAILS)[number]['key'];
 
+/** Required in the application form (Formular «Personalien Assistenz») */
+export const ANTRAG_REQUIRED: readonly PersonDetail[] = [
+	'vorname',
+	'nachname',
+	'adresse',
+	'plz',
+	'ort',
+	'ahvNr',
+	'bank'
+];
+
+/** Application from the website form, waiting for approval in the admin */
+export type AssistenzAntrag = {
+	id: string;
+	createdAt: string;
+	details: Partial<Record<PersonDetail, string>>;
+};
+
 export const AHV_FORMAT_ERROR = 'AHV-Nr.: 13 Ziffern, beginnt mit 756.';
 export const AHV_CHECK_ERROR = 'AHV-Nr.: Prüfziffer (letzte Ziffer) stimmt nicht — Tippfehler?';
 

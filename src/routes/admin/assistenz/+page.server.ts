@@ -3,6 +3,7 @@ import { error } from '@sveltejs/kit';
 import { FEATURE_ASSISTENZ } from '$lib/server/features';
 import { jahrVonMonat, monateDesJahres, type AssistenzConfig } from '$lib/assistenz';
 import { loadConfig, loadMonate } from '$lib/server/assistenz';
+import { countAntraege } from '$lib/server/assistenzAntraege';
 
 export const prerender = false;
 
@@ -20,14 +21,18 @@ export const load: PageServerLoad = async ({ url }) => {
 			Number.isInteger(param) && param > 2000 && param < 2200
 				? param
 				: jahrVonMonat(aktuellerMonat(), config.jahresbeginn);
-		const daten = await loadMonate(monateDesJahres(jahr, config.jahresbeginn));
-		return { config, jahr, daten, aktuellerMonat: aktuellerMonat(), loadError: null };
+		const [daten, antraege] = await Promise.all([
+			loadMonate(monateDesJahres(jahr, config.jahresbeginn)),
+			countAntraege()
+		]);
+		return { config, jahr, daten, antraege, aktuellerMonat: aktuellerMonat(), loadError: null };
 	} catch (e) {
 		console.error('[admin/assistenz] Laden fehlgeschlagen:', e);
 		return {
 			config: null,
 			jahr: 0,
 			daten: {},
+			antraege: 0,
 			aktuellerMonat: aktuellerMonat(),
 			loadError: e instanceof Error ? e.message : String(e)
 		};
