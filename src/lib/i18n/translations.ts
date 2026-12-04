@@ -2846,6 +2846,109 @@ export const translations: Record<string, Record<string, string>> = {
 	Anrede: { 'de-ch': 'Anrede', 'en-us': 'Form of address' },
 	Adresszusatz: { 'de-ch': 'Adresszusatz', 'en-us': 'Address line 2' },
 	'AHV-Nr.': { 'de-ch': 'AHV-Nr.', 'en-us': 'AHV no.' },
+	'Vielen Dank! Ihre Angaben wurden gesendet und werden geprüft.': {
+		'de-ch': 'Vielen Dank! Ihre Angaben wurden gesendet und werden geprüft.',
+		'en-us': 'Thank you! Your details have been sent and will be reviewed.'
+	},
+	Frau: {
+		'de-ch': 'Frau',
+		'en-us': 'Ms'
+	},
+	Herr: {
+		'de-ch': 'Herr',
+		'en-us': 'Mr'
+	},
+	'Angaben senden': {
+		'de-ch': 'Angaben senden',
+		'en-us': 'Send details'
+	},
+	Personalien: {
+		'de-ch': 'Personalien',
+		'en-us': 'Personal details'
+	},
+	'Diese Angaben löschen, ohne sie zu übernehmen?': {
+		'de-ch': 'Diese Angaben löschen, ohne sie zu übernehmen?',
+		'en-us': 'Delete these details without adopting them?'
+	},
+	'In «Personen & Sätze» übernommen.': {
+		'de-ch': 'In «Personen & Sätze» übernommen.',
+		'en-us': 'Added to «Persons & rates».'
+	},
+	'Antrag gelöscht.': {
+		'de-ch': 'Antrag gelöscht.',
+		'en-us': 'Submission deleted.'
+	},
+	'Angaben aus dem Formular «Personalien Assistenz» auf der Website. Prüfen, bei Bedarf korrigieren und übernehmen — als neue Person oder für eine bestehende Person.':
+		{
+			'de-ch':
+				'Angaben aus dem Formular «Personalien Assistenz» auf der Website. Prüfen, bei Bedarf korrigieren und übernehmen — als neue Person oder für eine bestehende Person.',
+			'en-us':
+				'Details from the «Assistant personal details» form on the website. Check, correct if needed and adopt — as a new person or for an existing person.'
+		},
+	'Keine offenen Personalien.': {
+		'de-ch': 'Keine offenen Personalien.',
+		'en-us': 'No open personal details.'
+	},
+	Eingegangen: {
+		'de-ch': 'Eingegangen',
+		'en-us': 'Received'
+	},
+	'Übernehmen als': {
+		'de-ch': 'Übernehmen als',
+		'en-us': 'Adopt as'
+	},
+	'Neue Person': {
+		'de-ch': 'Neue Person',
+		'en-us': 'New person'
+	},
+	'Die Personalien der gewählten Person werden ersetzt; Name, Anstellung und Aktiv ab/bis bleiben.':
+		{
+			'de-ch':
+				'Die Personalien der gewählten Person werden ersetzt; Name, Anstellung und Aktiv ab/bis bleiben.',
+			'en-us':
+				'The personal details of the selected person are replaced; name, employment and active from/until stay.'
+		},
+	Übernehmen: {
+		'de-ch': 'Übernehmen',
+		'en-us': 'Adopt'
+	},
+	'Bitte alle Pflichtfelder ausfüllen.': {
+		'de-ch': 'Bitte alle Pflichtfelder ausfüllen.',
+		'en-us': 'Please fill in all required fields.'
+	},
+	'Antrag nicht gefunden.': {
+		'de-ch': 'Antrag nicht gefunden.',
+		'en-us': 'Submission not found.'
+	},
+	'Die Angaben konnten nicht gesendet werden.': {
+		'de-ch': 'Die Angaben konnten nicht gesendet werden.',
+		'en-us': 'The details could not be sent.'
+	},
+	'Zu viele Anfragen. Bitte später erneut versuchen.': {
+		'de-ch': 'Zu viele Anfragen. Bitte später erneut versuchen.',
+		'en-us': 'Too many requests. Please try again later.'
+	},
+	'Neue Personalien (an Sie)': {
+		'de-ch': 'Neue Personalien (an Sie)',
+		'en-us': 'New personal details (to you)'
+	},
+	'Wenn jemand das Formular «Personalien Assistenz» auf der Website abschickt.': {
+		'de-ch': 'Wenn jemand das Formular «Personalien Assistenz» auf der Website abschickt.',
+		'en-us': 'When someone submits the «Assistant personal details» form on the website.'
+	},
+	'Diese E-Mails verschickt die Website zur Assistenz. AHV-Nr. und Bankverbindung stehen nie in einer E-Mail. Der Name ist ein Beispiel.':
+		{
+			'de-ch':
+				'Diese E-Mails verschickt die Website zur Assistenz. AHV-Nr. und Bankverbindung stehen nie in einer E-Mail. Der Name ist ein Beispiel.',
+			'en-us':
+				'These e-mails are sent by the website for the assistance area. AHV no. and bank details are never included in an e-mail. The name is an example.'
+		},
+	'Ich akzeptiere die': { 'de-ch': 'Ich akzeptiere die', 'en-us': 'I accept the' },
+	Datenschutzbestimmungen: { 'de-ch': 'Datenschutzbestimmungen', 'en-us': 'privacy policy' },
+	'Bitte die Datenschutzbestimmungen akzeptieren.': {
+		'de-ch': 'Bitte die Datenschutzbestimmungen akzeptieren.',
+		'en-us': 'Please accept the privacy policy.'
+	},
 	'Bank-/Postverbindung (IBAN)': {
 		'de-ch': 'Bank-/Postverbindung (IBAN)',
 		'en-us': 'Bank/postal account (IBAN)'
@@ -3947,6 +4050,8 @@ export const translations: Record<string, Record<string, string>> = {
  * in Sie form → add the Du form here too.
  */
 export const duForms: Record<string, string> = {
+	'Vielen Dank! Ihre Angaben wurden gesendet und werden geprüft.':
+		'Vielen Dank! Deine Angaben wurden gesendet und werden geprüft.',
 	'{domain} ist bereits vergeben. Bitte wählen Sie einen anderen Namen.':
 		'{domain} ist bereits vergeben. Bitte wähle einen anderen Namen.',
 	'Ihre gespeicherten Angaben wurden übernommen. Bitte prüfen Sie die Daten auf Gültigkeit und korrigieren Sie sie, wenn nötig.':

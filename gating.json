@@ -269,6 +269,9 @@
 				},
 				"stunden": {
 					"feature": "stundenabrechnung"
+				},
+				"assistenzAntrag": {
+					"feature": "assistenz"
 				}
 			}
 		},

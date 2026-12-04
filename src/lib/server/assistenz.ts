@@ -30,7 +30,7 @@ import {
 const CONFIG_KEY = 'config';
 const monatKey = (monat: Monat) => `monat-${monat}`;
 
-function getAssistenzStore() {
+export function getAssistenzStore() {
 	const siteID = env.NETLIFY_SITE_ID;
 	const token = env.NETLIFY_TOKEN;
 	if (!siteID || !token) {
@@ -143,17 +143,10 @@ export const neuePersonId = () => randomUUID().slice(0, 8);
 
 // ── Persons ──────────────────────────────────────────────────────────────────
 
-function parsePerson(form: Record<string, unknown>): Omit<Person, 'id'> | { error: string } {
-	const name = text(form.name);
-	if (!name) return { error: 'Bitte einen Namen eintragen.' };
-	const aktivAb = optionalMonat(form.aktivAb);
-	const aktivBis = optionalMonat(form.aktivBis);
-	if (aktivAb === null || aktivBis === null) {
-		return { error: 'Monat bitte im Format JJJJ-MM eingeben, z.B. 2026-09.' };
-	}
-	if (aktivAb && aktivBis && aktivBis < aktivAb) {
-		return { error: '«Aktiv bis» muss nach «Aktiv ab» liegen.' };
-	}
+/** Personal details from a form (settings, application form): trimmed, checked, formatted */
+export function parseDetails(
+	form: Record<string, unknown>
+): Partial<Record<PersonDetail, string>> | { error: string } {
 	const details: Partial<Record<PersonDetail, string>> = {};
 	for (const { key } of PERSON_DETAILS) {
 		const value = text(form[key]);
@@ -169,6 +162,22 @@ function parsePerson(form: Record<string, unknown>): Omit<Person, 'id'> | { erro
 		if (fieldError) return { error: fieldError };
 		details[key] = check.format(value);
 	}
+	return details;
+}
+
+function parsePerson(form: Record<string, unknown>): Omit<Person, 'id'> | { error: string } {
+	const name = text(form.name);
+	if (!name) return { error: 'Bitte einen Namen eintragen.' };
+	const aktivAb = optionalMonat(form.aktivAb);
+	const aktivBis = optionalMonat(form.aktivBis);
+	if (aktivAb === null || aktivBis === null) {
+		return { error: 'Monat bitte im Format JJJJ-MM eingeben, z.B. 2026-09.' };
+	}
+	if (aktivAb && aktivBis && aktivBis < aktivAb) {
+		return { error: '«Aktiv bis» muss nach «Aktiv ab» liegen.' };
+	}
+	const details = parseDetails(form);
+	if ('error' in details) return details;
 	return {
 		name,
 		anstellung: text(form.anstellung),

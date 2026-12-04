@@ -9,6 +9,7 @@
 	import Button from '$lib/components/Button.svelte';
 	import NewsletterSignup from '$lib/components/NewsletterSignup.svelte';
 	import StundenErfassung from '$lib/components/StundenErfassung.svelte';
+	import AssistenzAntrag from '$lib/components/AssistenzAntrag.svelte';
 	import { mapAnimation } from '$lib/utils/animationMapper';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
@@ -29,6 +30,7 @@
 	$: isAusChecken = (slice.variation as string) === 'ausChecken';
 	$: isNewsletterSignup = (slice.variation as string) === 'newsletterSignup';
 	$: isStunden = (slice.variation as string) === 'stunden';
+	$: isAssistenzAntrag = (slice.variation as string) === 'assistenzAntrag';
 	$: stundenPrimary = slice.primary as any;
 	// Feature-gated variation → not part of the generated Prismic types
 	$: newsletterPrimary = slice.primary as any;
@@ -674,6 +676,14 @@
 				: ''}
 		>
 			<StundenErfassung primary={stundenPrimary} idPrefix="stunden-{index ?? 0}" />
+		</div>
+	{:else if isAssistenzAntrag}
+		<div
+			class={mobileVollbreite
+				? '-mx-[var(--page-gutter)] md:mx-0 px-[var(--page-gutter)] md:px-0'
+				: ''}
+		>
+			<AssistenzAntrag primary={stundenPrimary} idPrefix="assistenz-antrag-{index ?? 0}" />
 		</div>
 	{:else if isNewsletterSignup}
 		<div
