@@ -3012,6 +3012,54 @@ export const translations: Record<string, Record<string, string>> = {
 				'This website is operated by Netlify, Inc. (San Francisco, USA); access data and details submitted via the website are processed in the USA. Netlify is certified under the Swiss-U.S. Data Privacy Framework, for which the Swiss Federal Council has found an adequate level of data protection. Where it does not apply, the standard contractual clauses of the European Commission with the adaptations for Switzerland apply.'
 		},
 	// ── Assistenz: Arbeitsvertrag ──
+	'Ferienentschädigung Standard (%)': {
+		'de-ch': 'Ferienentschädigung Standard (%)',
+		'en-us': 'Holiday pay standard (%)'
+	},
+	'Ferienentschädigung Standard': {
+		'de-ch': 'Ferienentschädigung Standard',
+		'en-us': 'Holiday pay standard'
+	},
+	'Ferienentschädigung: Standard aus den Stundensätzen oder freiwillig höher (10.64 % bei 5 Wochen, 13.04 % bei 6 Wochen Ferien). Unter 20 Jahren sind mindestens 10.64 % Pflicht (Geburtsdatum erfassen, sonst keine Warnung). Eine Änderung gilt für alle Monate der Person.':
+		{
+			'de-ch':
+				'Ferienentschädigung: Standard aus den Stundensätzen oder freiwillig höher (10.64 % bei 5 Wochen, 13.04 % bei 6 Wochen Ferien). Unter 20 Jahren sind mindestens 10.64 % Pflicht (Geburtsdatum erfassen, sonst keine Warnung). Eine Änderung gilt für alle Monate der Person.',
+			'en-us':
+				'Holiday pay: standard from the hourly rates or voluntarily higher (10.64 % for 5 weeks, 13.04 % for 6 weeks of holiday). Under the age of 20, at least 10.64 % is mandatory (enter the date of birth, otherwise no warning). A change applies to all months of the person.'
+		},
+	Wochen: { 'de-ch': 'Wochen', 'en-us': 'weeks' },
+	'In den Stundensätzen dieses Monats fehlt die Ferienentschädigung Standard — bitte ergänzen.': {
+		'de-ch':
+			'In den Stundensätzen dieses Monats fehlt die Ferienentschädigung Standard — bitte ergänzen.',
+		'en-us': 'The hourly rates of this month lack the standard holiday pay — please add it.'
+	},
+	'Ferienentschädigung Standard: Pflichtfeld, mindestens 8.33 % (4 Wochen Ferien).': {
+		'de-ch': 'Ferienentschädigung Standard: Pflichtfeld, mindestens 8.33 % (4 Wochen Ferien).',
+		'en-us': 'Standard holiday pay: mandatory, at least 8.33 % (4 weeks of holiday).'
+	},
+	'Ferienentschädigung: bitte einen Satz aus der Liste wählen.': {
+		'de-ch': 'Ferienentschädigung: bitte einen Satz aus der Liste wählen.',
+		'en-us': 'Holiday pay: please choose a rate from the list.'
+	},
+	'unter 20': { 'de-ch': 'unter 20', 'en-us': 'under 20' },
+	'Unter 20 Jahren: mindestens {satz} % (5 Wochen Ferien)': {
+		'de-ch': 'Unter 20 Jahren: mindestens {satz} % (5 Wochen Ferien)',
+		'en-us': 'Under 20: at least {satz} % (5 weeks of holiday)'
+	},
+	'Unter 20 Jahren sind mindestens {satz} % Ferienentschädigung Pflicht (5 Wochen Ferien): {namen}.':
+		{
+			'de-ch':
+				'Unter 20 Jahren sind mindestens {satz} % Ferienentschädigung Pflicht (5 Wochen Ferien): {namen}.',
+			'en-us':
+				'Under the age of 20, at least {satz} % holiday pay is mandatory (5 weeks of holiday): {namen}.'
+		},
+	'Ferienentschädigung: Zuschlag in Prozent auf Tag- und Nachtlohn, gehört zum Bruttolohn (8.33 % bei 4 Wochen Ferien). Pflichtfeld, mindestens 8.33 %. Gilt für alle Personen ohne eigenen Wert in der Personen-Tabelle.':
+		{
+			'de-ch':
+				'Ferienentschädigung: Zuschlag in Prozent auf Tag- und Nachtlohn, gehört zum Bruttolohn (8.33 % bei 4 Wochen Ferien). Pflichtfeld, mindestens 8.33 %. Gilt für alle Personen ohne eigenen Wert in der Personen-Tabelle.',
+			'en-us':
+				'Holiday pay: surcharge in percent on day and night wage, part of the gross wage (8.33 % for 4 weeks of holiday). Mandatory, at least 8.33 %. Applies to all persons without their own value in the persons table.'
+		},
 	'Netlify und Resend verarbeiten die Daten in den USA. Grundlage der Übermittlung sind bei beiden Anbietern die Standardvertragsklauseln der EU-Kommission mit den Anpassungen für die Schweiz (Art. 16 Abs. 2 lit. d DSG): Es gilt das Schweizer Datenschutzgesetz, zuständig ist der Eidgenössische Datenschutz- und Öffentlichkeitsbeauftragte (EDÖB).':
 		{
 			'de-ch':

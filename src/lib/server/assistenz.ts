@@ -11,7 +11,9 @@ import {
 	ABZUG_FELDER,
 	DEFAULT_CONFIG,
 	KONTINGENT_FELDER,
+	FERIEN_MIN,
 	isMonat,
+	istFerienSatz,
 	parseStunden,
 	rappen,
 	type Abzug,
@@ -228,10 +230,16 @@ function parsePerson(form: Record<string, unknown>): Omit<Person, 'id'> | { erro
 	}
 	const details = parseDetails(form);
 	if ('error' in details) return details;
+	// Holiday pay: empty = standard of the rates, otherwise one of FERIEN_SAETZE
+	const ferien = parseBetrag(form.ferien);
+	if (ferien !== undefined && !istFerienSatz(ferien)) {
+		return { error: 'Ferienentschädigung: bitte einen Satz aus der Liste wählen.' };
+	}
 	return {
 		name,
 		anstellung: text(form.anstellung),
 		...details,
+		...(ferien !== undefined && { ferien }),
 		...(aktivAb && { aktivAb }),
 		...(aktivBis && { aktivBis })
 	};
@@ -288,7 +296,7 @@ export async function deletePerson(id: string): Promise<string | null> {
 
 // ── Rates and deductions ─────────────────────────────────────────────────────
 
-/** Form: gueltigAb, tag, nacht, ferien (percent, optional) + one percent field per ABZUG_FELDER key */
+/** Form: gueltigAb, tag, nacht, ferien (percent, mandatory) + one percent field per ABZUG_FELDER key */
 function parseSaetze(form: FormData): Saetze | { error: string } {
 	const gueltigAb = text(form.get('gueltigAb'));
 	if (!isMonat(gueltigAb)) {
@@ -299,11 +307,11 @@ function parseSaetze(form: FormData): Saetze | { error: string } {
 	if (tag === undefined || nacht === undefined || Number.isNaN(tag) || Number.isNaN(nacht)) {
 		return { error: 'Bitte die Stundensätze für Tag und Nacht eintragen, z.B. 35.30.' };
 	}
-	// Holiday pay in percent (e.g. 8.33), empty = none
+	// Standard holiday pay in percent, mandatory: at least 4 weeks (FERIEN_MIN, Art. 329a OR)
 	const ferien = parseBetrag(form.get('ferien'));
-	if (ferien !== undefined && (Number.isNaN(ferien) || ferien > 100)) {
+	if (ferien === undefined || Number.isNaN(ferien) || ferien < FERIEN_MIN || ferien > 100) {
 		return {
-			error: 'Ferienentschädigung: Prozent bitte als Zahl zwischen 0 und 100 eingeben, z.B. 8.33.'
+			error: 'Ferienentschädigung Standard: Pflichtfeld, mindestens 8.33 % (4 Wochen Ferien).'
 		};
 	}
 	// Fixed deduction fields (AHV/IV/EO, ALV, Quellensteuer), empty or 0 = no deduction
@@ -347,7 +355,7 @@ function parseSaetze(form: FormData): Saetze | { error: string } {
 		gueltigAb,
 		tag: rappen(tag),
 		nacht: rappen(nacht),
-		...(ferien && { ferien: Math.round(ferien * 10000) / 10000 }),
+		ferien: Math.round(ferien * 10000) / 10000,
 		abzuege,
 		...(kontingente.length && { kontingente })
 	};
