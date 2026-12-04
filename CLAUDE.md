@@ -182,6 +182,7 @@ Regeln:
 ## Teilen-Bild (`meta_image`)
 
 - Reihenfolge (`+layout.svelte`): Bild der Seite → Einstellungen der Sprache → Einstellungen der Hauptsprache (`mainShareImage`, `+layout.server.ts`)
+- **Seiten mit «Keine Indexierung»** (`no_index` der Seite bzw. `data.no_index` einer Route) übernehmen nichts SEO-Relevantes aus den Einstellungen: nur eigenes Bild, eigener Titel ohne « | Website-Name», eigene Beschreibung; ohne Bild keine `og:image`-Tags (`pageNoIndex` in `+layout.svelte`). «Ganze Website nicht indexieren» ist davon ausgenommen
 - **Leeres `meta_image` auf Seiten ist gewollt** — Prismic-Prüfung `share_image` (Content checks / MCP) ignorieren, keine Seiten «reparieren». Prüfen nur: «Meta Image» in den Einstellungen der Hauptsprache gesetzt, mind. 1200×630
 
 ## Prismic-Vorschau
