@@ -125,7 +125,7 @@ export async function addStunden(
 ): Promise<StundenEintrag> {
 	const email = input.email || accountEmail;
 	// Key starts with the start time → listing is already chronological
-	const id = `${input.von.replace(/[-:T]/g, '')}_${randomUUID().slice(0, 8)}`;
+	const id = `${input.von.replace(/\D/g, '')}_${randomUUID().slice(0, 8)}`;
 	const entry: StundenEintrag = {
 		id,
 		...input,
@@ -168,7 +168,7 @@ export async function abrechnen(name: string): Promise<{ abrechnung: string; cou
 		(e) => !isAbgerechnet(e) && (e.name ?? '').trim().toLowerCase() === key
 	);
 	const now = new Date().toISOString();
-	const abrechnung = `${now.slice(0, 19).replace(/[-:T]/g, '')}_${randomUUID().slice(0, 8)}`;
+	const abrechnung = `${now.slice(0, 19).replace(/\D/g, '')}_${randomUUID().slice(0, 8)}`;
 	await Promise.all(open.map((e) => store.setJSON(e.id, { ...e, abgerechnetAm: now, abrechnung })));
 	return { abrechnung, count: open.length };
 }

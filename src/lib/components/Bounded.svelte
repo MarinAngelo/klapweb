@@ -135,7 +135,7 @@
 	data-collapsible={collapsible}
 	{...$$restProps}
 	class={clsx(
-		!noPadding && !innerBackgroundColor && 'px-6',
+		!noPadding && !innerBackgroundColor && 'px-[var(--page-gutter)]',
 		specialLayout && isMobile && 'px-0',
 		marginTopClass,
 		!innerBackgroundColor && topClass,

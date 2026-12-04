@@ -175,7 +175,7 @@
 		animate={anim.animate}
 		animationOptions={anim.options}
 	>
-		<div class={mobileVollbreite ? '-mx-6 md:mx-0' : ''}>
+		<div class={mobileVollbreite ? '-mx-[var(--page-gutter)] md:mx-0' : ''}>
 			{#if isFilled.richText(slice.primary?.heading)}
 				<h2 class="font-bold mb-8 custom-color">
 					<PrismicText field={slice.primary?.heading} />
@@ -424,7 +424,7 @@
 		animate={anim.animate}
 		animationOptions={anim.options}
 	>
-		<div class="grid gap-12 {mobileVollbreite ? '-mx-6 md:mx-0' : ''}">
+		<div class="grid gap-12 {mobileVollbreite ? '-mx-[var(--page-gutter)] md:mx-0' : ''}">
 			{#if isFilled.richText(offerPrimary?.heading)}
 				<h2 use:headingAnchor class="text-center custom-color">
 					<PrismicText field={offerPrimary.heading} />
@@ -445,7 +445,7 @@
 		animate={anim.animate}
 		animationOptions={anim.options}
 	>
-		<div class="grid gap-12 {mobileVollbreite ? '-mx-6 md:mx-0' : ''}">
+		<div class="grid gap-12 {mobileVollbreite ? '-mx-[var(--page-gutter)] md:mx-0' : ''}">
 			{#if isFilled.richText(slice.primary?.heading)}
 				<h2 use:headingAnchor class="text-center custom-color">
 					<PrismicText field={slice.primary?.heading} />

@@ -72,7 +72,12 @@
 		/>
 		<RememberMe />
 		{#if form && 'error' in form && form.error}
-			<p role="alert" class="m-0 text-sm text-red-600">{$_(String(form.error))}</p>
+			<p role="alert" class="m-0 text-sm text-red-600">
+				{$_(String(form.error))}
+				{#if 'lockedMinutes' in form && form.lockedMinutes}{$_('Erneut möglich in')}
+					{form.lockedMinutes}
+					{$_('Min.')}{/if}
+			</p>
 		{/if}
 		<button type="submit" class="btn-solid rounded px-6 py-2 text-sm font-medium">
 			{$_('Anmelden')}

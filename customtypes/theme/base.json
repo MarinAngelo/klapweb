@@ -124,6 +124,14 @@
 					"options": ["Schmal", "Normal", "Standard", "Weit", "Sehr weit"]
 				}
 			},
+			"page_gutter": {
+				"type": "Select",
+				"config": {
+					"label": "Seitenrand",
+					"placeholder": "Standard (klein, 24 px)",
+					"options": ["Klein", "Mittel", "Gross"]
+				}
+			},
 			"page_link_color": {
 				"type": "Color",
 				"config": {

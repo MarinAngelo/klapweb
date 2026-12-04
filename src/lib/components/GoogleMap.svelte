@@ -55,7 +55,7 @@
 				class="relative overflow-hidden {!roundCorners
 					? ''
 					: mobileVollbreite
-						? '-mx-6 md:mx-0 md:rounded-3xl'
+						? '-mx-[var(--page-gutter)] md:mx-0 md:rounded-3xl'
 						: 'rounded-3xl'}"
 			>
 				{#if loadedWidth}

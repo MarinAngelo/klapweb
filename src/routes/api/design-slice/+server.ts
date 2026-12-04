@@ -1,9 +1,10 @@
 /**
  * Design Studio (KlapStudio) › «In Prismic speichern» for one content element (slice) of a page.
  *
- * The panel sends roles (bg, text, button colours, font, gradient, blob, zoom); each role is
- * written to the first matching field the slice really has (e.g. text → text_color or color).
- * The slice is found by document id + slice type + occurrence of that type on the page.
+ * The panel sends field API-IDs + values. Every field is checked against the slice model
+ * (generated model.json of the active plan): only design fields (Color, Boolean, Select, Number)
+ * of the slice's variation, with a value of the right type (null = empty the field).
+ * The slice is found by its id in the page document.
  * Result lands in the «Migration Release» like every Migration API write.
  */
 import { json } from '@sveltejs/kit';
@@ -11,55 +12,42 @@ import { env } from '$env/dynamic/private';
 import { isAdmin } from '$lib/server/adminAuth';
 import * as prismic from '@prismicio/client';
 import { repositoryName } from '$lib/prismicio';
-import { presetFontNames } from '$lib/utils/presetFonts';
 
 export const prerender = false;
 
-type Check = (value: unknown) => boolean;
-
-const isColor: Check = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
-const inRange =
-	(min: number, max: number): Check =>
-	(v) =>
-		typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
-const oneOf =
-	(values: readonly string[]): Check =>
-	(v) =>
-		typeof v === 'string' && values.includes(v);
-
-const ANGLES = ['0°', '45°', '90°', '135°', '180°', '225°', '270°', '315°'];
-
-/** Role → candidate fields (first one present in the slice wins) + validation */
-const ROLES: Record<string, { fields: string[]; check: Check }> = {
-	bg: { fields: ['bg_color'], check: isColor },
-	text: { fields: ['text_color', 'color'], check: isColor },
-	btnColor: { fields: ['button_color'], check: isColor },
-	btnBg: { fields: ['button_bg_color'], check: isColor },
-	btnHover: { fields: ['button_hover_color'], check: isColor },
-	btnHoverBg: { fields: ['button_hover_bg_color'], check: isColor },
-	font: { fields: ['preset_font'], check: oneOf(presetFontNames) },
-	zoomDesktop: { fields: ['text_zoom_desktop'], check: inRange(50, 300) },
-	zoomMobile: { fields: ['text_zoom_mobile'], check: inRange(50, 300) },
-	gradColor1: { fields: ['gradient_color_1'], check: isColor },
-	gradOpacity1: { fields: ['gradient_opacity_1'], check: inRange(0, 1) },
-	gradStop1: { fields: ['gradient_stop_1'], check: inRange(0, 100) },
-	gradColor2: { fields: ['gradient_color_2'], check: isColor },
-	gradOpacity2: { fields: ['gradient_opacity_2'], check: inRange(0, 1) },
-	gradStop2: { fields: ['gradient_stop_2'], check: inRange(0, 100) },
-	gradType: { fields: ['gradient_type'], check: oneOf(['Linear', 'Radial']) },
-	gradAngle: { fields: ['gradient_angle'], check: oneOf(ANGLES) },
-	blobScale: { fields: ['blob_scale'], check: inRange(50, 150) },
-	blobX: { fields: ['blob_position_x'], check: inRange(0, 100) },
-	blobY: { fields: ['blob_position_y'], check: inRange(0, 100) },
-	blobRotation: { fields: ['blob_rotation'], check: inRange(-180, 180) }
+type ModelField = { type: string; config?: { options?: string[] } };
+type SliceModel = {
+	id: string;
+	variations: { id: string; primary?: Record<string, ModelField> }[];
 };
 
-type Body = {
-	documentId?: unknown;
-	sliceType?: unknown;
-	occurrence?: unknown;
-	values?: unknown;
-};
+const models = new Map(
+	Object.values(
+		import.meta.glob<SliceModel>('/src/lib/slices/*/model.json', {
+			eager: true,
+			import: 'default'
+		})
+	).map((model) => [model.id, model] as const)
+);
+
+/** Value fits the field type (null empties the field) */
+function validValue(field: ModelField, value: unknown): boolean {
+	if (value === null) return field.type !== 'Boolean';
+	switch (field.type) {
+		case 'Color':
+			return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
+		case 'Boolean':
+			return typeof value === 'boolean';
+		case 'Select':
+			return typeof value === 'string' && (field.config?.options ?? []).includes(value);
+		case 'Number':
+			return typeof value === 'number' && Number.isFinite(value);
+		default:
+			return false;
+	}
+}
+
+type Body = { documentId?: unknown; sliceId?: unknown; fields?: unknown };
 
 export async function POST({ request, cookies }) {
 	// Only for a logged-in admin (session cookie from /admin)
@@ -69,16 +57,14 @@ export async function POST({ request, cookies }) {
 	}
 
 	const body = (await request.json().catch(() => null)) as Body | null;
-	const { documentId, sliceType, occurrence, values } = body ?? {};
+	const { documentId, sliceId, fields } = body ?? {};
 	if (
 		typeof documentId !== 'string' ||
-		typeof sliceType !== 'string' ||
-		typeof occurrence !== 'number' ||
-		!Number.isInteger(occurrence) ||
-		occurrence < 0 ||
-		!values ||
-		typeof values !== 'object' ||
-		Array.isArray(values)
+		typeof sliceId !== 'string' ||
+		!fields ||
+		typeof fields !== 'object' ||
+		Array.isArray(fields) ||
+		!Object.keys(fields).length
 	) {
 		return json({ error: 'Ungültige Anfrage.' }, { status: 400 });
 	}
@@ -89,31 +75,29 @@ export async function POST({ request, cookies }) {
 		});
 		const doc = await client.getByID(documentId);
 		const slices = ((doc.data as any)?.slices ?? []) as Array<{
+			id?: string;
 			slice_type: string;
+			variation?: string;
 			primary?: Record<string, unknown>;
 		}>;
-		const slice = slices.filter((s) => s.slice_type === sliceType && s.primary)[occurrence];
+		const slice = slices.find((s) => s.id === sliceId);
 		if (!slice?.primary) {
 			return json({ error: 'Inhalts-Element nicht gefunden.' }, { status: 404 });
 		}
-
-		const written: string[] = [];
-		const skipped: string[] = [];
-		for (const [role, value] of Object.entries(values as Record<string, unknown>)) {
-			const def = ROLES[role];
-			if (!def || !def.check(value)) {
-				return json({ error: `Ungültiger Wert: ${role}` }, { status: 400 });
-			}
-			const field = def.fields.find((f) => f in slice.primary!);
-			if (!field) {
-				skipped.push(role);
-				continue;
-			}
-			slice.primary[field] = value;
-			written.push(field);
+		const variation = models
+			.get(slice.slice_type)
+			?.variations.find((v) => v.id === slice.variation);
+		if (!variation) {
+			return json({ error: 'Modell des Inhalts-Elements nicht gefunden.' }, { status: 422 });
 		}
-		if (!written.length)
-			return json({ error: 'Keine passenden Felder.', skipped }, { status: 422 });
+
+		for (const [key, value] of Object.entries(fields as Record<string, unknown>)) {
+			const field = variation.primary?.[key];
+			if (!field || !validValue(field, value)) {
+				return json({ error: `Ungültiger Wert: ${key}` }, { status: 400 });
+			}
+		}
+		Object.assign(slice.primary, fields);
 
 		const migration = prismic.createMigration();
 		// Title: without it the Migration API request carries no document name
@@ -125,7 +109,7 @@ export async function POST({ request, cookies }) {
 		const document = migration.updateDocument(doc as never, String(title));
 		document.document.data = doc.data as never;
 		await client.migrate(migration);
-		return json({ saved: true, written, skipped });
+		return json({ saved: true, written: Object.keys(fields) });
 	} catch (error) {
 		console.error('Inhalts-Element konnte nicht gespeichert werden:', error);
 		return json({ error: 'Inhalts-Element konnte nicht gespeichert werden.' }, { status: 502 });

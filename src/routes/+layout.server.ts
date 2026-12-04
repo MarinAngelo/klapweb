@@ -1,4 +1,5 @@
 import { createClient } from '$lib/prismicio';
+import { pageGutter } from '$lib/utils/pageGutter';
 import { addressFormDu, senderFormIch } from '$lib/addressForm';
 import { error } from '@sveltejs/kit';
 import { buildTokenMap } from '$lib/utils/buildTokenMap.server';
@@ -210,6 +211,7 @@ export async function load({ params, fetch, cookies, url, locals }) {
 				// Seite – Schrift & Layout
 				pageFont && `--page-font:${pageFont}`,
 				containerMaxWidth && `--container-max-width:${containerMaxWidth}`,
+				(d as any).page_gutter && `--page-gutter:${pageGutter((d as any).page_gutter)}`,
 				// Kopfzeile
 				(d as any).site_title_font_size &&
 					`--site-title-font-size:${(d as any).site_title_font_size}`,
@@ -258,6 +260,8 @@ export async function load({ params, fetch, cookies, url, locals }) {
 			chatActive,
 			// «Ganze Website nicht indexieren» (Settings › SEO, main language): noindex on every page
 			siteNoIndex: (baseSettings.data as any)?.no_index_site === true,
+			// Default share image of the main language: fallback when page + current-language settings have none
+			mainShareImage: (baseSettings.data as any)?.meta_image?.url || '',
 			// «Anrede in Standardtexten» (main language) → Du form of the UI texts ($_ store)
 			addressDu: addressFormDu(baseSettings.data),
 			// «Absender in Standardtexten» (main language) → Ich form of the UI texts

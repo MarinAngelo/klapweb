@@ -94,10 +94,21 @@ Regeln:
 - **Seiten mit Inhalts-Elementen** immer über `$lib/components/SliceZone.svelte` rendern (nicht `@prismicio/svelte`): setzt die Felder für alle Slices um (`COMMON_SLICE_FIELDS` in `build-customtypes.js`: `invert_colors` «Seitenfarben umkehren», `y_padding` «Vertikaler innerer Abstand» — `SliceShell` gibt ihn per Kontext an das äusserste `Bounded` des Slices, ausser der Slice setzt `yPaddingSize`/`yPaddingSame` selbst oder `yPadding="none"`)
 - **Seitenfarben in Slices/Komponenten** nie aus `$theme.pageColor`/`$theme.pageBgColor`, sondern `pageColors()` (`$lib/stores/pageColors`) — sonst greift «Seitenfarben umkehren» nicht
 - **Keine Tailwind-Palette-Farben** (`text-gray-500`, `bg-red-100` …) im öffentlichen Frontend — sie ignorieren das Theme. Ausnahme: Fehlermeldungen (`text-red-600`) und Admin
+- **Fokus = Hover:** jede eigene `:hover`-Regel auch für `:focus-visible` schreiben (`:is(:hover, :focus-visible)`), nie `:focus` (bliebe nach Mausklick stehen). Tailwind `hover:`/`group-hover:` gelten automatisch auch bei `:focus-visible` (Plugin in `tailwind.config.ts`). Fokusrahmen global einfarbig (`app.css` › `@layer base`: `outline: 1px solid currentColor`), Schaltflächen in der Hover-Randfarbe — kein `focus:outline-none` ohne eigenen Ersatz
 - **Kein `opacity-*` für Text** — zu wenig Kontrast; `.text-muted` verwenden (`opacity-*` nur für dekorative Elemente/Platzhalter)
 - **Text auf eigenem Hintergrund** (Panels, Buttons) braucht eine kontrastgeprüfte Farbe: neue Fälle in `updateContrastColors()` ergänzen, nicht per Hand abdunkeln
 - Wiederkehrende Kombinationen (≥ 2 Komponenten) als Klasse in `app.css`, nicht kopieren; komponenten-lokale `<style>`-Blöcke nur für wirklich Einmaliges
+- **Seitenrand** (Abstand Inhalt ↔ Fensterrand): nur über `--page-gutter` (Theme «Seitenrand» `page_gutter`, Zuordnung in `src/lib/utils/pageGutter.ts`, Server + Browser + Design Studio). `Bounded` nutzt `px-[var(--page-gutter)]`; Vollbreite auf dem Handy mit `-mx-[var(--page-gutter)] md:mx-0` (+ `px-[var(--page-gutter)] md:px-0`) — nie `px-6`/`-mx-6` für den Seitenrand
 - Theme-Farben unterstützen keine Opacity-Modifier (`bg-page/50`) — Tönungen über `color-mix()` in `app.css`
+
+## Design Studio (KlapStudio, Ctrl+Shift+K)
+
+- Feature `erweiterte_gestaltung`; Seite (Farben, Schrift), Kopf-/Fusszeile (Theme) und **alle Inhalts-Elemente** der Seite
+- Inhalts-Elemente generisch aus dem Modell (`KlapStudioSliceFields.svelte`, `$lib/utils/sliceModels.ts`, lädt `model.json` erst beim Öffnen): alle Felder vom Typ Color, Boolean, Select, Number der Variante → **neues Gestaltungsfeld im Slice-Modell erscheint automatisch**, kein Studio-Code nötig. Schieberegler statt Zahlenfeld: Bereich in `RANGES` ergänzen
+- **Farbsketch** (`text-bg-color.ts`, Maus X/Y → Hintergrund/Schrift) wirkt auf die Auswahl: Inhalts-Element (Ziel-Farbfelder wählbar, `applyColors()` in `KlapStudioSliceFields`), Kopf-/Fusszeile, sonst Seite. Der Sketch selbst setzt keine CSS-Variablen
+- **Hover-Vorschau:** `<html data-studio-hover="links buttons header footer">` (`$lib/utils/studioHover.ts`, Regeln in `app.css` › «Design Studio: Hover-Vorschau») zeigt Hover-Farben ohne Maus auf dem Element — automatisch beim Hover-Farbfeld (`use:hoverPreview`, Feld-ID mit `hover`), dauerhaft per Knopf ◐. Neue Hover-Regel für Links/Schaltflächen → dort ergänzen
+- Vorschau nur über Daten: `sliceOverrides` (`$lib/stores/designPreview`) → `SliceZone` mischt die Werte in `primary` und mountet das Element neu — **keine DOM-Eingriffe** in Slices aus dem Studio
+- Speichern: `/api/design-slice` (Admin-Session, `PRISMIC_WRITE_TOKEN`) prüft jedes Feld gegen das Modell, Slice per `id` im Seiten-Dokument → «Migration Release»
 
 ## Service Worker
 
@@ -167,6 +178,11 @@ Regeln:
 
 - Package `@netlify/blobs` v10: Auto-Detection funktioniert nicht mit `adapter-auto`
 - `siteID` + `token` immer explizit via `$env/dynamic/private` übergeben (nie `process.env`)
+
+## Teilen-Bild (`meta_image`)
+
+- Reihenfolge (`+layout.svelte`): Bild der Seite → Einstellungen der Sprache → Einstellungen der Hauptsprache (`mainShareImage`, `+layout.server.ts`)
+- **Leeres `meta_image` auf Seiten ist gewollt** — Prismic-Prüfung `share_image` (Content checks / MCP) ignorieren, keine Seiten «reparieren». Prüfen nur: «Meta Image» in den Einstellungen der Hauptsprache gesetzt, mind. 1200×630
 
 ## Prismic-Vorschau
 
@@ -388,6 +404,7 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 - Admin, Kundenkonto, passwortgeschützte Seiten, Agency-Editor, Aufgabenliste: gemeinsame Komponenten `src/lib/components/auth/` — `RememberMe.svelte` („Angemeldet bleiben“, Feld `remember`), `CancelLogin.svelte` („Abbrechen“ + Escape → vorherige Seite dieser Website, sonst Startseite), `LoginCard.svelte` (Login im Website-Stil)
 - Dauer zentral in `src/lib/auth/remember.ts` (`REMEMBER_DAYS` = 14); Server liest den Haken mit `wantsRemember(formData)`. Ohne Haken: Admin 8 h, Seiten-Passwort 24 h, Agency 1 h, Kundenkonto Browser-Sitzung (Server max. 1 Tag)
 - Neue Anmeldung → dieselben Komponenten + `wantsRemember()` verwenden
+- **Schutz gegen Passwort-Raten** (Admin, Agency): `src/lib/server/loginThrottle.ts` — pro Anmeldung + IP (nur Hash gespeichert, Blob-Store `login_attempts`) nach 5 Fehlversuchen in 15 Min. gesperrt, jede weitere Sperre doppelt so lang (max. 24 h), richtiges Passwort setzt zurück; gesperrte IP wird gar nicht geprüft. Store nicht erreichbar → Anmeldung bleibt möglich. Neue Anmeldung mit gemeinsamem Passwort → `loginLockedMinutes` / `loginFailed` / `loginSucceeded` verwenden
 
 ## Admin-Panel — Rechnungen & Kunden
 
