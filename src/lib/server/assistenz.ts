@@ -199,7 +199,8 @@ export async function addPerson(form: Record<string, unknown>): Promise<string |
 	const input = parsePerson(form);
 	if ('error' in input) return input.error;
 	const config = await loadConfig();
-	config.personen.push({ id: neuePersonId(), ...input });
+	// Newest person on top (settings table and month tables; order changeable with ↑/↓)
+	config.personen.unshift({ id: neuePersonId(), ...input });
 	await saveConfig(config);
 	return null;
 }
