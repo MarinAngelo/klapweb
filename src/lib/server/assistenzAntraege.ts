@@ -2,7 +2,7 @@
  * Applications of new assistants (Formular variation «Personalien Assistenz» → /api/assistenz/antrag).
  * Stored in the store `assistenz` under `antrag-<timestamp>-<id>` until an admin approves them
  * (→ person in «Personen & Sätze», new or existing) or rejects them (deleted).
- * Sensitive (AHV number, bank) → never in mails or logs.
+ * Sensitive (AHV number, bank) → stored encrypted (assistenzCrypto.ts), never in mails or logs.
  */
 import { randomUUID } from 'node:crypto';
 import { ANTRAG_REQUIRED, type AssistenzAntrag, type Person } from '$lib/assistenz';
@@ -13,6 +13,7 @@ import {
 	parseDetails,
 	updatePerson
 } from '$lib/server/assistenz';
+import { decryptDetails, encryptDetails } from '$lib/server/assistenzCrypto';
 
 const PREFIX = 'antrag-';
 const ID_RE = /^antrag-\d+-[0-9a-f]{8}$/;
@@ -28,7 +29,7 @@ export async function saveAntrag(form: Record<string, unknown>): Promise<string 
 		createdAt: new Date().toISOString(),
 		details
 	};
-	await getAssistenzStore().setJSON(antrag.id, antrag);
+	await getAssistenzStore().setJSON(antrag.id, { ...antrag, details: encryptDetails(details) });
 	return null;
 }
 
@@ -41,6 +42,7 @@ export async function listAntraege(): Promise<AssistenzAntrag[]> {
 	);
 	return list
 		.filter((a): a is AssistenzAntrag => !!a)
+		.map((a) => ({ ...a, details: decryptDetails(a.details) }))
 		.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 

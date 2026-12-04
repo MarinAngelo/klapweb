@@ -26,6 +26,7 @@ import {
 	type Saetze,
 	type StundenEintrag
 } from '$lib/assistenz';
+import { decryptDetails, encryptDetails, needsEncryption } from '$lib/server/assistenzCrypto';
 
 const CONFIG_KEY = 'config';
 const monatKey = (monat: Monat) => `monat-${monat}`;
@@ -41,19 +42,26 @@ export function getAssistenzStore() {
 	return getStore({ name: 'assistenz', siteID, token, consistency: 'strong' });
 }
 
+/** AHV number and IBAN of the persons are stored encrypted (assistenzCrypto.ts) */
 export async function loadConfig(): Promise<AssistenzConfig> {
 	const stored = (await getAssistenzStore().get(CONFIG_KEY, {
 		type: 'json'
 	})) as Partial<AssistenzConfig> | null;
-	return {
+	const config: AssistenzConfig = {
 		jahresbeginn: stored?.jahresbeginn ?? DEFAULT_CONFIG.jahresbeginn,
-		personen: stored?.personen ?? [],
+		personen: (stored?.personen ?? []).map(decryptDetails),
 		saetze: stored?.saetze ?? []
 	};
+	// Key set up after details were stored in plain text → encrypt them once
+	if ((stored?.personen ?? []).some(needsEncryption)) await saveConfig(config);
+	return config;
 }
 
 export async function saveConfig(config: AssistenzConfig) {
-	await getAssistenzStore().setJSON(CONFIG_KEY, config);
+	await getAssistenzStore().setJSON(CONFIG_KEY, {
+		...config,
+		personen: config.personen.map(encryptDetails)
+	});
 }
 
 export async function loadMonat(monat: Monat): Promise<MonatsStunden | null> {

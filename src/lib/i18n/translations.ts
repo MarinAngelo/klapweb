@@ -2949,6 +2949,12 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Bitte die Datenschutzbestimmungen akzeptieren.',
 		'en-us': 'Please accept the privacy policy.'
 	},
+	'AHV-Nr. und IBAN werden unverschlüsselt gespeichert: ASSISTENZ_ENCRYPTION_KEY ist nicht gesetzt.':
+		{
+			'de-ch':
+				'AHV-Nr. und IBAN werden unverschlüsselt gespeichert: ASSISTENZ_ENCRYPTION_KEY ist nicht gesetzt.',
+			'en-us': 'AHV no. and IBAN are stored unencrypted: ASSISTENZ_ENCRYPTION_KEY is not set.'
+		},
 	'Bank-/Postverbindung (IBAN)': {
 		'de-ch': 'Bank-/Postverbindung (IBAN)',
 		'en-us': 'Bank/postal account (IBAN)'
