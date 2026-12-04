@@ -11,6 +11,8 @@
 	import {
 		addMonate,
 		berechneMonat,
+		FERIEN_MIN_U20,
+		ferienUnterMinimum,
 		fmtChf,
 		fmtStunden,
 		istSozialabzug,
@@ -76,6 +78,10 @@
 	$: uebrige = abzuege.filter((a) => !istSozialabzug(a.name));
 	$: abzugSpalten = abzuege.length + (sozial.length ? 1 : 0);
 	$: jahr = jahrVonMonat(data.monat, data.config.jahresbeginn);
+	/** Persons under 20 in this month with less than the mandatory holiday pay */
+	$: unterMinimum = resultat.zeilen
+		.filter((z) => ferienUnterMinimum(z.person, resultat.saetze, data.monat))
+		.map((z) => z.person.name);
 
 	// Saved (also when the month became empty and nothing else changed)
 	$: if (form?.saved) dirty = false;
@@ -147,7 +153,7 @@
 		<p class="admin-muted mb-3 text-sm">
 			{$_('Tag')} CHF {fmtChf(resultat.saetze.tag)} / {$_('Std.')} · {$_('Nacht')} CHF
 			{fmtChf(resultat.saetze.nacht)} / {$_('Std.')}
-			{#if resultat.saetze.ferien}{` · ${$_('Ferienentschädigung')} ${fmtStunden(resultat.saetze.ferien)} %`}{/if}
+			{#if resultat.saetze.ferien}{` · ${$_('Ferienentschädigung Standard')} ${fmtStunden(resultat.saetze.ferien)} %`}{/if}
 			{#each abzuege as a}{` · ${a.name} ${fmtStunden(a.prozent)} %`}{/each}
 			· {$_('gültig ab')}
 			{monatName(resultat.saetze.gueltigAb)}
@@ -157,6 +163,26 @@
 			{$_(
 				'Für diesen Monat sind keine Stundensätze erfasst — Beträge werden erst danach berechnet.'
 			)}
+			<a href="/admin/assistenz/einstellungen" class="admin-link">{$_('Personen & Sätze')} →</a>
+		</p>
+	{/if}
+
+	{#if resultat.saetze && !resultat.saetze.ferien}
+		<p class="admin-notice admin-notice-warn">
+			{$_(
+				'In den Stundensätzen dieses Monats fehlt die Ferienentschädigung Standard — bitte ergänzen.'
+			)}
+			<a href="/admin/assistenz/einstellungen" class="admin-link">{$_('Personen & Sätze')} →</a>
+		</p>
+	{/if}
+
+	{#if unterMinimum.length}
+		<p class="admin-notice admin-notice-warn">
+			{$_(
+				'Unter 20 Jahren sind mindestens {satz} % Ferienentschädigung Pflicht (5 Wochen Ferien): {namen}.'
+			)
+				.replace('{satz}', fmtStunden(FERIEN_MIN_U20))
+				.replace('{namen}', unterMinimum.join(', '))}
 			<a href="/admin/assistenz/einstellungen" class="admin-link">{$_('Personen & Sätze')} →</a>
 		</p>
 	{/if}

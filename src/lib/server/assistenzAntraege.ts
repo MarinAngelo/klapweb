@@ -80,11 +80,12 @@ export async function approveAntrag(
 	} else {
 		const person = (await loadConfig()).personen.find((p) => p.id === form.personId);
 		if (!person) return { error: 'Person nicht gefunden.' };
-		const keep: Pick<Person, 'name' | 'anstellung' | 'aktivAb' | 'aktivBis'> = {
+		const keep: Pick<Person, 'name' | 'anstellung' | 'aktivAb' | 'aktivBis' | 'ferien'> = {
 			name: person.name,
 			anstellung: person.anstellung,
 			aktivAb: person.aktivAb,
-			aktivBis: person.aktivBis
+			aktivBis: person.aktivBis,
+			ferien: person.ferien
 		};
 		const error = await updatePerson(person.id, { ...form, ...keep });
 		if (error) return { error };

@@ -5,7 +5,7 @@
  * Storage: $lib/server/assistenz.ts, admin pages: /admin/assistenz.
  *
  * Per person and month: day hours × day rate + night hours × night rate, plus holiday pay
- * (percentage of it) = gross wage, deductions = gross × percentage (each rounded to 5 Rappen), net = gross − deductions.
+ * (percentage of it: person's own value or the standard of the rates) = gross wage, deductions = gross × percentage (each rounded to 5 Rappen), net = gross − deductions.
  * Rates and deductions are versioned («gültig ab» month), so a rate change never
  * recalculates earlier months.
  */
@@ -25,7 +25,49 @@ export type Person = {
 	/** First and last month with work (inclusive); empty = open */
 	aktivAb?: Monat;
 	aktivBis?: Monat;
+	/**
+	 * Own holiday pay in percent (one of FERIEN_SAETZE); not set = standard of the rates
+	 * (Saetze.ferien). Not versioned: a change applies to all months of the person.
+	 */
+	ferien?: number;
 } & Partial<Record<PersonDetail, string>>;
+
+/** Selectable own holiday pay rates: 5 and 6 weeks (a person cannot have none) */
+export const FERIEN_SAETZE = [
+	{ prozent: 10.64, wochen: 5 },
+	{ prozent: 13.04, wochen: 6 }
+] as const;
+/** Legal minimum holiday pay (4 weeks, Art. 329a OR), lower bound of the standard rate */
+export const FERIEN_MIN = 8.33;
+/** Mandatory minimum until the completed 20th year of age (5 weeks, Art. 329a OR) */
+export const FERIEN_MIN_U20 = 10.64;
+
+export const istFerienSatz = (v: number) => FERIEN_SAETZE.some((s) => s.prozent === v);
+
+/** Holiday pay percent of a person in a month: own value, otherwise the standard of the rates */
+export const ferienProzent = (person: Pick<Person, 'ferien'> | undefined, saetze: Saetze | null) =>
+	person?.ferien ?? saetze?.ferien ?? 0;
+
+/** Completed years of age on a date (both YYYY-MM-DD); undefined without valid birth date */
+export function alterAm(geburtsdatum: string | undefined, datum: string): number | undefined {
+	if (!geburtsdatum || !/^\d{4}-\d{2}-\d{2}$/.test(geburtsdatum)) return undefined;
+	const [gj, gm, gt] = geburtsdatum.split('-').map(Number);
+	const [j, m, t] = datum.split('-').map(Number);
+	return j - gj - (m < gm || (m === gm && t < gt) ? 1 : 0);
+}
+
+/**
+ * True if the person is under 20 at the start of the month but gets less than the mandatory
+ * holiday pay (FERIEN_MIN_U20) — only a warning, the calculation uses the stored rate
+ */
+export function ferienUnterMinimum(
+	person: Pick<Person, 'ferien' | 'geburtsdatum'>,
+	saetze: Saetze | null,
+	monat: Monat
+): boolean {
+	const alter = alterAm(person.geburtsdatum, `${monat}-01`);
+	return alter !== undefined && alter < 20 && ferienProzent(person, saetze) < FERIEN_MIN_U20;
+}
 
 /**
  * Personal details of an assistant (for payslips), all optional free text. `name` above stays the
@@ -218,7 +260,11 @@ export type Saetze = {
 	/** CHF per hour */
 	tag: number;
 	nacht: number;
-	/** Holiday pay in percent of day + night wage (e.g. 8.33), added to the gross wage */
+	/**
+	 * Standard holiday pay in percent of day + night wage (at least FERIEN_MIN, mandatory when
+	 * saving; older imported versions may lack it), added to the gross wage; persons with an own
+	 * value (Person.ferien) use theirs
+	 */
 	ferien?: number;
 	abzuege: Abzug[];
 	/** Hour quotas (KONTINGENT_FELDER), all persons together */
@@ -368,14 +414,15 @@ function addiere(ziel: Betraege, b: Betraege) {
 
 export function berechneBetraege(
 	eintrag: StundenEintrag | undefined,
-	saetze: Saetze | null
+	saetze: Saetze | null,
+	person?: Pick<Person, 'ferien'>
 ): Betraege {
 	const tag = Math.max(0, eintrag?.tag ?? 0);
 	const nacht = Math.max(0, eintrag?.nacht ?? 0);
 	// Every computed amount on 5 Rappen, like the payslips; sums of them stay exact
 	const taglohn = saetze ? fuenfRappen(tag * saetze.tag) : 0;
 	const nachtlohn = saetze ? fuenfRappen(nacht * saetze.nacht) : 0;
-	const ferien = fuenfRappen(((taglohn + nachtlohn) * (saetze?.ferien ?? 0)) / 100);
+	const ferien = fuenfRappen(((taglohn + nachtlohn) * ferienProzent(person, saetze)) / 100);
 	const brutto = rappen(taglohn + nachtlohn + ferien);
 	const abzuege: Record<string, number> = {};
 	for (const a of saetze?.abzuege ?? []) {
@@ -460,7 +507,7 @@ export function berechneMonat(
 	const zeilen: Zeile[] = config.personen
 		.filter((p) => personAktiv(p, monat) || hatStunden(stunden[p.id]))
 		.map((person) => {
-			const b = berechneBetraege(stunden[person.id], saetze);
+			const b = berechneBetraege(stunden[person.id], saetze, person);
 			addiere(total, b);
 			return { ...b, person, leer: !hatStunden(stunden[person.id]) };
 		});

@@ -12,7 +12,13 @@
  *   [Unterschriften]   signature lines
  *   empty line         space; other lines = paragraphs
  */
-import { datumCh, saetzeFuer, type AssistenzConfig, type Person } from '$lib/assistenz';
+import {
+	datumCh,
+	ferienProzent,
+	saetzeFuer,
+	type AssistenzConfig,
+	type Person
+} from '$lib/assistenz';
 
 export type Arbeitgeber = {
 	name?: string;
@@ -127,7 +133,7 @@ export function vertragTokens(
 		Nächte: angaben.naechte,
 		Stundenlohn: chf(saetze?.tag),
 		Nachtpauschale: chf(saetze?.nacht),
-		Ferienzuschlag: saetze?.ferien != null ? String(saetze.ferien) : '',
+		Ferienzuschlag: String(ferienProzent(person, saetze)),
 		Datum: datumCh(heute)
 	};
 }
