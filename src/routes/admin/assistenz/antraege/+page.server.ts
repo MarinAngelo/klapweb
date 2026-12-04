@@ -9,6 +9,12 @@ import {
 	isValidAntragId,
 	listAntraege
 } from '$lib/server/assistenzAntraege';
+import {
+	angabenError,
+	createVertrag,
+	parseAngaben,
+	sendVertrag
+} from '$lib/server/assistenzVertrag';
 
 export const prerender = false;
 
@@ -19,7 +25,8 @@ export const load: PageServerLoad = async () => {
 	return {
 		antraege,
 		personen: config.personen.map((p) => ({ id: p.id, name: p.name })),
-		encryptionActive: encryptionActive()
+		encryptionActive: encryptionActive(),
+		hatArbeitgeber: !!config.arbeitgeber?.name
 	};
 };
 
@@ -28,12 +35,32 @@ const guard = () => {
 };
 
 export const actions: Actions = {
-	approve: async ({ request }) => {
+	approve: async ({ request, url, fetch }) => {
 		guard();
 		const form = Object.fromEntries(await request.formData());
 		if (!isValidAntragId(form.id)) return fail(400, { error: 'Antrag nicht gefunden.' });
-		const err = await approveAntrag(form.id, form);
-		return err ? fail(400, { error: err, id: form.id }) : { approved: true };
+		// Contract details checked before adopting (nothing half done)
+		const withVertrag = form.vertrag === 'on';
+		const angaben = parseAngaben(form);
+		const angabenErr = withVertrag ? angabenError(angaben) : null;
+		if (angabenErr) return fail(400, { error: angabenErr, id: form.id });
+
+		const result = await approveAntrag(form.id, form);
+		if ('error' in result) return fail(400, { error: result.error, id: form.id });
+		if (!withVertrag) return { approved: true, personId: result.personId };
+
+		// Adopted in any case; contract or mail problems are reported, fixable on the person page
+		const created = await createVertrag(result.personId, angaben);
+		if ('error' in created) {
+			return { approved: true, personId: result.personId, vertragError: created.error };
+		}
+		const sendErr = await sendVertrag(result.personId, created.doc.id, url.origin, fetch);
+		return {
+			approved: true,
+			personId: result.personId,
+			vertragSent: !sendErr,
+			...(sendErr && { vertragError: sendErr })
+		};
 	},
 
 	reject: async ({ request }) => {

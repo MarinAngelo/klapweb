@@ -1,14 +1,10 @@
 <script lang="ts">
 	import type { ActionData, PageData } from './$types';
 	import AdminHeader from '$lib/components/admin/AdminHeader.svelte';
+	import AssistenzDetailField from '$lib/components/admin/AssistenzDetailField.svelte';
 	import { _ } from '$lib/stores/i18n';
-	import {
-		anstellungOptionen,
-		CHECKED_DETAILS,
-		PERSON_DETAILS,
-		type AssistenzAntrag,
-		type PersonDetail
-	} from '$lib/assistenz';
+	import { anstellungOptionen, PERSON_DETAILS, type AssistenzAntrag } from '$lib/assistenz';
+	import { VERTRAG_DEFAULTS, VERTRAG_FELDER } from '$lib/assistenzVertrag';
 
 	export let data: PageData;
 	export let form: ActionData;
@@ -26,20 +22,9 @@
 	let targets: Record<string, string> = {};
 	$: for (const a of data.antraege) if (!(a.id in targets)) targets[a.id] = matchingPerson(a);
 
-	/** Field errors of AHV-Nr./IBAN, key `<antrag id>:<field>` → «Übernehmen» blocked */
-	let detailErrors: Record<string, string | null> = {};
-	$: blocked = (id: string) =>
-		Object.entries(detailErrors).some(([k, e]) => e && k.startsWith(`${id}:`));
-
-	function checkDetail(event: Event, id: string, key: PersonDetail) {
-		const rule = CHECKED_DETAILS[key];
-		if (!rule) return;
-		const input = event.currentTarget as HTMLInputElement;
-		const value = input.value.trim();
-		const error = value ? rule.error(value) : null;
-		detailErrors = { ...detailErrors, [`${id}:${key}`]: error };
-		if (value && !error) input.value = rule.format(value);
-	}
+	/** Create and send the contract when adopting (per application, default on) */
+	let vertrag: Record<string, boolean> = {};
+	$: for (const a of data.antraege) if (!(a.id in vertrag)) vertrag[a.id] = true;
 
 	const dateTime = (iso: string) =>
 		new Date(iso).toLocaleString('de-CH', { dateStyle: 'medium', timeStyle: 'short' });
@@ -65,7 +50,19 @@
 	{#if form?.error}
 		<p class="admin-notice admin-notice-error">{$_(String(form.error))}</p>
 	{:else if form && 'approved' in form}
-		<p class="admin-notice admin-notice-ok">✓ {$_('In «Personen & Sätze» übernommen.')}</p>
+		<p class="admin-notice admin-notice-ok">
+			✓ {$_('In «Personen & Sätze» übernommen.')}
+			{#if 'vertragSent' in form && form.vertragSent}{$_(
+					'Arbeitsvertrag erstellt und per E-Mail gesendet.'
+				)}{/if}
+		</p>
+		{#if 'vertragError' in form && form.vertragError}
+			<p class="admin-notice admin-notice-warn">
+				{$_('Arbeitsvertrag')}: {$_(String(form.vertragError))}
+				<a href="/admin/assistenz/person/{form.personId}" class="admin-link">{$_('Zur Person')} →</a
+				>
+			</p>
+		{/if}
 	{:else if form && 'rejected' in form}
 		<p class="admin-notice admin-notice-ok">✓ {$_('Antrag gelöscht.')}</p>
 	{/if}
@@ -92,19 +89,7 @@
 				<input type="hidden" name="id" value={a.id} />
 				<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 					{#each PERSON_DETAILS as d (d.key)}
-						<label class="admin-label">
-							{$_(d.label)}
-							<input
-								name={d.key}
-								value={a.details[d.key] ?? ''}
-								class="admin-input"
-								aria-invalid={!!detailErrors[`${a.id}:${d.key}`] || undefined}
-								on:blur={(e) => checkDetail(e, a.id, d.key)}
-							/>
-							{#if detailErrors[`${a.id}:${d.key}`]}
-								<span class="admin-error-text">{$_(String(detailErrors[`${a.id}:${d.key}`]))}</span>
-							{/if}
-						</label>
+						<AssistenzDetailField key={d.key} value={a.details[d.key] ?? ''} />
 					{/each}
 				</div>
 
@@ -147,10 +132,42 @@
 					{/if}
 				</fieldset>
 
+				<fieldset class="admin-fieldset">
+					<label class="flex items-center gap-2">
+						<input type="checkbox" name="vertrag" bind:checked={vertrag[a.id]} />
+						{$_('Arbeitsvertrag erstellen und per E-Mail senden')}
+					</label>
+					{#if vertrag[a.id]}
+						{#if !data.hatArbeitgeber}
+							<p class="admin-notice admin-notice-warn mt-3">
+								{$_('Angaben zur arbeitgebenden Person fehlen.')}
+								<a href="/admin/assistenz/vertrag" class="admin-link">{$_('Arbeitsvertrag')} →</a>
+							</p>
+						{/if}
+						<div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+							{#each VERTRAG_FELDER as f (f.key)}
+								<label class="admin-label">
+									{$_(f.label)}{f.key === 'beginn' ? ' *' : ''}
+									<input
+										name={f.key}
+										type={f.type}
+										value={f.key === 'beginn' ? '' : VERTRAG_DEFAULTS[f.key]}
+										required={f.key === 'beginn'}
+										class="admin-input"
+									/>
+								</label>
+							{/each}
+						</div>
+						<p class="admin-hint">
+							{$_(
+								'Die Person erhält einen persönlichen Link (30 Tage gültig) an die E-Mail-Adresse aus den Personalien. Der Vertrag selbst wird nicht angehängt.'
+							)}
+						</p>
+					{/if}
+				</fieldset>
+
 				<div class="flex flex-wrap gap-2">
-					<button type="submit" class="admin-btn admin-btn-dark" disabled={blocked(a.id)}
-						>{$_('Übernehmen')}</button
-					>
+					<button type="submit" class="admin-btn admin-btn-dark">{$_('Übernehmen')}</button>
 					<button
 						type="submit"
 						formaction="?/reject"

@@ -1389,6 +1389,7 @@ p {
 		--admin-dark-hover: #3c4350;
 		--admin-on-dark: #f4f5f7; /* text on dark buttons */
 		--admin-on-color: #f4f5f7; /* text on coloured buttons (blue, green, red …), also in dark mode */
+		--admin-paper: #f4f5f7; /* paper behind scanned images (signature), light also in dark mode */
 	}
 	/* Dark mode (button «Dunkel/Hell» in the admin header, src/lib/components/admin/AdminTheme*.svelte) */
 	:root[data-admin-theme='dark'] {

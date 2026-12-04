@@ -2967,12 +2967,12 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Personalien von Assistenzpersonen',
 		'en-us': 'Personal details of assistants'
 	},
-	'Assistenzpersonen können ihre Personalien über ein Formular auf dieser Website übermitteln. Verarbeitet werden Anrede, Vor- und Nachname, E-Mail-Adresse, Adresse, AHV-Nummer, Bankverbindung (IBAN) und die gewünschte Anstellungsform, nach der Anstellung zusätzlich die geleisteten Stunden und die Lohnangaben.':
+	'Assistenzpersonen können ihre Personalien über ein Formular auf dieser Website übermitteln. Verarbeitet werden Anrede, Vor- und Nachname, Geburtsdatum, Zivilstand, Nationalität, E-Mail-Adresse, Adresse, AHV-Nummer, Bankverbindung (IBAN) und die gewünschte Anstellungsform, nach der Anstellung zusätzlich der Arbeitsvertrag, die geleisteten Stunden und die Lohnangaben.':
 		{
 			'de-ch':
-				'Assistenzpersonen können ihre Personalien über ein Formular auf dieser Website übermitteln. Verarbeitet werden Anrede, Vor- und Nachname, E-Mail-Adresse, Adresse, AHV-Nummer, Bankverbindung (IBAN) und die gewünschte Anstellungsform, nach der Anstellung zusätzlich die geleisteten Stunden und die Lohnangaben.',
+				'Assistenzpersonen können ihre Personalien über ein Formular auf dieser Website übermitteln. Verarbeitet werden Anrede, Vor- und Nachname, Geburtsdatum, Zivilstand, Nationalität, E-Mail-Adresse, Adresse, AHV-Nummer, Bankverbindung (IBAN) und die gewünschte Anstellungsform, nach der Anstellung zusätzlich der Arbeitsvertrag, die geleisteten Stunden und die Lohnangaben.',
 			'en-us':
-				'Assistants can submit their personal details via a form on this website. Processed are form of address, first and last name, e-mail address, address, AHV number, bank account (IBAN) and the desired type of employment, after employment additionally the hours worked and salary details.'
+				'Assistants can submit their personal details via a form on this website. Processed are form of address, first and last name, date of birth, marital status, nationality, e-mail address, address, AHV number, bank account (IBAN) and the desired type of employment, after employment additionally the employment contract, the hours worked and salary details.'
 		},
 	'Zweck ist ausschliesslich die Anstellung und Lohnabrechnung: Lohnzahlung sowie Abrechnung mit AHV, IV und weiteren Sozialversicherungen. Die Angaben werden nicht an Dritte weitergegeben, ausser an Stellen, an die sie für diese Abrechnung gesetzlich übermittelt werden müssen.':
 		{
@@ -2981,12 +2981,12 @@ export const translations: Record<string, Record<string, string>> = {
 			'en-us':
 				'The sole purpose is employment and payroll: salary payment and settlement with AHV, IV and other social insurances. The details are not passed on to third parties, except to offices to which they must be transmitted by law for this settlement.'
 		},
-	'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc., USA) gespeichert. AHV-Nummer und Bankverbindung werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung.':
+	'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc., USA) gespeichert. AHV-Nummer, Bankverbindung und Arbeitsverträge werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung. Den Arbeitsvertrag erhält die Assistenzperson nicht als Anhang, sondern über einen persönlichen Link, der nach 30 Tagen abläuft.':
 		{
 			'de-ch':
-				'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc., USA) gespeichert. AHV-Nummer und Bankverbindung werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung.',
+				'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc., USA) gespeichert. AHV-Nummer, Bankverbindung und Arbeitsverträge werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung. Den Arbeitsvertrag erhält die Assistenzperson nicht als Anhang, sondern über einen persönlichen Link, der nach 30 Tagen abläuft.',
 			'en-us':
-				'The details are stored with the hosting provider of this website (Netlify, Inc., USA). AHV number and bank account are additionally encrypted so that not even the hosting provider can read them. Only the responsible party has access, via a password-protected administration area. A notification about new details is sent by e-mail (Resend, Inc., USA) and contains only the name, never the AHV number or bank account.'
+				'The details are stored with the hosting provider of this website (Netlify, Inc., USA). AHV number, bank account and employment contracts are additionally encrypted so that not even the hosting provider can read them. Only the responsible party has access, via a password-protected administration area. A notification about new details is sent by e-mail (Resend, Inc., USA) and contains only the name, never the AHV number or bank account. The assistant receives the employment contract not as an attachment but via a personal link that expires after 30 days.'
 		},
 	'Nicht übernommene Angaben werden gelöscht. Lohnrelevante Angaben werden während der Anstellung und danach so lange aufbewahrt, wie es die gesetzlichen Aufbewahrungspflichten verlangen (in der Regel 10 Jahre).':
 		{
@@ -3002,6 +3002,268 @@ export const translations: Record<string, Record<string, string>> = {
 			'en-us':
 				'Data subjects can request information about their data at any time and request its correction or deletion, unless a statutory retention obligation prevents this. Requests go to the responsible party named above.'
 		},
+	Geburtsdatum: { 'de-ch': 'Geburtsdatum', 'en-us': 'Date of birth' },
+	// ── Assistenz: Arbeitsvertrag ──
+	'Speichern fehlgeschlagen.': { 'de-ch': 'Speichern fehlgeschlagen.', 'en-us': 'Saving failed.' },
+	'Foto oder Scan': { 'de-ch': 'Foto oder Scan', 'en-us': 'Photo or scan' },
+	'Mit Maus oder Finger': { 'de-ch': 'Mit Maus oder Finger', 'en-us': 'With mouse or finger' },
+	'Auf weissem Papier unterschreiben und fotografieren. Danach drehen, Ausschnitt mit der Maus aufziehen und den Hintergrund entfernen.':
+		{
+			'de-ch':
+				'Auf weissem Papier unterschreiben und fotografieren. Danach drehen, Ausschnitt mit der Maus aufziehen und den Hintergrund entfernen.',
+			'en-us':
+				'Sign on white paper and take a photo. Then rotate, drag the crop with the mouse and remove the background.'
+		},
+	'Nach links drehen': { 'de-ch': 'Nach links drehen', 'en-us': 'Rotate left' },
+	'Nach rechts drehen': { 'de-ch': 'Nach rechts drehen', 'en-us': 'Rotate right' },
+	'Ganzes Bild': { 'de-ch': 'Ganzes Bild', 'en-us': 'Whole image' },
+	'Ausschnitt: mit der Maus oder dem Finger ein Rechteck um die Unterschrift ziehen.': {
+		'de-ch': 'Ausschnitt: mit der Maus oder dem Finger ein Rechteck um die Unterschrift ziehen.',
+		'en-us': 'Crop: drag a rectangle around the signature with the mouse or your finger.'
+	},
+	'Hintergrund entfernen': { 'de-ch': 'Hintergrund entfernen', 'en-us': 'Remove background' },
+	Stärke: { 'de-ch': 'Stärke', 'en-us': 'Strength' },
+	'Im Feld unterschreiben. Auf dem Handy geht es am besten quer.': {
+		'de-ch': 'Im Feld unterschreiben. Auf dem Handy geht es am besten quer.',
+		'en-us': 'Sign in the field. On a phone, landscape works best.'
+	},
+	'Neu beginnen': { 'de-ch': 'Neu beginnen', 'en-us': 'Start over' },
+	'Vorschau im Vertrag': { 'de-ch': 'Vorschau im Vertrag', 'en-us': 'Preview in the contract' },
+	'Unterschrift ersetzen': { 'de-ch': 'Unterschrift ersetzen', 'en-us': 'Replace signature' },
+	'Unterschrift speichern': { 'de-ch': 'Unterschrift speichern', 'en-us': 'Save signature' },
+	'Das Bild kann nicht geöffnet werden. Bitte als JPG oder PNG speichern.': {
+		'de-ch': 'Das Bild kann nicht geöffnet werden. Bitte als JPG oder PNG speichern.',
+		'en-us': 'The image cannot be opened. Please save it as JPG or PNG.'
+	},
+	'Keine Unterschrift erkannt. Ausschnitt oder Regler anpassen.': {
+		'de-ch': 'Keine Unterschrift erkannt. Ausschnitt oder Regler anpassen.',
+		'en-us': 'No signature detected. Adjust the crop or the slider.'
+	},
+	Unterschrift: { 'de-ch': 'Unterschrift', 'en-us': 'Signature' },
+	Ersetzen: { 'de-ch': 'Ersetzen', 'en-us': 'Replace' },
+	'Unterschrift entfernen?': { 'de-ch': 'Unterschrift entfernen?', 'en-us': 'Remove signature?' },
+	'mit Unterschrift Arbeitgeber': {
+		'de-ch': 'mit Unterschrift Arbeitgeber',
+		'en-us': 'with employer signature'
+	},
+	'Das Bild ist zu gross (max. 2 MB).': {
+		'de-ch': 'Das Bild ist zu gross (max. 2 MB).',
+		'en-us': 'The image is too large (max. 2 MB).'
+	},
+	'Nur PNG oder JPG möglich.': {
+		'de-ch': 'Nur PNG oder JPG möglich.',
+		'en-us': 'Only PNG or JPG allowed.'
+	},
+	'Wird in jeden neu erstellten Vertrag über der Linie «Arbeitgebende Person» eingesetzt. Die Assistenzperson unterschreibt dann nur noch selbst, behält ein Exemplar und gibt eines zurück. Ohne Bild bleibt die Linie leer.':
+		{
+			'de-ch':
+				'Wird in jeden neu erstellten Vertrag über der Linie «Arbeitgebende Person» eingesetzt. Die Assistenzperson unterschreibt dann nur noch selbst, behält ein Exemplar und gibt eines zurück. Ohne Bild bleibt die Linie leer.',
+			'en-us':
+				'Inserted above the «Employer» line in every newly created contract. The assistant then only signs themselves, keeps one copy and returns the other. Without an image the line stays empty.'
+		},
+	'PNG oder JPG, max. 2 MB: auf weissem Papier unterschreiben, fotografieren oder einscannen und eng zuschneiden. Am schönsten ist ein PNG mit durchsichtigem Hintergrund. Wird verschlüsselt gespeichert.':
+		{
+			'de-ch':
+				'PNG oder JPG, max. 2 MB: auf weissem Papier unterschreiben, fotografieren oder einscannen und eng zuschneiden. Am schönsten ist ein PNG mit durchsichtigem Hintergrund. Wird verschlüsselt gespeichert.',
+			'en-us':
+				'PNG or JPG, max. 2 MB: sign on white paper, photograph or scan it and crop it tightly. A PNG with a transparent background looks best. Stored encrypted.'
+		},
+	Arbeitsvertrag: { 'de-ch': 'Arbeitsvertrag', 'en-us': 'Employment contract' },
+	Vertrag: { 'de-ch': 'Vertrag', 'en-us': 'Contract' },
+	'Arbeitsvertrag erstellen': {
+		'de-ch': 'Arbeitsvertrag erstellen',
+		'en-us': 'Create employment contract'
+	},
+	'Arbeitsvertrag erstellen und per E-Mail senden': {
+		'de-ch': 'Arbeitsvertrag erstellen und per E-Mail senden',
+		'en-us': 'Create employment contract and send by e-mail'
+	},
+	'Arbeitsvertrag erstellt und per E-Mail gesendet.': {
+		'de-ch': 'Arbeitsvertrag erstellt und per E-Mail gesendet.',
+		'en-us': 'Employment contract created and sent by e-mail.'
+	},
+	'Arbeitsvertrag erstellt.': {
+		'de-ch': 'Arbeitsvertrag erstellt.',
+		'en-us': 'Employment contract created.'
+	},
+	'Arbeitsvertrag per E-Mail gesendet.': {
+		'de-ch': 'Arbeitsvertrag per E-Mail gesendet.',
+		'en-us': 'Employment contract sent by e-mail.'
+	},
+	'Unterschriebener Vertrag hochgeladen.': {
+		'de-ch': 'Unterschriebener Vertrag hochgeladen.',
+		'en-us': 'Signed contract uploaded.'
+	},
+	'Dokument gelöscht.': { 'de-ch': 'Dokument gelöscht.', 'en-us': 'Document deleted.' },
+	'Zur Person': { 'de-ch': 'Zur Person', 'en-us': 'Go to person' },
+	'Angaben zur arbeitgebenden Person fehlen.': {
+		'de-ch': 'Angaben zur arbeitgebenden Person fehlen.',
+		'en-us': 'Employer details are missing.'
+	},
+	'Die Person erhält einen persönlichen Link (30 Tage gültig) an die E-Mail-Adresse aus den Personalien. Der Vertrag selbst wird nicht angehängt.':
+		{
+			'de-ch':
+				'Die Person erhält einen persönlichen Link (30 Tage gültig) an die E-Mail-Adresse aus den Personalien. Der Vertrag selbst wird nicht angehängt.',
+			'en-us':
+				'The person receives a personal link (valid for 30 days) at the e-mail address from the personal details. The contract itself is not attached.'
+		},
+	'Noch keine Dokumente.': { 'de-ch': 'Noch keine Dokumente.', 'en-us': 'No documents yet.' },
+	Beginn: { 'de-ch': 'Beginn', 'en-us': 'Start' },
+	Probezeit: { 'de-ch': 'Probezeit', 'en-us': 'Probation period' },
+	'Arbeitszeit Tag': { 'de-ch': 'Arbeitszeit Tag', 'en-us': 'Working time (day)' },
+	'Anzahl Nächte': { 'de-ch': 'Anzahl Nächte', 'en-us': 'Number of nights' },
+	Erstellt: { 'de-ch': 'Erstellt', 'en-us': 'Created' },
+	Unterschrieben: { 'de-ch': 'Unterschrieben', 'en-us': 'Signed' },
+	Herunterladen: { 'de-ch': 'Herunterladen', 'en-us': 'Download' },
+	'Download-Link an {email} senden?': {
+		'de-ch': 'Download-Link an {email} senden?',
+		'en-us': 'Send download link to {email}?'
+	},
+	'Dieses Dokument löschen?': {
+		'de-ch': 'Dieses Dokument löschen?',
+		'en-us': 'Delete this document?'
+	},
+	'Ohne E-Mail-Adresse in den Personalien kann der Vertrag nicht gesendet werden.': {
+		'de-ch': 'Ohne E-Mail-Adresse in den Personalien kann der Vertrag nicht gesendet werden.',
+		'en-us': 'Without an e-mail address in the personal details the contract cannot be sent.'
+	},
+	'Download-Link per E-Mail senden': {
+		'de-ch': 'Download-Link per E-Mail senden',
+		'en-us': 'Send download link by e-mail'
+	},
+	'Der Vertrag wird mit den aktuellen Personalien, Sätzen und der Vorlage erstellt. Der Link in der E-Mail ist 30 Tage gültig; der Vertrag selbst wird nicht angehängt.':
+		{
+			'de-ch':
+				'Der Vertrag wird mit den aktuellen Personalien, Sätzen und der Vorlage erstellt. Der Link in der E-Mail ist 30 Tage gültig; der Vertrag selbst wird nicht angehängt.',
+			'en-us':
+				'The contract is created from the current personal details, rates and template. The link in the e-mail is valid for 30 days; the contract itself is not attached.'
+		},
+	'Vertrag erstellen': { 'de-ch': 'Vertrag erstellen', 'en-us': 'Create contract' },
+	'Unterschriebenen Vertrag hochladen': {
+		'de-ch': 'Unterschriebenen Vertrag hochladen',
+		'en-us': 'Upload signed contract'
+	},
+	Hochladen: { 'de-ch': 'Hochladen', 'en-us': 'Upload' },
+	'PDF oder Bild, max. 10 MB.': {
+		'de-ch': 'PDF oder Bild, max. 10 MB.',
+		'en-us': 'PDF or image, max. 10 MB.'
+	},
+	'Eigene Vorlage verwerfen und den Standardtext verwenden?': {
+		'de-ch': 'Eigene Vorlage verwerfen und den Standardtext verwenden?',
+		'en-us': 'Discard your own template and use the standard text?'
+	},
+	'Der Arbeitsvertrag wird beim Übernehmen von Personalien oder auf der Seite einer Person aus dieser Vorlage erstellt: Angaben der Assistenzperson, der arbeitgebenden Person und die Vertragsangaben (Beginn, Probezeit, Arbeitszeit) werden eingesetzt.':
+		{
+			'de-ch':
+				'Der Arbeitsvertrag wird beim Übernehmen von Personalien oder auf der Seite einer Person aus dieser Vorlage erstellt: Angaben der Assistenzperson, der arbeitgebenden Person und die Vertragsangaben (Beginn, Probezeit, Arbeitszeit) werden eingesetzt.',
+			'en-us':
+				'The employment contract is created from this template when personal details are adopted or on the page of a person: details of the assistant, of the employer and the contract details (start, probation period, working time) are filled in.'
+		},
+	'Arbeitgebende Person': { 'de-ch': 'Arbeitgebende Person', 'en-us': 'Employer' },
+	'Vor- und Nachname': { 'de-ch': 'Vor- und Nachname', 'en-us': 'First and last name' },
+	'Nationalität / Heimatort': {
+		'de-ch': 'Nationalität / Heimatort',
+		'en-us': 'Nationality / place of origin'
+	},
+	Vorlage: { 'de-ch': 'Vorlage', 'en-us': 'Template' },
+	'Es gilt der Standardtext.': {
+		'de-ch': 'Es gilt der Standardtext.',
+		'en-us': 'The standard text applies.'
+	},
+	'Es gilt eine eigene Vorlage.': {
+		'de-ch': 'Es gilt eine eigene Vorlage.',
+		'en-us': 'A custom template applies.'
+	},
+	'Platzhalter in doppelten geschweiften Klammern, z.B. {{Vorname}}. Fehlt ein Wert, erscheint «____» zum Ausfüllen von Hand.':
+		{
+			'de-ch':
+				'Platzhalter in doppelten geschweiften Klammern, z.B. {{Vorname}}. Fehlt ein Wert, erscheint «____» zum Ausfüllen von Hand.',
+			'en-us':
+				'Placeholders in double curly braces, e.g. {{Vorname}}. If a value is missing, «____» appears to be filled in by hand.'
+		},
+	'Platzhalter und Formatierung': {
+		'de-ch': 'Platzhalter und Formatierung',
+		'en-us': 'Placeholders and formatting'
+	},
+	Titel: { 'de-ch': 'Titel', 'en-us': 'Title' },
+	Zwischentitel: { 'de-ch': 'Zwischentitel', 'en-us': 'Subheading' },
+	'zentriert / zentriert fett': {
+		'de-ch': 'zentriert / zentriert fett',
+		'en-us': 'centred / centred bold'
+	},
+	'Kästchen angekreuzt / leer': {
+		'de-ch': 'Kästchen angekreuzt / leer',
+		'en-us': 'checkbox ticked / empty'
+	},
+	'Tabellenzeile (erste Zeile fett)': {
+		'de-ch': 'Tabellenzeile (erste Zeile fett)',
+		'en-us': 'table row (first row bold)'
+	},
+	Unterschriftslinien: { 'de-ch': 'Unterschriftslinien', 'en-us': 'signature lines' },
+	'Unbekannte Platzhalter': { 'de-ch': 'Unbekannte Platzhalter', 'en-us': 'Unknown placeholders' },
+	'Standardtext wiederherstellen': {
+		'de-ch': 'Standardtext wiederherstellen',
+		'en-us': 'Restore standard text'
+	},
+	'Bitte den Beginn des Arbeitsverhältnisses eingeben.': {
+		'de-ch': 'Bitte den Beginn des Arbeitsverhältnisses eingeben.',
+		'en-us': 'Please enter the start of employment.'
+	},
+	'Bitte eine Datei wählen.': {
+		'de-ch': 'Bitte eine Datei wählen.',
+		'en-us': 'Please choose a file.'
+	},
+	'Die Datei ist zu gross (max. 10 MB).': {
+		'de-ch': 'Die Datei ist zu gross (max. 10 MB).',
+		'en-us': 'The file is too large (max. 10 MB).'
+	},
+	'Nur PDF oder Bild (JPG, PNG) möglich.': {
+		'de-ch': 'Nur PDF oder Bild (JPG, PNG) möglich.',
+		'en-us': 'Only PDF or image (JPG, PNG) allowed.'
+	},
+	'Die Person hat keine E-Mail-Adresse.': {
+		'de-ch': 'Die Person hat keine E-Mail-Adresse.',
+		'en-us': 'The person has no e-mail address.'
+	},
+	'Vertrag nicht gefunden.': { 'de-ch': 'Vertrag nicht gefunden.', 'en-us': 'Contract not found.' },
+	'E-Mail-Versand ist nicht eingerichtet.': {
+		'de-ch': 'E-Mail-Versand ist nicht eingerichtet.',
+		'en-us': 'E-mail sending is not set up.'
+	},
+	'Die E-Mail konnte nicht gesendet werden.': {
+		'de-ch': 'Die E-Mail konnte nicht gesendet werden.',
+		'en-us': 'The e-mail could not be sent.'
+	},
+	'Die Vorlage ist zu lang.': {
+		'de-ch': 'Die Vorlage ist zu lang.',
+		'en-us': 'The template is too long.'
+	},
+	'Arbeitsvertrag (an Assistenzperson)': {
+		'de-ch': 'Arbeitsvertrag (an Assistenzperson)',
+		'en-us': 'Employment contract (to the assistant)'
+	},
+	'Beim Übernehmen von Personalien mit «Arbeitsvertrag erstellen und per E-Mail senden» oder auf der Seite einer Person.':
+		{
+			'de-ch':
+				'Beim Übernehmen von Personalien mit «Arbeitsvertrag erstellen und per E-Mail senden» oder auf der Seite einer Person.',
+			'en-us':
+				'When adopting personal details with «Create employment contract and send by e-mail» or on the page of a person.'
+		},
+	Zivilstand: { 'de-ch': 'Zivilstand', 'en-us': 'Marital status' },
+	Nationalität: { 'de-ch': 'Nationalität', 'en-us': 'Nationality' },
+	ledig: { 'de-ch': 'ledig', 'en-us': 'single' },
+	verheiratet: { 'de-ch': 'verheiratet', 'en-us': 'married' },
+	'in eingetragener Partnerschaft': {
+		'de-ch': 'in eingetragener Partnerschaft',
+		'en-us': 'in a registered partnership'
+	},
+	getrennt: { 'de-ch': 'getrennt', 'en-us': 'separated' },
+	geschieden: { 'de-ch': 'geschieden', 'en-us': 'divorced' },
+	verwitwet: { 'de-ch': 'verwitwet', 'en-us': 'widowed' },
+	'Bitte ein gültiges Datum eingeben.': {
+		'de-ch': 'Bitte ein gültiges Datum eingeben.',
+		'en-us': 'Please enter a valid date.'
+	},
 	'Bank-/Postverbindung (IBAN)': {
 		'de-ch': 'Bank-/Postverbindung (IBAN)',
 		'en-us': 'Bank/postal account (IBAN)'

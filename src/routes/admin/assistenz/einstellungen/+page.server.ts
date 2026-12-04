@@ -33,9 +33,8 @@ const guard = () => {
 export const actions: Actions = {
 	addPerson: async ({ request }) => {
 		guard();
-		return done(await addPerson(Object.fromEntries(await request.formData())), {
-			saved: 'person'
-		});
+		const result = await addPerson(Object.fromEntries(await request.formData()));
+		return 'error' in result ? fail(400, { error: result.error }) : { saved: 'person' };
 	},
 
 	updatePerson: async ({ request }) => {

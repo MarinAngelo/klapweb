@@ -26,6 +26,7 @@ import {
 	type Saetze,
 	type StundenEintrag
 } from '$lib/assistenz';
+import { ARBEITGEBER_FELDER, DEFAULT_VERTRAG, type Arbeitgeber } from '$lib/assistenzVertrag';
 import { decryptDetails, encryptDetails, needsEncryption } from '$lib/server/assistenzCrypto';
 
 const CONFIG_KEY = 'config';
@@ -50,18 +51,59 @@ export async function loadConfig(): Promise<AssistenzConfig> {
 	const config: AssistenzConfig = {
 		jahresbeginn: stored?.jahresbeginn ?? DEFAULT_CONFIG.jahresbeginn,
 		personen: (stored?.personen ?? []).map(decryptDetails),
-		saetze: stored?.saetze ?? []
+		saetze: stored?.saetze ?? [],
+		arbeitgeber: stored?.arbeitgeber ? decryptDetails(stored.arbeitgeber) : undefined,
+		vertragVorlage: stored?.vertragVorlage
 	};
 	// Key set up after details were stored in plain text → encrypt them once
-	if ((stored?.personen ?? []).some(needsEncryption)) await saveConfig(config);
+	if (
+		(stored?.personen ?? []).some(needsEncryption) ||
+		(stored?.arbeitgeber && needsEncryption(stored.arbeitgeber))
+	) {
+		await saveConfig(config);
+	}
 	return config;
 }
 
 export async function saveConfig(config: AssistenzConfig) {
 	await getAssistenzStore().setJSON(CONFIG_KEY, {
 		...config,
-		personen: config.personen.map(encryptDetails)
+		personen: config.personen.map(encryptDetails),
+		arbeitgeber: config.arbeitgeber ? encryptDetails(config.arbeitgeber) : undefined
 	});
+}
+
+/** Employer data from the settings form (AHV number checked like the persons') */
+export async function saveArbeitgeber(form: Record<string, unknown>): Promise<string | null> {
+	const arbeitgeber: Arbeitgeber = {};
+	for (const { key } of ARBEITGEBER_FELDER) {
+		const value = text(form[key]);
+		if (value) arbeitgeber[key] = value;
+	}
+	for (const key of ['ahvNr', 'geburtsdatum'] as const) {
+		const value = arbeitgeber[key];
+		const rule = CHECKED_DETAILS[key];
+		if (!value || !rule) continue;
+		const error = rule.error(value);
+		if (error) return error;
+		arbeitgeber[key] = rule.format(value);
+	}
+	const config = await loadConfig();
+	config.arbeitgeber = arbeitgeber;
+	await saveConfig(config);
+	return null;
+}
+
+/** Contract template; empty or identical to the standard → standard (follows later updates) */
+export async function saveVertragVorlage(raw: unknown): Promise<string | null> {
+	const vorlage = String(raw ?? '')
+		.replace(/\r\n/g, '\n')
+		.trim();
+	if (vorlage.length > 60_000) return 'Die Vorlage ist zu lang.';
+	const config = await loadConfig();
+	config.vertragVorlage = vorlage && vorlage !== DEFAULT_VERTRAG.trim() ? vorlage : undefined;
+	await saveConfig(config);
+	return null;
 }
 
 export async function loadMonat(monat: Monat): Promise<MonatsStunden | null> {
@@ -195,14 +237,17 @@ function parsePerson(form: Record<string, unknown>): Omit<Person, 'id'> | { erro
 	};
 }
 
-export async function addPerson(form: Record<string, unknown>): Promise<string | null> {
+export async function addPerson(
+	form: Record<string, unknown>
+): Promise<{ error: string } | { id: string }> {
 	const input = parsePerson(form);
-	if ('error' in input) return input.error;
+	if ('error' in input) return input;
 	const config = await loadConfig();
+	const id = neuePersonId();
 	// Newest person on top (settings table and month tables; order changeable with ↑/↓)
-	config.personen.unshift({ id: neuePersonId(), ...input });
+	config.personen.unshift({ id, ...input });
 	await saveConfig(config);
-	return null;
+	return { id };
 }
 
 export async function updatePerson(id: string, form: Record<string, unknown>) {
