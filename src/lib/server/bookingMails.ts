@@ -229,6 +229,38 @@ export function cancelCustomerMail(c: CancelBase): Mail {
 	);
 }
 
+/** The provider cancels a booked appointment (admin «Absagen»); `message` = optional reason */
+export function cancelByProviderMail(
+	c: CancelBase & { message?: string; companyName?: string; paidInvoice?: boolean }
+): Mail {
+	return withHtml(
+		{
+			subject: `Termin abgesagt: ${c.titel}`,
+			text: [
+				greetingLine(c.style, c.name),
+				``,
+				`Leider ${wirIch(c.style?.ich, 'müssen wir', 'muss ich')} ${duSie(c.style?.du, 'Ihren', 'deinen')} Termin absagen.`,
+				``,
+				`Angebot: ${c.titel}`,
+				`Datum: ${c.dateLabel}`,
+				...(c.message?.trim() ? [``, c.message.trim()] : []),
+				...(c.paidInvoice
+					? [
+							``,
+							`Den bereits bezahlten Betrag ${wirIch(c.style?.ich, 'erstatten wir', 'erstatte ich')} ${duSie(c.style?.du, 'Ihnen', 'dir')} zurück.`
+						]
+					: []),
+				``,
+				`${duSie(c.style?.du, 'Bitte entschuldigen Sie', 'Bitte entschuldige')} die Umstände. Für einen neuen Termin ${wirIch(c.style?.ich, 'sind wir', 'bin ich')} gerne für ${duSie(c.style?.du, 'Sie', 'dich')} da.`,
+				``,
+				closingLine(c.style),
+				...(c.companyName ? [c.companyName] : [])
+			].join('\n')
+		},
+		c.theme
+	);
+}
+
 /** Cancellation confirmation to the customer with the fee invoice attached */
 /** CHF amount «60.00» */
 const chf = (n: number | null | undefined) => `CHF ${(n ?? 0).toFixed(2)}`;
