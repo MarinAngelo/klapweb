@@ -25,6 +25,8 @@ export interface BookingRecord {
 	reminderSent?: boolean;
 	/** Online booking: time the customer accepted AGB + privacy policy (summary step) */
 	agbAcceptedAt?: string;
+	/** Text of the additional confirmation (settings «Zusätzliche Bestätigung») the customer ticked */
+	extraConfirmation?: string;
 	telefon?: string;
 	/** Who booked: visitor online or operator in the admin («Für Kunde buchen»); missing = online */
 	source?: 'online' | 'admin';
