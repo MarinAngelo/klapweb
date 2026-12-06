@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<title>Kapitel in die Anleitung einfügen</title>
+</head>
+<body>
+<h2>Kapitel in die Anleitung einfügen</h2>
+<p>Diese Anleitung erklärt, wie ein Kapitel, das Claude Code geschrieben hat, auf der Seite <strong>klap-web.ch/anleitung</strong> erscheint.</p>
+
+<h3>Wie es funktioniert</h3>
+<p>Der Text eines Kapitels steht im Code der Website, nicht in Prismic. In Prismic bestimmst du nur, <strong>wo</strong> das Kapitel auf der Seite erscheint, und kannst eigene Teile davorsetzen (Einleitung, Bilder, Video, Schritte).</p>
+<p>Den Kapiteltext änderst du deshalb nicht in Prismic, sondern lässt ihn von Claude Code anpassen.</p>
+
+<h3>Voraussetzung</h3>
+<p>Claude Code hat das Kapitel erstellt, und der neue Stand ist auf der Website <strong>klap-web.ch</strong> veröffentlicht (Deploy). Erst dann steht das Kapitel in Prismic zur Auswahl.</p>
+
+<h3>Möglichkeit A: Kapitel erscheint automatisch</h3>
+<p>Die Seite «Anleitung» enthält ein Element mit der Auswahl <strong>Alle übrigen Kapitel</strong>. Es zeigt jedes Kapitel, das kein anderes Element ausgewählt hat.</p>
+<p>Ein neues Kapitel erscheint dort nach dem Deploy von selbst. In Prismic musst du nichts tun.</p>
+
+<h3>Möglichkeit B: Kapitel an eigener Stelle, mit eigenen Teilen</h3>
+
+<h4>1. Seite öffnen</h4>
+<p>Öffne in Prismic das Repository <strong>klap-web-ch</strong> und dort die Seite <strong>Anleitung</strong>.</p>
+
+<h4>2. Inhalts-Element einfügen</h4>
+<p>Klicke an der gewünschten Stelle auf <strong>+</strong> und wähle das Inhalts-Element <strong>Anleitung</strong>.</p>
+
+<h4>3. Kapitel wählen</h4>
+<ul>
+	<li><strong>Kapitel aus der Anleitung:</strong> das neue Kapitel auswählen. Es fehlt in der Liste? Dann ist der neue Stand noch nicht veröffentlicht, frage nach.</li>
+</ul>
+
+<h4>4. Eigene Teile ergänzen (optional)</h4>
+<p>Diese Teile erscheinen vor dem Kapiteltext:</p>
+<ul>
+	<li><strong>Titel:</strong> Überschrift des Abschnitts</li>
+	<li><strong>Beschreibung:</strong> eigene Einleitung, auch mit Bildern</li>
+	<li><strong>Video-Datei (MP4):</strong> eigenes Video aus der Mediathek</li>
+	<li><strong>Video von YouTube / Vimeo:</strong> nur, wenn kein eigenes Video verwendet wird</li>
+	<li><strong>Schritte:</strong> eigene Schritte mit Titel, Beschreibung und Video</li>
+	<li><strong>Claude Anleitung Titel:</strong> Zwischentitel direkt über dem Kapiteltext</li>
+</ul>
+<p>Reihenfolge auf der Website: Titel, Beschreibung, Video, Schritte, Claude Anleitung Titel, Kapiteltext.</p>
+
+<h4>5. Vorschau und Veröffentlichen</h4>
+<p>Prüfe die Seite in der Vorschau und veröffentliche sie.</p>
+
+<h3>Chat-Bot aktualisieren</h3>
+<p>Der Chat-Bot auf klap-web.ch kennt das neue Kapitel erst, wenn seine Wissensbasis neu erzeugt und die Website erneut veröffentlicht wurde. Das macht Claude Code (Auftrag: «Wissensbasis aktualisieren»).</p>
+<p>Deine eigenen Teile (Titel, Beschreibung, Schritte) übernimmt der Bot dabei ebenfalls, Bilder und Videos nicht. Änderst du später nur diese Teile, ist die Website sofort aktuell, der Bot erst nach dem nächsten Aktualisieren.</p>
+
+<h3>Wichtig</h3>
+<ul>
+	<li><strong>Jedes Kapitel nur einmal auswählen.</strong> Ein ausgewähltes Kapitel verschwindet automatisch aus «Alle übrigen Kapitel».</li>
+	<li><strong>Kapitel umbenennen:</strong> Ändert Claude Code den Titel eines Kapitels, musst du es im Element neu auswählen. Sonst steht auf der Website «Kapitel nicht gefunden».</li>
+	<li><strong>Paket-Filter:</strong> Der Filter «Inhalte filtern nach Plan» oben auf der Seite steht beim Öffnen immer auf «Basis». Kapitel zu einer Funktion eines höheren Pakets (z. B. Terminbuchung ab «Professionell») sind dann ausgeblendet. Zum Prüfen im Filter «Alle Pläne» wählen.</li>
+	<li><strong>Kapiteltext korrigieren:</strong> nicht in Prismic, sondern Claude Code beauftragen.</li>
+</ul>
+</body>
+</html>

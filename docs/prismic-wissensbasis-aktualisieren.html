@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<title>Wissensbasis aktualisieren</title>
+</head>
+<body>
+<h2>Wissensbasis aktualisieren</h2>
+<p>Der Chat-Bot auf <strong>klap-web.ch</strong> beantwortet Fragen anhand seiner Wissensbasis. Sie entsteht aus den Kapiteln der Anleitung, deinen eigenen Teilen auf der Seite «Anleitung» in Prismic und der Feldreferenz. Ändert sich etwas davon, kennt der Bot es erst nach diesen Schritten.</p>
+
+<h3>Wann nötig?</h3>
+<ul>
+	<li>Claude Code hat ein Kapitel neu geschrieben oder geändert.</li>
+	<li>Du hast auf der Seite «Anleitung» eigene Teile geändert (Titel, Beschreibung, Schritte).</li>
+	<li>Eine Feldbeschreibung wurde ergänzt (Prismic-Feldreferenz).</li>
+</ul>
+
+<h3>Schnelle Korrektur ohne Aktualisieren</h3>
+<p>Gibt der Bot eine falsche Antwort und soll das sofort korrigiert werden: In Prismic unter <strong>Einstellungen</strong>, Tab <strong>Chat-Bot</strong>, das Feld <strong>Chat-Bot Wissensbasis – Ergänzungen</strong> ergänzen und veröffentlichen. Es gilt sofort und hat Vorrang vor der Wissensbasis. Danach die Anleitung trotzdem korrigieren lassen, damit die Ergänzung wieder entfernt werden kann.</p>
+
+<h4>1. Voraussetzungen</h4>
+<ul>
+	<li>Die geänderten Kapitel sind auf <strong>main</strong> committet (Claude Code: <strong>/commit</strong>).</li>
+	<li>Eigene Teile auf der Seite «Anleitung» sind in Prismic <strong>veröffentlicht</strong>. Entwürfe werden nicht übernommen.</li>
+</ul>
+
+<h4>2. Auf den Branch klap-web-ch wechseln</h4>
+<p>Im Terminal von VS Code:</p>
+<p><strong>git checkout klap-web-ch</strong></p>
+<p>Die Wissensbasis immer auf <strong>klap-web-ch</strong> erzeugen. Nur dort sind alle Funktionen aktiv; auf einem Kunden-Branch fehlen Felder und Kapitel.</p>
+
+<h4>3. Neuen Stand holen</h4>
+<p><strong>git merge main</strong></p>
+
+<h4>4. Wissensbasis erzeugen</h4>
+<p>Claude Code beauftragen: <strong>/chatbot-wissensbasis</strong></p>
+<p>Claude Code prüft dabei veraltete Kapitel, erzeugt die Wissensbasis neu und testet den Bot mit einigen Fragen.</p>
+<p>Ohne Prüfung und Test, nur neu erzeugen, geht es auch im Terminal:</p>
+<p><strong>npm run wissensbasis</strong></p>
+<p>Ergebnis: Die Datei <strong>docs/chatbot-wissensbasis.html</strong> ist geändert.</p>
+
+<h4>5. Committen</h4>
+<p>Claude Code: <strong>/commit</strong>. Auf die Frage «Kern oder Kunde?» mit <strong>Kunde</strong> antworten: Die Wissensbasis gehört nur zu klap-web-ch, nicht nach main.</p>
+
+<h4>6. Veröffentlichen</h4>
+<p><strong>git push origin klap-web-ch</strong></p>
+<p>Netlify veröffentlicht die Website neu (einige Minuten). Erst danach antwortet der Bot mit dem neuen Stand.</p>
+
+<h4>7. Prüfen</h4>
+<p>Auf klap-web.ch den Chat öffnen und eine Frage zum neuen Inhalt stellen.</p>
+
+<h4>8. Zurück zum vorherigen Branch</h4>
+<p><strong>git checkout &lt;dein Branch&gt;</strong>, danach den Dev-Server neu starten (<strong>npm run dev</strong>).</p>
+
+<h3>Wichtig</h3>
+<ul>
+	<li><strong>Nie auf einem Kunden-Branch erzeugen</strong> und committen: Dort fehlen Felder, der Bot wüsste danach weniger.</li>
+	<li><strong>Bilder und Videos</strong> aus deinen eigenen Teilen übernimmt der Bot nicht, nur Text.</li>
+	<li>Die Website-Anleitung braucht diese Schritte nicht: Kapitel erscheinen dort schon nach dem Veröffentlichen des Codes, eigene Teile sofort nach dem Veröffentlichen in Prismic.</li>
+</ul>
+</body>
+</html>
