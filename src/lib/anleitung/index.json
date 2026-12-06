@@ -299,5 +299,16 @@
 		"feature": "p5js",
 		"stand": "2026-11-11",
 		"sources": ["src/lib/slices/P5Grafik/base.json", "src/lib/sketches/index.ts"]
+	},
+	{
+		"id": "rezensionen",
+		"title": "Rezensionen (Google und weitere)",
+		"feature": "rezensionen",
+		"stand": "2026-12-06",
+		"sources": [
+			"src/lib/slices/Rezensionen",
+			"src/lib/server/googleReviews.ts",
+			"src/routes/api/rezensionen"
+		]
 	}
 ]

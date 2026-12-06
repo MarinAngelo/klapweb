@@ -23,6 +23,7 @@ import Preisvergleich from './Preisvergleich/index.svelte';
 import Zitat from './Zitat/index.svelte';
 import LinkListe from './LinkListe/index.svelte';
 import RessourceBuchung from './RessourceBuchung/index.svelte';
+import Rezensionen from './Rezensionen/index.svelte';
 import Stimmen from './Stimmen/index.svelte';
 import Text from './Text/index.svelte';
 import TextAktion from './TextAndCta/index.svelte';
@@ -53,6 +54,7 @@ export const components = {
 	preisvergleich: Preisvergleich,
 	quote: Zitat,
 	ressource_buchung: RessourceBuchung,
+	rezensionen: Rezensionen,
 	stimmen: Stimmen,
 	text: Text,
 	text_and_cta: TextAktion,

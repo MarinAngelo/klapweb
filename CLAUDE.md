@@ -168,6 +168,12 @@ Regeln:
 - Indexiert wird nur `<main data-pagefind-body>` auf Routen unter `[[lang=lang]]`, nie passwortgeschützte Seiten; ein Index pro `<html lang>` (wird serverseitig via `locals.htmlLang` → `hooks.server.ts` gesetzt)
 - Inhalte, die erst im Browser laden (Eventmanagement, Termine …), sind nicht durchsuchbar; Teile ausschliessen mit `data-pagefind-ignore`
 
+## Rezensionen (Feature `rezensionen`, ab Professionell)
+
+- Slice «Rezensionen»: Google-Rezensionen (Feld «Google-Ort» = Place-ID oder «Name, Ort») + von Hand erfasste Rezensionen (Gruppe `reviews`, Plattform frei wählbar). Neue Plattform mit API → eigenes Modul `src/lib/server/<plattform>Reviews.ts` + Feld im Slice + Zweig in `/api/rezensionen`
+- Google nur serverseitig (`src/lib/server/googleReviews.ts`, Places API (New), Env `GOOGLE_PLACES_API_KEY`): Besucher kontaktieren Google nie, keine Autorenfotos → kein Consent-Dienst. Ort kommt immer aus dem Slice in Prismic (`?doc=&slice=`), nie aus dem Request (sonst bezahlte Abfragen für beliebige Orte)
+- Cache: 1 h pro Instanz + Netlify-CDN (`s-maxage=3600`), nicht bei Vorschau-Cookie. Google liefert max. 5 Rezensionen; Autor-Link + «Google» bleiben sichtbar (Attributionspflicht)
+
 ## Kartenpunkt (Karten-Felder)
 
 - Alle Felder für einen Punkt auf der Karte heissen «Kartenpunkt» (Text-Feld, Platzhalter «OSM-Link oder Koordinaten, z.B. 47.3769, 8.5417»): `map_url`, `location_map_url`, `geo_koordinaten`, `Event.map_point`
