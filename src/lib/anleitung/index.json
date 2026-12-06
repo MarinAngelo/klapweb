@@ -194,7 +194,10 @@
 			"src/lib/server/assistenzImport.ts",
 			"src/lib/assistenzVertrag.ts",
 			"src/lib/server/assistenzVertrag.ts",
-			"src/routes/admin/assistenz"
+			"src/lib/assistenzLohn.ts",
+			"src/lib/server/assistenzLohn.ts",
+			"src/routes/admin/assistenz",
+			"src/routes/assistenz"
 		]
 	},
 	{

@@ -74,3 +74,88 @@ export function vertragMail(c: {
 		)
 	};
 }
+
+/**
+ * Monthly payslip → assistant: download link (the PDF contains AHV number and IBAN, never an
+ * attachment) + link to the confirmation page («ist korrekt» / discrepancy). Both valid until
+ * `gueltigBis` (Swiss date).
+ */
+export function lohnMail(c: {
+	name?: string;
+	/** e.g. «November 2026» */
+	monat: string;
+	downloadLink: string;
+	bestaetigenLink: string;
+	gueltigBis: string;
+	arbeitgeber?: string;
+	style?: TextStyle;
+}): Mail {
+	return {
+		subject: duSie(
+			c.style?.du,
+			`Ihre Lohnabrechnung ${c.monat}`,
+			`Deine Lohnabrechnung ${c.monat}`
+		),
+		...plainTextMail(
+			[
+				greetingLine(c.style, c.name),
+				``,
+				duSie(
+					c.style?.du,
+					`Ihre Lohnabrechnung für ${c.monat} ist bereit. Sie können sie hier herunterladen:`,
+					`Deine Lohnabrechnung für ${c.monat} ist bereit. Du kannst sie hier herunterladen:`
+				),
+				c.downloadLink,
+				``,
+				duSie(
+					c.style?.du,
+					`Bitte prüfen Sie die Lohnabrechnung und bestätigen Sie hier, dass sie korrekt ist — oder melden Sie dort eine Unstimmigkeit:`,
+					`Bitte prüfe die Lohnabrechnung und bestätige hier, dass sie korrekt ist — oder melde dort eine Unstimmigkeit:`
+				),
+				c.bestaetigenLink,
+				``,
+				`Die Links sind bis am ${c.gueltigBis} gültig. Aus Datenschutzgründen (AHV-Nummer, Bankverbindung) ist die Lohnabrechnung nicht angehängt.`,
+				``,
+				closingLine(c.style),
+				...(c.arbeitgeber ? [c.arbeitgeber] : [])
+			].join('\n')
+		)
+	};
+}
+
+/** Assistant confirmed the payslip → operator (getNotifyTo) */
+export function lohnBestaetigtMail(c: { name: string; monat: string; adminLink: string }): Mail {
+	return {
+		subject: `Lohnabrechnung bestätigt: ${c.name}, ${c.monat}`,
+		...plainTextMail(
+			[
+				`${c.name} hat die Lohnabrechnung ${c.monat} als korrekt bestätigt.`,
+				``,
+				`Übersicht des Monats:`,
+				c.adminLink
+			].join('\n')
+		)
+	};
+}
+
+/** Assistant reported a discrepancy → operator (getNotifyTo), with the assistant's text */
+export function lohnBeanstandetMail(c: {
+	name: string;
+	monat: string;
+	text: string;
+	adminLink: string;
+}): Mail {
+	return {
+		subject: `Unstimmigkeit Lohnabrechnung: ${c.name}, ${c.monat}`,
+		...plainTextMail(
+			[
+				`${c.name} hat zur Lohnabrechnung ${c.monat} eine Unstimmigkeit gemeldet:`,
+				``,
+				c.text,
+				``,
+				`Stunden prüfen und die Lohnabrechnung bei Bedarf neu erstellen und senden:`,
+				c.adminLink
+			].join('\n')
+		)
+	};
+}

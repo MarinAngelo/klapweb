@@ -477,6 +477,10 @@
 		$page.url.pathname.startsWith('/admin/') ||
 		// Agency editor: login keeps the site look, the editor itself is neutral
 		(/^\/agency(\/|$)/.test($page.url.pathname) && $page.data?.authenticated === true);
+	// System pages for individual recipients (e.g. payslip confirmation /assistenz/lohn/<token>):
+	// landing-page principle without any bar — no header, footer, legal bar or chat
+	const SYSTEM_PAGE_PREFIXES = ['/assistenz/'];
+	$: isSystemPage = SYSTEM_PAGE_PREFIXES.some((prefix) => $page.url.pathname.startsWith(prefix));
 	// Legal page opened from a landing page (legal bar links with ?landing): landing style too.
 	// Only in the browser — prerendered pages cannot read query parameters on the server;
 	// legalLandingScript (head) hides the navigation before hydration.
@@ -486,7 +490,13 @@
 		$page.url.searchParams.has('landing');
 	$: if (browser) document.documentElement.classList.toggle('legal-landing', isLegalLanding);
 	$: hideChrome =
-		isLandingPage || isLegalLanding || isSlicePreview || isDokuPage || isNoChrome || isAdminPage;
+		isLandingPage ||
+		isLegalLanding ||
+		isSlicePreview ||
+		isDokuPage ||
+		isNoChrome ||
+		isAdminPage ||
+		isSystemPage;
 	// Landing pages hide header and footer — except the legal links (unless switched off per page)
 	$: hideLegalBar = $page.data?.page?.data?.hide_legal_bar === true;
 	$: showLegalBarOnly =
@@ -495,7 +505,8 @@
 		!isSlicePreview &&
 		!isDokuPage &&
 		!isNoChrome &&
-		!isAdminPage;
+		!isAdminPage &&
+		!isSystemPage;
 	$: stickyHeader = !hideChrome && (prismicTheme?.data?.sticky_header ?? false);
 
 	let studioOpen = false;
@@ -663,7 +674,7 @@
 {#if klapstudioActive}
 	<KlapStudio bind:open={studioOpen} />
 {/if}
-{#if chatActive && !isAdminPage}
+{#if chatActive && !isAdminPage && !isSystemPage}
 	<ChatWidget botName={chatBotName} greeting={chatGreeting} lang={chromeLang} />
 {/if}
 
