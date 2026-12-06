@@ -25,13 +25,21 @@ export interface BookingRecord {
 	reminderSent?: boolean;
 	/** Online booking: time the customer accepted AGB + privacy policy (summary step) */
 	agbAcceptedAt?: string;
+	/** Text of the additional confirmation (settings «Zusätzliche Bestätigung») the customer ticked */
+	extraConfirmation?: string;
 	telefon?: string;
 	/** Who booked: visitor online or operator in the admin («Für Kunde buchen»); missing = online */
 	source?: 'online' | 'admin';
 	/** Invoice of the booking (offers with «Preis», setting «Rechnung bei Buchung senden») */
 	invoiceNumber?: string;
-	/** Snapshot at booking time (offer «Preis», cancellation terms) — later changes don't apply */
+	/** Snapshot at booking time (offer «Preis», cancellation terms) — later changes don't apply.
+	 *  With a discount code: price after the discount (invoice, cancellation fee) */
 	price?: number;
+	/** Discount code used for the booking («Rabatt-Codes», discountCodes.ts) */
+	discountCode?: string;
+	discountPercent?: number;
+	/** Offer price before the discount code */
+	priceBeforeDiscount?: number;
 	/** ISO time until which cancelling is free; missing = always free */
 	cancelFreeUntil?: string;
 	/** Fee after cancelFreeUntil in % of price; missing = no online cancellation after the deadline */

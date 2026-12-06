@@ -9,6 +9,8 @@
 	import Button from '$lib/components/Button.svelte';
 	import NewsletterSignup from '$lib/components/NewsletterSignup.svelte';
 	import StundenErfassung from '$lib/components/StundenErfassung.svelte';
+	import AssistenzAntrag from '$lib/components/AssistenzAntrag.svelte';
+	import DiscountCodeInput from '$lib/components/DiscountCodeInput.svelte';
 	import { mapAnimation } from '$lib/utils/animationMapper';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
@@ -29,6 +31,7 @@
 	$: isAusChecken = (slice.variation as string) === 'ausChecken';
 	$: isNewsletterSignup = (slice.variation as string) === 'newsletterSignup';
 	$: isStunden = (slice.variation as string) === 'stunden';
+	$: isAssistenzAntrag = (slice.variation as string) === 'assistenzAntrag';
 	$: stundenPrimary = slice.primary as any;
 	// Feature-gated variation → not part of the generated Prismic types
 	$: newsletterPrimary = slice.primary as any;
@@ -295,13 +298,31 @@
 		uhrzeit: string;
 		endzeit?: string;
 		sessionLaenge: number | null;
+		/** Offer «Preis» (CHF) */
+		preis?: number;
 	};
 	let reviewing = false;
+	// «Rabatt-Code» (shared input); the booking server checks it again and sets the price
+	let discountCode = '';
+	let discountPercent = 0;
+	$: reviewPrice = reviewSlot?.preis ?? null;
+	$: discountedReviewPrice =
+		reviewPrice !== null && discountPercent > 0
+			? Math.round(reviewPrice * (1 - discountPercent / 100) * 100) / 100
+			: reviewPrice;
+	const fmtChf = (n: number) => `CHF ${n.toFixed(2)}`;
 	let reviewFormData: FormData | null = null;
 	let reviewTerminId = '';
 	let reviewSlot: ReviewSlot | null = null;
 	let reviewRows: { label: string; value: string }[] = [];
 	let agbAccepted = false;
+	/** Additional checkbox in the summary (settings › Terminbuchung), only when the field is filled */
+	$: extraConfirmText = String(
+		($page.data.settings?.data as Record<string, unknown> | undefined)?.booking_confirmation_text ??
+			''
+	).trim();
+	let extraAccepted = false;
+	$: confirmationsOk = agbAccepted && (!extraConfirmText || extraAccepted);
 	$: agbHref = getLegalHref(lang, $page.data.mainLang, 'agb', 'terms-and-conditions');
 	$: privacyHref = getLegalHref(
 		lang,
@@ -330,6 +351,9 @@
 		reviewFormData = formData;
 		reviewTerminId = terminId;
 		agbAccepted = false;
+		extraAccepted = false;
+		discountCode = '';
+		discountPercent = 0;
 		reviewing = true;
 		scrollToForm();
 	}
@@ -355,7 +379,7 @@
 	}
 
 	async function confirmBooking() {
-		if (!reviewFormData || !agbAccepted || submitting) return;
+		if (!reviewFormData || !confirmationsOk || submitting) return;
 		submitting = true;
 		try {
 			await bookAppointment(reviewFormData, reviewTerminId);
@@ -399,6 +423,8 @@
 				body: JSON.stringify({
 					terminId,
 					agbAccepted: true,
+					extraConfirmation: extraConfirmText || undefined,
+					discountCode: reviewSlot?.preis && discountCode ? discountCode : undefined,
 					name: nameField2 ? String(formData.get(effectiveKey(nameField2)) ?? '') : undefined,
 					email: emailField ? String(formData.get('email') ?? '') : undefined,
 					customerTimezone,
@@ -409,6 +435,14 @@
 			if (resp.status === 409) {
 				const data = await resp.json();
 				linkError = data.error ?? t('Dieser Termin ist leider nicht mehr verfügbar.', lang);
+				return;
+			}
+			if (resp.status === 400) {
+				// e.g. discount code expired in the meantime
+				const data = await resp.json().catch(() => ({}));
+				linkError = data.error
+					? $_(data.error)
+					: t('Buchung fehlgeschlagen. Bitte versuchen Sie es erneut.', lang);
 				return;
 			}
 			if (!resp.ok) {
@@ -675,6 +709,14 @@
 		>
 			<StundenErfassung primary={stundenPrimary} idPrefix="stunden-{index ?? 0}" />
 		</div>
+	{:else if isAssistenzAntrag}
+		<div
+			class={mobileVollbreite
+				? '-mx-[var(--page-gutter)] md:mx-0 px-[var(--page-gutter)] md:px-0'
+				: ''}
+		>
+			<AssistenzAntrag primary={stundenPrimary} idPrefix="assistenz-antrag-{index ?? 0}" />
+		</div>
 	{:else if isNewsletterSignup}
 		<div
 			class={mobileVollbreite
@@ -720,12 +762,25 @@
 									<dt class="font-bold">{$_('Dauer')}</dt>
 									<dd class="m-0">{reviewSlot.sessionLaenge} min</dd>
 								{/if}
+								{#if reviewPrice !== null && discountedReviewPrice !== null}
+									<dt class="font-bold">{$_('Preis')}</dt>
+									<dd class="m-0">
+										{#if discountPercent > 0}
+											<span class="text-muted line-through">{fmtChf(reviewPrice)}</span>
+										{/if}
+										{fmtChf(discountedReviewPrice)}
+									</dd>
+								{/if}
 							{/if}
 							{#each reviewRows as row}
 								<dt class="font-bold">{row.label}</dt>
 								<dd class="m-0 whitespace-pre-wrap break-words">{row.value}</dd>
 							{/each}
 						</dl>
+
+						{#if reviewPrice !== null}
+							<DiscountCodeInput bind:code={discountCode} bind:percent={discountPercent} />
+						{/if}
 
 						<label
 							for="agb-accepted-{index ?? 0}"
@@ -743,6 +798,16 @@
 							</span>
 						</label>
 
+						{#if extraConfirmText}
+							<label
+								for="extra-accepted-{index ?? 0}"
+								class="mt-3 flex cursor-pointer items-start gap-3"
+							>
+								<Checkbox id="extra-accepted-{index ?? 0}" bind:checked={extraAccepted} />
+								<span>{extraConfirmText}</span>
+							</label>
+						{/if}
+
 						{#if linkError}
 							<p role="alert" class="mt-3 text-sm text-red-600">{linkError}</p>
 						{/if}
@@ -757,7 +822,7 @@
 							/>
 							<Button
 								text={submitting ? $_('Wird gesendet…') : $_('Kostenpflichtig buchen')}
-								disabled={!agbAccepted || submitting}
+								disabled={!confirmationsOk || submitting}
 								link={undefined}
 								mb={false}
 								styleName={submitBtnStyle}

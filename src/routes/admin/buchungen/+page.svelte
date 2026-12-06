@@ -32,6 +32,26 @@
 		(e.currentTarget as HTMLFormElement).submit();
 	}
 
+	// «Absagen»: confirmation + optional message to the customer (prompt; Abbrechen = nothing)
+	function confirmAbsage(e: SubmitEvent, titel: string, hasEmail: boolean) {
+		const formEl = e.currentTarget as HTMLFormElement;
+		if (
+			!confirm(
+				hasEmail
+					? `Termin "${titel}" absagen? Die Kundin / der Kunde erhält eine E-Mail, der Termin wird nicht wieder buchbar.`
+					: `Termin "${titel}" absagen? Es ist keine E-Mail hinterlegt — bitte die Kundin / den Kunden selbst informieren. Der Termin wird nicht wieder buchbar.`
+			)
+		)
+			return;
+		if (hasEmail) {
+			const message = prompt('Optionale Nachricht an die Kundin / den Kunden (z. B. Grund):', '');
+			if (message === null) return;
+			(formEl.elements.namedItem('message') as HTMLInputElement).value = message;
+		}
+		actionLoading = true;
+		formEl.submit();
+	}
+
 	function confirmCancel(e: SubmitEvent, titel: string) {
 		if (!confirm(`Termin "${titel}" sperren (wird nicht mehr buchbar)?`)) return;
 		actionLoading = true;
@@ -175,6 +195,20 @@
 		<a href="/admin/buchungen/e-mails" class="admin-btn">{$_('E-Mail-Vorschau')}</a>
 	</AdminHeader>
 
+	{#if form?.abgesagt}
+		<p class="admin-notice admin-notice-ok">
+			Termin «{form.abgesagt.titel}»{form.abgesagt.name ? ` von ${form.abgesagt.name}` : ''} abgesagt{form
+				.abgesagt.mailSent
+				? ', E-Mail gesendet'
+				: ''}. Der Termin bleibt gesperrt.
+		</p>
+		{#each form.abgesagt.notes as note}
+			<p class="admin-notice admin-notice-warn">{note}</p>
+		{/each}
+	{/if}
+	{#if form?.absageError}
+		<p class="admin-notice admin-notice-error">{form.absageError}</p>
+	{/if}
 	{#if form?.booked}
 		<p class="admin-notice admin-notice-ok">Termin für {form.booked} gebucht.</p>
 	{/if}
@@ -188,8 +222,11 @@
 		<h2 class="admin-card-title">
 			Gebuchte Termine <span class="admin-count">({data.bookings.length})</span>
 		</h2>
+		<p class="admin-hint mb-4">
+			Anstehende und laufende Termine, der nächste zuoberst. Vergangene Termine sind ausgeblendet.
+		</p>
 		{#if data.bookings.length === 0}
-			<p class="admin-empty">Noch keine Buchungen.</p>
+			<p class="admin-empty">Keine anstehenden Buchungen.</p>
 		{:else}
 			<div class="admin-table-wrap">
 				<table class="admin-table">
@@ -227,14 +264,36 @@
 										<span class="admin-muted text-xs">Online</span>
 									{/if}
 								</td>
-								<td>
+								<td class="nowrap">
 									<form
 										method="POST"
+										action="?/absagen"
+										class="inline"
+										on:submit|preventDefault={(e) =>
+											confirmAbsage(e, b.titel || b.terminId, !!b.email)}
+									>
+										<input type="hidden" name="id" value={b.terminId} />
+										<input type="hidden" name="message" value="" />
+										<button
+											type="submit"
+											class="admin-link-danger mr-3 text-xs"
+											title="Absagen: Die Kundin / der Kunde erhält eine E-Mail, eine offene Rechnung wird storniert. Der Termin bleibt gesperrt (nicht wieder buchbar)."
+											>Absagen</button
+										>
+									</form>
+									<form
+										method="POST"
+										class="inline"
 										action="?/delete"
 										on:submit|preventDefault={(e) => confirmDelete(e, b.titel || b.terminId)}
 									>
 										<input type="hidden" name="id" value={b.terminId} />
-										<button type="submit" class="admin-link-danger text-xs">Löschen</button>
+										<button
+											type="submit"
+											class="admin-link-danger text-xs"
+											title="Löschen: Entfernt die Buchung still, ohne E-Mail und ohne Rechnungsänderung. Der Termin wird wieder frei buchbar. Für Test- oder Fehlbuchungen."
+											>Löschen</button
+										>
 									</form>
 								</td>
 							</tr>
@@ -577,7 +636,7 @@
 				on:submit={() => (actionLoading = true)}
 			>
 				<h2 class="mb-1">Für Kunde buchen</h2>
-				<p class="admin-muted mb-4 text-sm">
+				<p class="admin-hint mb-4">
 					{bookingSlot.titel} · {fmtDate(
 						bookingSlot.datum,
 						bookingSlot.uhrzeit,

@@ -1,6 +1,7 @@
 import type { Actions, PageServerLoad } from './$types';
 import { error, fail } from '@sveltejs/kit';
 import { FEATURE_ASSISTENZ } from '$lib/server/features';
+import { encryptionActive } from '$lib/server/assistenzCrypto';
 import { isMonat } from '$lib/assistenz';
 import {
 	addPerson,
@@ -19,7 +20,7 @@ export const prerender = false;
 // Access: /admin/* is protected centrally in hooks.server.ts (admin session)
 export const load: PageServerLoad = async () => {
 	if (!FEATURE_ASSISTENZ) throw error(404, 'Nicht gefunden');
-	return { config: await loadConfig() };
+	return { config: await loadConfig(), encryptionActive: encryptionActive() };
 };
 
 const done = (err: string | null, ok: Record<string, unknown>) =>
@@ -32,9 +33,8 @@ const guard = () => {
 export const actions: Actions = {
 	addPerson: async ({ request }) => {
 		guard();
-		return done(await addPerson(Object.fromEntries(await request.formData())), {
-			saved: 'person'
-		});
+		const result = await addPerson(Object.fromEntries(await request.formData()));
+		return 'error' in result ? fail(400, { error: result.error }) : { saved: 'person' };
 	},
 
 	updatePerson: async ({ request }) => {

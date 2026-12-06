@@ -13,6 +13,7 @@ import { isAdmin } from '$lib/server/adminAuth';
 import { confirmationMail, providerBookingMail } from '$lib/server/bookingMails';
 import { textStyleFrom } from '$lib/addressForm';
 import { loadMailTheme, type MailTheme } from '$lib/mailLayout.js';
+import { checkDiscountCode, discountCodesFrom, discountedPrice } from '$lib/server/discountCodes';
 
 function buildDatetimeStr(datum: string, uhrzeit: string): string {
 	// Returns floating local datetime string: YYYYMMDDTHHMMSS
@@ -121,6 +122,10 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 		sendConfirmation?: boolean;
 		/** Online booking: AGB + privacy policy accepted in the summary step (required) */
 		agbAccepted?: boolean;
+		/** Text of the additional confirmation checkbox, if the customer ticked one */
+		extraConfirmation?: string;
+		/** «Rabatt-Code» from the summary step (offers with «Preis» only) */
+		discountCode?: string;
 	};
 	try {
 		body = await request.json();
@@ -267,6 +272,23 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 		);
 	}
 
+	// Discount code: checked here (never trust the browser), only for offers with a price
+	let discount: { code: string; percent: number; before: number } | null = null;
+	if (body.discountCode?.trim() && offerPrice) {
+		const check = checkDiscountCode(discountCodesFrom(settingsData), body.discountCode);
+		if (!check.ok) {
+			return new Response(
+				JSON.stringify({
+					error:
+						check.reason === 'expired' ? 'Abgelaufener Rabatt-Code.' : 'Ungültiger Rabatt-Code.'
+				}),
+				{ status: 400 }
+			);
+		}
+		discount = { code: check.code, percent: check.percent, before: offerPrice };
+		offerPrice = discountedPrice(offerPrice, check.percent);
+	}
+
 	const cancelFreeUntil = cancelDeadline(datum, uhrzeit, zeitzone, cancelHours);
 	const cancelToken = crypto.randomUUID().replace(/-/g, '');
 	const stornoLink = cancelLink(origin, { terminId, cancelToken });
@@ -285,6 +307,9 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 		email,
 		telefon: telefon?.trim() || undefined,
 		price: offerPrice ?? undefined,
+		discountCode: discount?.code,
+		discountPercent: discount?.percent,
+		priceBeforeDiscount: discount?.before,
 		cancelFreeUntil,
 		cancelFeePercent: cancelFreeUntil ? (cancelFeePercent ?? undefined) : undefined,
 		cancelToken,
@@ -299,7 +324,12 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 		angebotId,
 		source: byAdmin ? 'admin' : 'online',
 		// Proof of the AGB acceptance (online bookings)
-		agbAcceptedAt: byAdmin ? undefined : new Date().toISOString()
+		agbAcceptedAt: byAdmin ? undefined : new Date().toISOString(),
+		// Proof of the additional confirmation (e.g. payment on site)
+		extraConfirmation:
+			!byAdmin && typeof body.extraConfirmation === 'string' && body.extraConfirmation.trim()
+				? body.extraConfirmation.trim().slice(0, 500)
+				: undefined
 	});
 	invalidateTermineCache();
 
@@ -424,7 +454,8 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 					ortAdresse,
 					name,
 					email,
-					extraLines
+					extraLines,
+					discount: discount ? { ...discount, price: offerPrice ?? discount.before } : null
 				});
 				resend.emails
 					.send({

@@ -41,6 +41,7 @@ const UNLOCALIZED_ROUTES = new Set([
 	'admin',
 	'agency',
 	'api',
+	'assistenz',
 	'doku',
 	'konto',
 	'login',

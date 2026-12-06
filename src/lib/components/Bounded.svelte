@@ -96,16 +96,27 @@
 		}
 	}
 
-	// «Vertikaler innerer Abstand» from SliceShell (slices without own handling): replaces the
-	// default spacing and keeps its shape (top and bottom, or top only); never overrides a
-	// deliberate 'none' (fullscreen / banner overlap)
+	// «Vertikaler innerer Abstand» / «oben / unten gleich» from SliceShell (slices without own
+	// handling): size replaces the default size, «gleich» adds the bottom spacing; otherwise the
+	// default stays (size and shape). Never overrides a deliberate 'none' (fullscreen / banner overlap)
 	const sliceSpacing = claimSliceSpacing();
+	const DEFAULT_SIZE: Record<string, string> = {
+		sm: 'wenig',
+		'sm-top': 'wenig',
+		base: 'mittel',
+		'base-top': 'mittel',
+		lg: 'gross',
+		'lg-top': 'gross'
+	};
 
 	$: resolvedYPadding =
 		yPaddingSize !== undefined || yPaddingSame !== undefined
 			? resolveYPadding(yPaddingSize ?? '', yPaddingSame ?? false)
 			: sliceSpacing && yPadding !== 'none'
-				? resolveYPadding(sliceSpacing, ['sm', 'base', 'lg'].includes(yPadding))
+				? resolveYPadding(
+						sliceSpacing.size ?? DEFAULT_SIZE[yPadding] ?? '',
+						sliceSpacing.same || ['sm', 'base', 'lg'].includes(yPadding)
+					)
 				: yPadding;
 
 	$: topClass =

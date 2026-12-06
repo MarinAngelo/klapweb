@@ -27,6 +27,23 @@ const splitName = (name = '') => {
 		: { vorname: parts[0] ?? '', nachname: '' };
 };
 
+/** Offer at its price; with a discount code: original price + discount line (like the shop) */
+function bookingInvoiceItems(booking: BookingRecord, dateLabel: string) {
+	const description = `${booking.titel} – ${dateLabel}`;
+	const before = booking.priceBeforeDiscount;
+	if (!booking.discountCode || !before) {
+		return [{ description, quantity: 1, unitPrice: booking.price! }];
+	}
+	return [
+		{ description, quantity: 1, unitPrice: before },
+		{
+			description: `Rabatt ${booking.discountCode} (-${booking.discountPercent}%)`,
+			quantity: 1,
+			unitPrice: -Math.round((before - booking.price!) * 100) / 100
+		}
+	];
+}
+
 /** Issues and sends all due booking invoices; returns the invoice numbers created */
 export async function sendDueBookingInvoices(now = Date.now()): Promise<string[]> {
 	const due = (await listBookings()).filter(
@@ -58,9 +75,7 @@ export async function sendDueBookingInvoices(now = Date.now()): Promise<string[]
 					tel: booking.telefon,
 					...booking.invoiceAddress
 				},
-				items: [
-					{ description: `${booking.titel} – ${dateLabel}`, quantity: 1, unitPrice: booking.price! }
-				],
+				items: bookingInvoiceItems(booking, dateLabel),
 				settings
 			});
 			await updateBooking(booking.terminId, { invoiceNumber: invoice.invoiceNumber });

@@ -196,7 +196,7 @@
 								"type": "Number",
 								"config": {
 									"label": "Transparenz der Überlagerungsfarbe",
-									"placeholder": "0 - 100 %"
+									"placeholder": "leer oder 0 = keine Überlagerung · 1 = Farbe deckt Bild ganz ab · 99 = kaum sichtbar"
 								}
 							},
 							"text": {

@@ -123,7 +123,7 @@
 					"type": "Number",
 					"config": {
 						"label": "Transparenz der Kopfzeile",
-						"placeholder": "0 - 100 %"
+						"placeholder": "100 = Kopfzeile durchsichtig · 0 oder leer = Hintergrund deckend"
 					}
 				},
 				"hide_header_on_load": {
@@ -162,7 +162,7 @@
 					"type": "Number",
 					"config": {
 						"label": "Transparenz Canvas-Überlagerung",
-						"placeholder": "0 - 100 %"
+						"placeholder": "100 = keine Überlagerung · 0 = Farbe deckt Grafik ganz ab"
 					}
 				},
 				"text": {
@@ -341,7 +341,7 @@
 					"type": "Number",
 					"config": {
 						"label": "Transparenz Text Überlagerungsfarbe",
-						"placeholder": "0 - 100 %"
+						"placeholder": "100 = kein Text-Hintergrund · 0 = voll deckend · leer = leichte Tönung"
 					}
 				},
 				"switch_off_text_overlay": {

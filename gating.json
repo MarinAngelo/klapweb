@@ -74,7 +74,7 @@
 		"assistenz": {
 			"label": "Assistenz",
 			"plans": [],
-			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "ADMIN_SECRET"]
+			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "ADMIN_SECRET", "ASSISTENZ_ENCRYPTION_KEY"]
 		},
 		"suche": {
 			"label": "Website-Suche",
@@ -99,6 +99,11 @@
 			"label": "Kundenverwaltung",
 			"plans": ["professional"],
 			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "ADMIN_SECRET"]
+		},
+		"rezensionen": {
+			"label": "Rezensionen",
+			"plans": ["professional"],
+			"env": ["GOOGLE_PLACES_API_KEY"]
 		}
 	},
 	"customTypes": {
@@ -190,6 +195,9 @@
 				},
 				"invoice_dunning_terms_days": {
 					"features": ["manuelle_rechnungen", "ecommerce", "global_events", "terminbuchung"]
+				},
+				"discount_codes": {
+					"features": ["ecommerce", "terminbuchung"]
 				}
 			}
 		},
@@ -269,6 +277,9 @@
 				},
 				"stunden": {
 					"feature": "stundenabrechnung"
+				},
+				"assistenzAntrag": {
+					"feature": "assistenz"
 				}
 			}
 		},
@@ -325,6 +336,9 @@
 		},
 		"P5Grafik": {
 			"feature": "p5js"
+		},
+		"Rezensionen": {
+			"feature": "rezensionen"
 		}
 	},
 	"admin_sections": {

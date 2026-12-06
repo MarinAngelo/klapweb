@@ -170,6 +170,8 @@ export type ProviderBookingInput = {
 	email?: string;
 	/** Further form fields «Label: Wert» */
 	extraLines: string[];
+	/** Discount code used (price after / before the discount) */
+	discount?: { code: string; percent: number; price: number; before: number } | null;
 };
 
 /** Notification to the provider about a new online booking (with .ics attachment) */
@@ -188,6 +190,13 @@ export function providerBookingMail(p: ProviderBookingInput): Mail {
 			``,
 			`Name: ${p.name || 'Kunde/Kundin'}`,
 			...(p.email ? [`E-Mail: ${p.email}`] : []),
+			...(p.discount
+				? [
+						``,
+						`Rabatt-Code: ${p.discount.code} (-${p.discount.percent}%)`,
+						`Preis: ${chf(p.discount.price)} statt ${chf(p.discount.before)}`
+					]
+				: []),
 			...(p.extraLines.length ? [``, ...p.extraLines] : [])
 		].join('\n')
 	};
@@ -214,6 +223,38 @@ export function cancelCustomerMail(c: CancelBase): Mail {
 				``,
 				`Angebot: ${c.titel}`,
 				`Datum: ${c.dateLabel}`
+			].join('\n')
+		},
+		c.theme
+	);
+}
+
+/** The provider cancels a booked appointment (admin «Absagen»); `message` = optional reason */
+export function cancelByProviderMail(
+	c: CancelBase & { message?: string; companyName?: string; paidInvoice?: boolean }
+): Mail {
+	return withHtml(
+		{
+			subject: `Termin abgesagt: ${c.titel}`,
+			text: [
+				greetingLine(c.style, c.name),
+				``,
+				`Leider ${wirIch(c.style?.ich, 'müssen wir', 'muss ich')} ${duSie(c.style?.du, 'Ihren', 'deinen')} Termin absagen.`,
+				``,
+				`Angebot: ${c.titel}`,
+				`Datum: ${c.dateLabel}`,
+				...(c.message?.trim() ? [``, c.message.trim()] : []),
+				...(c.paidInvoice
+					? [
+							``,
+							`Den bereits bezahlten Betrag ${wirIch(c.style?.ich, 'erstatten wir', 'erstatte ich')} ${duSie(c.style?.du, 'Ihnen', 'dir')} zurück.`
+						]
+					: []),
+				``,
+				`${duSie(c.style?.du, 'Bitte entschuldigen Sie', 'Bitte entschuldige')} die Umstände. Für einen neuen Termin ${wirIch(c.style?.ich, 'sind wir', 'bin ich')} gerne für ${duSie(c.style?.du, 'Sie', 'dich')} da.`,
+				``,
+				closingLine(c.style),
+				...(c.companyName ? [c.companyName] : [])
 			].join('\n')
 		},
 		c.theme

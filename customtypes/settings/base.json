@@ -1057,6 +1057,35 @@
 					"label": "Neue Zahlungsfrist in der Mahnung (Tage)",
 					"placeholder": "10"
 				}
+			},
+			"discount_codes": {
+				"type": "Group",
+				"config": {
+					"label": "Rabatt-Codes",
+					"repeat": true,
+					"fields": {
+						"code": {
+							"type": "Text",
+							"config": {
+								"label": "Code",
+								"placeholder": "z.B. SOMMER2025"
+							}
+						},
+						"discount_percent": {
+							"type": "Number",
+							"config": {
+								"label": "Rabatt (%)",
+								"placeholder": "z.B. 10"
+							}
+						},
+						"expiry_date": {
+							"type": "Timestamp",
+							"config": {
+								"label": "Ablaufdatum (optional)"
+							}
+						}
+					}
+				}
 			}
 		}
 	}

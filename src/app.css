@@ -979,6 +979,15 @@ p {
 	   Colors follow the page theme (--page-color / --page-bg-color). */
 
 	/* Text input / textarea with bottom border */
+	/* Honeypot field against bots: invisible for people and screen readers */
+	.form-honeypot {
+		position: absolute;
+		left: -10000px;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+
 	.form-input {
 		@apply mt-1 p-2 block w-full rounded-none border-b focus:border-b-2 focus:outline-none focus:ring-0 sm:text-sm;
 		background-color: var(--page-bg-color);
@@ -1380,6 +1389,7 @@ p {
 		--admin-dark-hover: #3c4350;
 		--admin-on-dark: #f4f5f7; /* text on dark buttons */
 		--admin-on-color: #f4f5f7; /* text on coloured buttons (blue, green, red …), also in dark mode */
+		--admin-paper: #f4f5f7; /* paper behind scanned images (signature), light also in dark mode */
 	}
 	/* Dark mode (button «Dunkel/Hell» in the admin header, src/lib/components/admin/AdminTheme*.svelte) */
 	:root[data-admin-theme='dark'] {

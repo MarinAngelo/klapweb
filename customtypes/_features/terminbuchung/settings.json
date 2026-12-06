@@ -55,6 +55,13 @@
 				"label": "Stornogebühr nach Ablauf (% vom Preis)",
 				"placeholder": "z.B. 80 — leer = danach keine Online-Stornierung"
 			}
+		},
+		"booking_confirmation_text": {
+			"type": "Text",
+			"config": {
+				"label": "Zusätzliche Bestätigung (Zusammenfassung)",
+				"placeholder": "z.B. «Ich bezahle nach der Behandlung bar oder mit TWINT» — leer = keine zusätzliche Checkbox"
+			}
 		}
 	}
 }

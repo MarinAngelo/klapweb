@@ -19,6 +19,8 @@ export interface TerminSlot {
 	arbeitstagLabel?: string;
 	angebotId?: string;
 	vorlaufzeit?: number;
+	/** Offer «Preis» (CHF) for the booking summary; missing = no price */
+	preis?: number;
 }
 
 import { formatDateWithWeekday } from '$lib/utils/formatDate';
@@ -135,7 +137,8 @@ export function expandArbeitstag(doc: any, offers: any[], fromDate: string): Ter
 							? `${formatDateWithWeekday(dateStr, null)} – ${d.bezeichnung}`
 							: formatDateWithWeekday(dateStr, null),
 						angebotId: offer.uid,
-						vorlaufzeit: Math.max(0, Number(offerData.vorlaufzeit ?? 0))
+						vorlaufzeit: Math.max(0, Number(offerData.vorlaufzeit ?? 0)),
+						preis: Number(offerData.preis) > 0 ? Number(offerData.preis) : undefined
 					});
 				}
 			}

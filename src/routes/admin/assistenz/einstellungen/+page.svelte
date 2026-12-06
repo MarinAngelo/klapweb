@@ -1,10 +1,17 @@
 <script lang="ts">
 	import type { ActionData, PageData } from './$types';
 	import AdminHeader from '$lib/components/admin/AdminHeader.svelte';
+	import AssistenzDetailField from '$lib/components/admin/AssistenzDetailField.svelte';
 	import { _ } from '$lib/stores/i18n';
 	import {
 		ABZUG_FELDER,
+		FERIEN_MIN,
+		FERIEN_MIN_U20,
+		FERIEN_SAETZE,
 		KONTINGENT_FELDER,
+		ferienUnterMinimum,
+		anstellungOptionen,
+		PERSON_DETAILS,
 		fmtChf,
 		fmtStunden,
 		monatName,
@@ -32,6 +39,20 @@
 		b.gueltigAb.localeCompare(a.gueltigAb)
 	);
 
+	/** Current standard holiday pay (newest rate version), first option of the person field */
+	$: standardFerien = saetzeNeuZuerst[0]?.ferien;
+	$: standardLabel = `${$_('Standard')}${standardFerien ? ` (${fmtStunden(standardFerien)} %)` : ''}`;
+	const ferienLabel = (s: (typeof FERIEN_SAETZE)[number]) =>
+		`${fmtStunden(s.prozent)} % (${s.wochen} ${$_('Wochen')})`;
+	$: ferienAnzeige = (p: PageData['config']['personen'][number]) => {
+		const satz = FERIEN_SAETZE.find((s) => s.prozent === p.ferien);
+		return satz ? ferienLabel(satz) : standardLabel;
+	};
+	/** Under 20 this month with less than the mandatory rate (warning only) */
+	const aktuellerMonat = new Date().toISOString().slice(0, 7);
+	$: unterMinimum = (p: PageData['config']['personen'][number]) =>
+		ferienUnterMinimum(p, saetzeNeuZuerst[0] ?? null, aktuellerMonat);
+
 	/** Latest stored quota per name (placeholder in the form) */
 	$: aktuelleKontingente = Object.fromEntries(
 		KONTINGENT_FELDER.map((f) => [
@@ -40,7 +61,11 @@
 		])
 	);
 
-	const ANSTELLUNGEN = ['Fix', 'Springer', 'Springerin'];
+	/** Address line for the overview: «Vorname Nachname, PLZ Ort» */
+	const adresseKurz = (p: PageData['config']['personen'][number]) =>
+		[[p.vorname, p.nachname].filter(Boolean).join(' '), [p.plz, p.ort].filter(Boolean).join(' ')]
+			.filter(Boolean)
+			.join(', ');
 	const monatsnamen = Array.from({ length: 12 }, (_, i) =>
 		new Date(Date.UTC(2000, i, 1)).toLocaleString('de-CH', { month: 'long', timeZone: 'UTC' })
 	);
@@ -52,8 +77,8 @@
 			// Empty fields (not «0») when there is nothing to copy yet
 			tag: vorlage?.tag ?? ('' as unknown as number),
 			nacht: vorlage?.nacht ?? ('' as unknown as number),
-			// First version: usual 8.33 % (4 weeks holiday); otherwise copied
-			ferien: vorlage ? vorlage.ferien : 8.33,
+			// Copied from the template; missing (first or older imported version) = legal minimum
+			ferien: vorlage?.ferien ?? FERIEN_MIN,
 			abzuege: []
 		};
 		// Fixed fields by name; deductions with other names (older versions) go into the first field
@@ -94,6 +119,13 @@
 	<AdminHeader title={$_('Personen & Sätze')} />
 	<a href="/admin/assistenz" class="admin-link mb-4 inline-block">← {$_('Assistenz')}</a>
 
+	{#if !data.encryptionActive}
+		<p class="admin-notice admin-notice-warn">
+			{$_(
+				'AHV-Nr. und IBAN werden unverschlüsselt gespeichert: ASSISTENZ_ENCRYPTION_KEY ist nicht gesetzt.'
+			)}
+		</p>
+	{/if}
 	{#if form?.error}
 		<p class="admin-notice admin-notice-error">{$_(String(form.error))}</p>
 	{:else if form && 'saved' in form}
@@ -108,10 +140,6 @@
 				'Wer nicht mehr arbeitet: «Aktiv bis» setzen statt löschen — frühere Monate bleiben so vollständig. Löschen geht nur ohne erfasste Stunden.'
 			)}
 		</p>
-
-		<datalist id="anstellungen">
-			{#each ANSTELLUNGEN as a}<option value={a}></option>{/each}
-		</datalist>
 
 		{#each data.config.personen as p (p.id)}
 			<form id="person-{p.id}" method="POST" action="?/updatePerson" hidden>
@@ -128,6 +156,7 @@
 						<th>{$_('Anstellung')}</th>
 						<th>{$_('Aktiv ab')}</th>
 						<th>{$_('Aktiv bis')}</th>
+						<th>{$_('Ferienentschädigung (%)')}</th>
 						<th></th>
 					</tr>
 				</thead>
@@ -146,14 +175,18 @@
 									/>
 								</td>
 								<td>
-									<input
+									<select
 										form="person-{p.id}"
 										name="anstellung"
-										value={p.anstellung}
-										list="anstellungen"
+										value={p.anstellung ?? ''}
 										class="admin-input"
 										aria-label={$_('Anstellung')}
-									/>
+									>
+										<option value="">–</option>
+										{#each anstellungOptionen(p.anstellung) as option}
+											<option value={option}>{option}</option>
+										{/each}
+									</select>
 								</td>
 								<td>
 									<input
@@ -179,6 +212,21 @@
 										aria-label={$_('Aktiv bis')}
 									/>
 								</td>
+								<td>
+									<select
+										form="person-{p.id}"
+										name="ferien"
+										class="admin-input"
+										aria-label={$_('Ferienentschädigung (%)')}
+									>
+										<option value="" selected={p.ferien === undefined}>{standardLabel}</option>
+										{#each FERIEN_SAETZE as satz (satz.prozent)}
+											<option value={String(satz.prozent)} selected={p.ferien === satz.prozent}
+												>{ferienLabel(satz)}</option
+											>
+										{/each}
+									</select>
+								</td>
 								<td class="nowrap">
 									<button
 										form="person-{p.id}"
@@ -192,12 +240,40 @@
 									>
 								</td>
 							</tr>
+							<tr>
+								<td colspan="6">
+									<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+										{#each PERSON_DETAILS as d (d.key)}
+											<AssistenzDetailField
+												key={d.key}
+												value={p[d.key] ?? ''}
+												form="person-{p.id}"
+											/>
+										{/each}
+									</div>
+								</td>
+							</tr>
 						{:else}
-							<tr class:bg-yellow-50={form && 'id' in form && form.id === p.id}>
-								<td class="nowrap">{p.name}</td>
+							<tr>
+								<td class="nowrap">
+									{p.name}
+									{#if adresseKurz(p)}<br /><span class="admin-muted">{adresseKurz(p)}</span>{/if}
+								</td>
 								<td>{p.anstellung || '–'}</td>
 								<td class="nowrap">{p.aktivAb ? monatName(p.aktivAb) : '–'}</td>
 								<td class="nowrap">{p.aktivBis ? monatName(p.aktivBis) : '–'}</td>
+								<td class="nowrap">
+									{ferienAnzeige(p)}
+									{#if unterMinimum(p)}
+										<span
+											class="admin-badge admin-badge-yellow"
+											title={$_('Unter 20 Jahren: mindestens {satz} % (5 Wochen Ferien)').replace(
+												'{satz}',
+												fmtStunden(FERIEN_MIN_U20)
+											)}>{$_('unter 20')}</span
+										>
+									{/if}
+								</td>
 								<td class="nowrap">
 									<form method="POST" action="?/movePerson" class="inline">
 										<input type="hidden" name="id" value={p.id} />
@@ -220,6 +296,9 @@
 										type="button"
 										class="admin-btn admin-btn-sm"
 										on:click={() => (editing = p.id)}>{$_('Bearbeiten')}</button
+									>
+									<a href="/admin/assistenz/person/{p.id}" class="admin-btn admin-btn-sm"
+										>{$_('Vertrag')}</a
 									>
 									<form
 										method="POST"
@@ -247,14 +326,17 @@
 							/>
 						</td>
 						<td>
-							<input
+							<select
 								form="person-neu"
 								name="anstellung"
-								list="anstellungen"
-								placeholder="Fix"
 								class="admin-input"
 								aria-label={$_('Anstellung')}
-							/>
+							>
+								<option value="">–</option>
+								{#each anstellungOptionen() as option}
+									<option value={option}>{option}</option>
+								{/each}
+							</select>
 						</td>
 						<td>
 							<input
@@ -278,6 +360,19 @@
 								aria-label={$_('Aktiv bis')}
 							/>
 						</td>
+						<td>
+							<select
+								form="person-neu"
+								name="ferien"
+								class="admin-input"
+								aria-label={$_('Ferienentschädigung (%)')}
+							>
+								<option value="">{standardLabel}</option>
+								{#each FERIEN_SAETZE as satz (satz.prozent)}
+									<option value={String(satz.prozent)}>{ferienLabel(satz)}</option>
+								{/each}
+							</select>
+						</td>
 						<td class="nowrap">
 							<button form="person-neu" type="submit" class="admin-btn admin-btn-dark admin-btn-sm"
 								>+ {$_('Person hinzufügen')}</button
@@ -288,6 +383,14 @@
 			</table>
 		</div>
 		<p class="admin-hint">{$_('«Aktiv ab» und «Aktiv bis» leer lassen = unbefristet.')}</p>
+		<p class="admin-hint">
+			{$_(
+				'Ferienentschädigung: Standard aus den Stundensätzen oder freiwillig höher (10.64 % bei 5 Wochen, 13.04 % bei 6 Wochen Ferien). Unter 20 Jahren sind mindestens 10.64 % Pflicht (Geburtsdatum erfassen, sonst keine Warnung). Eine Änderung gilt für alle Monate der Person.'
+			)}
+		</p>
+		<p class="admin-hint">
+			{$_('Personalien (Adresse, AHV-Nr., Bankverbindung) über «Bearbeiten» erfassen.')}
+		</p>
 	</section>
 
 	<!-- ── Rates and deductions ───────────────────────────────────────── -->
@@ -344,10 +447,11 @@
 						/>
 					</label>
 					<label>
-						<span class="admin-label">{$_('Ferienentschädigung (%)')}</span>
+						<span class="admin-label">{$_('Ferienentschädigung Standard (%)')}</span>
 						<input
 							name="ferien"
 							bind:value={entwurf.ferien}
+							required
 							inputmode="decimal"
 							placeholder="8.33"
 							class="admin-input"
@@ -356,7 +460,7 @@
 				</div>
 				<p class="admin-hint">
 					{$_(
-						'Ferienentschädigung: Zuschlag in Prozent auf Tag- und Nachtlohn, gehört zum Bruttolohn (8.33 % bei 4 Wochen Ferien). Leer = keine.'
+						'Ferienentschädigung: Zuschlag in Prozent auf Tag- und Nachtlohn, gehört zum Bruttolohn (8.33 % bei 4 Wochen Ferien). Pflichtfeld, mindestens 8.33 %. Gilt für alle Personen ohne eigenen Wert in der Personen-Tabelle.'
 					)}
 				</p>
 
@@ -443,7 +547,7 @@
 							<th>{$_('Gültig ab')}</th>
 							<th class="text-right">{$_('Tag CHF / Stunde')}</th>
 							<th class="text-right">{$_('Nacht CHF / Stunde')}</th>
-							<th class="text-right">{$_('Ferienentschädigung')}</th>
+							<th class="text-right">{$_('Ferienentschädigung Standard')}</th>
 							<th>{$_('Abzüge')}</th>
 							<th>{$_('Stundenkontingente')}</th>
 							<th></th>

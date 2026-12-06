@@ -71,6 +71,15 @@
 <p>Schreibe die Feldnamen <strong>Name</strong> und <strong>E-Mail</strong> genau so.</p>
 <p>Weitere Felder sind möglich, z. B. Telefon oder Nachricht. Eine eigene AGB-Checkbox brauchst du nicht.</p>
 <p>Der Knopf am Formular heisst <strong>Weiter</strong>. Danach sieht der Kunde eine <strong>Zusammenfassung</strong> (Angebot, Termin, Dauer, seine Angaben). Erst wenn er die AGB und die Datenschutzerklärung bestätigt, kann er <strong>Kostenpflichtig buchen</strong>. Mit <strong>Zurück</strong> ändert er seine Angaben. Der Zeitpunkt der Bestätigung wird mit der Buchung gespeichert.</p>
+<p>Eine weitere Checkbox, die der Kunde ebenfalls bestätigen muss, erfasst du in den Einstellungen, Tab «Terminbuchung»:</p>
+<ul>
+	<li data-field="settings.booking_confirmation_text">z. B. «Ich bezahle nach der Behandlung bar oder mit TWINT». Leer = keine zusätzliche Checkbox. Der bestätigte Text wird mit der Buchung gespeichert.</li>
+</ul>
+<p>Hat das Angebot einen Preis, zeigt die Zusammenfassung ihn an. Darunter gibt der Kunde einen <strong>Rabatt-Code</strong> ein, sobald du in den Einstellungen, Tab «Rechnungen», mindestens einen Code erfasst hast:</p>
+<ul>
+	<li data-field="settings.discount_codes"></li>
+</ul>
+<p>Ein gültiger Code senkt den Preis um den angegebenen Prozentsatz. Die Buchung speichert den reduzierten Preis; die Rechnung nach dem Termin zeigt den vollen Preis und darunter den Rabatt, eine Stornogebühr rechnet mit dem reduzierten Preis. In der Benachrichtigung an dich steht der verwendete Code. Abgelaufene Codes werden abgelehnt. Es sind dieselben Codes wie im Online-Handel.</p>
 <p>Mit Feldern, die genau <strong>Adresse</strong>, <strong>PLZ</strong> und <strong>Ort</strong> heissen, steht die Adresse des Kunden später auf der Rechnung.</p>
 
 <h4>6. Angebote als Kacheln zeigen (optional)</h4>
@@ -120,8 +129,25 @@
 <p>Mache danach eine Testbuchung.</p>
 
 <h3>Buchungen verwalten</h3>
-<p>Öffne im Admin-Bereich die <strong>Terminverwaltung</strong>. Dort siehst du gebuchte, freie und gesperrte Termine.</p>
-<p><strong>Achtung:</strong> Eine gelöschte Buchung gibt den Termin wieder frei. Der Kunde erhält dabei keine automatische Absage-Mail.</p>
+<p>Öffne im Admin-Bereich die <strong>Terminverwaltung</strong>. Dort siehst du gebuchte, freie und gesperrte Termine. Unter «Gebuchte Termine» stehen nur anstehende und laufende Termine, der nächste zuoberst.</p>
+<p>Jede Buchung hat zwei Links:</p>
+<ul>
+	<li><strong>Absagen:</strong> Du sagst den Termin ab. Der Kunde erhält eine E-Mail, auf Wunsch mit deiner Nachricht (z. B. dem Grund). Eine offene Rechnung wird storniert; ist sie schon bezahlt, erhältst du den Hinweis, die Rückerstattung zu prüfen. Der Termin bleibt gesperrt und ist nicht wieder buchbar. Freigeben kannst du ihn bei den gesperrten Terminen.</li>
+	<li><strong>Löschen:</strong> Entfernt die Buchung still, ohne E-Mail und ohne Änderung an Rechnungen. Der Termin wird wieder frei buchbar. Gedacht für Test- oder Fehlbuchungen.</li>
+</ul>
+
+<h3>Freie Termine sperren und freigeben</h3>
+<p>Unter <strong>Freie Termine</strong> stehen alle buchbaren Termine. Ein gesperrter Termin ist auf der Website nicht mehr buchbar, z. B. bei Ferien, Krankheit oder einem privaten Termin.</p>
+<ul>
+	<li><strong>Einen Termin sperren:</strong> Link <strong>Sperren</strong> in der Zeile des Termins.</li>
+	<li><strong>Mehrere Termine sperren:</strong> Kästchen der Termine anhaken, dann <strong>Ausgewählte sperren</strong>.</li>
+	<li><strong>Ganzen Bereich auswählen (Maus):</strong> Kästchen des ersten Termins anklicken, Shift-Taste gedrückt halten und das Kästchen des letzten Termins anklicken. Alle Termine dazwischen werden mit ausgewählt. Mit der Tastatur: Shift + Leertaste auf dem letzten Termin.</li>
+	<li><strong>Ganzen Bereich auswählen (Handy, Tablet):</strong> <strong>Bereich auswählen</strong> antippen, dann den ersten und den letzten Termin antippen.</li>
+	<li><strong>Alle auswählen:</strong> Kästchen im Tabellenkopf. Es wählt alle Termine, die gerade angezeigt werden.</li>
+	<li><strong>Filter:</strong> Über den Spalten «Datum» und «Titel» zeigst du nur die Termine eines Tages bzw. eines Angebots. Zusammen mit «Alle auswählen» sperrst du so z. B. einen ganzen Tag auf einmal. <strong>Filter zurücksetzen</strong> zeigt wieder alle.</li>
+</ul>
+<p>Gesperrte Termine stehen unter <strong>Gesperrte Termine</strong>. Mit <strong>Freigeben</strong> sind sie wieder buchbar. Termine, die schon vorbei sind, stehen unter <strong>Vergangene Termine</strong>.</p>
+<p>Gibt es keine freien Termine, nennt die Terminverwaltung mögliche Ursachen in Prismic (z. B. Arbeitstag ohne Angebot oder Angebot ohne Dauer).</p>
 
 <h3>Einzelnen Termin hinzufügen</h3>
 <p>Ohne Arbeitstag in Prismic: Wähle in der Terminverwaltung bei den freien Terminen <strong>Termin hinzufügen</strong>.</p>

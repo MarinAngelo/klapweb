@@ -4,17 +4,41 @@
 <p>Unter <strong>Personen &amp; Sätze</strong> › Personen, in der letzten Zeile der Tabelle:</p>
 <ul>
 	<li><strong>Name</strong></li>
-	<li><strong>Anstellung:</strong> freier Text, z. B. Fix oder Springer</li>
+	<li><strong>Anstellung:</strong> Fix oder Springer*in</li>
 	<li><strong>Aktiv ab / Aktiv bis:</strong> erster und letzter Monat, leer = unbefristet</li>
+	<li><strong>Ferienentschädigung (%):</strong> «Standard» = Satz aus den Stundensätzen, freiwillig höher: 10.64 % (5 Wochen Ferien) oder 13.04 % (6 Wochen). Bis zum vollendeten 20. Altersjahr sind 10.64 % Pflicht: Ist ein Geburtsdatum erfasst und der Satz tiefer, erscheint eine Warnung in der Tabelle und auf der Monatsseite. Eine Änderung gilt für alle Monate der Person</li>
 </ul>
-<p>Mit ↑ und ↓ legst du die Reihenfolge in den Monatstabellen fest.</p>
+<p>Eine neue Person erscheint zuoberst. Mit ↑ und ↓ legst du die Reihenfolge in den Monatstabellen fest.</p>
+<p>Personalien erfasst du über <strong>Bearbeiten</strong> bei der Person, alle Felder freiwillig:</p>
+<ul>
+	<li><strong>Anrede, Vorname, Nachname</strong></li>
+	<li><strong>Geburtsdatum, Zivilstand, Nationalität</strong> (für den Arbeitsvertrag)</li>
+	<li><strong>E-Mail</strong> (an diese Adresse geht der Arbeitsvertrag)</li>
+	<li><strong>Adresse, Adresszusatz, PLZ, Ort</strong></li>
+	<li><strong>AHV-Nr.:</strong> 13 Ziffern, z. B. 756.1234.5678.97, wird geprüft und einheitlich formatiert</li>
+	<li><strong>Bank-/Postverbindung (IBAN):</strong> z. B. CH93 0076 2011 6238 5295 7, auch ausländische IBAN; wird geprüft und in Vierergruppen formatiert</li>
+</ul>
+<p>Der <strong>Name</strong> in der Tabelle bleibt die Anzeige in den Monatstabellen und die Erkennung beim Import.</p>
+
+<h3>Personalien über die Website</h3>
+<p>Neue Assistenzpersonen können ihre Personalien selbst eintragen.</p>
+<h4>1. Formular auf einer Seite einfügen</h4>
+<p>Inhalts-Element <strong>Formular</strong>, Variante <strong>Personalien Assistenz</strong>. Überschrift, Einleitungstext, Text des Senden-Buttons und Text nach dem Senden sind frei wählbar. Pflicht sind Vorname, Nachname, Geburtsdatum, Zivilstand, Nationalität, E-Mail, «Gewünschte Anstellungsform» (Fix oder Springer*in), Adresse, PLZ, Ort, AHV-Nr., IBAN und die Checkbox «Ich akzeptiere die Datenschutzbestimmungen» (Link auf deine Datenschutzerklärung).</p>
+<h4>2. Angaben prüfen</h4>
+<p>Nach dem Absenden kommt eine E-Mail mit dem Namen (ohne AHV-Nr. und IBAN). In der Übersicht <strong>Personalien</strong> öffnen (die Zahl zeigt offene Angaben):</p>
+<ul>
+	<li><strong>Felder korrigieren</strong>, falls nötig</li>
+	<li><strong>Übernehmen als:</strong> «Neue Person» (mit Name, Anstellung — vorausgefüllt mit der gewünschten Anstellungsform — und Aktiv ab) oder eine bestehende Person — dann werden nur deren Personalien ersetzt</li>
+	<li><strong>Arbeitsvertrag erstellen und per E-Mail senden:</strong> ist eingeschaltet; Beginn (Pflicht), Probezeit, Arbeitszeit Tag und Anzahl Nächte eintragen. Beim Übernehmen entsteht der Vertrag, und die Person erhält eine E-Mail mit einem persönlichen Download-Link</li>
+	<li><strong>Ablehnen:</strong> löscht die Angaben, ohne sie zu übernehmen</li>
+</ul>
 
 <h4>2. Stundensätze und Abzüge</h4>
 <p>Unter <strong>Personen &amp; Sätze</strong> › Stundensätze und Abzüge › «Neue Sätze ab Monat»:</p>
 <ul>
 	<li><strong>Gültig ab:</strong> ab diesem Monat gelten die Sätze, bis zur nächsten Änderung</li>
 	<li><strong>Tag CHF / Stunde</strong> und <strong>Nacht CHF / Stunde</strong></li>
-	<li><strong>Ferienentschädigung (%):</strong> Zuschlag auf Tag- und Nachtlohn, z. B. 8.33 bei 4 Wochen Ferien. Er gehört zum Bruttolohn, die Abzüge werden davon berechnet</li>
+	<li><strong>Ferienentschädigung Standard (%):</strong> Pflichtfeld, mindestens 8.33 % (gesetzliches Minimum von 4 Wochen Ferien). Zuschlag auf Tag- und Nachtlohn; er gehört zum Bruttolohn, die Abzüge werden davon berechnet. Gilt für alle Personen ohne eigenen Wert</li>
 	<li><strong>Abzüge in Prozent vom Bruttolohn:</strong> AHV/IV/EO (z. B. 5.3), ALV (z. B. 1.1) und Quellensteuer (im vereinfachten Abrechnungsverfahren der SVA 5 % für alle). Leer lassen = kein Abzug. Die Sätze gelten für alle Personen gleich</li>
 	<li><strong>Stundenkontingente (IV):</strong> «Maximale Anzahl Tagesstunden» pro Monat und «Maximale Stunden je Nacht», für alle Personen zusammen. Die maximalen Nachtstunden ergeben sich aus der Anzahl Nächte im Monat × Stunden je Nacht. Mit dem «Umwandlungssatz Nacht zu Tagesstunden» ergibt jede nicht genutzte Nacht zusätzliche Tagesstunden: Bei 30 Nächten und 19 genutzten bleiben 11 Nächte × 1.67 = 18.37 Stunden. Leer lassen = kein Kontingent</li>
 </ul>
@@ -34,6 +58,45 @@
 	<li><strong>Monate mit bereits erfassten Stunden überschreiben:</strong> ohne Haken bleiben solche Monate unverändert</li>
 </ul>
 <p>Stundensätze aus der Datei werden nur übernommen, wenn noch keine erfasst sind. Auch der CSV-Export lässt sich wieder importieren.</p>
+
+<h3>Arbeitsvertrag</h3>
+<p>Der Arbeitsvertrag entsteht als PDF aus einer Vorlage und den Angaben der Person.</p>
+<h4>1. Arbeitgebende Person und Vorlage</h4>
+<p>In der Übersicht <strong>Arbeitsvertrag</strong> öffnen:</p>
+<ul>
+	<li><strong>Arbeitgebende Person:</strong> Vor- und Nachname, Adresse, PLZ, Ort, Geburtsdatum, Nationalität / Heimatort, AHV-Nr. — einmal erfassen, gilt für alle Verträge</li>
+	<li><strong>Unterschrift:</strong> entweder «Mit Maus oder Finger» direkt im Feld unterschreiben oder «Foto oder Scan»: auf weissem Papier unterschreiben, fotografieren, Bild wählen, mit «Nach links/rechts drehen» ausrichten, mit der Maus ein Rechteck um die Unterschrift ziehen. «Hintergrund entfernen» macht das Papier durchsichtig, mit dem Regler «Stärke» nachbessern, bis in der «Vorschau im Vertrag» nur noch die Unterschrift zu sehen ist. Dann «Unterschrift speichern». Sie steht dann in jedem neu erstellten Vertrag über der Linie «Arbeitgebende Person». Die Assistenzperson unterschreibt nur noch selbst, behält ein Exemplar und gibt dir eines zurück. Ohne Bild bleibt die Linie leer, und du unterschreibst die zurückgegebenen Exemplare von Hand</li>
+	<li><strong>Vorlage:</strong> der Vertragstext mit Platzhaltern wie {{Vorname}}, {{Beginn}} oder {{Stundenlohn}}. Vorbelegt mit dem Standardvertrag. Unter «Platzhalter und Formatierung» stehen alle Platzhalter und Zeichen für Titel, Kästchen und Tabellen. Fehlt ein Wert, steht im Vertrag «____» zum Ausfüllen von Hand. «Standardtext wiederherstellen» verwirft eigene Änderungen</li>
+</ul>
+<p>Stundenlohn, Nachtpauschale und Ferienzuschlag kommen aus den Stundensätzen, die zum Beginn gelten.</p>
+<h4>2. Vertrag erstellen und senden</h4>
+<p>Entweder beim Übernehmen von Personalien (siehe oben) oder unter <strong>Personen &amp; Sätze</strong> › <strong>Vertrag</strong> bei der Person:</p>
+<ul>
+	<li><strong>Beginn, Probezeit, Arbeitszeit Tag, Anzahl Nächte</strong> eintragen</li>
+	<li><strong>Download-Link per E-Mail senden:</strong> die Person erhält einen persönlichen Link, 30 Tage gültig. Der Vertrag wird nicht angehängt, weil er AHV-Nr. und IBAN enthält</li>
+	<li><strong>Erneut senden:</strong> schickt einen neuen Link, z. B. wenn der alte abgelaufen ist</li>
+</ul>
+<h4>3. Unterschriebenen Vertrag ablegen</h4>
+<p>Auf derselben Seite unter «Unterschriebenen Vertrag hochladen» das eingescannte PDF oder ein Foto hochladen (max. 10 MB). Alle Dokumente der Person stehen in der Liste zum Ansehen und Herunterladen.</p>
+
+<h3>Lohnabrechnung</h3>
+<p>Nach Ende eines Monats erhält jede Person mit Stunden ihre Lohnabrechnung als PDF: Stundenlohn, Nachtpauschale, Ferienentschädigung, Bruttolohn, Abzüge und Nettolohn, dazu AHV-Nr. und IBAN.</p>
+<h4>1. Erstellen und senden</h4>
+<p>Den Monat öffnen und die Stunden speichern. Darunter steht der Bereich <strong>Lohnabrechnungen</strong> (erst nach Monatsende):</p>
+<ul>
+	<li><strong>Knopf unter der Tabelle:</strong> nennt die Anzahl und was passiert. «… erstellen und senden» für Personen ohne Abrechnung oder mit seither geänderten Stunden, «… offene Lohnabrechnungen senden» für Abrechnungen, die schon erstellt, aber noch nicht gesendet sind. Sind alle erstellt und gesendet, fehlt der Knopf</li>
+	<li><strong>Erstellen und senden</strong>, <strong>Senden</strong> (schon erstellt, noch nicht gesendet) bzw. <strong>Neu erstellen und senden</strong> in der Zeile: nur für diese Person. Die frühere Abrechnung wird ersetzt, ihre Links funktionieren nicht mehr</li>
+	<li><strong>PDF:</strong> die gespeicherte Abrechnung ansehen</li>
+</ul>
+<p>Die Person erhält eine E-Mail mit zwei persönlichen Links (30 Tage gültig): einen zum Herunterladen und einen zum Bestätigen. Das PDF wird nicht angehängt, weil es AHV-Nr. und IBAN enthält. Ohne E-Mail-Adresse wird die Abrechnung nur erstellt — dann das PDF selbst übergeben. Personen ohne Stunden im Monat (leere Zeile) erhalten keine Lohnabrechnung und erscheinen nicht in der Liste.</p>
+<h4>2. Bestätigung</h4>
+<p>Auf der Bestätigungsseite klickt die Person «Ja, die Lohnabrechnung ist korrekt» oder meldet unter «Unstimmigkeit melden», was nicht stimmt. Beides kommt als E-Mail an dich (Empfänger: Einstellungen › «Benachrichtigungen an»). Der Status steht in der Zeile:</p>
+<ul>
+	<li><strong>Gesendet, offen:</strong> noch keine Antwort</li>
+	<li><strong>Bestätigt:</strong> mit Datum, die Abrechnung ist abgeschlossen</li>
+	<li><strong>Unstimmigkeit gemeldet:</strong> mit dem Text der Person. Stunden korrigieren, speichern und «Neu erstellen und senden»</li>
+	<li><strong>Stunden geändert:</strong> die Stunden wurden nach dem Erstellen geändert, die Abrechnung stimmt nicht mehr</li>
+</ul>
 
 <h3>Personen, die nicht mehr arbeiten</h3>
 <p>Nicht löschen, sondern «Aktiv bis» setzen. So bleiben frühere Monate vollständig. Löschen geht nur bei Personen ohne erfasste Stunden.</p>

@@ -6,12 +6,17 @@
  * module), without fee % no online cancellation after the deadline.
  */
 import { env } from '$env/dynamic/private';
-import { deleteBooking, type BookingRecord } from '$lib/server/bookings';
+import { cancelSlot, deleteBooking, type BookingRecord } from '$lib/server/bookings';
 import { listManualInvoices, updateManualInvoice } from '$lib/server/invoices';
 import { createInvoice, loadInvoiceSettings, sendInvoiceMail } from '$lib/server/invoicing';
 import { getMailFrom, getNotifyTo, getTextStyle } from '$lib/server/mailFrom';
 import { invalidateTermineCache } from '$lib/server/termineCache';
-import { cancelCustomerMail, cancelFeeMail, cancelProviderMail } from '$lib/server/bookingMails';
+import {
+	cancelByProviderMail,
+	cancelCustomerMail,
+	cancelFeeMail,
+	cancelProviderMail
+} from '$lib/server/bookingMails';
 import { createClient } from '$lib/prismicio';
 import { loadMailTheme } from '$lib/mailLayout.js';
 import { formatDateWithWeekday, SITE_TIME_ZONE, zonedTimeToUtc } from '$lib/utils/formatDate';
@@ -254,4 +259,75 @@ export async function cancelBooking(
 		if (error) console.error('Storno Betreiber-E-Mail fehlgeschlagen:', error);
 	}
 	return { feeInvoiceNumber };
+}
+
+/**
+ * The provider cancels a booking (admin «Absagen»): removes the booking, blocks the slot
+ * (not bookable again; «Sperrung aufheben» in the admin frees it), voids an open invoice and
+ * informs the customer. No fee. Returns hints for the admin (e.g. refund of a paid invoice).
+ */
+export async function cancelBookingByProvider(
+	booking: BookingRecord,
+	message = ''
+): Promise<{ mailSent: boolean; notes: string[] }> {
+	await deleteBooking(booking.terminId);
+	await cancelSlot(booking.terminId);
+	invalidateTermineCache();
+
+	const notes: string[] = [];
+	let paidInvoice = false;
+	if (booking.invoiceNumber) {
+		try {
+			const invoice = (await listManualInvoices()).find(
+				(inv) => inv.invoiceNumber === booking.invoiceNumber
+			);
+			if (invoice?.paymentStatus === 'offen' || invoice?.paymentStatus === 'gemahnt') {
+				await updateManualInvoice(invoice.id, {
+					paymentStatus: 'storniert',
+					notes: [invoice.notes, `Termin abgesagt am ${new Date().toLocaleDateString('de-CH')}`]
+						.filter(Boolean)
+						.join('\n')
+				});
+				notes.push(`Rechnung ${invoice.invoiceNumber} storniert.`);
+			} else if (invoice?.paymentStatus === 'bezahlt') {
+				paidInvoice = true;
+				notes.push(
+					`Rechnung ${invoice.invoiceNumber} ist bereits bezahlt — Rückerstattung prüfen.`
+				);
+			}
+		} catch (e) {
+			console.error('Rechnung zur Buchung nicht aktualisiert:', e);
+		}
+	}
+
+	const resendKey = env.RESEND_API_KEY;
+	const from = await getMailFrom();
+	if (!booking.email || !resendKey || !from) {
+		if (!booking.email)
+			notes.push('Keine E-Mail-Adresse — die Kundin / der Kunde wurde nicht informiert.');
+		return { mailSent: false, notes };
+	}
+	const dateLabel = formatDateWithWeekday(booking.datum, booking.uhrzeit || null, 'de-CH', 'long');
+	const theme = await loadMailTheme(createClient()).catch(() => null);
+	const { Resend } = await import('resend');
+	const { error } = await new Resend(resendKey).emails.send({
+		from,
+		to: booking.email,
+		...cancelByProviderMail({
+			titel: booking.titel,
+			dateLabel,
+			name: booking.name,
+			style: await getTextStyle(),
+			theme,
+			message,
+			paidInvoice,
+			companyName: (await loadInvoiceSettings()).name
+		})
+	});
+	if (error) {
+		console.error('Absage Kunden-E-Mail fehlgeschlagen:', error);
+		notes.push('Die E-Mail an die Kundin / den Kunden konnte nicht gesendet werden.');
+		return { mailSent: false, notes };
+	}
+	return { mailSent: true, notes };
 }

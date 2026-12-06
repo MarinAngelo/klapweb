@@ -36,6 +36,15 @@
 				>↓ {$_('CSV-Export')}</a
 			>
 			<a href="/admin/assistenz/einstellungen" class="admin-btn">{$_('Personen & Sätze')}</a>
+			<a
+				href="/admin/assistenz/antraege"
+				class="admin-btn"
+				class:admin-btn-highlight={data.antraege > 0}
+				>{$_('Personalien')}{#if data.antraege}&nbsp;<span class="admin-count">{data.antraege}</span
+					>{/if}</a
+			>
+			<a href="/admin/assistenz/vertrag" class="admin-btn">{$_('Arbeitsvertrag')}</a>
+			<a href="/admin/assistenz/e-mails" class="admin-btn">{$_('E-Mail-Vorschau')}</a>
 			<a href="/admin/assistenz/import" class="admin-btn">↑ {$_('Import')}</a>
 		{/if}
 	</AdminHeader>
