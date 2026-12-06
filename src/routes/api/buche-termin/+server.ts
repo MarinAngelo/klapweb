@@ -122,6 +122,8 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 		sendConfirmation?: boolean;
 		/** Online booking: AGB + privacy policy accepted in the summary step (required) */
 		agbAccepted?: boolean;
+		/** Text of the additional confirmation checkbox, if the customer ticked one */
+		extraConfirmation?: string;
 		/** «Rabatt-Code» from the summary step (offers with «Preis» only) */
 		discountCode?: string;
 	};
@@ -322,7 +324,12 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 		angebotId,
 		source: byAdmin ? 'admin' : 'online',
 		// Proof of the AGB acceptance (online bookings)
-		agbAcceptedAt: byAdmin ? undefined : new Date().toISOString()
+		agbAcceptedAt: byAdmin ? undefined : new Date().toISOString(),
+		// Proof of the additional confirmation (e.g. payment on site)
+		extraConfirmation:
+			!byAdmin && typeof body.extraConfirmation === 'string' && body.extraConfirmation.trim()
+				? body.extraConfirmation.trim().slice(0, 500)
+				: undefined
 	});
 	invalidateTermineCache();
 

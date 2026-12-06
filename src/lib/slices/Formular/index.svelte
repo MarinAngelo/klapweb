@@ -316,6 +316,13 @@
 	let reviewSlot: ReviewSlot | null = null;
 	let reviewRows: { label: string; value: string }[] = [];
 	let agbAccepted = false;
+	/** Additional checkbox in the summary (settings › Terminbuchung), only when the field is filled */
+	$: extraConfirmText = String(
+		($page.data.settings?.data as Record<string, unknown> | undefined)?.booking_confirmation_text ??
+			''
+	).trim();
+	let extraAccepted = false;
+	$: confirmationsOk = agbAccepted && (!extraConfirmText || extraAccepted);
 	$: agbHref = getLegalHref(lang, $page.data.mainLang, 'agb', 'terms-and-conditions');
 	$: privacyHref = getLegalHref(
 		lang,
@@ -344,6 +351,7 @@
 		reviewFormData = formData;
 		reviewTerminId = terminId;
 		agbAccepted = false;
+		extraAccepted = false;
 		discountCode = '';
 		discountPercent = 0;
 		reviewing = true;
@@ -371,7 +379,7 @@
 	}
 
 	async function confirmBooking() {
-		if (!reviewFormData || !agbAccepted || submitting) return;
+		if (!reviewFormData || !confirmationsOk || submitting) return;
 		submitting = true;
 		try {
 			await bookAppointment(reviewFormData, reviewTerminId);
@@ -415,6 +423,7 @@
 				body: JSON.stringify({
 					terminId,
 					agbAccepted: true,
+					extraConfirmation: extraConfirmText || undefined,
 					discountCode: reviewSlot?.preis && discountCode ? discountCode : undefined,
 					name: nameField2 ? String(formData.get(effectiveKey(nameField2)) ?? '') : undefined,
 					email: emailField ? String(formData.get('email') ?? '') : undefined,
@@ -789,6 +798,16 @@
 							</span>
 						</label>
 
+						{#if extraConfirmText}
+							<label
+								for="extra-accepted-{index ?? 0}"
+								class="mt-3 flex cursor-pointer items-start gap-3"
+							>
+								<Checkbox id="extra-accepted-{index ?? 0}" bind:checked={extraAccepted} />
+								<span>{extraConfirmText}</span>
+							</label>
+						{/if}
+
 						{#if linkError}
 							<p role="alert" class="mt-3 text-sm text-red-600">{linkError}</p>
 						{/if}
@@ -803,7 +822,7 @@
 							/>
 							<Button
 								text={submitting ? $_('Wird gesendet…') : $_('Kostenpflichtig buchen')}
-								disabled={!agbAccepted || submitting}
+								disabled={!confirmationsOk || submitting}
 								link={undefined}
 								mb={false}
 								styleName={submitBtnStyle}
