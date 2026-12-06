@@ -2,7 +2,7 @@
 	{
 		"id": "grundbegriffe",
 		"title": "Prismic: Grundbegriffe",
-		"stand": "2026-11-11",
+		"stand": "2026-12-06",
 		"sources": ["customtypes/page/base.json"]
 	},
 	{
@@ -23,7 +23,7 @@
 	{
 		"id": "neue-seite",
 		"title": "Neue Seite erstellen",
-		"stand": "2026-11-11",
+		"stand": "2026-12-06",
 		"sources": ["customtypes/page/base.json"]
 	},
 	{
@@ -63,19 +63,19 @@
 	{
 		"id": "einstellungen",
 		"title": "Einstellungen (Settings)",
-		"stand": "2026-11-15",
+		"stand": "2026-12-06",
 		"sources": ["customtypes/settings/base.json"]
 	},
 	{
 		"id": "design",
 		"title": "Design anpassen (Design-Vorlage)",
-		"stand": "2026-11-11",
+		"stand": "2026-12-06",
 		"sources": ["customtypes/theme"]
 	},
 	{
 		"id": "inhalts-elemente",
 		"title": "Inhalts-Elemente im Überblick",
-		"stand": "2026-11-16",
+		"stand": "2026-12-06",
 		"sources": ["customtypes/page/base.json"]
 	},
 	{
@@ -112,13 +112,13 @@
 	{
 		"id": "admin-bereich",
 		"title": "Der Admin-Bereich deiner Website",
-		"stand": "2026-11-30",
+		"stand": "2026-12-06",
 		"sources": ["src/routes/admin/dashboard"]
 	},
 	{
 		"id": "inhalte-pruefen",
 		"title": "Inhalte prüfen",
-		"stand": "2026-11-11",
+		"stand": "2026-12-06",
 		"sources": ["src/lib/contentCheck.js"]
 	},
 	{
@@ -147,7 +147,7 @@
 		"id": "globale-events",
 		"title": "Eventmanagement (Veranstaltungen)",
 		"feature": "global_events",
-		"stand": "2026-11-19",
+		"stand": "2026-12-06",
 		"sources": [
 			"customtypes/_features/global_events",
 			"src/lib/slices/GlobaleEvents",
@@ -159,7 +159,7 @@
 		"id": "newsletter",
 		"title": "Newsletter / Info-Mails",
 		"feature": "newsletter",
-		"stand": "2026-11-11",
+		"stand": "2026-12-06",
 		"sources": [
 			"customtypes/_features/newsletter",
 			"src/lib/server/newsletter.ts",
@@ -171,14 +171,14 @@
 		"id": "buchhaltung",
 		"title": "Buchhaltung",
 		"feature": "buchhaltung",
-		"stand": "2026-11-19",
+		"stand": "2026-12-06",
 		"sources": ["src/lib/server/buchhaltung.ts", "src/routes/admin/buchhaltung"]
 	},
 	{
 		"id": "stundenabrechnung",
 		"title": "Stundenabrechnung",
 		"feature": "stundenabrechnung",
-		"stand": "2026-11-28",
+		"stand": "2026-12-06",
 		"sources": [
 			"src/lib/server/stunden.ts",
 			"src/routes/admin/stunden",
@@ -189,7 +189,7 @@
 		"id": "assistenz",
 		"title": "Assistenz",
 		"feature": "assistenz",
-		"stand": "2026-12-04",
+		"stand": "2026-12-06",
 		"sources": [
 			"src/lib/assistenz.ts",
 			"src/lib/server/assistenz.ts",
@@ -206,14 +206,14 @@
 		"id": "kundenverwaltung",
 		"title": "Kundenverwaltung",
 		"feature": "kundenverwaltung",
-		"stand": "2026-11-11",
+		"stand": "2026-12-06",
 		"sources": ["src/routes/admin/kunden"]
 	},
 	{
 		"id": "kundenkonto",
 		"title": "Kundenkonto",
 		"feature": "kundenkonto",
-		"stand": "2026-11-11",
+		"stand": "2026-12-06",
 		"sources": ["src/routes/konto"]
 	},
 	{
@@ -235,7 +235,7 @@
 		"id": "manuelle-rechnungen",
 		"title": "Rechnungsstellung",
 		"feature": "manuelle_rechnungen",
-		"stand": "2026-11-26",
+		"stand": "2026-12-06",
 		"sources": [
 			"src/routes/admin/rechnungen",
 			"src/lib/server/invoices.ts",
@@ -251,7 +251,7 @@
 		"id": "ressourcen-buchung",
 		"title": "Ressourcenverwaltung (Ferienwohnung, Zimmer, Räume)",
 		"feature": "ressourcenbuchung",
-		"stand": "2026-11-26",
+		"stand": "2026-12-06",
 		"sources": [
 			"customtypes/_features/ressourcenbuchung",
 			"src/lib/server/ressourceBuchungen.ts",
@@ -297,7 +297,7 @@
 		"id": "p5-grafik",
 		"title": "P5.js Grafik (animierte Grafiken)",
 		"feature": "p5js",
-		"stand": "2026-11-11",
+		"stand": "2026-12-06",
 		"sources": ["src/lib/slices/P5Grafik/base.json", "src/lib/sketches/index.ts"]
 	},
 	{
