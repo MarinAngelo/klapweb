@@ -3,6 +3,7 @@ import { fail } from '@sveltejs/kit';
 import { SITE_TIME_ZONE, zonedTimeToUtc } from '$lib/utils/formatDate';
 import {
 	listBookings,
+	getBooking,
 	deleteBooking,
 	cancelSlot,
 	uncancelSlot,
@@ -13,6 +14,7 @@ import { expandArbeitstag } from '$lib/server/terminSlots';
 import { diagnoseArbeitstag } from '$lib/terminDiagnose.js';
 import { invalidateTermineCache } from '$lib/server/termineCache';
 import { sendDueBookingInvoices } from '$lib/server/bookingInvoices';
+import { cancelBookingByProvider } from '$lib/server/bookingCancel';
 import { createClient } from '$lib/prismicio';
 import {
 	ADMIN_SLOT_PREFIX,
@@ -208,6 +210,18 @@ export const actions: Actions = {
 			await deleteBooking(id);
 			invalidateTermineCache();
 		}
+	},
+
+	// «Absagen»: operator cancels a booked appointment — mail to the customer, slot stays blocked
+	absagen: async ({ request }) => {
+		const form = await request.formData();
+		const id = form.get('id');
+		if (typeof id !== 'string' || !id) return fail(400, { absageError: 'Buchung fehlt.' });
+		const booking = await getBooking(id);
+		if (!booking) return fail(404, { absageError: 'Buchung nicht gefunden.' });
+		const message = String(form.get('message') ?? '').slice(0, 2000);
+		const result = await cancelBookingByProvider(booking, message);
+		return { abgesagt: { titel: booking.titel, name: booking.name ?? '', ...result } };
 	},
 
 	cancel: async ({ request }) => {

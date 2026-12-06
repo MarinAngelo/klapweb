@@ -11,6 +11,7 @@ import { getMailAddress, getNotifyTo } from '$lib/server/mailFrom';
 import { formatDateWithWeekday } from '$lib/utils/formatDate';
 import {
 	bookingInvoiceMail,
+	cancelByProviderMail,
 	cancelCustomerMail,
 	cancelFeeMail,
 	cancelProviderMail,
@@ -224,6 +225,18 @@ export const load: PageServerLoad = async ({ fetch, url }) => {
 				feePercent,
 				feeInvoiceNumber: null,
 				notes: []
+			})
+		},
+		{
+			id: 'absage',
+			label: 'Termin abgesagt',
+			when: 'Wenn Sie einen gebuchten Termin in der Terminverwaltung mit «Absagen» absagen (mit optionaler Nachricht).',
+			to: SAMPLE.email,
+			active: true,
+			...cancelByProviderMail({
+				...base,
+				message: 'Wegen Krankheit muss ich leider alle Termine dieser Woche absagen.',
+				companyName: invoiceSettings.name
 			})
 		},
 		{
