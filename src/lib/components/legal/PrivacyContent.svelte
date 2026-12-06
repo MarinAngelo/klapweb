@@ -160,7 +160,7 @@
 		</p>
 		<p>
 			{$_(
-				'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc., USA) gespeichert. AHV-Nummer, Bankverbindung und Arbeitsverträge werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung. Den Arbeitsvertrag erhält die Assistenzperson nicht als Anhang, sondern über einen persönlichen Link, der nach 30 Tagen abläuft.'
+				'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc., USA) gespeichert. AHV-Nummer, Bankverbindung, Arbeitsverträge und Lohnabrechnungen werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung. Arbeitsvertrag und monatliche Lohnabrechnung erhält die Assistenzperson nicht als Anhang, sondern über einen persönlichen Link, der nach 30 Tagen abläuft. Über diesen Link kann sie die Lohnabrechnung bestätigen oder eine Unstimmigkeit melden; die verantwortliche Stelle wird darüber per E-Mail informiert.'
 			)}
 		</p>
 		<p>

@@ -2981,12 +2981,12 @@ export const translations: Record<string, Record<string, string>> = {
 			'en-us':
 				'The sole purpose is employment and payroll: salary payment and settlement with AHV, IV and other social insurances. The details are not passed on to third parties, except to offices to which they must be transmitted by law for this settlement.'
 		},
-	'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc., USA) gespeichert. AHV-Nummer, Bankverbindung und Arbeitsverträge werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung. Den Arbeitsvertrag erhält die Assistenzperson nicht als Anhang, sondern über einen persönlichen Link, der nach 30 Tagen abläuft.':
+	'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc., USA) gespeichert. AHV-Nummer, Bankverbindung, Arbeitsverträge und Lohnabrechnungen werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung. Arbeitsvertrag und monatliche Lohnabrechnung erhält die Assistenzperson nicht als Anhang, sondern über einen persönlichen Link, der nach 30 Tagen abläuft. Über diesen Link kann sie die Lohnabrechnung bestätigen oder eine Unstimmigkeit melden; die verantwortliche Stelle wird darüber per E-Mail informiert.':
 		{
 			'de-ch':
-				'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc., USA) gespeichert. AHV-Nummer, Bankverbindung und Arbeitsverträge werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung. Den Arbeitsvertrag erhält die Assistenzperson nicht als Anhang, sondern über einen persönlichen Link, der nach 30 Tagen abläuft.',
+				'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc., USA) gespeichert. AHV-Nummer, Bankverbindung, Arbeitsverträge und Lohnabrechnungen werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung. Arbeitsvertrag und monatliche Lohnabrechnung erhält die Assistenzperson nicht als Anhang, sondern über einen persönlichen Link, der nach 30 Tagen abläuft. Über diesen Link kann sie die Lohnabrechnung bestätigen oder eine Unstimmigkeit melden; die verantwortliche Stelle wird darüber per E-Mail informiert.',
 			'en-us':
-				'The details are stored with the hosting provider of this website (Netlify, Inc., USA). AHV number, bank account and employment contracts are additionally encrypted so that not even the hosting provider can read them. Only the responsible party has access, via a password-protected administration area. A notification about new details is sent by e-mail (Resend, Inc., USA) and contains only the name, never the AHV number or bank account. The assistant receives the employment contract not as an attachment but via a personal link that expires after 30 days.'
+				'The details are stored with the hosting provider of this website (Netlify, Inc., USA). AHV number, bank account, employment contracts and payslips are additionally encrypted so that not even the hosting provider can read them. Only the responsible party has access, via a password-protected administration area. A notification about new details is sent by e-mail (Resend, Inc., USA) and contains only the name, never the AHV number or bank account. The assistant receives the employment contract and the monthly payslip not as an attachment but via a personal link that expires after 30 days. Via this link, the assistant can confirm the payslip or report a discrepancy; the responsible party is informed of this by e-mail.'
 		},
 	'Nicht übernommene Angaben werden gelöscht. Lohnrelevante Angaben werden während der Anstellung und danach so lange aufbewahrt, wie es die gesetzlichen Aufbewahrungspflichten verlangen (in der Regel 10 Jahre).':
 		{
@@ -3300,6 +3300,166 @@ export const translations: Record<string, Record<string, string>> = {
 	'Die Vorlage ist zu lang.': {
 		'de-ch': 'Die Vorlage ist zu lang.',
 		'en-us': 'The template is too long.'
+	},
+	'{name} hat diese Lohnabrechnung schon bestätigt. Trotzdem neu erstellen und senden?': {
+		'de-ch': '{name} hat diese Lohnabrechnung schon bestätigt. Trotzdem neu erstellen und senden?',
+		'en-us': '{name} has already confirmed this payslip. Create and send a new one anyway?'
+	},
+	Lohnabrechnungen: { 'de-ch': 'Lohnabrechnungen', 'en-us': 'Payslips' },
+	'{gesendet} per E-Mail gesendet.': {
+		'de-ch': '{gesendet} per E-Mail gesendet.',
+		'en-us': '{gesendet} sent by e-mail.'
+	},
+	'{erstellt} erstellt, {gesendet} per E-Mail gesendet.': {
+		'de-ch': '{erstellt} erstellt, {gesendet} per E-Mail gesendet.',
+		'en-us': '{erstellt} created, {gesendet} sent by e-mail.'
+	},
+	'Lohnabrechnungen erst nach Ende des Monats.': {
+		'de-ch': 'Lohnabrechnungen erst nach Ende des Monats.',
+		'en-us': 'Payslips only after the end of the month.'
+	},
+	'Zuerst die Stunden speichern.': {
+		'de-ch': 'Zuerst die Stunden speichern.',
+		'en-us': 'Save the hours first.'
+	},
+	'Stunden geändert': { 'de-ch': 'Stunden geändert', 'en-us': 'Hours changed' },
+	'Gesendet am': { 'de-ch': 'Gesendet am', 'en-us': 'Sent on' },
+	'Keine E-Mail-Adresse': { 'de-ch': 'Keine E-Mail-Adresse', 'en-us': 'No e-mail address' },
+	'1 offene Lohnabrechnung senden': {
+		'de-ch': '1 offene Lohnabrechnung senden',
+		'en-us': 'Send 1 open payslip'
+	},
+	'{anzahl} offene Lohnabrechnungen senden': {
+		'de-ch': '{anzahl} offene Lohnabrechnungen senden',
+		'en-us': 'Send {anzahl} open payslips'
+	},
+	'1 Lohnabrechnung erstellen und senden': {
+		'de-ch': '1 Lohnabrechnung erstellen und senden',
+		'en-us': 'Create and send 1 payslip'
+	},
+	'{anzahl} Lohnabrechnungen erstellen und senden': {
+		'de-ch': '{anzahl} Lohnabrechnungen erstellen und senden',
+		'en-us': 'Create and send {anzahl} payslips'
+	},
+	'{anzahl} Lohnabrechnungen senden, davon {neu} neu erstellen': {
+		'de-ch': '{anzahl} Lohnabrechnungen senden, davon {neu} neu erstellen',
+		'en-us': 'Send {anzahl} payslips, {neu} of them newly created'
+	},
+	'Alle Lohnabrechnungen sind erstellt und gesendet.': {
+		'de-ch': 'Alle Lohnabrechnungen sind erstellt und gesendet.',
+		'en-us': 'All payslips have been created and sent.'
+	},
+	'Lohnabrechnungen gibt es nur für Personen mit Stunden in diesem Monat — wer keine Stunden hat (leere Zeile), erhält keine. Die Assistenzperson erhält per E-Mail einen persönlichen Link zum PDF (30 Tage gültig, kein Anhang wegen AHV-Nr. und IBAN) und einen Link zum Bestätigen oder Melden einer Unstimmigkeit. Beides kommt als E-Mail an Sie zurück. Neu erstellen ersetzt die frühere Abrechnung, deren Links werden ungültig.':
+		{
+			'de-ch':
+				'Lohnabrechnungen gibt es nur für Personen mit Stunden in diesem Monat — wer keine Stunden hat (leere Zeile), erhält keine. Die Assistenzperson erhält per E-Mail einen persönlichen Link zum PDF (30 Tage gültig, kein Anhang wegen AHV-Nr. und IBAN) und einen Link zum Bestätigen oder Melden einer Unstimmigkeit. Beides kommt als E-Mail an Sie zurück. Neu erstellen ersetzt die frühere Abrechnung, deren Links werden ungültig.',
+			'en-us':
+				'Payslips are only created for persons with hours in this month — anyone without hours (empty row) receives none. The assistant receives by e-mail a personal link to the PDF (valid for 30 days, no attachment because of AHV number and IBAN) and a link to confirm it or report a discrepancy. Both come back to you by e-mail. Creating a new one replaces the earlier payslip, its links become invalid.'
+		},
+	Lohnabrechnung: { 'de-ch': 'Lohnabrechnung', 'en-us': 'Payslip' },
+	'Diese Lohnabrechnung wurde durch eine neuere ersetzt. Bitte den Link aus der neuesten E-Mail verwenden.':
+		{
+			'de-ch':
+				'Diese Lohnabrechnung wurde durch eine neuere ersetzt. Bitte den Link aus der neuesten E-Mail verwenden.',
+			'en-us':
+				'This payslip has been replaced by a newer one. Please use the link from the latest e-mail.'
+		},
+	'Dieser Link ist ungültig oder abgelaufen.': {
+		'de-ch': 'Dieser Link ist ungültig oder abgelaufen.',
+		'en-us': 'This link is invalid or has expired.'
+	},
+	Nettolohn: { 'de-ch': 'Nettolohn', 'en-us': 'Net wage' },
+	'Lohnabrechnung herunterladen (PDF)': {
+		'de-ch': 'Lohnabrechnung herunterladen (PDF)',
+		'en-us': 'Download payslip (PDF)'
+	},
+	'Die Lohnabrechnung ist als korrekt bestätigt (am {datum}). Danke!': {
+		'de-ch': 'Die Lohnabrechnung ist als korrekt bestätigt (am {datum}). Danke!',
+		'en-us': 'The payslip has been confirmed as correct (on {datum}). Thank you!'
+	},
+	'Danke, die Meldung ist eingegangen. Nach der Korrektur kommt eine neue Lohnabrechnung per E-Mail.':
+		{
+			'de-ch':
+				'Danke, die Meldung ist eingegangen. Nach der Korrektur kommt eine neue Lohnabrechnung per E-Mail.',
+			'en-us':
+				'Thank you, the report has been received. After the correction, a new payslip will follow by e-mail.'
+		},
+	'Gemeldete Unstimmigkeit': {
+		'de-ch': 'Gemeldete Unstimmigkeit',
+		'en-us': 'Reported discrepancy'
+	},
+	'Lohnabrechnung prüfen': { 'de-ch': 'Lohnabrechnung prüfen', 'en-us': 'Check payslip' },
+	'Stimmen Stunden, Beträge, Adresse und Bankverbindung?': {
+		'de-ch': 'Stimmen Stunden, Beträge, Adresse und Bankverbindung?',
+		'en-us': 'Are hours, amounts, address and bank details correct?'
+	},
+	'Ja, die Lohnabrechnung ist korrekt': {
+		'de-ch': 'Ja, die Lohnabrechnung ist korrekt',
+		'en-us': 'Yes, the payslip is correct'
+	},
+	'Was stimmt nicht?': { 'de-ch': 'Was stimmt nicht?', 'en-us': 'What is wrong?' },
+	'Unstimmigkeit melden': { 'de-ch': 'Unstimmigkeit melden', 'en-us': 'Report discrepancy' },
+	'Etwas stimmt nicht? Unstimmigkeit melden': {
+		'de-ch': 'Etwas stimmt nicht? Unstimmigkeit melden',
+		'en-us': 'Something wrong? Report a discrepancy'
+	},
+	'Erstellt, nicht gesendet': { 'de-ch': 'Erstellt, nicht gesendet', 'en-us': 'Created, not sent' },
+	'Gesendet, offen': { 'de-ch': 'Gesendet, offen', 'en-us': 'Sent, open' },
+	'Unstimmigkeit gemeldet': { 'de-ch': 'Unstimmigkeit gemeldet', 'en-us': 'Discrepancy reported' },
+	'Neu erstellen und senden': {
+		'de-ch': 'Neu erstellen und senden',
+		'en-us': 'Create again and send'
+	},
+	'Neu erstellen': { 'de-ch': 'Neu erstellen', 'en-us': 'Create again' },
+	'Erstellen und senden': { 'de-ch': 'Erstellen und senden', 'en-us': 'Create and send' },
+	Erstellen: { 'de-ch': 'Erstellen', 'en-us': 'Create' },
+	'Für diesen Monat sind keine Stunden erfasst.': {
+		'de-ch': 'Für diesen Monat sind keine Stunden erfasst.',
+		'en-us': 'No hours are recorded for this month.'
+	},
+	'Für diesen Monat sind keine Stundensätze erfasst.': {
+		'de-ch': 'Für diesen Monat sind keine Stundensätze erfasst.',
+		'en-us': 'No hourly rates are recorded for this month.'
+	},
+	'Lohnabrechnung nicht gefunden.': {
+		'de-ch': 'Lohnabrechnung nicht gefunden.',
+		'en-us': 'Payslip not found.'
+	},
+	'Bitte beschreiben, was nicht stimmt.': {
+		'de-ch': 'Bitte beschreiben, was nicht stimmt.',
+		'en-us': 'Please describe what is wrong.'
+	},
+	'Diese Lohnabrechnung ist bereits bestätigt.': {
+		'de-ch': 'Diese Lohnabrechnung ist bereits bestätigt.',
+		'en-us': 'This payslip has already been confirmed.'
+	},
+	'Alle Lohnabrechnungen sind aktuell.': {
+		'de-ch': 'Alle Lohnabrechnungen sind aktuell.',
+		'en-us': 'All payslips are up to date.'
+	},
+	'Lohnabrechnung (an Assistenzperson)': {
+		'de-ch': 'Lohnabrechnung (an Assistenzperson)',
+		'en-us': 'Payslip (to the assistant)'
+	},
+	'Auf der Monatsseite mit «Erstellen und senden» (nach Ende des Monats).': {
+		'de-ch': 'Auf der Monatsseite mit «Erstellen und senden» (nach Ende des Monats).',
+		'en-us': 'On the month page with «Create and send» (after the end of the month).'
+	},
+	'Lohnabrechnung bestätigt (an Sie)': {
+		'de-ch': 'Lohnabrechnung bestätigt (an Sie)',
+		'en-us': 'Payslip confirmed (to you)'
+	},
+	'Wenn die Assistenzperson «Ja, die Lohnabrechnung ist korrekt» klickt.': {
+		'de-ch': 'Wenn die Assistenzperson «Ja, die Lohnabrechnung ist korrekt» klickt.',
+		'en-us': 'When the assistant clicks «Yes, the payslip is correct».'
+	},
+	'Unstimmigkeit Lohnabrechnung (an Sie)': {
+		'de-ch': 'Unstimmigkeit Lohnabrechnung (an Sie)',
+		'en-us': 'Payslip discrepancy (to you)'
+	},
+	'Wenn die Assistenzperson eine Unstimmigkeit meldet.': {
+		'de-ch': 'Wenn die Assistenzperson eine Unstimmigkeit meldet.',
+		'en-us': 'When the assistant reports a discrepancy.'
 	},
 	'Arbeitsvertrag (an Assistenzperson)': {
 		'de-ch': 'Arbeitsvertrag (an Assistenzperson)',
