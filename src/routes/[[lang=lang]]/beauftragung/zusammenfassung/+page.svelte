@@ -1,4 +1,5 @@
 <script lang="ts">
+	import DiscountCodeInput from '$lib/components/DiscountCodeInput.svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
@@ -87,51 +88,9 @@
 		if (customEventPrice < minEventPrice) customEventPrice = minEventPrice;
 	}
 
-	// Discount code
-	let discountCodeInput = '';
+	// Discount code (shared input: DiscountCodeInput.svelte)
 	let appliedCode = '';
 	let codeDiscountPct = 0;
-	let codeLoading = false;
-	let codeError: string | null = null;
-
-	async function applyDiscountCode() {
-		const code = discountCodeInput.trim();
-		if (!code) return;
-		codeLoading = true;
-		codeError = null;
-		try {
-			const resp = await fetch('/api/validate-code', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ code })
-			});
-			if (resp.ok) {
-				const result = await resp.json();
-				appliedCode = code;
-				codeDiscountPct = result.discount;
-				codeError = null;
-			} else if (resp.status === 410) {
-				appliedCode = '';
-				codeDiscountPct = 0;
-				codeError = t('Abgelaufener Rabatt-Code.', lang, du, ich);
-			} else {
-				appliedCode = '';
-				codeDiscountPct = 0;
-				codeError = t('Ungültiger Rabatt-Code.', lang, du, ich);
-			}
-		} catch {
-			codeError = t('Verbindungsfehler bei Code-Prüfung.', lang, du, ich);
-		} finally {
-			codeLoading = false;
-		}
-	}
-
-	function removeCode() {
-		appliedCode = '';
-		codeDiscountPct = 0;
-		discountCodeInput = '';
-		codeError = null;
-	}
 
 	// Fields excluded from the summary display
 	const hiddenKeys = new Set(['form-name', 'bot-field', 'subject']);
@@ -593,43 +552,7 @@
 				{/if}
 
 				<!-- Rabatt-Code -->
-				<div class="mt-4">
-					{#if appliedCode}
-						<div class="flex items-center gap-3">
-							<span class="text-sm text-page">
-								{t('Code angewendet:', lang, du, ich)} «{appliedCode}» -{codeDiscountPct}%
-							</span>
-							<button
-								type="button"
-								class="text-xs underline text-muted hover:opacity-100"
-								on:click={removeCode}
-							>
-								{t('Entfernen', lang, du, ich)}
-							</button>
-						</div>
-					{:else}
-						<div class="flex items-end gap-2">
-							<input
-								type="text"
-								bind:value={discountCodeInput}
-								placeholder={t('Rabatt-Code', lang, du, ich)}
-								class="p-2 border-b focus:border-b-2 focus:outline-none focus:ring-0 text-sm bg-page-bg text-page border-page w-40"
-								on:keydown={(e) => e.key === 'Enter' && applyDiscountCode()}
-							/>
-							<button
-								type="button"
-								class="scope-border-strong text-sm px-3 py-1 border"
-								disabled={codeLoading || !discountCodeInput.trim()}
-								on:click={applyDiscountCode}
-							>
-								{codeLoading ? '…' : t('Anwenden', lang, du, ich)}
-							</button>
-						</div>
-						{#if codeError}
-							<p class="text-xs mt-1 text-red-600">{codeError}</p>
-						{/if}
-					{/if}
-				</div>
+				<DiscountCodeInput bind:code={appliedCode} bind:percent={codeDiscountPct} />
 			{:else if !isMultiLine}
 				<p class="text-sm text-muted mt-1">
 					{t('Preis wird bei Rückfrage mitgeteilt.', lang, du, ich)}

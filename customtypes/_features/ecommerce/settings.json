@@ -180,35 +180,6 @@
 				"placeholder": "z.B. 50 — wird verwendet wenn beim Produkt kein Wert gesetzt ist"
 			}
 		},
-		"discount_codes": {
-			"type": "Group",
-			"config": {
-				"label": "Rabatt-Codes",
-				"repeat": true,
-				"fields": {
-					"code": {
-						"type": "Text",
-						"config": {
-							"label": "Code",
-							"placeholder": "z.B. SOMMER2025"
-						}
-					},
-					"discount_percent": {
-						"type": "Number",
-						"config": {
-							"label": "Rabatt (%)",
-							"placeholder": "z.B. 10"
-						}
-					},
-					"expiry_date": {
-						"type": "Timestamp",
-						"config": {
-							"label": "Ablaufdatum (optional)"
-						}
-					}
-				}
-			}
-		},
 		"payment_rechnung_enabled": {
 			"type": "Boolean",
 			"config": {

@@ -190,6 +190,9 @@
 				},
 				"invoice_dunning_terms_days": {
 					"features": ["manuelle_rechnungen", "ecommerce", "global_events", "terminbuchung"]
+				},
+				"discount_codes": {
+					"features": ["ecommerce", "terminbuchung"]
 				}
 			}
 		},
