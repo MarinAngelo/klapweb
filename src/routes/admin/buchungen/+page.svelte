@@ -188,8 +188,11 @@
 		<h2 class="admin-card-title">
 			Gebuchte Termine <span class="admin-count">({data.bookings.length})</span>
 		</h2>
+		<p class="admin-hint mb-4">
+			Anstehende und laufende Termine, der nächste zuoberst. Vergangene Termine sind ausgeblendet.
+		</p>
 		{#if data.bookings.length === 0}
-			<p class="admin-empty">Noch keine Buchungen.</p>
+			<p class="admin-empty">Keine anstehenden Buchungen.</p>
 		{:else}
 			<div class="admin-table-wrap">
 				<table class="admin-table">
@@ -577,7 +580,7 @@
 				on:submit={() => (actionLoading = true)}
 			>
 				<h2 class="mb-1">Für Kunde buchen</h2>
-				<p class="admin-muted mb-4 text-sm">
+				<p class="admin-hint mb-4">
 					{bookingSlot.titel} · {fmtDate(
 						bookingSlot.datum,
 						bookingSlot.uhrzeit,

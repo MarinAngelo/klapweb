@@ -71,10 +71,18 @@ export const load: PageServerLoad = async ({ fetch }) => {
 	const allSlots = slotsResult.status === 'fulfilled' ? slotsResult.value.slots : [];
 	const slotSources = slotsResult.status === 'fulfilled' ? slotsResult.value : null;
 	const slotById = new Map(allSlots.map((s: any) => [s.id, s]));
-	const bookingsWithOrt = bookings.map((b) => ({
-		...b,
-		ortName: (slotById.get(b.terminId) as any)?.ortName ?? ''
-	}));
+	// Table «Gebuchte Termine»: only upcoming or running appointments (until their end, without
+	// buffer), next appointment first. The full list stays for overlap checks below
+	const nowMs = Date.now();
+	const zoned = (b: (typeof bookings)[number], time: string) =>
+		zonedTimeToUtc(b.datum, time, b.zeitzone || SITE_TIME_ZONE);
+	const bookingsWithOrt = bookings
+		.filter((b) => !b.datum || zoned(b, b.endzeit || b.uhrzeit || '23:59') > nowMs)
+		.sort((a, b) => zoned(a, a.uhrzeit || '00:00') - zoned(b, b.uhrzeit || '00:00'))
+		.map((b) => ({
+			...b,
+			ortName: (slotById.get(b.terminId) as any)?.ortName ?? ''
+		}));
 	const cancelledIds = new Set(cancelledResult.status === 'fulfilled' ? cancelledResult.value : []);
 	const bookedIds = new Set(bookings.map((b) => b.terminId));
 
