@@ -10,6 +10,7 @@
 	import NewsletterSignup from '$lib/components/NewsletterSignup.svelte';
 	import StundenErfassung from '$lib/components/StundenErfassung.svelte';
 	import AssistenzAntrag from '$lib/components/AssistenzAntrag.svelte';
+	import DiscountCodeInput from '$lib/components/DiscountCodeInput.svelte';
 	import { mapAnimation } from '$lib/utils/animationMapper';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
@@ -297,8 +298,19 @@
 		uhrzeit: string;
 		endzeit?: string;
 		sessionLaenge: number | null;
+		/** Offer «Preis» (CHF) */
+		preis?: number;
 	};
 	let reviewing = false;
+	// «Rabatt-Code» (shared input); the booking server checks it again and sets the price
+	let discountCode = '';
+	let discountPercent = 0;
+	$: reviewPrice = reviewSlot?.preis ?? null;
+	$: discountedReviewPrice =
+		reviewPrice !== null && discountPercent > 0
+			? Math.round(reviewPrice * (1 - discountPercent / 100) * 100) / 100
+			: reviewPrice;
+	const fmtChf = (n: number) => `CHF ${n.toFixed(2)}`;
 	let reviewFormData: FormData | null = null;
 	let reviewTerminId = '';
 	let reviewSlot: ReviewSlot | null = null;
@@ -332,6 +344,8 @@
 		reviewFormData = formData;
 		reviewTerminId = terminId;
 		agbAccepted = false;
+		discountCode = '';
+		discountPercent = 0;
 		reviewing = true;
 		scrollToForm();
 	}
@@ -401,6 +415,7 @@
 				body: JSON.stringify({
 					terminId,
 					agbAccepted: true,
+					discountCode: reviewSlot?.preis && discountCode ? discountCode : undefined,
 					name: nameField2 ? String(formData.get(effectiveKey(nameField2)) ?? '') : undefined,
 					email: emailField ? String(formData.get('email') ?? '') : undefined,
 					customerTimezone,
@@ -411,6 +426,14 @@
 			if (resp.status === 409) {
 				const data = await resp.json();
 				linkError = data.error ?? t('Dieser Termin ist leider nicht mehr verfügbar.', lang);
+				return;
+			}
+			if (resp.status === 400) {
+				// e.g. discount code expired in the meantime
+				const data = await resp.json().catch(() => ({}));
+				linkError = data.error
+					? $_(data.error)
+					: t('Buchung fehlgeschlagen. Bitte versuchen Sie es erneut.', lang);
 				return;
 			}
 			if (!resp.ok) {
@@ -730,12 +753,25 @@
 									<dt class="font-bold">{$_('Dauer')}</dt>
 									<dd class="m-0">{reviewSlot.sessionLaenge} min</dd>
 								{/if}
+								{#if reviewPrice !== null && discountedReviewPrice !== null}
+									<dt class="font-bold">{$_('Preis')}</dt>
+									<dd class="m-0">
+										{#if discountPercent > 0}
+											<span class="text-muted line-through">{fmtChf(reviewPrice)}</span>
+										{/if}
+										{fmtChf(discountedReviewPrice)}
+									</dd>
+								{/if}
 							{/if}
 							{#each reviewRows as row}
 								<dt class="font-bold">{row.label}</dt>
 								<dd class="m-0 whitespace-pre-wrap break-words">{row.value}</dd>
 							{/each}
 						</dl>
+
+						{#if reviewPrice !== null}
+							<DiscountCodeInput bind:code={discountCode} bind:percent={discountPercent} />
+						{/if}
 
 						<label
 							for="agb-accepted-{index ?? 0}"

@@ -170,6 +170,8 @@ export type ProviderBookingInput = {
 	email?: string;
 	/** Further form fields «Label: Wert» */
 	extraLines: string[];
+	/** Discount code used (price after / before the discount) */
+	discount?: { code: string; percent: number; price: number; before: number } | null;
 };
 
 /** Notification to the provider about a new online booking (with .ics attachment) */
@@ -188,6 +190,13 @@ export function providerBookingMail(p: ProviderBookingInput): Mail {
 			``,
 			`Name: ${p.name || 'Kunde/Kundin'}`,
 			...(p.email ? [`E-Mail: ${p.email}`] : []),
+			...(p.discount
+				? [
+						``,
+						`Rabatt-Code: ${p.discount.code} (-${p.discount.percent}%)`,
+						`Preis: ${chf(p.discount.price)} statt ${chf(p.discount.before)}`
+					]
+				: []),
 			...(p.extraLines.length ? [``, ...p.extraLines] : [])
 		].join('\n')
 	};
