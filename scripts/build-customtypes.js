@@ -221,6 +221,21 @@ const COMMON_SLICE_FIELDS = {
 			}
 		}
 	},
+	// Inner spacing top and bottom instead of top only (Bounded); fullscreen slices have none
+	y_padding_same: {
+		place: 'tail',
+		before: 'y_padding', // directly before an existing y_padding of the slice
+		exclude: ['P5Grafik', 'Titelbereich'],
+		field: {
+			type: 'Boolean',
+			config: {
+				label: 'Innerer Abstand oben / unten gleich',
+				placeholder_false: 'Nein',
+				placeholder_true: 'Ja',
+				default_value: false
+			}
+		}
+	},
 	// Replaces the slice's inner spacing (Bounded); fullscreen slices have none
 	y_padding: {
 		place: 'tail',
@@ -245,7 +260,7 @@ const SLICE_COLOR_FIELDS = [
 
 function withCommonSliceFields(primary, sliceName) {
 	let entries = Object.entries(primary ?? {});
-	for (const [key, { place, exclude, field }] of Object.entries(COMMON_SLICE_FIELDS)) {
+	for (const [key, { place, before, exclude, field }] of Object.entries(COMMON_SLICE_FIELDS)) {
 		if (exclude?.includes(sliceName) || entries.some(([k]) => k === key)) continue;
 		const lastColor = entries.reduce(
 			(last, [k], i) => (SLICE_COLOR_FIELDS.includes(k) ? i : last),
@@ -255,7 +270,13 @@ function withCommonSliceFields(primary, sliceName) {
 			([k, f]) => f?.type === 'Group' || animationFields.includes(k)
 		);
 		const tail = tailStart === -1 ? entries.length : tailStart;
-		const at = place === 'afterColors' && lastColor !== -1 ? lastColor + 1 : tail;
+		const beforeIndex = before ? entries.findIndex(([k]) => k === before) : -1;
+		const at =
+			beforeIndex !== -1
+				? beforeIndex
+				: place === 'afterColors' && lastColor !== -1
+					? lastColor + 1
+					: tail;
 		entries = [...entries.slice(0, at), [key, field], ...entries.slice(at)];
 	}
 	return Object.fromEntries(entries);
