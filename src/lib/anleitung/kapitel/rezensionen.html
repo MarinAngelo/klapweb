@@ -1,0 +1,41 @@
+<p>Das Element <strong>Rezensionen</strong> zeigt Bewertungen deiner Kundinnen und Kunden: automatisch die neuesten Google-Rezensionen und zusätzlich beliebige Rezensionen, die du von Hand erfasst (z. B. von Facebook, Tripadvisor oder aus einer E-Mail).</p>
+
+<h4>1. Element einfügen</h4>
+<p>Füge auf der Seite das Element <strong>Rezensionen</strong> ein.</p>
+<ul>
+	<li data-field="Rezensionen.title">z. B. «Das sagen unsere Kundinnen»</li>
+</ul>
+
+<h4>2. Google-Rezensionen</h4>
+<ul>
+	<li data-field="Rezensionen.google_place">Name und Ort, genau wie auf Google Maps, z. B. «Praxis Muster, Zürich». Leer lassen, wenn keine Google-Rezensionen erscheinen sollen.</li>
+	<li data-field="Rezensionen.show_summary">Durchschnitt mit Sternen, Anzahl Rezensionen und Link «Alle Rezensionen auf Google».</li>
+	<li data-field="Rezensionen.max_reviews">Google liefert höchstens 5 Rezensionen (die «relevantesten»); leer = 5.</li>
+</ul>
+<p>Die Rezensionen werden von Google geladen und stündlich aktualisiert. Du kannst sie nicht bearbeiten oder auswählen; antworten oder melden kannst du nur bei Google selbst.</p>
+
+<h4>3. Rezensionen von Hand erfassen</h4>
+<p>Unter <span data-field="Rezensionen.reviews"></span> pro Rezension:</p>
+<ul>
+	<li><strong>Plattform:</strong> Google, Facebook, Tripadvisor, Trustpilot oder «Andere»</li>
+	<li><strong>Name:</strong> so, wie die Person zitiert werden möchte (z. B. «Anna B.»)</li>
+	<li><strong>Sterne:</strong> 1 bis 5</li>
+	<li><strong>Text</strong> und <strong>Datum</strong></li>
+	<li><strong>Link zur Rezension:</strong> optional, auf der Plattform</li>
+</ul>
+<p>Veröffentliche nur Rezensionen, die es wirklich gibt, und nur mit Einverständnis der Person, wenn sie nicht schon öffentlich auf einer Plattform steht.</p>
+
+<h4>4. Farben</h4>
+<ul>
+	<li data-field="Rezensionen.bg_color"></li>
+	<li data-field="Rezensionen.color"></li>
+	<li data-field="Rezensionen.card_bg_color">leer = leichte Tönung der Hintergrundfarbe</li>
+</ul>
+
+<h4>5. Veröffentlichen</h4>
+<p>Veröffentliche die Seite. In der Vorschau erscheinen die Google-Rezensionen ebenfalls.</p>
+
+<!-- NUR-WEBSITE:START -->
+<h3>Einrichtung (Agentur)</h3>
+<p>Google-Rezensionen brauchen einen Schlüssel für die Google «Places API (New)» (<code>GOOGLE_PLACES_API_KEY</code> in Netlify). Ohne Schlüssel erscheinen nur die von Hand erfassten Rezensionen.</p>
+<!-- NUR-WEBSITE:END -->

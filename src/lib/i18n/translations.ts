@@ -1514,6 +1514,23 @@ export const translations: Record<string, Record<string, string>> = {
 	Bildvorschau: { 'de-ch': 'Bildvorschau', 'en-us': 'Image preview' },
 	Bildkarussell: { 'de-ch': 'Bildkarussell', 'en-us': 'Image carousel' },
 	Kundenstimmen: { 'de-ch': 'Kundenstimmen', 'en-us': 'Testimonials' },
+	'Bewertung: {n} von 5 Sternen': {
+		'de-ch': 'Bewertung: {n} von 5 Sternen',
+		'en-us': 'Rating: {n} out of 5 stars'
+	},
+	'{n} Rezensionen auf Google': {
+		'de-ch': '{n} Rezensionen auf Google',
+		'en-us': '{n} reviews on Google'
+	},
+	'Alle Rezensionen auf Google': {
+		'de-ch': 'Alle Rezensionen auf Google',
+		'en-us': 'All reviews on Google'
+	},
+	'Rezensionen werden geladen…': {
+		'de-ch': 'Rezensionen werden geladen…',
+		'en-us': 'Loading reviews…'
+	},
+	'Zur Rezension': { 'de-ch': 'Zur Rezension', 'en-us': 'View review' },
 	'Code kopieren': { 'de-ch': 'Code kopieren', 'en-us': 'Copy code' },
 	'Vorher/Nachher-Vergleich': {
 		'de-ch': 'Vorher/Nachher-Vergleich',

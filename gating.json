@@ -99,6 +99,11 @@
 			"label": "Kundenverwaltung",
 			"plans": ["professional"],
 			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "ADMIN_SECRET"]
+		},
+		"rezensionen": {
+			"label": "Rezensionen",
+			"plans": ["professional"],
+			"env": ["GOOGLE_PLACES_API_KEY"]
 		}
 	},
 	"customTypes": {
@@ -331,6 +336,9 @@
 		},
 		"P5Grafik": {
 			"feature": "p5js"
+		},
+		"Rezensionen": {
+			"feature": "rezensionen"
 		}
 	},
 	"admin_sections": {
