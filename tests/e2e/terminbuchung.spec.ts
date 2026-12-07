@@ -7,6 +7,7 @@ import { expect, test, type Page } from '@playwright/test';
 import {
 	bookViaApi as book,
 	deleteCustomers,
+	deleteFromStore,
 	deletePastTestBookings,
 	isTo,
 	login,
@@ -32,8 +33,13 @@ const T = {
 	noMail: '10:00',
 	cancel: '12:00',
 	remove: '14:00',
-	block: '16:00'
+	block: '16:00',
+	pair: '18:00', // two offers at the same time (A5)
+	konto: '20:00' // customer account (G1–G3)
 } as const;
+const OFFER_90 = 'massage-90-minuten';
+const KONTO_EMAIL = `test-e2e-${RUN}-konto@example.com`;
+const KONTO_PASSWORD = `Test-E2E-${RUN}-pw`;
 
 const startedAt = new Date().toISOString();
 let admin: Page;
@@ -72,7 +78,9 @@ async function cleanup() {
 		Object.values(T).map((time) => ({ label: DATE_LABEL, time }))
 	);
 	await deletePastTestBookings('Test E2E');
-	await deleteCustomers(admin, /test-e2e-\w+@example\.com/i);
+	await deleteCustomers(admin, /test-e2e-\w+(-\w+)?@example\.com/i);
+	// Customer accounts (G1–G3)
+	await deleteFromStore('users', (u) => /^test-e2e-/.test(String(u.email ?? '')));
 }
 
 test.beforeAll(async ({ browser }) => {
@@ -81,8 +89,8 @@ test.beforeAll(async ({ browser }) => {
 	tv = terminverwaltung(admin);
 	await cleanup();
 	for (const time of Object.values(T)) {
-		await tv.addSlot(DATE, time, OFFER);
-		await expect(freeRow(time)).toHaveCount(1);
+		await tv.addSlot(DATE, time, time === T.pair ? [OFFER, OFFER_90] : OFFER);
+		await expect(freeRow(time)).toHaveCount(time === T.pair ? 2 : 1);
 	}
 });
 
@@ -115,7 +123,7 @@ test('B2: Pflichtfelder – ohne Termin keine Zusammenfassung', async ({ page })
 	await expect(page.getByRole('button', { name: /Kostenpflichtig buchen/ })).toHaveCount(0);
 });
 
-test('B1/B3/B6/B7/B11: Buchung über das Formular', async ({ page }) => {
+test('B1/B3/B5/B6/B7/B11: Buchung über das Formular', async ({ page }) => {
 	await fillForm(page, T.online);
 	await page.getByRole('button', { name: 'Weiter' }).click();
 
@@ -129,6 +137,7 @@ test('B1/B3/B6/B7/B11: Buchung über das Formular', async ({ page }) => {
 	// B3: booking disabled without AGB, links open in a new tab
 	const bookBtn = page.getByRole('button', { name: /Kostenpflichtig buchen/ });
 	await expect(bookBtn).toBeDisabled();
+	expect(await summary.locator('a').count()).toBeGreaterThan(0);
 	for (const link of await summary.locator('a').all()) {
 		await expect(link).toHaveAttribute('target', '_blank');
 	}
@@ -143,6 +152,8 @@ test('B1/B3/B6/B7/B11: Buchung über das Formular', async ({ page }) => {
 		.locator('section[aria-label]')
 		.filter({ hasText: NAME })
 		.locator('input[type="checkbox"]');
+	// B5: without «Zusätzliche Bestätigung» only the AGB checkbox
+	await expect(boxes).toHaveCount(1);
 	for (const box of await boxes.all()) await expect(box).not.toBeChecked();
 
 	// B11: book → confirmation page
@@ -210,6 +221,17 @@ test('D2/D1/C10: Storno-Link öffnen storniert nicht, Knopf storniert, Termin wi
 	// D11: same link again → understandable message, no error page
 	const again = await page.goto(url.pathname + url.search);
 	expect(again?.status()).toBeLessThan(500);
+	await expect(page.locator('main')).toContainText('bereits storniert');
+});
+
+test('C7: leere Begrüssung/Verabschiedung → Standardtexte in Sie-Form', async () => {
+	const [mail] = await waitForMails(
+		(m) => isTo(EMAIL)(m) && /Stornierung bestätigt/.test(m.subject)
+	);
+	const text = `${mail.text ?? ''}\n${mail.html ?? ''}`;
+	expect(text).toContain('Guten Tag');
+	expect(text).toContain('Freundliche Grüsse');
+	expect(text).toContain('Ihre Buchung wurde erfolgreich storniert.');
 });
 
 test('E12: Für Kunde buchen mit Bestätigung', async () => {
@@ -224,6 +246,44 @@ test('E12: Für Kunde buchen mit Bestätigung', async () => {
 	await openAdmin();
 	await expect(bookedRow(`${NAME} Admin`)).toContainText('Betreiber');
 	await expect.poll(() => mailsTo(EMAIL).length, { timeout: 15_000 }).toBe(before + 1);
+});
+
+test('D11/D12: verfälschter Storno-Link, alter Link leitet um', async ({ page }) => {
+	const mail = mailsTo(EMAIL)
+		.filter((m) => (m.text ?? '').includes('termin-stornieren') && (m.text ?? '').includes(T.admin))
+		.at(-1)!;
+	const url = new URL((mail.text ?? '').match(/https?:\/\/\S*termin-stornieren\?\S+/)![0]);
+
+	// D11: token changed → message, booking stays
+	const bad = new URL(url);
+	bad.searchParams.set('t', 'falsch');
+	const res = await page.goto(bad.pathname + bad.search);
+	expect(res?.status()).toBeLessThan(500);
+	await expect(page.locator('main')).toContainText('Der Stornierungs-Link ist ungültig.');
+
+	// D12: old link /api/storniere-termin → cancellation page (no cancellation)
+	await page.goto(`/api/storniere-termin${url.search}`);
+	await expect(page).toHaveURL(/\/termin-stornieren\?/);
+	await expect(page.getByRole('button', { name: /stornieren/i })).toBeVisible();
+	await openAdmin();
+	await expect(bookedRow(`${NAME} Admin`)).toHaveCount(1);
+});
+
+test('E1/E5: gebuchte Termine nach Zeit sortiert, Tooltips erklären Absagen/Löschen', async () => {
+	await openAdmin();
+	const rows = tv.section('Gebuchte Termine').locator('tbody tr');
+	const texts = await rows.allInnerTexts();
+	const iAdmin = texts.findIndex((t) => t.includes(`${NAME} Admin`));
+	const iLater = texts.findIndex((t) => t.includes(DATE_LABEL) && t.includes(`${T.cancel}–`));
+	expect(iAdmin).toBeGreaterThanOrEqual(0);
+	expect(iLater).toBeGreaterThan(iAdmin);
+
+	const row = bookedRow(`${NAME} Admin`);
+	await expect(row.getByRole('button', { name: 'Absagen' })).toHaveAttribute('title', /E-Mail/);
+	await expect(row.getByRole('button', { name: 'Löschen' })).toHaveAttribute(
+		'title',
+		/ohne E-Mail/
+	);
 });
 
 test('E13/C13: Für Kunde buchen ohne E-Mail → keine Mail an Kunde', async () => {
@@ -316,6 +376,104 @@ test('E7: Bereich mit Shift+Klick auswählen', async () => {
 	}
 	await expect(bulk).toHaveText(/\(4\)/);
 	await openAdmin(); // leave the selection without blocking
+});
+
+test('E8: Bereich auswählen ohne Shift (Handy)', async () => {
+	await openAdmin();
+	const mode = admin.getByRole('button', { name: /Bereich auswählen|Auswahlmodus beenden/ });
+	await expect(async () => {
+		if ((await mode.innerText()).includes('Bereich auswählen')) await mode.click();
+		await expect(mode).toHaveText('Auswahlmodus beenden', { timeout: 1000 });
+	}).toPass({ timeout: 20_000 });
+	await freeRow(T.online).locator('input[name="slotId"]').click();
+	await freeRow(T.block).locator('input[name="slotId"]').click();
+	for (const time of [T.online, T.noMail, T.remove, T.block]) {
+		await expect(freeRow(time).locator('input[name="slotId"]')).toBeChecked();
+	}
+	await expect(mode).toHaveText('Bereich auswählen'); // mode ends
+	await openAdmin();
+});
+
+test('E9: Filter + «Alle» wählt nur Sichtbares, Filterwechsel leert die Auswahl', async () => {
+	await openAdmin();
+	const bulk = admin.getByRole('button', { name: /Ausgewählte sperren/ });
+	const title = admin.getByLabel('Nach Titel filtern');
+	await expect(async () => {
+		await admin.getByLabel('Nach Datum filtern').fill(DATE);
+		await title.selectOption('Massage 90 Minuten');
+		await expect(tv.section('Freie Termine').locator('tbody tr')).toHaveCount(1, { timeout: 1000 });
+	}).toPass({ timeout: 20_000 });
+	await admin.getByLabel('Alle freien Termine auswählen').check();
+	await expect(bulk).toHaveText(/\(1\)/);
+	await title.selectOption('');
+	await expect(bulk).toHaveText(/\(0\)/);
+	await openAdmin();
+});
+
+test('E14: vergangene Termine nur zum Lesen', async () => {
+	await openAdmin();
+	const past = tv.section('Vergangene Termine');
+	test.skip(!(await past.count()), 'keine vergangenen Termine im Repo');
+	await expect(past.locator('tbody tr').first()).toBeVisible();
+	await expect(past.locator('button, input, a')).toHaveCount(0);
+});
+
+test('A5: zwei Angebote zur selben Zeit – nach Buchung des einen ist das andere gesperrt', async ({
+	page
+}) => {
+	await openAdmin();
+	const id = async (title: string) =>
+		(await freeRow(T.pair)
+			.filter({ hasText: title })
+			.locator('input[name="slotId"]')
+			.getAttribute('value'))!;
+	const id60 = await id(OFFER_TITLE);
+	const id90 = await id('Massage 90 Minuten');
+	await page.goto('/');
+	expect((await bookViaApi(page, id60, EMAIL, `${NAME} Paar`)).status).toBe(200);
+	expect((await bookViaApi(page, id90, EMAIL, `${NAME} Paar`)).status).toBe(409);
+});
+
+test('G1/G2/G3: Termine im Kundenkonto', async ({ browser }) => {
+	const ctx = await browser.newContext();
+	const page = await ctx.newPage();
+	// Register + confirm the e-mail address (link from the captured mail)
+	await page.goto('/konto/registrierung');
+	await page.waitForLoadState('networkidle');
+	await page.fill('#name', `${NAME} Konto`);
+	await page.fill('#email', KONTO_EMAIL);
+	await page.fill('input[name="password"]', KONTO_PASSWORD);
+	await page.fill('input[name="password_confirm"]', KONTO_PASSWORD);
+	await page.locator('button[type="submit"]').last().click();
+	await page.waitForURL('**/konto/anmelden?registered=1');
+	const [verify] = await waitForMails(isTo(KONTO_EMAIL));
+	const link = new URL((verify.text ?? '').match(/https?:\/\/\S*verify-email\?token=\S+/)![0]);
+	await page.goto(link.pathname + link.search);
+	await expect(page).toHaveURL(/verified=1/);
+	await page.fill('#email', KONTO_EMAIL);
+	await page.fill('input[name="password"]', KONTO_PASSWORD);
+	await page.locator('button[type="submit"]').first().click();
+	await page.waitForURL(/\/konto$/);
+
+	// G1: booking with the account e-mail
+	expect((await bookViaApi(page, await slotId(T.konto), KONTO_EMAIL, `${NAME} Konto`)).status).toBe(
+		200
+	);
+	await page.goto('/konto');
+	await expect(page.locator('main')).toContainText(/1\s*bevorstehender Termin/);
+	await page.goto('/konto/termine');
+	const upcoming = page.locator('section', { hasText: 'Bevorstehende Termine' }).locator('li');
+	// G2: bookings of other e-mail addresses (EMAIL) are not listed
+	await expect(upcoming).toHaveCount(1);
+	await expect(upcoming).toContainText(OFFER_TITLE);
+
+	// G3: cancelled by the operator → gone from the account
+	await openAdmin();
+	await bookedRow(`${NAME} Konto`).getByRole('button', { name: 'Absagen' }).click();
+	await admin.waitForLoadState('networkidle');
+	await page.reload();
+	await expect(upcoming).toHaveCount(0);
+	await ctx.close();
 });
 
 test('E11: «Entfernen» löscht einen hinzugefügten Termin', async () => {

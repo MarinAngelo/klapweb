@@ -104,7 +104,7 @@ export function terminverwaltung(admin: Page) {
 		await open();
 	};
 
-	async function addSlot(date: string, time: string, offer: string) {
+	async function addSlot(date: string, time: string, offer: string | string[]) {
 		await open();
 		// click again until hydrated and open (the button toggles the form)
 		await expect(async () => {
@@ -114,7 +114,9 @@ export function terminverwaltung(admin: Page) {
 		}).toPass({ timeout: 20_000 });
 		await admin.fill('#add-datum', date);
 		await admin.fill('#add-startzeit', time);
-		await admin.locator(`input[name="angebot"][value="${offer}"]`).check();
+		for (const o of [offer].flat()) {
+			await admin.locator(`input[name="angebot"][value="${o}"]`).check();
+		}
 		await admin.getByRole('button', { name: 'Hinzufügen', exact: true }).click();
 	}
 
@@ -194,11 +196,8 @@ export function pdfText(pdf: Buffer): string {
 	return out.join('\n');
 }
 
-/**
- * Bookings of past appointments are not listed in the admin (no «Löschen») → remove test
- * bookings (name with `namePart`) directly from the blob store of .env (test store)
- */
-export async function deletePastTestBookings(namePart: string) {
+/** Blob store of .env (test store) — for test data the admin cannot remove */
+async function testStore(name: string) {
 	const { getStore } = await import('@netlify/blobs');
 	const env = Object.fromEntries(
 		readFileSync('.env', 'utf8')
@@ -215,16 +214,51 @@ export async function deletePastTestBookings(namePart: string) {
 				];
 			})
 	);
-	const store = getStore({
-		name: 'buchungen',
+	return getStore({
+		name,
 		siteID: env.NETLIFY_SITE_ID,
-		token: env.NETLIFY_TOKEN
+		token: env.NETLIFY_TOKEN,
+		consistency: 'strong'
 	});
+}
+
+/** Deletes every entry of a store whose record matches */
+export async function deleteFromStore(
+	name: string,
+	match: (record: Record<string, unknown>) => boolean
+) {
+	const store = await testStore(name);
 	const { blobs } = await store.list();
 	for (const { key } of blobs) {
-		const record = (await store.get(key, { type: 'json' }).catch(() => null)) as {
-			name?: string;
-		} | null;
-		if (record?.name?.includes(namePart)) await store.delete(key);
+		const record = (await store.get(key, { type: 'json' }).catch(() => null)) as Record<
+			string,
+			unknown
+		> | null;
+		if (record && match(record)) await store.delete(key);
 	}
+}
+
+/**
+ * Bookings of past appointments are not listed in the admin (no «Löschen») → remove test
+ * bookings (name with `namePart`) directly from the store
+ */
+export const deletePastTestBookings = (namePart: string) =>
+	deleteFromStore('buchungen', (r) => String(r.name ?? '').includes(namePart));
+
+/** Entries of a store whose record matches (read only) */
+export async function readFromStore(
+	name: string,
+	match: (record: Record<string, unknown>) => boolean
+) {
+	const store = await testStore(name);
+	const { blobs } = await store.list();
+	const out: Record<string, unknown>[] = [];
+	for (const { key } of blobs) {
+		const record = (await store.get(key, { type: 'json' }).catch(() => null)) as Record<
+			string,
+			unknown
+		> | null;
+		if (record && match(record)) out.push(record);
+	}
+	return out;
 }
