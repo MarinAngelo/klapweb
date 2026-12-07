@@ -3,13 +3,21 @@
  * Prismic-Repo klapweb, Mails nur in MAIL_CAPTURE_DIR). Testtermine werden über
  * «+ Termin hinzufügen» angelegt und am Ende samt Buchungen und Testkunden entfernt.
  */
-import { expect, test, type Browser, type Page } from '@playwright/test';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { expect, test, type Page } from '@playwright/test';
+import {
+	bookViaApi as book,
+	deleteCustomers,
+	deletePastTestBookings,
+	isTo,
+	login,
+	mails as capturedMails,
+	terminverwaltung,
+	waitForMails as waitFor,
+	type Mail
+} from './helpers';
 
 test.describe.configure({ mode: 'serial' });
 
-const MAIL_DIR = process.env.E2E_MAIL_DIR!;
 const RUN = Date.now().toString(36);
 const NAME = `Test E2E ${RUN}`;
 const EMAIL = `test-e2e-${RUN}@example.com`;
@@ -27,93 +35,22 @@ const T = {
 	block: '16:00'
 } as const;
 
-type Mail = {
-	to: string | string[];
-	subject: string;
-	text?: string;
-	html?: string;
-	capturedAt: string;
-};
-
 const startedAt = new Date().toISOString();
 let admin: Page;
+let tv: ReturnType<typeof terminverwaltung>;
 
-function mails(): Mail[] {
-	let files: string[] = [];
-	try {
-		files = readdirSync(MAIL_DIR).filter((f) => f.endsWith('.json'));
-	} catch {
-		return [];
-	}
-	return files
-		.map((f) => JSON.parse(readFileSync(join(MAIL_DIR, f), 'utf8')) as Mail)
-		.filter((m) => m.capturedAt >= startedAt);
-}
+const mails = () => capturedMails(startedAt);
 const toList = (m: Mail) => (Array.isArray(m.to) ? m.to : [m.to]).map((a) => a.toLowerCase());
-const mailsTo = (addr: string) => mails().filter((m) => toList(m).includes(addr.toLowerCase()));
+const mailsTo = (addr: string) => mails().filter(isTo(addr));
+const waitForMails = (filter: (m: Mail) => boolean, n = 1) => waitFor(startedAt, filter, n);
 
-/** Mails are sent fire-and-forget after the response → wait until n have arrived */
-async function waitForMails(filter: (m: Mail) => boolean, n = 1): Promise<Mail[]> {
-	let found: Mail[] = [];
-	await expect
-		.poll(() => (found = mails().filter(filter)).length, { timeout: 15_000 })
-		.toBeGreaterThanOrEqual(n);
-	return found;
-}
-
-async function login(browser: Browser) {
-	const page = await browser.newPage();
-	page.on('dialog', (d) => d.accept(d.type() === 'prompt' ? 'Test-Nachricht E2E' : undefined));
-	await page.goto('/admin');
-	await page.locator('input[type="password"]').fill(process.env.E2E_ADMIN_SECRET!);
-	await page.locator('input[type="password"]').press('Enter');
-	await page.waitForURL('**/admin/dashboard');
-	return page;
-}
-
-async function openAdmin() {
-	await admin.goto('/admin/buchungen');
-	await admin.waitForLoadState('networkidle');
-}
-
-const section = (title: string) =>
-	admin.locator('section.admin-card', { has: admin.locator('h2', { hasText: title }) });
-const freeRow = (time: string) =>
-	section('Freie Termine')
-		.locator('tr', { hasText: DATE_LABEL })
-		.filter({ hasText: `${time}–` });
-const bookedRow = (name = NAME) => section('Gebuchte Termine').locator('tr', { hasText: name });
-const blockedRow = (time: string) =>
-	section('Gesperrte Termine')
-		.locator('tr', { hasText: DATE_LABEL })
-		.filter({ hasText: `${time}–` });
-
-async function slotId(time: string) {
-	await openAdmin();
-	return (await freeRow(time).locator('input[name="slotId"]').getAttribute('value'))!;
-}
-
-/** Booking like the form does it (JSON to /api/buche-termin), from the visitor's side */
-async function bookViaApi(page: Page, terminId: string, email = EMAIL, name = NAME) {
-	return page.evaluate(
-		async ({ terminId, email, name }) => {
-			const r = await fetch('/api/buche-termin', {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({
-					terminId,
-					agbAccepted: true,
-					name,
-					email,
-					fields: {},
-					fieldLabels: {}
-				})
-			});
-			return { status: r.status, body: await r.json().catch(() => ({})) };
-		},
-		{ terminId, email, name }
-	);
-}
+const openAdmin = () => tv.open();
+const freeRow = (time: string) => tv.freeRow(DATE_LABEL, time);
+const blockedRow = (time: string) => tv.blockedRow(DATE_LABEL, time);
+const bookedRow = (name = NAME) => tv.bookedRow(name);
+const slotId = (time: string) => tv.slotId(DATE_LABEL, time);
+const bookViaApi = (page: Page, terminId: string, email = EMAIL, name = NAME) =>
+	book(page, { terminId, email, name });
 
 /** Visitor flow up to the summary on /termin-buchung */
 async function fillForm(page: Page, time: string) {
@@ -130,54 +67,21 @@ async function fillForm(page: Page, time: string) {
 
 /** Removes everything a run creates — also leftovers of an aborted earlier run */
 async function cleanup() {
-	await openAdmin();
-	// Bookings (dialog accepted automatically)
-	for (let i = 0; i < 20 && (await bookedRow('Test E2E').count()); i++) {
-		await bookedRow('Test E2E').first().getByRole('button', { name: 'Löschen' }).click();
-		await admin.waitForLoadState('networkidle');
-		await openAdmin();
-	}
-	for (const time of Object.values(T)) {
-		while (await blockedRow(time).count()) {
-			await blockedRow(time).first().getByRole('button', { name: 'Freigeben' }).click();
-			await admin.waitForLoadState('networkidle');
-			await openAdmin();
-		}
-		while (await freeRow(time).getByRole('button', { name: 'Entfernen' }).count()) {
-			await freeRow(time).first().getByRole('button', { name: 'Entfernen' }).click();
-			await admin.waitForLoadState('networkidle');
-			await openAdmin();
-		}
-	}
-	// Test customers (G4/G5)
-	if (await admin.goto('/admin/kunden').then((r) => r?.ok())) {
-		await admin.waitForLoadState('networkidle');
-		const row = () => admin.locator('tr', { hasText: /test-e2e-\w+@example\.com/i });
-		for (let i = 0; i < 20 && (await row().count()); i++) {
-			await row().first().getByRole('button', { name: 'Löschen' }).click();
-			await admin.waitForLoadState('networkidle');
-			await admin.goto('/admin/kunden');
-			await admin.waitForLoadState('networkidle');
-		}
-	}
+	await tv.cleanup(
+		'Test E2E',
+		Object.values(T).map((time) => ({ label: DATE_LABEL, time }))
+	);
+	await deletePastTestBookings('Test E2E');
+	await deleteCustomers(admin, /test-e2e-\w+@example\.com/i);
 }
 
 test.beforeAll(async ({ browser }) => {
 	test.setTimeout(300_000);
 	admin = await login(browser);
+	tv = terminverwaltung(admin);
 	await cleanup();
-	await openAdmin();
 	for (const time of Object.values(T)) {
-		// click again until hydrated and open (the button toggles the form)
-		await expect(async () => {
-			if (!(await admin.locator('#add-datum').isVisible()))
-				await admin.getByRole('button', { name: /Termin hinzufügen/ }).click();
-			await expect(admin.locator('#add-datum')).toBeVisible({ timeout: 1000 });
-		}).toPass({ timeout: 20_000 });
-		await admin.fill('#add-datum', DATE);
-		await admin.fill('#add-startzeit', time);
-		await admin.locator(`input[name="angebot"][value="${OFFER}"]`).check();
-		await admin.getByRole('button', { name: 'Hinzufügen', exact: true }).click();
+		await tv.addSlot(DATE, time, OFFER);
 		await expect(freeRow(time)).toHaveCount(1);
 	}
 });
