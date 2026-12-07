@@ -139,6 +139,11 @@ export function terminverwaltung(admin: Page) {
 				await act(freeRow(label, time).first().getByRole('button', { name: 'Entfernen' }));
 			}
 		}
+		// Slots already past are no longer listed with «Entfernen» → remove them in the store
+		const keys = new Set(
+			slots.map(({ label, time }) => `${label.split('.').reverse().join('-')} ${time}`)
+		);
+		await deleteFromStore('termine_admin', (r) => keys.has(`${r.datum} ${r.startzeit}`));
 	}
 
 	return { open, section, freeRow, bookedRow, blockedRow, act, addSlot, slotId, cleanup };

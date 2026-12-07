@@ -1,6 +1,7 @@
 /**
  * Testplan Terminbuchung, Ebene 3b: Einstellungen ohne Rechnungsstellung und ohne Rabatt-Codes,
- * Angebot «Test E2E 5 Minuten» aktiv mit Ort «Schubi» (Schubertstrasse 21, 8037 Zürich).
+ * Angebot «Test E2E 5 Minuten» aktiv (mit keinem Arbeitstag verknüpft) mit Ort «Schubi»
+ * (Schubertstrasse 21, 8037 Zürich).
  * Erwartet diese Einstellungen veröffentlicht im Repo klapweb.
  */
 import { expect, test, type Page } from '@playwright/test';
@@ -106,4 +107,15 @@ test('A2/F1: Angebot mit Ort in Mails und Admin, Rechnungsstellung aus → keine
 	expect(booking.price).toBeTruthy();
 	expect(booking.invoicePending).toBeFalsy();
 	expect(customer.attachments?.some((a) => a.filename.endsWith('.pdf')) ?? false).toBe(false);
+});
+
+test('A14: Inhalte prüfen meldet das aktive Angebot ohne Arbeitstag', async () => {
+	await admin.goto('/admin/inhalte');
+	await admin.waitForLoadState('networkidle');
+	const entry = admin
+		.locator('li, tr')
+		.filter({ hasText: `Angebot «${SHORT.title}» ist mit keinem aktuellen Arbeitstag verknüpft` });
+	await expect(entry.first()).toBeVisible({ timeout: 60_000 });
+	const link = entry.first().getByRole('link', { name: /In Prismic öffnen/ });
+	await expect(link).toHaveAttribute('href', /prismic\.io/);
 });

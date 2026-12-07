@@ -32,6 +32,8 @@ process.env.E2E_MAIL_DIR = MAIL_DIR;
 
 export default defineConfig({
 	testDir: 'tests/e2e',
+	// needs its own server without RESEND_API_KEY (playwright.ohne-mail.config.ts)
+	testIgnore: '**/*.ohne-mail.spec.ts',
 	fullyParallel: false,
 	workers: 1,
 	timeout: 90_000,
