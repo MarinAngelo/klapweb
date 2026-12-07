@@ -28,7 +28,7 @@ const splitName = (name = '') => {
 };
 
 /** Offer at its price; with a discount code: original price + discount line (like the shop) */
-function bookingInvoiceItems(booking: BookingRecord, dateLabel: string) {
+export function bookingInvoiceItems(booking: BookingRecord, dateLabel: string) {
 	const description = `${booking.titel} – ${dateLabel}`;
 	const before = booking.priceBeforeDiscount;
 	if (!booking.discountCode || !before) {

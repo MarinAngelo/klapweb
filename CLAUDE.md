@@ -56,6 +56,7 @@ Konkrete Regeln:
 - SvelteKit, Prismic Slice Machine, Tailwind CSS
 - Slices in `src/lib/slices/*/index.svelte` + `model.json`
 - CMS-Sprache Deutsch
+- **Tests:** `npm test` (Vitest, `vitest.config.ts`, Dateien `src/**/*.test.ts` neben dem Code) nur für reine Logik ohne Server/Prismic/Blobs (z.B. Termine, Stornobedingungen, Rabatt-Codes). Fall-IDs aus dem Testplan (A1, D4 …) im Testnamen
 
 ## Wichtige Konventionen
 
