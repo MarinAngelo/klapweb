@@ -112,10 +112,28 @@ test('B2: Pflichtfelder – Meldung am Feld, keine Zusammenfassung', async ({ pa
 	await expect(bookBtn(page)).toHaveCount(0);
 });
 
-test('H4/C4: ganze Buchung auf 375 px, Absender «Name <Adresse>»', async ({ browser }) => {
+test('H4/C4: Formular ab 320 px, ganze Buchung auf 375 px, Absender «Name <Adresse>»', async ({
+	browser
+}) => {
 	const page = await browser.newPage({ viewport: { width: 375, height: 812 } });
 	const noOverflow = () =>
 		page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+	/** Elements sticking out of the form (e.g. a flex input without min-w-0) */
+	const outsideForm = () =>
+		page.evaluate(() => {
+			const form = document.querySelector('form[name]') as HTMLElement;
+			const right = form.getBoundingClientRect().right + 1;
+			return [...form.querySelectorAll<HTMLElement>('*')]
+				.filter((el) => el.offsetParent && el.getBoundingClientRect().right > right)
+				.map((el) => el.id || el.tagName.toLowerCase());
+		});
+
+	// narrowest phones first: nothing may stick out of the form
+	await page.setViewportSize({ width: 320, height: 812 });
+	await page.goto('/termin-buchung');
+	await page.waitForLoadState('networkidle');
+	expect(await outsideForm()).toEqual([]);
+	await page.setViewportSize({ width: 375, height: 812 });
 
 	const summary = await toSummary(page, day.label, T.mobile, email('mobile'));
 	expect(await noOverflow()).toBe(true);
