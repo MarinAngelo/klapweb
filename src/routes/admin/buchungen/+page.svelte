@@ -116,6 +116,10 @@
 		const checked = isFreeSlotSelected(lastFreeSlotIndex);
 		setFreeSlotRange(lastFreeSlotIndex, index, checked);
 		lastFreeSlotIndex = index;
+		// preventDefault makes the browser restore the clicked box after the event,
+		// overriding the bound state → set it again once the click is done
+		const box = e.currentTarget as HTMLInputElement;
+		setTimeout(() => (box.checked = checked));
 	}
 
 	function onFreeSlotKeydown(e: KeyboardEvent, index: number) {
