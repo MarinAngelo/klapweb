@@ -24,10 +24,12 @@
 		"rebuild": "npm run clean && npm run build",
 		"prepare": "npx simple-git-hooks",
 		"test": "vitest run",
-		"test:watch": "vitest"
+		"test:watch": "vitest",
+		"test:e2e": "playwright test"
 	},
 	"devDependencies": {
 		"@netlify/functions": "^5.2.0",
+		"@playwright/test": "1.58.2",
 		"@slicemachine/adapter-sveltekit": "^0.3.95",
 		"@sveltejs/adapter-auto": "^3.2.2",
 		"@sveltejs/adapter-netlify": "^3.0.2",

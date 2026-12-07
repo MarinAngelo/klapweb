@@ -57,6 +57,7 @@ Konkrete Regeln:
 - Slices in `src/lib/slices/*/index.svelte` + `model.json`
 - CMS-Sprache Deutsch
 - **Tests:** `npm test` (Vitest, `vitest.config.ts`, Dateien `src/**/*.test.ts` neben dem Code) nur für reine Logik ohne Server/Prismic/Blobs (z.B. Termine, Stornobedingungen, Rabatt-Codes). Fall-IDs aus dem Testplan (A1, D4 …) im Testnamen
+- **Browser-Tests:** `npm run test:e2e` (Playwright, `playwright.config.ts`, `tests/e2e/`) startet einen eigenen Dev-Server auf Port 5179 mit `MAIL_CAPTURE_DIR` (Mails nicht senden, sondern als JSON in `test-mails/` ablegen, `installMailCapture` in `mailRedirect.ts`). Nur auf `main` (Prismic-Repo klapweb, Test-Store); Testtermine über «+ Termin hinzufügen», alles mit «Test E2E» wird vorher und nachher entfernt
 
 ## Wichtige Konventionen
 
