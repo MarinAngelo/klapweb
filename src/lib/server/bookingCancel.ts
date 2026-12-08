@@ -235,7 +235,14 @@ export async function cancelBooking(
 		const { error } = await resend.emails.send({
 			from,
 			to: booking.email,
-			...cancelCustomerMail({ titel: booking.titel, dateLabel, name: booking.name, style, theme })
+			...cancelCustomerMail({
+				titel: booking.titel,
+				dateLabel,
+				name: booking.name,
+				style,
+				theme,
+				companyName: (await loadInvoiceSettings()).name
+			})
 		});
 		if (error) console.error('Storno Kunden-E-Mail fehlgeschlagen:', error);
 	}

@@ -530,7 +530,7 @@
 						placeholder={field.placeholder ?? ''}
 						pattern={'[0-9 \\-\\(\\)]{4,25}'}
 						inputmode="numeric"
-						class="py-2 pr-3 flex-1 focus:outline-none bg-transparent text-page border-0"
+						class="py-2 pr-3 min-w-0 flex-1 focus:outline-none bg-transparent text-page border-0"
 						on:input={sanitizeTel}
 						on:blur
 						on:change
@@ -554,7 +554,7 @@
 						placeholder={field.placeholder ?? ''}
 						pattern={'[0-9 \\-\\(\\)]{4,25}'}
 						inputmode="numeric"
-						class="input p-2 flex-1 focus:outline-none focus:ring-0 bg-page-bg text-page border-0"
+						class="input p-2 min-w-0 flex-1 focus:outline-none focus:ring-0 bg-page-bg text-page border-0"
 						on:input={sanitizeTel}
 						on:blur
 						on:change

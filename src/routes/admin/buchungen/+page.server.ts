@@ -183,6 +183,16 @@ export const actions: Actions = {
 			offers.some((o: any) => o.uid === uid && o.data?.aktiv !== false && Number(o.data?.dauer) > 0)
 		);
 		if (!valid.length) return fail(400, { addError: 'Angebot nicht gefunden oder ohne Dauer' });
+		// Slots end on the same day (expandArbeitstag drops longer ones → saved but never shown)
+		const [h, m] = startzeit.split(':').map(Number);
+		const longest = Math.max(
+			...offers
+				.filter((o: any) => valid.includes(o.uid))
+				.map((o: any) => Number(o.data?.dauer) + Math.max(0, Number(o.data?.puffer_danach ?? 0)))
+		);
+		if (h * 60 + m + longest > 24 * 60) {
+			return fail(400, { addError: 'Der Termin muss vor Mitternacht enden' });
+		}
 		await addAdminSlot({ datum, startzeit, angebote: valid, zeitzone: SITE_TIME_ZONE });
 		invalidateTermineCache();
 		return { added: true };
