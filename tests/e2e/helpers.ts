@@ -267,3 +267,8 @@ export async function readFromStore(
 	}
 	return out;
 }
+
+/** Writes a record into a store of the test store (test data the UI cannot create quickly) */
+export async function writeToStore(name: string, key: string, record: Record<string, unknown>) {
+	await (await testStore(name)).setJSON(key, record);
+}
