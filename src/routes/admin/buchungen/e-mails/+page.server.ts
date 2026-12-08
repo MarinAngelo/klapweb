@@ -194,7 +194,7 @@ export const load: PageServerLoad = async ({ fetch, url }) => {
 			when: 'Wenn die Kundin / der Kunde kostenlos storniert.',
 			to: SAMPLE.email,
 			active: true,
-			...cancelCustomerMail(base)
+			...cancelCustomerMail({ ...base, companyName: invoiceSettings.name })
 		},
 		{
 			id: 'storno-gebuehr',

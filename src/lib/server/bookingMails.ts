@@ -212,7 +212,7 @@ type CancelBase = {
 };
 
 /** Cancellation confirmation to the customer (free of charge) */
-export function cancelCustomerMail(c: CancelBase): Mail {
+export function cancelCustomerMail(c: CancelBase & { companyName?: string }): Mail {
 	return withHtml(
 		{
 			subject: `Stornierung bestätigt: ${c.titel}`,
@@ -222,7 +222,10 @@ export function cancelCustomerMail(c: CancelBase): Mail {
 				`${duSie(c.style?.du, 'Ihre', 'Deine')} Buchung wurde erfolgreich storniert.`,
 				``,
 				`Angebot: ${c.titel}`,
-				`Datum: ${c.dateLabel}`
+				`Datum: ${c.dateLabel}`,
+				``,
+				closingLine(c.style),
+				...(c.companyName ? [c.companyName] : [])
 			].join('\n')
 		},
 		c.theme

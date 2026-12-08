@@ -3582,6 +3582,10 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Der Termin liegt in der Vergangenheit',
 		'en-us': 'The appointment is in the past'
 	},
+	'Der Termin muss vor Mitternacht enden': {
+		'de-ch': 'Der Termin muss vor Mitternacht enden',
+		'en-us': 'The appointment must end before midnight'
+	},
 	'Angebot nicht gefunden oder ohne Dauer': {
 		'de-ch': 'Angebot nicht gefunden oder ohne Dauer',
 		'en-us': 'Offer not found or without duration'
