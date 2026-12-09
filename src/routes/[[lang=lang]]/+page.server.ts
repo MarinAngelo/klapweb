@@ -12,8 +12,22 @@ export const prerender = false;
 const localRedirectDisabled =
 	dev && (smConfig as { home_redirect_disabled?: boolean }).home_redirect_disabled === true;
 
+// Home is a server function (redirect above). Cache its response (page or redirect) in the
+// Netlify CDN: every Prismic publish triggers a deploy, which clears the CDN cache.
+// Never for visitors with a session/preview cookie (customer name in the layout, preview content);
+// Netlify-Vary keeps their requests apart from the cached anonymous response.
+const PERSONAL_COOKIES = ['klap_user_session', 'io.prismic.preview'];
+function cacheInCdn(
+	setHeaders: (headers: Record<string, string>) => void,
+	cookies: { get: (name: string) => string | undefined }
+) {
+	const vary = { 'Netlify-Vary': `query,cookie=${PERSONAL_COOKIES.join('|')}` };
+	if (dev || PERSONAL_COOKIES.some((name) => cookies.get(name))) return setHeaders(vary);
+	setHeaders({ ...vary, 'Netlify-CDN-Cache-Control': 'public, durable, s-maxage=31536000' });
+}
+
 /** @type {import('./$types').PageServerLoad} */
-export async function load({ params, parent, fetch, cookies, url }) {
+export async function load({ params, parent, fetch, cookies, url, setHeaders }) {
 	// 1. Wir holen die 'lang' vom Layout (Sicherheits-Feature von SvelteKit)
 	const { lang, mainLang, settings } = await parent();
 
@@ -33,13 +47,17 @@ export async function load({ params, parent, fetch, cookies, url }) {
 		const redirectUrl = isFilled.link(redirectLink)
 			? asLink(redirectLink)
 			: `${langPrefix}/im-aufbau`;
-		if (redirectUrl) throw redirect(302, redirectUrl);
+		if (redirectUrl) {
+			cacheInCdn(setHeaders, cookies);
+			throw redirect(302, redirectUrl);
+		}
 	}
 	// cookies → Prismic-Vorschau (enableAutoPreviews liest das Vorschau-Cookie)
 	const client = createClient({ fetch, cookies });
 
 	try {
 		const page = await client.getByUID('page', 'home', { lang });
+		cacheInCdn(setHeaders, cookies);
 
 		return {
 			page,
