@@ -1,6 +1,6 @@
 import { derived } from 'svelte/store';
 import { page } from '$app/stores';
-import { t } from '$lib/i18n/translations';
+import { t } from '$lib/i18n/t';
 import { uiLang } from '$lib/stores/preferredLang';
 
 /**

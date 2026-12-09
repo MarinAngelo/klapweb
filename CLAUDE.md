@@ -133,6 +133,7 @@ Regeln:
 - **Niemals UI-Text hardcodieren** — jeden sichtbaren String über den `$_`-Store ausgeben
 - Import im Template: `import { _ } from '$lib/stores/i18n'` → Verwendung: `{$_('Schlüssel')}`
 - Neuen Key zuerst in `src/lib/i18n/translations.ts` eintragen (Key = deutscher Text, mind. `de-ch` + `en-us`)
+- `translations.ts` enthält nur Daten; Funktion `t(key, lang)` immer aus `$lib/i18n/t` importieren, nie `translations.ts` direkt (sonst lädt der Browser alle Sprachen). Der Browser lädt pro Sprache ein eigenes Paket (`scripts/vite-plugin-i18n.js`, `virtual:i18n`) im Root-`+layout.ts`; Server hat alle Sprachen
 - Gilt auch für interne Tools wie den Katalog
 - **Gilt auch für Fallback-Strings im Code** — z.B. `|| 'Beauftragung'` → `|| t('Beauftragung', lang)` im Template, nicht im Server-Code
 - **Gilt für alle hardcodierten Labels in Arrays**, z.B. `invoiceFields`-Labels in `beauftragung/+page.svelte` → `{t(f.label, lang)}` statt `{f.label}`

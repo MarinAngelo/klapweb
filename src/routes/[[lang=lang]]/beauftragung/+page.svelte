@@ -4,7 +4,7 @@
 	import Bounded from '$lib/components/Bounded.svelte';
 	import Heading from '$lib/components/Heading.svelte';
 	import InputField from '$lib/components/InputField.svelte';
-	import { t } from '$lib/i18n/translations';
+	import { t } from '$lib/i18n/t';
 	import { DOMAIN_FIELDS, normalizeDomain } from '$lib/utils/domain';
 
 	export let data: {
