@@ -30,7 +30,6 @@
 
 	import { updateTheme, updateContrastColors } from '$lib/utils/themeUpdater';
 	import { theme } from '$lib/stores/theme';
-	import { headerHeight } from '$lib/stores/headerHeight';
 	import { variables, richVariables } from '$lib/stores/variables';
 	import { currencySelection } from '$lib/stores/currency';
 	import { addonRows } from '$lib/stores/addonRows';
@@ -625,7 +624,6 @@
 	<main
 		id="main-content"
 		data-pagefind-body={searchIndexed ? '' : undefined}
-		style:padding-top={stickyHeader && !hasBannerOverlap ? `${$headerHeight}px` : undefined}
 		class={`${isLandingPage && !isFullscreenP5LandingPage && !isFullscreenTextWithImageLandingPage ? 'pb-24' : ''} ${codePageSpacing ? 'pb-20 md:pb-28' : ''} ${stickyHeader ? 'header-is-sticky' : ''}`}
 	>
 		{#if $page.data?.title && !hasBannerOverlap && !isDokuPage}

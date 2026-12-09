@@ -24,8 +24,31 @@
 	let instance: p5Type | null = null;
 	let ro: ResizeObserver | null = null;
 
+	let destroyed = false;
+
+	/** Resolves after the page has loaded and the browser is idle: p5 (~1 MB) must not compete
+	 *  with the first render (Lighthouse: LCP / Total Blocking Time). The background colour of the
+	 *  container shows until then. */
+	function whenIdle(): Promise<void> {
+		const loaded =
+			document.readyState === 'complete'
+				? Promise.resolve()
+				: new Promise<void>((r) => window.addEventListener('load', () => r(), { once: true }));
+		return loaded.then(
+			() =>
+				new Promise<void>((r) =>
+					'requestIdleCallback' in window
+						? window.requestIdleCallback(() => r(), { timeout: 2000 })
+						: setTimeout(r, 200)
+				)
+		);
+	}
+
 	onMount(async () => {
+		await whenIdle();
+		if (destroyed) return;
 		const p5 = (await import('p5')).default;
+		if (destroyed) return;
 
 		// Wait for the next animation frame: by then all Svelte reactive updates
 		// (e.g. $bannerHeight derived from $headerHeight measured by Header onMount)
@@ -51,6 +74,7 @@
 	});
 
 	onDestroy(() => {
+		destroyed = true;
 		ro?.disconnect();
 		instance?.remove();
 		instance = null;
