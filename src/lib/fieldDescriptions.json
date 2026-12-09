@@ -350,5 +350,21 @@
 	"settings.mail_closing": {
 		"de-ch": "Schlussformel der automatischen E-Mails, z. B. «Liebe Grüsse» oder «Herzliche Grüsse». Leer = «Freundliche Grüsse». Gilt für alle automatischen E-Mails an Kundinnen und Kunden auf Deutsch; andere Sprachen behalten ihre Übersetzung. Eigene Texte aus Prismic bleiben, wie du sie geschrieben hast.",
 		"en-us": "Closing of the automatic e-mails, e.g. «Liebe Grüsse» or «Herzliche Grüsse». Empty = «Freundliche Grüsse». Applies to all automatic e-mails to customers in German; other languages keep their translation. Your own texts from Prismic stay as you wrote them."
+	},
+	"Text.wave_bottom": {
+		"de-ch": "Ersetzt die gerade Kante zum nächsten Inhalts-Element durch eine Welle. Die Welle hat die Hintergrundfarbe dieses Elements und ragt in das nächste hinein. Sichtbar nur, wenn sich die Hintergrundfarben der beiden Elemente unterscheiden.",
+		"en-us": "Replaces the straight edge to the next content element with a wave. The wave has this element's background colour and reaches into the next one. Only visible if the two elements have different background colours."
+	},
+	"Text.wave_height": {
+		"de-ch": "Höhe der Welle in Pixeln, von 8 bis 160. Leer = 32. Die Welle ragt so weit in das nächste Element hinein; bei hohen Werten dort genug Abstand oben einplanen.",
+		"en-us": "Height of the wave in pixels, from 8 to 160. Empty = 32. The wave reaches this far into the next element; with high values plan enough space at its top."
+	},
+	"Text.wave_count": {
+		"de-ch": "Wie viele Wellen über die ganze Breite laufen, von 1 bis 8. Leer = 1.",
+		"en-us": "How many waves run across the full width, from 1 to 8. Empty = 1."
+	},
+	"Text.wave_start": {
+		"de-ch": "«0» beginnt am linken Rand an der Kante, «Maximale Höhe» am tiefsten Punkt der Welle. Zwei aufeinanderfolgende Elemente mit unterschiedlichem Start wirken gegenläufig.",
+		"en-us": "«0» starts at the edge on the left, «Maximale Höhe» at the lowest point of the wave. Two consecutive elements with different starts look opposed."
 	}
 }
