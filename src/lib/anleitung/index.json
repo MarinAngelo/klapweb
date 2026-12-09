@@ -63,7 +63,7 @@
 	{
 		"id": "einstellungen",
 		"title": "Einstellungen (Settings)",
-		"stand": "2026-12-06",
+		"stand": "2026-12-09",
 		"sources": ["customtypes/settings/base.json"]
 	},
 	{

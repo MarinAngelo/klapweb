@@ -248,12 +248,12 @@
 		"en-us": "Name your e-mails show in the inbox, e.g. «Muster Praxis» instead of just info@muster-praxis.ch. Empty = the website name from the settings, otherwise «Verantwortliche Person/Firma». Applies to all e-mails except the newsletter, which has its own sender name."
 	},
 	"settings.home_redirect_active": {
-		"de-ch": "Leitet Besucher der Startseite auf eine andere Seite um, z.B. solange die Website im Aufbau ist. Das Ziel bestimmt «Umleitungs-Seite»; ist sie leer, erscheint die Standardseite «Website im Aufbau» (mit Kontakt-E-Mail aus «Verantwortliche E-Mail»). Nur die Startseite wird umgeleitet, alle anderen Seiten bleiben erreichbar.",
-		"en-us": "Redirects visitors of the home page to another page, e.g. while the website is under construction. «Umleitungs-Seite» sets the target; if it is empty, the default page «Website im Aufbau» (website under construction, with the contact e-mail from «Verantwortliche E-Mail») is shown. Only the home page is redirected, all other pages stay reachable."
+		"de-ch": "Zeigt auf der Startseite einen Platzhalter statt der echten Startseite, z.B. solange die Website im Aufbau ist. Die Adresse bleibt gleich (keine Weiterleitung). Der Platzhalter ist die «Platzhalter-Seite»; ist sie leer, erscheint die Standardseite «Website im Aufbau» (mit Kontakt-E-Mail aus «Verantwortliche E-Mail»). Nur die Startseite ist betroffen, alle anderen Seiten bleiben erreichbar. Zum Start der Website ausschalten und veröffentlichen.",
+		"en-us": "Shows a placeholder on the home page instead of the real home page, e.g. while the website is under construction. The address stays the same (no redirect). The placeholder is the «Platzhalter-Seite» (placeholder page); if it is empty, the default page «Website im Aufbau» (website under construction, with the contact e-mail from «Verantwortliche E-Mail») is shown. Only the home page is affected, all other pages stay reachable. Switch it off and publish to launch the website."
 	},
 	"settings.home_redirect_url": {
-		"de-ch": "Seite, auf die die Startseite umleitet, wenn «Startseite umleiten» eingeschaltet ist. Leer = Standardseite «Website im Aufbau» mit Standardtext.",
-		"en-us": "Page the home page redirects to when «Startseite umleiten» (redirect home page) is on. Empty = default page «Website im Aufbau» (website under construction) with default text."
+		"de-ch": "Seite, deren Inhalt auf der Startseite erscheint, wenn «Platzhalter statt Startseite» eingeschaltet ist. Gibt es die Seite in der Sprache des Besuchers, erscheint die Übersetzung. Leer = Standardseite «Website im Aufbau» mit Standardtext.",
+		"en-us": "Page whose content appears on the home page while «Platzhalter statt Startseite» (placeholder instead of home page) is on. If the page is translated into the visitor's language, the translation is shown. Empty = default page «Website im Aufbau» (website under construction) with default text."
 	},
 	"settings.invoice_dunning_active": {
 		"de-ch": "Schickt offene Rechnungen nach Ablauf der Zahlungsfrist automatisch als Mahnung an den Kunden (höchstens 2 Mahnungen) und setzt den Zahlungsstatus auf «gemahnt». Du erhältst zu jeder Mahnung eine kurze Info-Mail. Barzahlungen und stornierte Rechnungen werden nie gemahnt.",

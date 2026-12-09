@@ -450,7 +450,8 @@
 			s.primary?.banner_overlap === true
 	);
 	// Default page «Website im Aufbau» (home redirect) is always a landing page
-	$: isUnderConstruction = $page.route.id === '/[[lang=lang]]/im-aufbau';
+	$: isUnderConstruction =
+		$page.route.id === '/[[lang=lang]]/im-aufbau' || $page.data?.underConstruction === true;
 	$: isLandingPage =
 		$page.data?.page?.data?.landing_page === true ||
 		$errorPageLanding ||
