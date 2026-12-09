@@ -339,6 +339,9 @@
 		},
 		"Rezensionen": {
 			"feature": "rezensionen"
+		},
+		"Lighthouse": {
+			"plan": "klap-web-ch"
 		}
 	},
 	"admin_sections": {
