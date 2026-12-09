@@ -102,7 +102,7 @@ export async function GET({ url }) {
 			const saetze = [
 				`Tag CHF ${chf(m.saetze.tag)} / Std.`,
 				`Nacht CHF ${chf(m.saetze.nacht)} / Std.`,
-				...(m.saetze.ferien ? [`Ferienentschädigung ${m.saetze.ferien} %`] : []),
+				...(m.saetze.ferien ? [`Ferienentschädigung Standard ${m.saetze.ferien} %`] : []),
 				...m.saetze.abzuege.map((a) => `${a.name} ${a.prozent} %`)
 			].join(' · ');
 			lines.push(line([saetze]));

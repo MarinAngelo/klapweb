@@ -5,16 +5,20 @@ import { createClient } from '$lib/prismicio';
 import { expandArbeitstag, type TerminSlot } from '$lib/server/terminSlots';
 import { cancelDeadline, cancelLink, formatDeadline } from '$lib/server/bookingCancel';
 import { textStyleFrom } from '$lib/addressForm';
+import { loadMailTheme } from '$lib/mailLayout.js';
 import { invoiceSettingsFrom } from '$lib/server/invoicing/settings';
 import { getMailAddress, getNotifyTo } from '$lib/server/mailFrom';
 import { formatDateWithWeekday } from '$lib/utils/formatDate';
 import {
 	bookingInvoiceMail,
+	cancelByProviderMail,
 	cancelCustomerMail,
 	cancelFeeMail,
 	cancelProviderMail,
 	confirmationMail,
-	providerBookingMail
+	providerBookingMail,
+	reminderMail,
+	reminderSentProviderMail
 } from '$lib/server/bookingMails';
 import { SAMPLE_CUSTOMER as SAMPLE, type PreviewMail } from '$lib/server/mailText';
 
@@ -26,10 +30,11 @@ export const load: PageServerLoad = async ({ fetch, url }) => {
 
 	const client = createClient({ fetch });
 	const dynamicClient = client as any;
-	const [settings, workdays, offers] = await Promise.all([
+	const [settings, workdays, offers, theme] = await Promise.all([
 		client.getSingle('settings').catch(() => null),
 		dynamicClient.getAllByType('arbeitstag').catch(() => []),
-		dynamicClient.getAllByType('angebot').catch(() => [])
+		dynamicClient.getAllByType('angebot').catch(() => []),
+		loadMailTheme(client).catch(() => null)
 	]);
 	const s = (settings?.data ?? {}) as Record<string, any>;
 	const invoiceSettings = invoiceSettingsFrom(s);
@@ -80,11 +85,33 @@ export const load: PageServerLoad = async ({ fetch, url }) => {
 	const datumLabel = formatDateWithWeekday(datum, null, 'de-CH', 'long');
 	const dateLabel = formatDateWithWeekday(datum, uhrzeit || null, 'de-CH', 'long');
 	const style = textStyleFrom(s);
-	const base = { titel, dateLabel, name: SAMPLE.name, style };
+	const base = { titel, dateLabel, name: SAMPLE.name, style, theme };
 	const providerTo = invoiceSettings.email;
 	const notifyTo = await getNotifyTo();
 	const invoiceAfter = s.booking_invoice === true;
 	const sampleInvoice = 'INV-1700000000000';
+
+	const reminderHours = Number(s.booking_reminder_hours) > 0 ? Number(s.booking_reminder_hours) : 0;
+	const reminder = reminderMail({
+		titel,
+		datumLabel,
+		uhrzeit,
+		sessionLaenge,
+		name: SAMPLE.name,
+		companyName: (s.responsible_person_company as string) ?? '',
+		ortName,
+		ortAdresse,
+		ortWegbeschreibung,
+		ortTelefon,
+		ortKarte: ortName || ortAdresse ? 'https://www.openstreetmap.org/…' : '',
+		stornoFrist,
+		cancelFeePercent: feePercent,
+		offerPrice: price,
+		icsLink: `${url.origin}/api/termin-ics?id=…`,
+		stornoLink: cancelLink(url.origin, { terminId: '…', cancelToken: '…' }),
+		theme,
+		style
+	});
 
 	const mails: PreviewMail[] = [
 		{
@@ -115,7 +142,30 @@ export const load: PageServerLoad = async ({ fetch, url }) => {
 					: null,
 				icsLink: `${url.origin}/api/termin-ics?id=…`,
 				stornoLink: cancelLink(url.origin, { terminId: '…', cancelToken: '…' }),
+				theme,
 				style
+			})
+		},
+		{
+			id: 'erinnerung',
+			label: 'Termin-Erinnerung',
+			when: 'Vor dem Termin, so viele Stunden wie unter «Erinnerung: Stunden vor Termin» eingestellt (Einstellungen › Terminbuchung).',
+			to: SAMPLE.email,
+			active: reminderHours > 0,
+			...reminder
+		},
+		{
+			id: 'erinnerung-intern',
+			label: 'Erinnerung gesendet (an Sie)',
+			when: 'Nach jeder versendeten Termin-Erinnerung.',
+			to: notifyTo,
+			active: reminderHours > 0,
+			...reminderSentProviderMail({
+				titel,
+				dateLabel,
+				name: SAMPLE.name,
+				email: SAMPLE.email,
+				subject: reminder.subject
 			})
 		},
 		{
@@ -144,19 +194,22 @@ export const load: PageServerLoad = async ({ fetch, url }) => {
 			when: 'Wenn die Kundin / der Kunde kostenlos storniert.',
 			to: SAMPLE.email,
 			active: true,
-			...cancelCustomerMail(base)
+			...cancelCustomerMail({ ...base, companyName: invoiceSettings.name })
 		},
 		{
 			id: 'storno-gebuehr',
 			label: 'Stornierung mit Gebühr',
 			when: 'Stornierung nach Ablauf der kostenlosen Frist, wenn das Angebot einen Preis und eine Stornogebühr hat.',
 			to: SAMPLE.email,
-			attachment: `${sampleInvoice}.pdf`,
+			attachment: invoiceAfter ? `${sampleInvoice}.pdf` : undefined,
 			active: !!(freeUntil && feePercent && price),
 			...cancelFeeMail({
 				...base,
 				freeUntilLabel: stornoFrist || '…',
 				feePercent: feePercent ?? 50,
+				fee: Math.round((price ?? 120) * (feePercent ?? 50)) / 100,
+				// «Rechnungsstellung» off → fee only stated, no invoice attached
+				invoice: invoiceAfter,
 				companyName: invoiceSettings.name
 			})
 		},
@@ -175,9 +228,21 @@ export const load: PageServerLoad = async ({ fetch, url }) => {
 			})
 		},
 		{
+			id: 'absage',
+			label: 'Termin abgesagt',
+			when: 'Wenn Sie einen gebuchten Termin in der Terminverwaltung mit «Absagen» absagen (mit optionaler Nachricht).',
+			to: SAMPLE.email,
+			active: true,
+			...cancelByProviderMail({
+				...base,
+				message: 'Wegen Krankheit muss ich leider alle Termine dieser Woche absagen.',
+				companyName: invoiceSettings.name
+			})
+		},
+		{
 			id: 'rechnung',
 			label: 'Rechnung nach dem Termin',
-			when: 'Nach Terminende, wenn «Rechnung nach dem Termin senden» aktiv ist und das Angebot einen Preis hat.',
+			when: 'Nach Terminende, wenn «Rechnungsstellung» aktiv ist und das Angebot einen Preis hat.',
 			to: SAMPLE.email,
 			attachment: `${sampleInvoice}.pdf`,
 			active: invoiceAfter,

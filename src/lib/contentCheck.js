@@ -18,6 +18,12 @@ export const TRANSLATED_TYPES = ['page', 'leistung', 'ressource'];
  * New token in the code → add it here, otherwise "Inhalte prüfen" reports it as unknown.
  */
 export const CODE_TOKENS = [
+	// Shop order confirmation (settings › Online-Handel)
+	'Bestellnummer',
+	// Completion mail of a first package order (order intake, CMS access)
+	'CMS-URL',
+	'CMS-Benutzername',
+	'CMS-Passwort',
 	// Resource bookings (confirmation, reminders)
 	'Name',
 	'Ressource',
@@ -356,7 +362,7 @@ export async function checkContent(
 	);
 	const invoiceSettings = docs.find((d) => d.type === 'settings' && d.lang === master);
 	const invoiceData = /** @type {any} */ (invoiceSettings?.data) ?? {};
-	// Appointment booking alone only sends invoices with «Rechnung nach dem Termin senden»
+	// Appointment booking alone only sends invoices with «Rechnungsstellung»
 	const features = options.invoicingFeatures;
 	const invoicesSent =
 		!features ||

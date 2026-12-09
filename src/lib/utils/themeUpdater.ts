@@ -1,4 +1,5 @@
 import { theme } from '$lib/stores/theme';
+import { pageGutter } from '$lib/utils/pageGutter';
 import { get } from 'svelte/store';
 import { presetFontUrls } from '$lib/utils/presetFonts';
 import { mixHex, readableColor } from '$lib/utils/color';
@@ -29,7 +30,6 @@ interface PrismicThemeData {
 	header_link_font_size?: number;
 	header_link_font?: { data?: { name?: string } };
 	header_bottom_curve?: boolean;
-	header_bottom_curve_color?: string;
 	header_bottom_curve_height?: number;
 	header_bottom_curve_amplitude?: number;
 	header_bottom_curve_waves?: number;
@@ -46,7 +46,6 @@ interface PrismicThemeData {
 	footer_font_size_button_bar?: number;
 	footer_link_color?: string;
 	footer_link_hover_color?: string;
-	no_margin_top?: boolean;
 	page_link_active_color?: string;
 	page_link_visited_color?: string;
 	highlight_color?: string;
@@ -58,6 +57,7 @@ interface PrismicThemeData {
 	button_padding_y?: number;
 	button_padding_x?: number;
 	container_width?: string;
+	page_gutter?: string;
 	preset_font?: string;
 	heading_opacity?: number;
 	// CMS-konfigurierbare Button-Stile
@@ -143,10 +143,7 @@ export function updateTheme(data: ThemeUpdateData): void {
 	// Bis das neue Footer-Schema publiziert ist, erbt der Footer die Header-Wave-Werte.
 	const footerTopCurve =
 		prismicThemeData.footer_top_curve ?? prismicThemeData.header_bottom_curve ?? false;
-	const footerTopCurveColor =
-		prismicThemeData.footer_top_curve_color ||
-		prismicThemeData.header_bottom_curve_color ||
-		footerBgColor;
+	const footerTopCurveColor = prismicThemeData.footer_top_curve_color || footerBgColor;
 	const footerTopCurveHeight =
 		prismicThemeData.footer_top_curve_height ?? prismicThemeData.header_bottom_curve_height ?? 32;
 	const footerTopCurveAmplitude =
@@ -167,12 +164,11 @@ export function updateTheme(data: ThemeUpdateData): void {
 	const footerLinkHoverColor =
 		prismicThemeData.footer_link_hover_color || getCssVar('--footer-link-hover-color');
 	const headerBottomCurve = prismicThemeData.header_bottom_curve ?? false;
-	const headerBottomCurveColor = prismicThemeData.header_bottom_curve_color || headerBgColor;
+	const headerBottomCurveColor = headerBgColor;
 	const headerBottomCurveHeight = prismicThemeData.header_bottom_curve_height ?? 32;
 	const headerBottomCurveAmplitude = prismicThemeData.header_bottom_curve_amplitude ?? 16;
 	const headerBottomCurveWaves = prismicThemeData.header_bottom_curve_waves ?? 1;
 	const headerBottomCurveStart = prismicThemeData.header_bottom_curve_start || '0';
-	const noMarginTop = prismicThemeData.no_margin_top || false;
 	const pageLinkActiveColor =
 		prismicThemeData.page_link_active_color || getCssVar('--page-link-active-color');
 	const pageLinkVisitedColor =
@@ -222,7 +218,6 @@ export function updateTheme(data: ThemeUpdateData): void {
 		footerFontSizeButtonBar,
 		footerLinkColor,
 		footerLinkHoverColor,
-		noMarginTop,
 		pageLinkActiveColor,
 		pageLinkVisitedColor
 	};
@@ -327,6 +322,7 @@ export function updateTheme(data: ThemeUpdateData): void {
 		};
 		const containerWidth = containerWidthMap[prismicThemeData.container_width ?? ''] ?? '72rem';
 		root.style.setProperty('--container-max-width', containerWidth);
+		root.style.setProperty('--page-gutter', pageGutter(prismicThemeData.page_gutter));
 
 		const presetFontUrl = prismicThemeData.preset_font
 			? (presetFontUrls[prismicThemeData.preset_font] ?? null)

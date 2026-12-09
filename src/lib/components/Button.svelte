@@ -82,7 +82,7 @@
 				? `var(--btn-${variant}-hover-bg)`
 				: 'var(--page-button-hover-bg-color)');
 
-	$: baseClass = `btn-dynamic button-prismic-link inline-flex items-center gap-2 ${sizeClass} ${roundedClass} ${mbClass} font-semibold border transition duration-200 ease-in-out focus:outline-none focus:ring-0`;
+	$: baseClass = `btn-dynamic button-prismic-link inline-flex items-center gap-2 ${sizeClass} ${roundedClass} ${mbClass} font-semibold border transition duration-200 ease-in-out`;
 	// Only CSS variables (CMS/theme values); colors applied by .btn-dynamic (app.css)
 	$: baseStyle = `--btn-bg: ${resolvedBgColor}; --btn-color: ${resolvedColor}; --hover-text-color: ${resolvedHoverColor}; --hover-bg-color: ${resolvedHoverBgColor}; --focus-ring-color: ${resolvedColor};`;
 </script>
@@ -136,9 +136,15 @@
 {/if}
 
 <style>
-	:global(.button-prismic-link:not(:disabled):hover) {
+	:global(.button-prismic-link:not(:disabled):hover),
+	:global(.button-prismic-link:not(:disabled):focus-visible) {
 		color: var(--hover-text-color) !important;
 		background-color: var(--hover-bg-color) !important;
 		border-color: var(--hover-text-color) !important;
+	}
+	/* Focus frame in the border colour of the hover state (visible on the page background) */
+	:global(.button-prismic-link:focus-visible) {
+		outline: 1px solid var(--hover-text-color);
+		outline-offset: 2px;
 	}
 </style>

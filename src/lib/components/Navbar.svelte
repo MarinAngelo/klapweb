@@ -236,7 +236,7 @@
 				</li>
 			{/if}
 
-			{#if $cartCount > 0}
+			{#if $page.data.cartActive && $cartCount > 0}
 				<li class="hidden lg:flex lg:items-center lg:ml-4">
 					<CartLink color={headerLinkColor} fontSize={headerLinkFontSize} />
 				</li>
@@ -247,17 +247,62 @@
 					class="mt-4 pt-6 border-t border-white/10 w-full lg:w-auto lg:mt-0 lg:pt-0 lg:border-none lg:ml-2"
 				>
 					{#if user}
-						<a
-							href="/konto"
+						<!-- Account menu: dashboard + logout -->
+						<Dropdown
+							item={null}
+							subItems={[]}
+							{headerBgColor}
+							{headerLinkColor}
+							{headerLinkFontSize}
+							{headerLinkHoverColor}
+							{currentPath}
 							on:click={() => isMenuOpen.set(false)}
-							class="nav-link flex items-center gap-1.5 transition"
-							style:color={headerLinkColor}
-							style:font-size="{headerLinkFontSize}rem"
-							title={user.name}
 						>
-							<SvgIcon name="user" color={headerLinkColor} size="1.25em" />
-							<span class="lg:hidden">{user.name}</span>
-						</a>
+							<button
+								slot="trigger"
+								let:toggle
+								let:isOpen
+								type="button"
+								on:click={toggle}
+								class="nav-link flex items-center gap-1.5 transition"
+								style:color={headerLinkColor}
+								style:font-size="{headerLinkFontSize}rem"
+								title={user.name}
+								aria-label={$_('Mein Konto')}
+								aria-haspopup="true"
+								aria-expanded={isOpen}
+							>
+								<SvgIcon name="user" color={headerLinkColor} size="1.25em" />
+								<span class="lg:hidden">{user.name}</span>
+							</button>
+							<svelte:fragment let:close>
+								<li
+									class="px-5 py-0 font-semibold tracking-tight block text-left"
+									style:font-size="{headerLinkFontSize}rem"
+								>
+									<a
+										href="/konto"
+										on:click={close}
+										class="block w-full transition-colors dropdown-link"
+										style="color: {headerLinkColor}; --header-link-hover-color: {headerLinkHoverColor};"
+										>{$_('Mein Konto')}</a
+									>
+								</li>
+								<li
+									class="px-5 py-0 font-semibold tracking-tight block text-left"
+									style:font-size="{headerLinkFontSize}rem"
+								>
+									<form method="POST" action="/konto/abmelden" class="m-0">
+										<button
+											type="submit"
+											class="dropdown-link block w-full cursor-pointer border-0 bg-transparent p-0 text-left font-[inherit]"
+											style="color: {headerLinkColor}; --header-link-hover-color: {headerLinkHoverColor};"
+											>{$_('Abmelden')}</button
+										>
+									</form>
+								</li>
+							</svelte:fragment>
+						</Dropdown>
 					{:else}
 						<a
 							href="/konto/anmelden"
@@ -301,7 +346,8 @@
 		margin-bottom: 0;
 	}
 
-	nav :global(.nav-link:hover) {
+	nav :global(.nav-link:hover),
+	nav :global(.nav-link:focus-visible) {
 		color: var(--hover-text-color) !important;
 	}
 </style>

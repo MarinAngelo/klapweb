@@ -180,35 +180,6 @@
 				"placeholder": "z.B. 50 — wird verwendet wenn beim Produkt kein Wert gesetzt ist"
 			}
 		},
-		"discount_codes": {
-			"type": "Group",
-			"config": {
-				"label": "Rabatt-Codes",
-				"repeat": true,
-				"fields": {
-					"code": {
-						"type": "Text",
-						"config": {
-							"label": "Code",
-							"placeholder": "z.B. SOMMER2025"
-						}
-					},
-					"discount_percent": {
-						"type": "Number",
-						"config": {
-							"label": "Rabatt (%)",
-							"placeholder": "z.B. 10"
-						}
-					},
-					"expiry_date": {
-						"type": "Timestamp",
-						"config": {
-							"label": "Ablaufdatum (optional)"
-						}
-					}
-				}
-			}
-		},
 		"payment_rechnung_enabled": {
 			"type": "Boolean",
 			"config": {
@@ -225,6 +196,24 @@
 				"placeholder_false": "Deaktiviert",
 				"placeholder_true": "Aktiv",
 				"default_value": true
+			}
+		},
+		"leistung_requires_package": {
+			"type": "Boolean",
+			"config": {
+				"label": "Einzelne Leistungen nur mit Paket",
+				"default_value": false,
+				"placeholder_true": "Ja – Leistung nur mit gekauftem Paket",
+				"placeholder_false": "Nein – Leistungen frei kaufbar"
+			}
+		},
+		"invoice_after_completion": {
+			"type": "Boolean",
+			"config": {
+				"label": "Rechnung erst bei erledigter Bestellung",
+				"default_value": false,
+				"placeholder_true": "Ja – Bestellbestätigung, Rechnung bei «Erledigt»",
+				"placeholder_false": "Nein – Rechnung sofort bei der Bestellung"
 			}
 		},
 		"payment_rechnung_email_subject": {
@@ -255,6 +244,38 @@
 			"config": {
 				"label": "Bar E-Mail: Text",
 				"placeholder": "Tokens: {{Firma}} {{Dienstleistung}} {{Kundenname}} {{Vorname}} {{Nachname}}",
+				"allowTargetBlank": false,
+				"multi": "paragraph,strong,em,list-item,o-list-item"
+			}
+		},
+		"order_confirmation_email_subject": {
+			"type": "Text",
+			"config": {
+				"label": "Bestellbestätigung E-Mail: Betreff",
+				"placeholder": "Tokens: {{Bestellnummer}} {{Firma}} {{Dienstleistung}} {{Kundenname}} {{Vorname}} {{Nachname}} {{Betrag}} {{Waehrung}}"
+			}
+		},
+		"order_confirmation_email_body": {
+			"type": "StructuredText",
+			"config": {
+				"label": "Bestellbestätigung E-Mail: Text",
+				"placeholder": "Tokens: {{Bestellnummer}} {{Firma}} {{Dienstleistung}} {{Kundenname}} {{Vorname}} {{Nachname}} {{Betrag}} {{Waehrung}}",
+				"allowTargetBlank": false,
+				"multi": "paragraph,strong,em,list-item,o-list-item"
+			}
+		},
+		"completion_email_subject": {
+			"type": "Text",
+			"config": {
+				"label": "Abschluss E-Mail: Betreff",
+				"placeholder": "Tokens: {{Bestellnummer}} {{Rechnungsnummer}} {{Dienstleistung}} {{Kundenname}} {{Vorname}} {{Nachname}} {{Betrag}} {{Firma}} {{CMS-URL}} {{CMS-Benutzername}} {{CMS-Passwort}}"
+			}
+		},
+		"completion_email_body": {
+			"type": "StructuredText",
+			"config": {
+				"label": "Abschluss E-Mail: Text",
+				"placeholder": "Tokens: {{Bestellnummer}} {{Rechnungsnummer}} {{Dienstleistung}} {{Kundenname}} {{Vorname}} {{Nachname}} {{Betrag}} {{Firma}} {{CMS-URL}} {{CMS-Benutzername}} {{CMS-Passwort}}",
 				"allowTargetBlank": false,
 				"multi": "paragraph,strong,em,list-item,o-list-item"
 			}

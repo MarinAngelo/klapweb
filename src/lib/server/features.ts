@@ -1,6 +1,9 @@
-import gating from '../../../gating.json' assert { type: 'json' };
+import coreGating from '../../../gating.json' assert { type: 'json' };
 import config from '../../../slicemachine.config.json' assert { type: 'json' };
-import { overridesFromConfig } from '$lib/gatingOverrides.js';
+import { effectiveGating, overridesFromConfig, planIncludesFeature } from '$lib/gatingOverrides.js';
+
+/** gating.json + branch features of this branch (slicemachine.config.json «branchFeatures») */
+const gating: any = effectiveGating(coreGating, config);
 
 /**
  * Agency switches of this branch (slicemachine.config.json: features / featuresDisabled /
@@ -18,9 +21,7 @@ while ((gating.plans as any)[_current]?.extends) {
 
 /** Feature of the plan only (without switches) */
 function _planHas(featureName: string): boolean {
-	const feature = (gating.features as any)[featureName];
-	if (!feature) return false;
-	return (feature.plans ?? []).some((p: string) => planChain.includes(p));
+	return planIncludesFeature(gating, planChain, featureName);
 }
 
 /** Feature active: plan + add-ons of this branch − switched off */
@@ -30,7 +31,8 @@ function _check(featureName: string): boolean {
 }
 
 export const FEATURE_CHATBOT = _check('chatbot');
-export const FEATURE_KLAPSTUDIO = _check('klapstudio');
+// Design Studio (KlapStudio, Ctrl+Shift+K) is part of «Erweiterte Gestaltung»
+export const FEATURE_KLAPSTUDIO = _check('erweiterte_gestaltung');
 export const FEATURE_TERMINBUCHUNG = _check('terminbuchung');
 export const FEATURE_ECOMMERCE = _check('ecommerce');
 export const FEATURE_GLOBAL_EVENTS = _check('global_events');
@@ -42,6 +44,7 @@ export const FEATURE_STUNDENABRECHNUNG = _check('stundenabrechnung');
 export const FEATURE_BUCHHALTUNG = _check('buchhaltung');
 export const FEATURE_ASSISTENZ = _check('assistenz');
 export const FEATURE_PWA = _check('pwa');
+export const FEATURE_ERWEITERTE_GESTALTUNG = _check('erweiterte_gestaltung');
 
 type Gate = { plan?: string; feature?: string; features?: string[] };
 type FeatureOverrides = { enabled?: string[]; disabled?: string[] };
@@ -79,6 +82,14 @@ export function getGatedAdminSections(overrides: FeatureOverrides = CONFIG_OVERR
 	return Object.entries(sections)
 		.filter(([, def]) => !isGateActive(def, overrides))
 		.map(([id]) => id);
+}
+
+/**
+ * Branch feature (code only on this branch, «branchFeatures» in slicemachine.config.json):
+ * active with switch («features») or on klap-web-ch. Core features use FEATURE_* constants.
+ */
+export function branchFeatureActive(featureName: string): boolean {
+	return _check(featureName);
 }
 
 /** @deprecated Verwende die FEATURE_* Konstanten direkt */

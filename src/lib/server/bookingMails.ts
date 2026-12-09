@@ -6,8 +6,9 @@
  * exactly what is sent. `style` = settings «Anrede» / «Begrüssung in Standardtexten» (getTextStyle()).
  */
 
-import { duSie, greetingLine, type TextStyle } from '$lib/addressForm';
-import { applyTokens, richTextToMail, type Mail } from '$lib/server/mailText';
+import { closingLine, duSie, greetingLine, wirIch, type TextStyle } from '$lib/addressForm';
+import { applyTokens, richTextToMail, withHtml, type Mail } from '$lib/server/mailText';
+import { mailButton, textToMailHtml, wrapMail, type MailTheme } from '$lib/mailLayout.js';
 
 export type ConfirmationInput = {
 	titel: string;
@@ -34,15 +35,31 @@ export type ConfirmationInput = {
 	convertedTime?: string;
 	icsLink: string;
 	stornoLink: string;
+	/** Page colours of the active theme (loadMailTheme); null = neutral */
+	theme?: MailTheme | null;
 	/** Form of address + greeting */
 	style?: TextStyle;
 };
 
+/** Reminder before the appointment: same text as the confirmation, other subject + intro */
+export type ReminderInput = Omit<
+	ConfirmationInput,
+	'customSubject' | 'customBody' | 'customerTimezone' | 'convertedTime'
+>;
+
 /** Confirmation to the customer (with .ics attachment) */
 export function confirmationMail(c: ConfirmationInput): Mail {
+	return appointmentMail(c, 'confirmation');
+}
+
+/** Reminder X hours before the appointment (setting «Erinnerung: Stunden vor Termin») */
+export function reminderMail(c: ReminderInput): Mail {
+	return appointmentMail({ ...c, customSubject: null, customBody: null }, 'reminder');
+}
+
+function appointmentMail(c: ConfirmationInput, kind: 'confirmation' | 'reminder'): Mail {
+	const reminder = kind === 'reminder';
 	const dateLabel = c.uhrzeit ? `${c.datumLabel}, ${c.uhrzeit} Uhr` : c.datumLabel;
-	const durationLine = c.sessionLaenge ? ` (${c.sessionLaenge} min)` : '';
-	const terminLine = `${c.titel}${durationLine}\n${dateLabel}`;
 
 	const tokens: Record<string, string> = {
 		Titel: c.titel,
@@ -60,7 +77,7 @@ export function confirmationMail(c: ConfirmationInput): Mail {
 
 	const subject = c.customSubject
 		? applyTokens(c.customSubject, tokens)
-		: `Terminbestätigung: ${c.titel}`;
+		: `${reminder ? 'Erinnerung' : 'Terminbestätigung'}: ${c.titel}`;
 
 	// .ics download works with every calendar app (no Google Calendar link)
 	const calendarLine = c.datumLabel ? `\nZum Kalender hinzufügen: ${c.icsLink}` : '';
@@ -73,9 +90,13 @@ export function confirmationMail(c: ConfirmationInput): Mail {
 		[
 			greetingLine(c.style, c.name),
 			``,
-			duSie(c.style?.du, 'Ihr Termin', 'Dein Termin') + ' wurde erfolgreich gebucht.',
+			reminder
+				? wirIch(c.style?.ich, 'Wir erinnern', 'Ich erinnere') +
+					duSie(c.style?.du, ' Sie an Ihren Termin.', ' dich an deinen Termin.')
+				: duSie(c.style?.du, 'Ihr Termin', 'Dein Termin') + ' wurde erfolgreich gebucht.',
 			``,
-			`Termin: ${terminLine}`,
+			`Angebot: ${c.titel}`,
+			`Datum: ${dateLabel}`,
 			// Location of the offer (if linked and active)
 			...(c.ortName || c.ortAdresse
 				? [``, `Ort: ${[c.ortName, c.ortAdresse].filter(Boolean).join(', ')}`]
@@ -88,29 +109,52 @@ export function confirmationMail(c: ConfirmationInput): Mail {
 				? [
 						c.cancelFeePercent && c.offerPrice
 							? `Kostenlos stornierbar bis ${c.stornoFrist} Uhr, danach mit einer Stornogebühr von ${c.cancelFeePercent}%.`
-							: `Online stornierbar bis ${c.stornoFrist} Uhr, danach bitte direkt bei uns melden.`,
+							: `Online stornierbar bis ${c.stornoFrist} Uhr, danach bitte direkt bei ${wirIch(c.style?.ich, 'uns', 'mir')} melden.`,
 						``
 					]
 				: []),
-			`Bei Fragen stehen wir ${duSie(c.style?.du, 'Ihnen', 'dir')} gerne zur Verfügung.`,
+			`Bei Fragen ${wirIch(c.style?.ich, 'stehen wir', 'stehe ich')} ${duSie(c.style?.du, 'Ihnen', 'dir')} gerne zur Verfügung.`,
 			``,
-			`Freundliche Grüsse`,
+			closingLine(c.style),
 			c.companyName
 		].join('\n');
 
-	const html =
-		bodyText
-			.split('\n')
-			.map((line) => (line.trim() ? `<p>${line}</p>` : ''))
-			.join('') +
-		(customerTzLine ? `<p>${customerTzLine.replace(/^\n+/, '')}</p>` : '') +
-		(calendarLine ? `<p><a href="${c.icsLink}">Zum Kalender hinzufügen</a></p>` : '') +
-		`<p><a href="${c.stornoLink}" style="color:#1e2d5a;">Buchung stornieren</a></p>`;
+	// HTML in the page colours (same layout as the guest mails of the resource booking)
+	const html = wrapMail(
+		textToMailHtml(bodyText + (customerTzLine ? `\n${customerTzLine}` : ''), c.theme) +
+			`<p style="margin:20px 0 0;">${
+				calendarLine ? mailButton(c.icsLink, 'Zum Kalender hinzufügen', c.theme) : ''
+			}${c.stornoLink ? mailButton(c.stornoLink, 'Buchung stornieren', c.theme) : ''}</p>`,
+		c.theme,
+		{ subject }
+	);
 
 	return {
 		subject,
-		text: bodyText + customerTzLine + calendarLine + `\n\nStornieren: ${c.stornoLink}`,
+		text:
+			bodyText +
+			customerTzLine +
+			calendarLine +
+			(c.stornoLink ? `\n\nStornieren: ${c.stornoLink}` : ''),
 		html
+	};
+}
+
+/** Info to the operator that the reminder went out */
+export function reminderSentProviderMail(p: {
+	titel: string;
+	dateLabel: string;
+	name?: string;
+	email: string;
+	subject: string;
+}): Mail {
+	return {
+		subject: `✓ Termin-Erinnerung gesendet an ${p.email}`,
+		text: [
+			`Die Termin-Erinnerung für ${p.name || p.email} (${p.titel}, ${p.dateLabel}) wurde an ${p.email} gesendet.`,
+			``,
+			`Betreff: ${p.subject}`
+		].join('\n')
 	};
 }
 
@@ -126,6 +170,8 @@ export type ProviderBookingInput = {
 	email?: string;
 	/** Further form fields «Label: Wert» */
 	extraLines: string[];
+	/** Discount code used (price after / before the discount) */
+	discount?: { code: string; percent: number; price: number; before: number } | null;
 };
 
 /** Notification to the provider about a new online booking (with .ics attachment) */
@@ -144,49 +190,117 @@ export function providerBookingMail(p: ProviderBookingInput): Mail {
 			``,
 			`Name: ${p.name || 'Kunde/Kundin'}`,
 			...(p.email ? [`E-Mail: ${p.email}`] : []),
+			...(p.discount
+				? [
+						``,
+						`Rabatt-Code: ${p.discount.code} (-${p.discount.percent}%)`,
+						`Preis: ${chf(p.discount.price)} statt ${chf(p.discount.before)}`
+					]
+				: []),
 			...(p.extraLines.length ? [``, ...p.extraLines] : [])
 		].join('\n')
 	};
 }
 
-type CancelBase = { titel: string; dateLabel: string; name?: string; style?: TextStyle };
+type CancelBase = {
+	titel: string;
+	dateLabel: string;
+	name?: string;
+	style?: TextStyle;
+	/** Page colours of the active theme (loadMailTheme); customer mails get an HTML part */
+	theme?: MailTheme | null;
+};
 
 /** Cancellation confirmation to the customer (free of charge) */
-export function cancelCustomerMail(c: CancelBase): Mail {
-	return {
-		subject: `Stornierung bestätigt: ${c.titel}`,
-		text: [
-			greetingLine(c.style, c.name),
-			``,
-			`${duSie(c.style?.du, 'Ihre', 'Deine')} Buchung wurde erfolgreich storniert.`,
-			``,
-			`Angebot: ${c.titel}`,
-			`Datum: ${c.dateLabel}`
-		].join('\n')
-	};
+export function cancelCustomerMail(c: CancelBase & { companyName?: string }): Mail {
+	return withHtml(
+		{
+			subject: `Stornierung bestätigt: ${c.titel}`,
+			text: [
+				greetingLine(c.style, c.name),
+				``,
+				`${duSie(c.style?.du, 'Ihre', 'Deine')} Buchung wurde erfolgreich storniert.`,
+				``,
+				`Angebot: ${c.titel}`,
+				`Datum: ${c.dateLabel}`,
+				``,
+				closingLine(c.style),
+				...(c.companyName ? [c.companyName] : [])
+			].join('\n')
+		},
+		c.theme
+	);
+}
+
+/** The provider cancels a booked appointment (admin «Absagen»); `message` = optional reason */
+export function cancelByProviderMail(
+	c: CancelBase & { message?: string; companyName?: string; paidInvoice?: boolean }
+): Mail {
+	return withHtml(
+		{
+			subject: `Termin abgesagt: ${c.titel}`,
+			text: [
+				greetingLine(c.style, c.name),
+				``,
+				`Leider ${wirIch(c.style?.ich, 'müssen wir', 'muss ich')} ${duSie(c.style?.du, 'Ihren', 'deinen')} Termin absagen.`,
+				``,
+				`Angebot: ${c.titel}`,
+				`Datum: ${c.dateLabel}`,
+				...(c.message?.trim() ? [``, c.message.trim()] : []),
+				...(c.paidInvoice
+					? [
+							``,
+							`Den bereits bezahlten Betrag ${wirIch(c.style?.ich, 'erstatten wir', 'erstatte ich')} ${duSie(c.style?.du, 'Ihnen', 'dir')} zurück.`
+						]
+					: []),
+				``,
+				`${duSie(c.style?.du, 'Bitte entschuldigen Sie', 'Bitte entschuldige')} die Umstände. Für einen neuen Termin ${wirIch(c.style?.ich, 'sind wir', 'bin ich')} gerne für ${duSie(c.style?.du, 'Sie', 'dich')} da.`,
+				``,
+				closingLine(c.style),
+				...(c.companyName ? [c.companyName] : [])
+			].join('\n')
+		},
+		c.theme
+	);
 }
 
 /** Cancellation confirmation to the customer with the fee invoice attached */
+/** CHF amount «60.00» */
+const chf = (n: number | null | undefined) => `CHF ${(n ?? 0).toFixed(2)}`;
+
+/** `invoice` = with invoice attached (setting «Rechnungsstellung»), otherwise only stated */
 export function cancelFeeMail(
-	c: CancelBase & { freeUntilLabel: string | null; feePercent: number | null; companyName: string }
+	c: CancelBase & {
+		freeUntilLabel: string | null;
+		feePercent: number | null;
+		fee: number | null;
+		invoice: boolean;
+		companyName: string;
+	}
 ): Mail {
-	return {
-		subject: `Stornierung bestätigt: ${c.titel}`,
-		text: [
-			greetingLine(c.style, c.name),
-			``,
-			`${duSie(c.style?.du, 'Ihre', 'Deine')} Buchung wurde storniert.`,
-			``,
-			`Angebot: ${c.titel}`,
-			`Datum: ${c.dateLabel}`,
-			``,
-			`Da die kostenlose Stornierungsfrist (bis ${c.freeUntilLabel}) abgelaufen war, ` +
-				`stellen wir ${duSie(c.style?.du, 'Ihnen', 'dir')} die Stornogebühr von ${c.feePercent}% in Rechnung (siehe Anhang).`,
-			``,
-			`Freundliche Grüsse`,
-			c.companyName
-		].join('\n')
-	};
+	return withHtml(
+		{
+			subject: `Stornierung bestätigt: ${c.titel}`,
+			text: [
+				greetingLine(c.style, c.name),
+				``,
+				`${duSie(c.style?.du, 'Ihre', 'Deine')} Buchung wurde storniert.`,
+				``,
+				`Angebot: ${c.titel}`,
+				`Datum: ${c.dateLabel}`,
+				``,
+				`Da die kostenlose Stornierungsfrist (bis ${c.freeUntilLabel}) abgelaufen war, ` +
+					(c.invoice
+						? `${wirIch(c.style?.ich, 'stellen wir', 'stelle ich')} ${duSie(c.style?.du, 'Ihnen', 'dir')} die Stornogebühr von ${c.feePercent}% (${chf(c.fee)}) in Rechnung (siehe Anhang).`
+						: `fällt eine Stornogebühr von ${c.feePercent}% (${chf(c.fee)}) an. ` +
+							`${wirIch(c.style?.ich, 'Wir melden uns', 'Ich melde mich')} für die Bezahlung bei ${duSie(c.style?.du, 'Ihnen', 'dir')}.`),
+				``,
+				closingLine(c.style),
+				c.companyName
+			].join('\n')
+		},
+		c.theme
+	);
 }
 
 /** Cancellation notice to the provider */
@@ -194,6 +308,7 @@ export function cancelProviderMail(
 	c: CancelBase & {
 		email?: string;
 		feePercent: number | null;
+		fee?: number | null;
 		feeInvoiceNumber: string | null;
 		notes: string[];
 	}
@@ -209,8 +324,13 @@ export function cancelProviderMail(
 			`Name: ${c.name ?? '–'}`,
 			...(c.email ? [`E-Mail: ${c.email}`] : []),
 			...(c.feeInvoiceNumber
-				? [``, `Stornogebühr ${c.feePercent}%: Rechnung ${c.feeInvoiceNumber}`]
-				: []),
+				? [``, `Stornogebühr ${c.feePercent}% (${chf(c.fee)}): Rechnung ${c.feeInvoiceNumber}`]
+				: c.feePercent && c.fee
+					? [
+							``,
+							`Stornogebühr ${c.feePercent}% (${chf(c.fee)}): keine Rechnung erstellt (Rechnungsstellung ausgeschaltet)`
+						]
+					: []),
 			...(c.notes.length ? [``, ...c.notes] : []),
 			``,
 			`Der Termin ist wieder verfügbar.`
@@ -218,26 +338,29 @@ export function cancelProviderMail(
 	};
 }
 
-/** Invoice after the appointment (setting «Rechnung nach dem Termin senden») */
+/** Invoice after the appointment (setting «Rechnungsstellung») */
 export function bookingInvoiceMail(
 	c: CancelBase & { invoiceNumber: string; companyName: string }
 ): Mail {
-	return {
-		subject: `${duSie(c.style?.du, 'Ihre', 'Deine')} Rechnung ${c.invoiceNumber}${c.companyName ? ` – ${c.companyName}` : ''}`,
-		text: [
-			greetingLine(c.style, c.name),
-			``,
-			duSie(
-				c.style?.du,
-				'Vielen Dank für Ihren Besuch. Im Anhang finden Sie die Rechnung für:',
-				'Vielen Dank für deinen Besuch. Im Anhang findest du die Rechnung für:'
-			),
-			``,
-			`${c.titel}`,
-			c.dateLabel,
-			``,
-			`Freundliche Grüsse`,
-			c.companyName
-		].join('\n')
-	};
+	return withHtml(
+		{
+			subject: `${duSie(c.style?.du, 'Ihre', 'Deine')} Rechnung ${c.invoiceNumber}${c.companyName ? ` – ${c.companyName}` : ''}`,
+			text: [
+				greetingLine(c.style, c.name),
+				``,
+				duSie(
+					c.style?.du,
+					'Vielen Dank für Ihren Besuch. Im Anhang finden Sie die Rechnung für:',
+					'Vielen Dank für deinen Besuch. Im Anhang findest du die Rechnung für:'
+				),
+				``,
+				`${c.titel}`,
+				c.dateLabel,
+				``,
+				closingLine(c.style),
+				c.companyName
+			].join('\n')
+		},
+		c.theme
+	);
 }

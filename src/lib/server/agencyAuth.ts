@@ -7,6 +7,7 @@ import { env } from '$env/dynamic/private';
 import { dev } from '$app/environment';
 import { createHmac, timingSafeEqual } from 'crypto';
 import { REMEMBER_SECONDS, wantsRemember } from '$lib/auth/remember';
+import { LOCKED_MESSAGE, loginFailed, loginLockedMinutes, loginSucceeded } from './loginThrottle';
 
 export const AGENCY_COOKIE = 'agency_auth';
 const AUTH_MAX_AGE_SECONDS = 60 * 60;
@@ -34,7 +35,10 @@ export function isAgencyAuthenticated(cookies: Cookies): boolean {
 }
 
 /** Form action: login → redirect to `target` */
-export async function agencyLogin(request: Request, cookies: Cookies, target: string) {
+export async function agencyLogin(request: Request, cookies: Cookies, target: string, ip: string) {
+	// Locked IP: no password check at all (protection against guessing)
+	const lockedMinutes = await loginLockedMinutes('agency', ip);
+	if (lockedMinutes) return fail(429, { error: LOCKED_MESSAGE, lockedMinutes });
 	const data = await request.formData();
 	const secret = data.get('secret') as string;
 
@@ -48,7 +52,11 @@ export async function agencyLogin(request: Request, cookies: Cookies, target: st
 				.digest(),
 			createHmac('sha256', 'agency-login').update(expectedSecret).digest()
 		);
-	if (!matches) return fail(401, { error: 'Falsches Passwort' });
+	if (!matches) {
+		await loginFailed('agency', ip);
+		return fail(401, { error: 'Falsches Passwort' });
+	}
+	await loginSucceeded('agency', ip);
 
 	const maxAge = wantsRemember(data) ? REMEMBER_SECONDS : AUTH_MAX_AGE_SECONDS;
 	cookies.set(AGENCY_COOKIE, createAuthCookie(expectedSecret, maxAge), {

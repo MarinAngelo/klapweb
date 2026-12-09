@@ -1,14 +1,19 @@
 import { createClient } from '$lib/prismicio';
+import { pageGutter } from '$lib/utils/pageGutter';
+import { addressFormDu, senderFormIch } from '$lib/addressForm';
 import { error } from '@sveltejs/kit';
 import { buildTokenMap } from '$lib/utils/buildTokenMap.server';
 import { loadVariablesData } from '$lib/variables.js';
 import {
+	FEATURE_ASSISTENZ,
 	FEATURE_CHATBOT,
 	FEATURE_ECOMMERCE,
+	FEATURE_ERWEITERTE_GESTALTUNG,
 	FEATURE_KLAPSTUDIO,
 	FEATURE_KUNDENKONTO,
 	FEATURE_PWA,
-	FEATURE_RESSOURCENBUCHUNG
+	FEATURE_RESSOURCENBUCHUNG,
+	FEATURE_TERMINBUCHUNG
 } from '$lib/server/features';
 import type { ConsentRequirement } from '$lib/consent/services';
 
@@ -207,6 +212,7 @@ export async function load({ params, fetch, cookies, url, locals }) {
 				// Seite – Schrift & Layout
 				pageFont && `--page-font:${pageFont}`,
 				containerMaxWidth && `--container-max-width:${containerMaxWidth}`,
+				(d as any).page_gutter && `--page-gutter:${pageGutter((d as any).page_gutter)}`,
 				// Kopfzeile
 				(d as any).site_title_font_size &&
 					`--site-title-font-size:${(d as any).site_title_font_size}`,
@@ -255,11 +261,30 @@ export async function load({ params, fetch, cookies, url, locals }) {
 			chatActive,
 			// «Ganze Website nicht indexieren» (Settings › SEO, main language): noindex on every page
 			siteNoIndex: (baseSettings.data as any)?.no_index_site === true,
+			// Default share image of the main language: fallback when page + current-language settings have none
+			mainShareImage: (baseSettings.data as any)?.meta_image?.url || '',
+			// «Anrede in Standardtexten» (main language) → Du form of the UI texts ($_ store)
+			addressDu: addressFormDu(baseSettings.data),
+			// «Absender in Standardtexten» (main language) → Ich form of the UI texts
+			senderIch: senderFormIch(baseSettings.data),
+			// Cancellation terms of the appointment booking (main language) → section in the AGB page
+			bookingCancelTerms: FEATURE_TERMINBUCHUNG
+				? {
+						hours: Number((baseSettings.data as any)?.booking_cancel_free_hours) || 0,
+						feePercent: Number((baseSettings.data as any)?.booking_cancel_fee_percent) || 0
+					}
+				: null,
 			// Web app manifest only with feature pwa (otherwise browsers offer to install the site)
 			pwaActive: FEATURE_PWA,
+			// Privacy policy: section on personal details of assistants (feature assistenz)
+			assistenzActive: FEATURE_ASSISTENZ,
 			chatBotName,
 			chatGreeting,
 			klapstudioActive,
+			// Cart icon only with feature ecommerce (local cart may stem from another branch on localhost)
+			cartActive: FEATURE_ECOMMERCE,
+			// Theme «Hintergrund unscharf bei offenem Menü» belongs to «Erweiterte Gestaltung»
+			navDropdownBlurAllowed: FEATURE_ERWEITERTE_GESTALTUNG,
 			consentInUse,
 			locales: allLocales,
 			variables,

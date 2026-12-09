@@ -36,6 +36,45 @@ textarea::placeholder {
 	opacity: 1;
 }
 
+/* Radio buttons (public frontend): same look as the checkboxes ($lib/components/Checkbox.svelte) —
+   border in the text colour, no white background, filled dot when selected. Admin keeps its UI kit.
+   Low specificity (:where) so components can still set size or spacing. */
+input[type='radio']:not(:where(.admin *)) {
+	appearance: none;
+	-webkit-appearance: none;
+	display: inline-grid;
+	place-content: center;
+	width: 20px;
+	height: 20px;
+	min-width: 20px;
+	margin: 0;
+	border: 2px solid var(--page-color, currentColor);
+	border-radius: 9999px;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+input[type='radio']:not(:where(.admin *))::before {
+	content: '';
+	width: 10px;
+	height: 10px;
+	border-radius: 9999px;
+	background: var(--page-color, currentColor);
+	transform: scale(0);
+	transition: transform 120ms ease-in-out;
+}
+input[type='radio']:not(:where(.admin *)):checked::before {
+	transform: scale(1);
+}
+input[type='radio']:not(:where(.admin *)):focus-visible {
+	outline: 2px solid var(--page-link-color, currentColor);
+	outline-offset: 2px;
+}
+input[type='radio']:not(:where(.admin *)):disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+
 /* Number-Input: native Spinner-Pfeile sind nicht thembar (immer hell) — ausblenden */
 input[type='number']::-webkit-inner-spin-button,
 input[type='number']::-webkit-outer-spin-button {
@@ -293,7 +332,9 @@ p:has(span.rt-kompakt) {
 }
 
 /* Hauptnavigation - Hover-Effekt für Links */
-.nav-link:hover {
+/* Focus = hover: every hover rule also applies to :focus-visible (Tab) */
+.nav-link:hover,
+.nav-link:focus-visible {
 	color: var(--header-link-hover-color) !important;
 	text-decoration: underline !important;
 }
@@ -328,7 +369,7 @@ a[data-type='prismic-link'] {
 
 a:not(.footer-nav-link):not(.footer-link):not(.button-prismic-link):not(.nav-link):not(
 		.dropdown-link
-	):not(.site-title-link):not(.no-underline):not(.admin *) {
+	):not(.site-title-link):not(.no-underline):not(.search-result):not(.admin *) {
 	@apply underline;
 	color: var(--page-link-color);
 }
@@ -344,11 +385,49 @@ a:not(.footer-nav-link):not(.footer-link):not(.button-prismic-link):not(.nav-lin
 
 a[data-type='prismic-link']:not(.dropdown-link):not(.nav-link):not(.button-prismic-link):not(
 		.footer-nav-link
-	):not(.footer-link):hover,
+	):not(.footer-link):is(:hover, :focus-visible),
 a:not([href^='mailto:']):not(.site-title-link):not(.dropdown-link):not(.nav-link):not(
 		.button-prismic-link
-	):not(.footer-nav-link):not(.footer-link):not(.admin *):hover {
+	):not(.footer-nav-link):not(.footer-link):not(.admin *):is(:hover, :focus-visible) {
 	color: var(--page-link-hover-color) !important;
+}
+
+/* Clickable tile: the link with .card-link-target covers the whole tile (::after);
+   other links/buttons inside stay clickable on top. Hover/focus = stronger frame.
+   Colours: --card-link-color (hover, default page colour), --card-link-border (resting frame) */
+.card-link {
+	position: relative;
+	border: 1px solid
+		var(
+			--card-link-border,
+			color-mix(in srgb, var(--card-link-color, var(--page-color)) 20%, transparent)
+		);
+	transition: border-color 0.2s;
+}
+.card-link:hover,
+.card-link:focus-within {
+	border-color: var(--card-link-color, var(--page-color));
+}
+.card-link:has(.card-link-target:focus-visible) {
+	outline: 2px solid var(--card-link-color, var(--page-color));
+	outline-offset: 2px;
+}
+.card-link .card-link-target,
+.card-link .card-link-target:hover {
+	color: inherit !important;
+	padding: 0;
+	outline: none;
+}
+.card-link .card-link-target::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+}
+.card-link a:not(.card-link-target),
+.card-link button {
+	position: relative;
+	z-index: 1;
 }
 
 /* Globale Tabellen-Bausteine: von Seiten und Komponenten wiederverwenden. */
@@ -406,7 +485,9 @@ a:not([href^='mailto:']):not(.site-title-link):not(.dropdown-link):not(.nav-link
 }
 
 .table-sort-direction:hover,
-.table-tool-reset:hover {
+.table-sort-direction:focus-visible,
+.table-tool-reset:hover,
+.table-tool-reset:focus-visible {
 	background-color: color-mix(in srgb, var(--page-color) 8%, var(--page-bg-color));
 }
 
@@ -442,7 +523,7 @@ a:not([href^='mailto:']):not(.site-title-link):not(.dropdown-link):not(.nav-link
 	cursor: pointer;
 }
 
-.table-pagination-button:hover:not(:disabled),
+.table-pagination-button:is(:hover, :focus-visible):not(:disabled),
 .table-pagination-current {
 	background-color: color-mix(in srgb, var(--page-color) 10%, var(--page-bg-color));
 }
@@ -553,6 +634,53 @@ html.legal-landing .footer-shell {
 	color: var(--footer-color);
 	font-size: var(--footer-font-size-button-bar-rem);
 }
+/* Open navigation dropdown (theme «nav_dropdown_blur»): page blurred, header (z-index 9999) stays sharp */
+.nav-dropdown-blur {
+	position: fixed;
+	inset: 0;
+	z-index: 9998;
+	pointer-events: none;
+	backdrop-filter: blur(6px);
+	-webkit-backdrop-filter: blur(6px);
+}
+@media (prefers-reduced-transparency: reduce) {
+	.nav-dropdown-blur {
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+	}
+}
+
+/* Credits (built with / hosted on): own full-width band, tinted towards the footer text colour */
+.footer-credits-bar {
+	background-color: color-mix(in srgb, var(--footer-color) 8%, var(--footer-bg-color));
+	color: var(--footer-color);
+	font-family: var(--page-font);
+	padding-top: 0.75rem;
+	padding-bottom: 0.75rem;
+}
+/* Smaller, set apart from the legal links; one line from md */
+.footer-credits {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.125rem;
+	line-height: 1.3;
+}
+.footer-credits .footer-buttonbar-p {
+	margin: 0;
+	font-size: calc(var(--footer-font-size-button-bar-rem) * 0.85);
+}
+@media (min-width: 768px) {
+	.footer-credits {
+		flex-direction: row;
+		justify-content: center;
+		gap: 0;
+	}
+	.footer-credits .footer-buttonbar-p + .footer-buttonbar-p::before {
+		content: '|';
+		margin: 0 0.75em;
+	}
+}
 /* after .footer-text-top: links inside keep the link color */
 .footer-nav-link,
 .footer-link {
@@ -560,11 +688,42 @@ html.legal-landing .footer-shell {
 }
 
 /* Footer-Link Hover */
-.footer-nav-link:hover,
-.footer-buttonbar-p a:hover,
-.footer-link:hover,
-a[href^='mailto:']:hover {
+.footer-nav-link:is(:hover, :focus-visible),
+.footer-buttonbar-p a:is(:hover, :focus-visible),
+.footer-link:is(:hover, :focus-visible),
+a[href^='mailto:']:is(:hover, :focus-visible) {
 	color: var(--footer-link-hover-color) !important;
+}
+
+/* ── Design Studio: Hover-Vorschau ──
+   The studio sets <html data-studio-hover="links buttons header footer"> (studioHover.ts) to show
+   the hover colours without the mouse on the element. Same colours as the :hover rules above. */
+html[data-studio-hover~='links']
+	a:not([href^='mailto:']):not(.site-title-link):not(.dropdown-link):not(.nav-link):not(
+		.button-prismic-link
+	):not(.footer-nav-link):not(.footer-link):not(.admin *):not(.card-link-target),
+html[data-studio-hover~='links'] .toc-link {
+	color: var(--toc-link-hover-color, var(--page-link-hover-color)) !important;
+}
+html[data-studio-hover~='buttons'] .button-prismic-link:not(:disabled) {
+	color: var(--hover-text-color) !important;
+	background-color: var(--hover-bg-color) !important;
+	border-color: var(--hover-text-color) !important;
+}
+html[data-studio-hover~='header'] .nav-link,
+html[data-studio-hover~='header'] .dropdown-link {
+	color: var(--hover-text-color, var(--header-link-hover-color)) !important;
+}
+html[data-studio-hover~='footer'] .footer-nav-link,
+html[data-studio-hover~='footer'] .footer-buttonbar-p a,
+html[data-studio-hover~='footer'] .footer-link,
+html[data-studio-hover~='footer'] footer a[href^='mailto:'] {
+	color: var(--footer-link-hover-color) !important;
+}
+
+:root {
+	/* Side margin of the content (theme «Seitenrand», src/lib/utils/pageGutter.ts) */
+	--page-gutter: 1.5rem;
 }
 
 :root {
@@ -574,6 +733,7 @@ a[href^='mailto:']:hover {
 
 	/* --- Fallback Styles, die im CMS verwendet werden --- */
 	/* Generelle Seitenfarben und Schriftarten */
+	/* Standard colours: also in src/lib/themeDefaults.js (e-mails) — change both together */
 	--page-color: #5f5fab;
 	--page-bg-color: #c7c9fe;
 	--page-font: 'Jura', sans-serif;
@@ -716,6 +876,13 @@ p {
 }
 
 @layer base {
+	/* Focus frame (Tab): one colour instead of the browser's two-coloured default ring.
+	   currentColor = colour of the focused element → fits page, header, footer and scope colours.
+	   Components with their own focus style (form fields, card links, buttons) override it. */
+	:focus-visible:not(:where(.admin *)) {
+		outline: 1px solid currentColor;
+		outline-offset: 3px;
+	}
 	h5 {
 		@apply text-lg tracking-tight font-semibold mb-2 mt-3;
 		color: var(--page-color);
@@ -812,6 +979,15 @@ p {
 	   Colors follow the page theme (--page-color / --page-bg-color). */
 
 	/* Text input / textarea with bottom border */
+	/* Honeypot field against bots: invisible for people and screen readers */
+	.form-honeypot {
+		position: absolute;
+		left: -10000px;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+
 	.form-input {
 		@apply mt-1 p-2 block w-full rounded-none border-b focus:border-b-2 focus:outline-none focus:ring-0 sm:text-sm;
 		background-color: var(--page-bg-color);
@@ -1036,6 +1212,37 @@ p {
 		cursor: default;
 	}
 
+	/* Full-page loading overlay (e.g. appointments loading): page blurred, spinner in page colours */
+	.page-loading-overlay {
+		position: fixed;
+		inset: 0;
+		z-index: 9999;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: color-mix(in srgb, var(--page-bg-color) 55%, transparent);
+		backdrop-filter: blur(6px);
+		-webkit-backdrop-filter: blur(6px);
+	}
+	.page-loading-spinner {
+		width: 4rem;
+		height: 4rem;
+		border-radius: 9999px;
+		border: 5px solid color-mix(in srgb, var(--page-color) 20%, transparent);
+		border-top-color: var(--page-color);
+		animation: page-loading-spin 0.9s linear infinite;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.page-loading-spinner {
+			animation-duration: 2.5s;
+		}
+	}
+	@keyframes page-loading-spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
 	/* Collapsible body: toggle .is-open (animated via grid rows) */
 	.collapse-body {
 		display: grid;
@@ -1056,7 +1263,10 @@ p {
 	}
 	/* Website search (SearchDialog.svelte) */
 	.search-result {
-		@apply flex flex-col gap-0.5 rounded px-3 py-2 text-inherit no-underline;
+		@apply flex flex-col gap-0.5 rounded px-3 py-2 text-inherit;
+		/* plain CSS, not @apply no-underline: Tailwind would clone the global link rule
+		   (its selector contains .no-underline) and underline every .no-underline link */
+		text-decoration: none;
 	}
 	.search-result:hover,
 	.search-result:focus-visible {
@@ -1179,6 +1389,7 @@ p {
 		--admin-dark-hover: #3c4350;
 		--admin-on-dark: #f4f5f7; /* text on dark buttons */
 		--admin-on-color: #f4f5f7; /* text on coloured buttons (blue, green, red …), also in dark mode */
+		--admin-paper: #f4f5f7; /* paper behind scanned images (signature), light also in dark mode */
 	}
 	/* Dark mode (button «Dunkel/Hell» in the admin header, src/lib/components/admin/AdminTheme*.svelte) */
 	:root[data-admin-theme='dark'] {
@@ -1199,14 +1410,17 @@ p {
 		--admin-dark-hover: #c3c8cf;
 		--admin-on-dark: #1a1d22;
 	}
+	/* Mobile: long words (e.g. «Passwortgeschützte») hyphenate instead of widening the page */
 	.admin {
 		@apply min-h-screen bg-[var(--admin-page)] font-sans text-[var(--admin-text)];
+		overflow-wrap: break-word;
+		hyphens: auto;
 	}
 	.admin-container {
-		@apply mx-auto w-full max-w-6xl px-4 py-8 md:px-6;
+		@apply mx-auto w-full max-w-6xl px-3 py-6 sm:px-4 md:px-6 md:py-8;
 	}
 	.admin-container-narrow {
-		@apply mx-auto w-full max-w-2xl px-4 py-8 md:px-6;
+		@apply mx-auto w-full max-w-2xl px-3 py-6 sm:px-4 md:px-6 md:py-8;
 	}
 
 	/* Element defaults via :where() → low specificity, utility/admin classes still win;
@@ -1236,8 +1450,9 @@ p {
 	.admin-header {
 		@apply mb-6 flex flex-wrap items-center gap-3;
 	}
+	/* Mobile: actions on their own line, left-aligned; from sm on the right of the title */
 	.admin-header-actions {
-		@apply ml-auto flex flex-wrap items-center gap-2;
+		@apply flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto;
 	}
 	.admin-count {
 		@apply text-sm font-normal text-[var(--admin-faint)];
@@ -1248,7 +1463,7 @@ p {
 
 	/* Cards / sections */
 	.admin-card {
-		@apply mb-6 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)] p-5 shadow-sm md:p-6;
+		@apply mb-6 min-w-0 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)] p-4 shadow-sm md:p-6;
 	}
 	.admin-card-title {
 		@apply mb-4 flex flex-wrap items-center gap-2;
@@ -1311,7 +1526,7 @@ p {
 		@apply cursor-pointer border-0 bg-transparent p-0 font-medium text-green-700 underline-offset-2 hover:text-green-900 hover:underline;
 	}
 	.admin-back {
-		@apply mb-4 inline-flex items-center gap-1 text-sm text-[var(--admin-muted)] hover:text-[var(--admin-text)];
+		@apply -ml-1.5 mb-4 inline-flex items-center gap-1 text-sm text-[var(--admin-muted)] hover:text-[var(--admin-text)];
 		text-decoration-line: none;
 	}
 
@@ -1323,7 +1538,7 @@ p {
 		@apply mt-1 text-xs text-[var(--admin-faint)];
 	}
 	.admin-input {
-		@apply block w-full rounded-md border border-[var(--admin-border-strong)] bg-[var(--admin-surface)] px-3 py-2 text-sm text-[var(--admin-text)] focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500;
+		@apply block w-full max-w-full rounded-md border border-[var(--admin-border-strong)] bg-[var(--admin-surface)] px-3 py-2 text-sm text-[var(--admin-text)] focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500;
 	}
 	.admin-input-sm {
 		@apply px-2 py-1 text-xs;
@@ -1333,6 +1548,7 @@ p {
 	}
 	.admin-fieldset {
 		@apply mb-4 rounded-md border border-[var(--admin-border)] bg-[var(--admin-subtle)] p-4;
+		--admin-scroll-cover: var(--admin-subtle);
 	}
 	.admin-fieldset > legend {
 		@apply px-2 text-sm font-semibold text-[var(--admin-label)];
@@ -1352,8 +1568,30 @@ p {
 	}
 
 	/* Tables */
+	/* Mobile: tables scroll sideways inside the card;
+	   relative → absolutely positioned children (sr-only) stay inside the scroll area */
 	.admin-table-wrap {
-		@apply overflow-x-auto;
+		@apply relative overflow-x-auto;
+		-webkit-overflow-scrolling: touch;
+		/* Scroll shadows: a soft edge shows that the table continues sideways
+		   (covers scroll with the content, shadows stay at the edges) */
+		--admin-scroll-shadow: color-mix(in srgb, var(--admin-text) 18%, transparent);
+		background:
+			linear-gradient(to right, var(--admin-scroll-cover, var(--admin-surface)) 30%, transparent)
+				left / 2rem 100% no-repeat local,
+			linear-gradient(to left, var(--admin-scroll-cover, var(--admin-surface)) 30%, transparent)
+				right / 2rem 100% no-repeat local,
+			radial-gradient(farthest-side at 0 50%, var(--admin-scroll-shadow), transparent) left /
+				0.75rem 100% no-repeat scroll,
+			radial-gradient(farthest-side at 100% 50%, var(--admin-scroll-shadow), transparent) right /
+				0.75rem 100% no-repeat scroll;
+	}
+	.admin-table-wrap > .admin-table {
+		hyphens: manual;
+	}
+	/* Full-width inputs in table cells would shrink to nothing on narrow screens */
+	.admin-table td > .admin-input:not([class*=' w-']) {
+		min-width: 7rem;
 	}
 	.admin-table {
 		@apply w-full border-collapse text-left text-sm;
@@ -1433,10 +1671,10 @@ p {
 		@apply mb-6 grid grid-cols-2 gap-4 md:grid-cols-4;
 	}
 	.admin-stat {
-		@apply rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)] p-4 text-center shadow-sm;
+		@apply min-w-0 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)] p-3 text-center shadow-sm md:p-4;
 	}
 	.admin-stat-value {
-		@apply block text-2xl font-bold text-[var(--admin-text)];
+		@apply block text-xl font-bold text-[var(--admin-text)] md:text-2xl;
 	}
 	.admin-stat-label {
 		@apply text-xs text-[var(--admin-muted)];
@@ -1463,10 +1701,10 @@ p {
 
 	/* Tabs (e.g. in modals) */
 	.admin-tabs {
-		@apply mb-4 flex gap-2 border-b border-[var(--admin-border)];
+		@apply mb-4 flex gap-2 overflow-x-auto border-b border-[var(--admin-border)];
 	}
 	.admin-tab {
-		@apply -mb-px cursor-pointer border-0 border-b-2 border-transparent bg-transparent px-4 py-2 text-sm font-medium text-[var(--admin-muted)] hover:text-[var(--admin-text)] disabled:opacity-50;
+		@apply -mb-px shrink-0 cursor-pointer whitespace-nowrap border-0 border-b-2 border-transparent bg-transparent px-3 py-2 md:px-4 text-sm font-medium text-[var(--admin-muted)] hover:text-[var(--admin-text)] disabled:opacity-50;
 	}
 	.admin-tab.is-active {
 		@apply border-blue-600 text-blue-700;
@@ -1474,10 +1712,10 @@ p {
 
 	/* Modal */
 	.admin-modal-backdrop {
-		@apply fixed inset-0 z-[10000] flex items-center justify-center bg-[color-mix(in_srgb,var(--admin-dark)_40%,transparent)] p-4;
+		@apply fixed inset-0 z-[10000] flex items-center justify-center bg-[color-mix(in_srgb,var(--admin-dark)_40%,transparent)] p-2 sm:p-4;
 	}
 	.admin-modal {
-		@apply max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-[var(--admin-surface)] p-6 text-[var(--admin-text)] shadow-xl;
+		@apply max-h-[95vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-[var(--admin-surface)] p-4 text-[var(--admin-text)] shadow-xl sm:max-h-[90vh] md:p-6;
 	}
 }
 

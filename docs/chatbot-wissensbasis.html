@@ -89,12 +89,11 @@
 <p>Alles aus Professionell, plus:</p>
 <ul>
 	<li>Online-Handel: Produkte verkaufen oder Aufträge für Dienstleistungen direkt online abwickeln</li>
-	<li>Manuelle Rechnungen: Rechnungen als PDF direkt aus der Website erstellen und per E-Mail versenden</li>
-	<li>Ressourcen-Buchungssystem für Ferienwohnungen, Zimmer oder Räume</li>
+	<li>Rechnungsstellung: Rechnungen als PDF direkt aus der Website erstellen und per E-Mail versenden</li>
+	<li>Ressourcenverwaltung für Ferienwohnungen, Zimmer oder Räume</li>
 	<li>Progressive Web App (PWA): Website auf dem Smartphone wie eine App installierbar</li>
 	<li>Chat-Bot: KI-Assistent, der Fragen rund um die Uhr anhand deiner Wissensbasis beantwortet</li>
-	<li>Design Panel: Gestaltung direkt auf der Website ausprobieren</li>
-	<li>Erweiterte Gestaltung: eigene Schaltflächen-Stile und Icons, Variablen (Platzhalter), generative Grafiken</li>
+	<li>Erweiterte Gestaltung: Design Studio (Gestaltung direkt auf der Website ausprobieren), eigene Schaltflächen-Stile und Icons, Variablen (Platzhalter), generative Grafiken</li>
 	<li>Zusatzleistung: Hosting &amp; Wartung Individuell, CHF 80 jährlich</li>
 </ul>
 <p>Einzelne Funktionen aus einem höheren Paket können auf Anfrage auch einzeln hinzugebucht werden. Ein Paket-Upgrade ist jederzeit möglich. Für ein genaues Angebot bitte Angelo kontaktieren.</p>
@@ -633,6 +632,8 @@
 	<li>Event-Anmeldungen</li>
 	<li>Newsletter</li>
 	<li>Stunden</li>
+	<li>Buchhaltung</li>
+	<li>Assistenz</li>
 	<li>Chat-Bot</li>
 	<li>«Inhalte prüfen»</li>
 	<li>«Passwortgeschützte Seiten»</li>
@@ -718,6 +719,7 @@
 	<li><strong>Anzahl Wiederholungen</strong></li>
 </ul>
 <p>Veröffentliche den Arbeitstag. Wiederholte Tage werden automatisch erzeugt.</p>
+<p>Für einzelne Termine geht es einfacher im Admin, siehe «Einzelnen Termin hinzufügen».</p>
 
 <h4>4. Ergebnis kontrollieren</h4>
 <p>Öffne im Admin-Bereich die <strong>Terminverwaltung</strong>.</p>
@@ -740,7 +742,8 @@
 	<li><strong>E-Mail:</strong> E-Mail</li>
 </ul>
 <p>Schreibe die Feldnamen <strong>Name</strong> und <strong>E-Mail</strong> genau so.</p>
-<p>Weitere Felder sind möglich, z. B. Telefon, Nachricht, AGB-Checkbox.</p>
+<p>Weitere Felder sind möglich, z. B. Telefon oder Nachricht. Eine eigene AGB-Checkbox brauchst du nicht.</p>
+<p>Der Knopf am Formular heisst <strong>Weiter</strong>. Danach sieht der Kunde eine <strong>Zusammenfassung</strong> (Angebot, Termin, Dauer, seine Angaben). Erst wenn er die AGB und die Datenschutzerklärung bestätigt, kann er <strong>Kostenpflichtig buchen</strong>. Mit <strong>Zurück</strong> ändert er seine Angaben. Der Zeitpunkt der Bestätigung wird mit der Buchung gespeichert.</p>
 <p>Mit Feldern, die genau <strong>Adresse</strong>, <strong>PLZ</strong> und <strong>Ort</strong> heissen, steht die Adresse des Kunden später auf der Rechnung.</p>
 
 <h4>6. Angebote als Kacheln zeigen (optional)</h4>
@@ -767,6 +770,7 @@
 	<li><strong>Kunden-E-Mail: Text</strong></li>
 	<li><strong>Erinnerung: Stunden vor Termin</strong></li>
 </ul>
+<p>Die <strong>Erinnerung</strong> enthält denselben Text wie die Standard-Bestätigung (Angebot, Datum, Ort, Stornierungsbedingungen, Kalender- und Storno-Link), mit dem Betreff «Erinnerung: …». Ein eigener Bestätigungstext gilt nur für die Bestätigung. Wer kurzfristig bucht (weniger Stunden vor dem Termin als eingestellt), erhält keine Erinnerung, nur die Bestätigung.</p>
 <p><strong>Platzhalter:</strong></p>
 <ul>
 	<li>{{Titel}}, {{Datum}}, {{Uhrzeit}}, {{Dauer}}, {{Name}}, {{Firma}}</li>
@@ -792,6 +796,15 @@
 <p>Öffne im Admin-Bereich die <strong>Terminverwaltung</strong>. Dort siehst du gebuchte, freie und gesperrte Termine.</p>
 <p><strong>Achtung:</strong> Eine gelöschte Buchung gibt den Termin wieder frei. Der Kunde erhält dabei keine automatische Absage-Mail.</p>
 
+<h3>Einzelnen Termin hinzufügen</h3>
+<p>Ohne Arbeitstag in Prismic: Wähle in der Terminverwaltung bei den freien Terminen <strong>Termin hinzufügen</strong>.</p>
+<ul>
+	<li><strong>Datum</strong></li>
+	<li><strong>Startzeit</strong></li>
+	<li><strong>Angebote:</strong> pro gewähltem Angebot entsteht ein buchbarer Termin zur Startzeit; die Dauer kommt aus dem Angebot</li>
+</ul>
+<p>Der Termin ist sofort auf der Website buchbar. Solange er nicht gebucht ist, kannst du ihn mit <strong>Entfernen</strong> wieder löschen.</p>
+
 <h3>Für einen Kunden buchen</h3>
 <p>Z. B. bei einer telefonischen Anfrage: Wähle in der Terminverwaltung beim freien Termin <strong>Für Kunde buchen</strong>.</p>
 <ul>
@@ -809,18 +822,33 @@
 </ul>
 <ul>
 	<li><strong>Innerhalb der Frist (oder ohne Frist):</strong> kostenlos. Der Termin wird wieder frei.</li>
-	<li><strong>Nach der Frist mit Stornogebühr:</strong> Der Kunde bestätigt die Gebühr und erhält dafür eine Rechnung mit QR-Zahlteil.</li>
+	<li><strong>Nach der Frist mit Stornogebühr:</strong> Der Kunde bestätigt die Gebühr und erhält dafür eine Rechnung mit QR-Zahlteil. Ist die «Rechnungsstellung» ausgeschaltet, nennt die E-Mail nur die Gebühr, ohne Rechnung, mit dem Satz «Ich melde mich für die Bezahlung bei dir».</li>
 	<li><strong>Nach der Frist ohne Stornogebühr oder ohne Preis:</strong> Online stornieren ist nicht mehr möglich; die Seite verweist auf den direkten Kontakt.</li>
 </ul>
 <p>Es gelten die Bedingungen vom Zeitpunkt der Buchung. Du und der Kunde erhalten eine E-Mail.</p>
 <p>Eine offene Rechnung zur Buchung wird als storniert markiert. War sie schon bezahlt, erhältst du den Hinweis, eine Rückerstattung zu prüfen.</p>
 
-<h3>Rechnung nach dem Termin</h3>
+<h3>Rechnungsstellung</h3>
 <p>Schalte in den <strong>Einstellungen</strong> im Tab <strong>Terminbuchung</strong> dieses Feld ein:</p>
 <ul>
-	<li><strong>Rechnung nach dem Termin senden (Angebote mit Preis)</strong></li>
+	<li><strong>Rechnungsstellung (Angebote mit Preis)</strong></li>
 </ul>
+<p>Ausgeschaltet verschickt die Terminbuchung keine Rechnungen. Eine Stornogebühr gilt trotzdem; sie wird dem Kunden nur in der E-Mail genannt.</p>
 <p>Bankangaben: Einstellungen → Tab «Rechnungen».</p>
+
+<h3>E-Mails ansehen</h3>
+<p>Wähle in der Terminverwaltung <strong>E-Mail-Vorschau</strong>.</p>
+<p>Du siehst alle E-Mails, die die Terminbuchung verschickt: Terminbestätigung, Benachrichtigung an dich, Stornierungen und Rechnung nach dem Termin.</p>
+<p>Die Vorschau verwendet deine aktuellen Einstellungen und den nächsten freien Termin als Beispiel.</p>
+<p>E-Mails, die mit deinen Einstellungen nicht verschickt werden, sind entsprechend markiert.</p>
+<p>Ob die E-Mails und die Meldungen auf der Website (z. B. nach einer Stornierung) «Sie» oder «Du» verwenden, ob sie mit «Wir» oder «Ich» sprechen mit welcher Begrüssung die E-Mails beginnen (Standard «Guten Tag», z. B. «Hallo») und mit welcher Verabschiedung sie enden (Standard «Freundliche Grüsse», z. B. «Liebe Grüsse»), legst du in den <strong>Einstellungen</strong> im Tab <strong>Main</strong> fest:</p>
+<ul>
+	<li><strong>Anrede in Standardtexten</strong></li>
+	<li><strong>Absender in Standardtexten</strong></li>
+	<li><strong>Begrüssung in Standardtexten</strong></li>
+	<li><strong>Verabschiedung in Standardtexten</strong></li>
+</ul>
+<p>Eigene Texte (z. B. der Text der Terminbestätigung in den Einstellungen) bleiben, wie du sie geschrieben hast.</p>
 
 <h3>Häufige Probleme</h3>
 <ul>
@@ -1013,17 +1041,20 @@
 <p>Veröffentliche die Seite. Wer das Seiten-Passwort kennt, erfasst:</p>
 <ul>
 	<li>Name</li>
+	<li>E-Mail (optional): ordnet die Einträge dem Kundenkonto zu; bei angemeldeten Personen vorausgefüllt</li>
 	<li>Von und Bis</li>
+	<li>Stundenart: Tagstunden oder Nachtstunden</li>
 	<li>Tätigkeit</li>
 	<li>Spesen mit Beschreibung</li>
 </ul>
+<p>Mit der E-Mail ihres <strong>Kundenkontos</strong> sieht die Person ihre Einträge danach unter <strong>Mein Konto</strong> (Abschnitt «Erfasste Stunden», mit Status offen/abgerechnet).</p>
 
 <h4>4. Auswerten</h4>
 <p>Öffne im Admin-Bereich <strong>Stunden</strong>.</p>
 <ul>
 	<li><strong>Offen:</strong> pro Person eine eigene Tabelle mit der Dauer jedes Eintrags in Stunden und Minuten und dem Total der Stunden und Spesen</li>
 	<li>Offene Einträge lassen sich bearbeiten und löschen</li>
-	<li><strong>CSV-Export:</strong> lädt sie für Excel herunter</li>
+	<li><strong>CSV-Export:</strong> lädt sie für Excel herunter, mit Spalte «Stundenart» und Total getrennt nach Tag und Nacht</li>
 </ul>
 
 <h4>5. Abrechnen</h4>
@@ -1035,6 +1066,49 @@
 </ul>
 
 <p><strong>Achtung:</strong> Ohne Passwortschutz der Seite werden Einträge abgelehnt; «Inhalte prüfen» weist darauf hin.</p>
+
+<h2>Assistenz</h2>
+<p>Monatliche Tag- und Nachtstunden von Assistenzpersonen erfassen, daraus Lohn, Abzüge und Totale berechnen, im Admin-Bereich unter <strong>Assistenz</strong>.</p>
+
+<h4>1. Personen erfassen</h4>
+<p>Unter <strong>Personen &amp; Sätze</strong> › Personen, in der letzten Zeile der Tabelle:</p>
+<ul>
+	<li><strong>Name</strong></li>
+	<li><strong>Anstellung:</strong> freier Text, z. B. Fix oder Springer</li>
+	<li><strong>Aktiv ab / Aktiv bis:</strong> erster und letzter Monat, leer = unbefristet</li>
+</ul>
+<p>Mit ↑ und ↓ legst du die Reihenfolge in den Monatstabellen fest.</p>
+
+<h4>2. Stundensätze und Abzüge</h4>
+<p>Unter <strong>Personen &amp; Sätze</strong> › Stundensätze und Abzüge › «Neue Sätze ab Monat»:</p>
+<ul>
+	<li><strong>Gültig ab:</strong> ab diesem Monat gelten die Sätze, bis zur nächsten Änderung</li>
+	<li><strong>Tag CHF / Stunde</strong> und <strong>Nacht CHF / Stunde</strong></li>
+	<li><strong>Ferienentschädigung (%):</strong> Zuschlag auf Tag- und Nachtlohn, z. B. 8.33 bei 4 Wochen Ferien. Er gehört zum Bruttolohn, die Abzüge werden davon berechnet</li>
+	<li><strong>Abzüge in Prozent vom Bruttolohn:</strong> AHV/IV/EO (z. B. 5.3), ALV (z. B. 1.1) und Quellensteuer (im vereinfachten Abrechnungsverfahren der SVA 5 % für alle). Leer lassen = kein Abzug. Die Sätze gelten für alle Personen gleich</li>
+</ul>
+<p>Bei einer Lohnerhöhung erfasst du neue Sätze mit dem Monat der Erhöhung. Frühere Monate rechnen weiter mit den alten Sätzen.</p>
+
+<h4>3. Stunden eines Monats eintragen</h4>
+<p>In der Übersicht einen Monat anklicken. Pro Person Tag- und Nachtstunden eintragen, z. B. 8 oder 8.5, dann «Speichern». Lohn, Abzüge und Totale rechnen sich schon beim Tippen mit. Mit ← und → wechselst du den Monat. «Löschen» am Ende einer Zeile entfernt die Stunden dieser Person im Monat.</p>
+
+<h4>4. Übersicht und Export</h4>
+<p>Die Übersicht zeigt ein Assistenzjahr (Standard: September bis August) mit allen Monaten, dem Jahrestotal und dem Total pro Person. Die Spalte <strong>Sozialabzüge</strong> fasst AHV/IV/EO und ALV zusammen, pro Monat und fürs ganze Jahr (ohne Quellensteuer). «CSV-Export» lädt das Jahr oder einen einzelnen Monat als Tabelle für Excel.</p>
+
+<h4>5. Bisherige Tabelle importieren</h4>
+<p>In der Übersicht <strong>Import</strong> öffnen und die bisherige Tabelle hochladen (LibreOffice .ods oder CSV; Excel zuerst als CSV speichern). Erkannt werden Blöcke mit einem Monatstitel wie «September 2026» und der Kopfzeile «Person · Anstellung · Tagstunden · Nachtstunden».</p>
+<ul>
+	<li><strong>Prüfen:</strong> zeigt, was übernommen würde, ohne etwas zu speichern</li>
+	<li><strong>Importieren:</strong> legt fehlende Personen an (Erkennung am Namen) und übernimmt die Stunden</li>
+	<li><strong>Monate mit bereits erfassten Stunden überschreiben:</strong> ohne Haken bleiben solche Monate unverändert</li>
+</ul>
+<p>Stundensätze aus der Datei werden nur übernommen, wenn noch keine erfasst sind. Auch der CSV-Export lässt sich wieder importieren.</p>
+
+<h3>Personen, die nicht mehr arbeiten</h3>
+<p>Nicht löschen, sondern «Aktiv bis» setzen. So bleiben frühere Monate vollständig. Löschen geht nur bei Personen ohne erfasste Stunden.</p>
+
+<h3>Hinweis</h3>
+<p>Die Abzüge sind eine einfache Prozentrechnung vom Bruttolohn. Die aktuellen Sätze erfährst du bei deiner Ausgleichskasse bzw. Versicherung. Eine vollständige Lohnbuchhaltung mit Lohnausweis ersetzt die Assistenz nicht.</p>
 
 <h2>Kundenverwaltung</h2>
 <ul>
@@ -1049,7 +1123,7 @@
 <h4>1. Kundenkonto einschalten</h4>
 <p>Schalte in den <strong>Einstellungen</strong> dieses Feld ein und veröffentliche:</p>
 <ul>
-	<li><strong>User-Backend aktivieren</strong></li>
+	<li><strong>Kundenkonto aktivieren</strong></li>
 </ul>
 
 <h4>2. Registrieren und Anmelden</h4>
@@ -1139,7 +1213,7 @@
 	<li>Ein Rabatt-Code gilt für die Hauptpositionen, nicht für Zusatzleistungen.</li>
 </ul>
 
-<h2>Manuelle Rechnungen</h2>
+<h2>Rechnungsstellung</h2>
 <h4>1. Rechnungen öffnen</h4>
 <p>Öffne im Admin-Bereich <strong>Rechnungen</strong>.</p>
 
@@ -1207,7 +1281,12 @@
 	<li>Einzelne Zahlungen kannst du weiterhin von Hand auf «bezahlt» setzen, auch mehrere auf einmal mit der Aktion «Als bezahlt markieren».</li>
 </ul>
 
-<h2>Ressourcen-Buchung (Ferienwohnung, Zimmer, Räume)</h2>
+<h3>E-Mails ansehen</h3>
+<p>Wähle unter <strong>Rechnungen</strong> oben <strong>E-Mail-Vorschau</strong>.</p>
+<p>Du siehst alle E-Mails zu Rechnungen: Rechnung, Bestellung gegen Rechnung, jährliche Rechnung, Mahnung und die Meldungen an dich.</p>
+<p>Anrede (Sie oder Du) und Begrüssung legst du in den <strong>Einstellungen</strong> im Tab <strong>Main</strong> fest.</p>
+
+<h2>Ressourcenverwaltung (Ferienwohnung, Zimmer, Räume)</h2>
 <h4>1. Ressource anlegen</h4>
 <p>Klicke auf <strong>Create a new page</strong> und wähle <strong>Ressource</strong>. Tab <strong>Main</strong>:</p>
 <ul>
@@ -1282,6 +1361,13 @@
 	<li>Doppelbuchungen werden verhindert.</li>
 	<li>Alle Buchungen siehst du im Admin-Bereich unter «Ressource-Buchungen».</li>
 </ul>
+
+<h3>E-Mails ansehen</h3>
+<p>Wähle unter <strong>Ressource-Buchungen</strong> oben <strong>E-Mail-Vorschau</strong>.</p>
+<p>Du siehst alle E-Mails der Ressourcen-Buchung mit den Texten deiner ersten Ressource: Anfrage, Bestätigung, Erinnerungen, Check-in, Abrechnung.</p>
+<p>E-Mails ohne eigenen Text in der Ressource (z. B. Abreiseerinnerung) werden nicht verschickt und sind entsprechend markiert.</p>
+<p>Ist deine Website mehrsprachig, wählst du oben die Sprache. Gäste erhalten ihre E-Mails in der Sprache, in der sie gebucht haben; E-Mails an dich sind immer deutsch.</p>
+<p>Die E-Mails zu den Aufgaben der Gäste (Annahme, Bestätigung, Abgabe, Freigabe) siehst du unter <strong>Aufgaben-Annahmen</strong> › <strong>E-Mail-Vorschau</strong>.</p>
 
 <h2>Progressive Web App (PWA)</h2>
 <p>Die PWA ist ab Paket Individuell automatisch aktiv. Es gibt keinen Schalter zum Einschalten.</p>
@@ -1373,7 +1459,7 @@
 	<li>So erkennst du, welche Fragen der Bot noch nicht gut beantwortet, und kannst die Wissensbasis ergänzen.</li>
 </ul>
 
-<h2>Design Panel und erweiterte Gestaltung</h2>
+<h2>Design Studio und erweiterte Gestaltung</h2>
 <h3>Schaltflächen-Stile</h3>
 <p>In der Design-Vorlage unter <strong>Button-Stile</strong> legst du eigene Stile mit Schrift- und Hintergrundfarbe (auch für Hover) und Symbol fest.</p>
 <p>Diese Stile stehen dann in den Inhalts-Elementen bei «Button-Stil» zur Auswahl.</p>
@@ -1481,7 +1567,7 @@
 	<li>Video Einbettungs-Code (alternativ) (Text)</li>
 	<li>Vollbreite auf Mobile (Ein/Aus)</li>
 	<li>Claude Anleitung Titel (Text)</li>
-	<li>Kapitel aus der Anleitung (Auswahl): Optionen: Alle übrigen Kapitel, Prismic: Grundbegriffe, Prismic: Die Startseite (Übersicht), Prismic: Die Bearbeitungsseite (Editor), Bestehenden Inhalt bearbeiten, Neue Seite erstellen, Seite in der Navigation verlinken, Bilder und Dateien, Karten und Kartenpunkt, Eigene Videos, Vorschau vor dem Veröffentlichen, SEO (Google und Social Media), Einstellungen (Settings), Design anpassen (Design-Vorlage), Inhalts-Elemente im Überblick, Suche auf einer Seite, Kontaktformular, Cookie-Banner und Datenschutz, Passwortgeschützte Seiten, Mehrsprachigkeit, Der Admin-Bereich deiner Website, Inhalte prüfen, Terminbuchung einrichten, Eventmanagement (Veranstaltungen), Newsletter / Info-Mails, Buchhaltung, Stundenabrechnung, Kundenverwaltung, Kundenkonto, Online-Handel (Produkte und Dienstleistungen verkaufen), Manuelle Rechnungen, Ressourcen-Buchung (Ferienwohnung, Zimmer, Räume), Progressive Web App (PWA), Chat-Bot, Design Panel und erweiterte Gestaltung, P5.js Grafik (animierte Grafiken)</li>
+	<li>Kapitel aus der Anleitung (Auswahl): Optionen: Alle übrigen Kapitel, Prismic: Grundbegriffe, Prismic: Die Startseite (Übersicht), Prismic: Die Bearbeitungsseite (Editor), Bestehenden Inhalt bearbeiten, Neue Seite erstellen, Seite in der Navigation verlinken, Bilder und Dateien, Karten und Kartenpunkt, Eigene Videos, Vorschau vor dem Veröffentlichen, SEO (Google und Social Media), Einstellungen (Settings), Design anpassen (Design-Vorlage), Inhalts-Elemente im Überblick, Suche auf einer Seite, Kontaktformular, Cookie-Banner und Datenschutz, Passwortgeschützte Seiten, Mehrsprachigkeit, Der Admin-Bereich deiner Website, Inhalte prüfen, Terminbuchung einrichten, Eventmanagement (Veranstaltungen), Newsletter / Info-Mails, Buchhaltung, Stundenabrechnung, Assistenz, Kundenverwaltung, Kundenkonto, Online-Handel (Produkte und Dienstleistungen verkaufen), Rechnungsstellung, Ressourcenverwaltung (Ferienwohnung, Zimmer, Räume), Progressive Web App (PWA), Chat-Bot, Design Studio und erweiterte Gestaltung, P5.js Grafik (animierte Grafiken)</li>
 	<li>Seitenfarben umkehren (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 	<li>Schritte (Liste)</li>
@@ -1845,7 +1931,7 @@
 	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 	<li>Oberer äusserer Abstand (Auswahl): Optionen: wenig, mittel, gross</li>
-	<li>Sichtbar für Leistung (Plan) (Auswahl): Optionen: Terminbuchung, E-Commerce, P5.js, Variablen, Ressourcen-Buchung, Eventmanagement</li>
+	<li>Sichtbar für Leistung (Plan) (Auswahl): Optionen: Terminbuchung, Onlinehandel, P5.js, Variablen, Ressourcenverwaltung, Eventmanagement</li>
 	<li>Animation aktivieren (Ein/Aus)</li>
 	<li>Animations-Richtung (Auswahl): Optionen: Oben, Unten, Links, Rechts, Keine</li>
 	<li>Verzögerung (ms) (Zahl)</li>
@@ -1893,7 +1979,7 @@
 	<li>Bild zuerst auf Mobile (Ein/Aus)</li>
 	<li>Schrift vertikal zentrieren (Ein/Aus)</li>
 	<li>Schrift horizontal zentrieren (Ein/Aus)</li>
-	<li>Sichtbar für Leistung (Plan) (Auswahl): Optionen: Terminbuchung, E-Commerce, P5.js, Variablen, Ressourcen-Buchung, Eventmanagement</li>
+	<li>Sichtbar für Leistung (Plan) (Auswahl): Optionen: Terminbuchung, Onlinehandel, P5.js, Variablen, Ressourcenverwaltung, Eventmanagement</li>
 	<li>Animation aktivieren (Ein/Aus)</li>
 	<li>Animations-Richtung (Auswahl): Optionen: Oben, Unten, Links, Rechts, Keine</li>
 	<li>Verzögerung (ms) (Zahl)</li>
@@ -2044,7 +2130,7 @@
 	<li>Vorlaufzeit (Minuten) (Zahl): Wie kurzfristig dieses Angebot spätestens gebucht werden kann, in Minuten vor Terminbeginn. Beispiel: Vorlaufzeit 120 → ein Termin um 14:00 kann bis 12:00 gebucht werden, danach verschwindet er aus der Auswahl. Für einen Tag Vorlauf 1440 eintragen (24 × 60). Leer oder 0 = bis Terminbeginn buchbar. Es gilt die Zeitzone des Arbeitstags.</li>
 	<li>Preis (optional) (Zahl)</li>
 	<li>Kostenlos stornierbar bis (Std. vor Termin) (Zahl): Bis wie viele Stunden vor Terminbeginn eine Buchung kostenlos storniert werden kann, z.B. 24 (Termin Montag 09:00 → kostenlos bis Sonntag 09:00). Die Frist steht in der Bestätigungs-Mail (Platzhalter {{Stornofrist}}) und auf der Stornierungs-Seite. Leer = Standard aus den Einstellungen (Tab «Terminbuchung»).</li>
-	<li>Stornogebühr nach Ablauf (% vom Preis) (Zahl): Gebühr in Prozent vom «Preis» des Angebots, wenn nach Ablauf der kostenlosen Frist storniert wird, z.B. 80 (Preis CHF 120 → Gebühr CHF 96). Die Kundin oder der Kunde bestätigt die Gebühr auf der Stornierungs-Seite und erhält eine Rechnung mit QR-Zahlteil. Leer = Standard aus den Einstellungen. Ohne Gebühr (und bei Angeboten ohne Preis) ist nach Ablauf keine Online-Stornierung mehr möglich; die Seite bittet dann, dich direkt zu kontaktieren.</li>
+	<li>Stornogebühr nach Ablauf (% vom Preis) (Zahl): Gebühr in Prozent vom «Preis» des Angebots, wenn nach Ablauf der kostenlosen Frist storniert wird, z.B. 80 (Preis CHF 120 → Gebühr CHF 96). Die Kundin oder der Kunde bestätigt die Gebühr auf der Stornierungs-Seite und erhält eine Rechnung mit QR-Zahlteil. Leer = Standard aus den Einstellungen. Ohne Gebühr (und bei Angeboten ohne Preis) ist nach Ablauf keine Online-Stornierung mehr möglich; die Seite bittet dann, dich direkt zu kontaktieren. Ohne «Rechnungsstellung» (Einstellungen › Terminbuchung) wird die Gebühr nur in der E-Mail genannt, ohne Rechnung.</li>
 	<li>Ort (Link): Wo das Angebot stattfindet. Verknüpfe hier ein Dokument vom Inhalts-Typ «Ort» (zuerst unter «Ort» anlegen, z. B. «Praxis Zürich City» mit Adresse). Name, Adresse, Wegbeschreibung und Telefon des Orts erscheinen in der Terminbestätigung (in einem eigenen Mailtext über die Platzhalter {{Ort}}, {{Wegbeschreibung}} und {{Ort-Telefon}}); Name und Adresse auch in deiner Benachrichtigung und auf der Bestätigungsseite. Ist beim Ort «Aktiv» ausgeschaltet oder das Feld leer, werden keine Ortsangaben gezeigt – die Buchung funktioniert trotzdem.</li>
 	<li>Bild (für Kacheln) (Bild): Optionales Bild, das oben in der Kachel des Angebots erscheint (Inhalts-Element «Kacheln», Variante «Buchbare Angebote»). Querformat empfohlen, z.B. 2200 × 1200 Pixel.</li>
 	<li>Seite mit mehr Infos (Link): Seite mit ausführlichen Infos zu diesem Angebot. Im Inhalts-Element «Kacheln» (Variante «Buchbare Angebote») führt «Mehr erfahren» auf diese Seite. Leer = «Mehr erfahren» öffnet ein Fenster mit Beschreibung, Dauer, Preis und Ort.</li>
@@ -2122,6 +2208,10 @@
 	<li>Absender-E-Mail (alle E-Mails der Website) (Text): Von dieser Adresse verschickt die Website alle E-Mails: Buchungsbestätigungen, Rechnungen, Newsletter, Formulare, Kundenkonto. Die Domain der Adresse (der Teil nach @) muss beim Mail-Dienst Resend eingerichtet und verifiziert sein, sonst kommen keine E-Mails an — das richtet die Agentur ein. Beispiel: info@deine-domain.ch. Ein Postfach braucht es dafür nicht. Leer = es werden keine E-Mails verschickt; «Inhalte prüfen» im Admin meldet das.</li>
 	<li>Absender-Name (Text): Name, unter dem deine E-Mails im Posteingang erscheinen, z. B. «Muster Praxis» statt nur info@muster-praxis.ch. Leer = der Website-Name aus den Einstellungen, sonst «Verantwortliche Person/Firma». Gilt für alle E-Mails ausser dem Newsletter, der seinen eigenen Absender-Namen hat.</li>
 	<li>Benachrichtigungen an (intern) (Text): An diese Adresse schickt die Website interne Meldungen: neue Buchungen, Formular-Nachrichten, Bestellungen, Check-in und Abrechnung, Rückmeldungen zum Chat-Bot. Besucher sehen sie nie. Leer = «Verantwortliche E-Mail», sonst «Korrespondenz E-Mail». Praktisch, wenn Meldungen an ein anderes Postfach gehen sollen, z. B. buchungen@deine-domain.ch.</li>
+	<li>Anrede in Standardtexten (Auswahl): Ob die automatischen Texte die Kundin oder den Kunden mit «Sie» oder «Du» ansprechen, z. B. «Ihre Buchung wurde storniert» oder «Deine Buchung wurde storniert». Gilt für die Meldungen auf der Website und für alle automatischen E-Mails an Kundinnen und Kunden (Terminbuchung, Rechnungen, Aufgaben, Ressourcen-Buchung, Newsletter-Anmeldung, Kundenkonto), jeweils auf Deutsch; andere Sprachen behalten ihre Übersetzung. Eigene Texte aus Prismic bleiben, wie du sie geschrieben hast.</li>
+	<li>Absender in Standardtexten (Auswahl): Ob die automatischen Texte im Namen eines Teams («Wir») oder einer einzelnen Person («Ich») sprechen, z. B. «Bei Fragen stehen wir dir gerne zur Verfügung» oder «Bei Fragen stehe ich dir gerne zur Verfügung». Gilt für die Meldungen auf der Website und für alle automatischen E-Mails an Kundinnen und Kunden (Terminbuchung, Rechnungen, Aufgaben, Ressourcen-Buchung, Newsletter-Anmeldung, Kundenkonto), jeweils auf Deutsch; andere Sprachen behalten ihre Übersetzung. Eigene Texte aus Prismic bleiben, wie du sie geschrieben hast.</li>
+	<li>Begrüssung in Standardtexten (Text): Anrede am Anfang der automatischen E-Mails, z. B. «Hallo» oder «Liebe/r». Dahinter folgt der Name. Leer = «Guten Tag». Gilt für alle automatischen E-Mails an Kundinnen und Kunden auf Deutsch; andere Sprachen behalten ihre Übersetzung.</li>
+	<li>Verabschiedung in Standardtexten (Text): Schlussformel der automatischen E-Mails, z. B. «Liebe Grüsse» oder «Herzliche Grüsse». Leer = «Freundliche Grüsse». Gilt für alle automatischen E-Mails an Kundinnen und Kunden auf Deutsch; andere Sprachen behalten ihre Übersetzung. Eigene Texte aus Prismic bleiben, wie du sie geschrieben hast.</li>
 	<li>Datenschutzerklärung (formatierter Text)</li>
 	<li>Haftungsausschluss (formatierter Text)</li>
 	<li>Impressum (formatierter Text)</li>
@@ -2129,7 +2219,7 @@
 	<li>Cookies Text (formatierter Text)</li>
 	<li>AGB (formatierter Text)</li>
 	<li>Seiten-Passwort (Text)</li>
-	<li>User-Backend aktivieren (Ein/Aus)</li>
+	<li>Kundenkonto aktivieren (Ein/Aus)</li>
 	<li>Mehrere Sprachen verwenden (Ein/Aus)</li>
 	<li>Startseite umleiten (Ein/Aus): Leitet Besucher der Startseite auf eine andere Seite um, z.B. solange die Website im Aufbau ist. Das Ziel bestimmt «Umleitungs-Seite»; ist sie leer, erscheint die Standardseite «Website im Aufbau» (mit Kontakt-E-Mail aus «Verantwortliche E-Mail»). Nur die Startseite wird umgeleitet, alle anderen Seiten bleiben erreichbar.</li>
 	<li>Umleitungs-Seite (Link): Seite, auf die die Startseite umleitet, wenn «Startseite umleiten» eingeschaltet ist. Leer = Standardseite «Website im Aufbau» mit Standardtext.</li>
@@ -2162,9 +2252,9 @@
 	<li>Kunden-E-Mail: Text (formatierter Text)</li>
 	<li>Buchungsbestätigung: Titel (Text)</li>
 	<li>Erinnerung: Stunden vor Termin (Zahl)</li>
-	<li>Rechnung nach dem Termin senden (Angebote mit Preis) (Ein/Aus): Wenn eingeschaltet, erhält jede Buchung eines Angebots mit «Preis» nach dem Termin automatisch eine Rechnung mit QR-Zahlteil per E-Mail (spätestens etwa eine Stunde nach Terminende). Die Rechnung erscheint im Admin unter «Rechnungen» mit der Quelle «Terminbuchung». Angebote ohne Preis und stornierte Buchungen erhalten keine Rechnung; Buchungen ohne E-Mail-Adresse bekommen die Rechnung nur im Admin.</li>
+	<li>Rechnungsstellung (Angebote mit Preis) (Ein/Aus): Schaltet die Rechnungen der Terminbuchung ein. Wenn eingeschaltet, erhält jede Buchung eines Angebots mit «Preis» nach dem Termin automatisch eine Rechnung mit QR-Zahlteil per E-Mail (spätestens etwa eine Stunde nach Terminende), und für eine Stornogebühr gibt es ebenfalls eine Rechnung. Die Rechnungen erscheinen im Admin unter «Rechnungen» mit der Quelle «Terminbuchung». Ausgeschaltet: keine Rechnungen. Eine Stornogebühr gilt trotzdem; die Bestätigung der Stornierung nennt sie, aber ohne Rechnung.</li>
 	<li>Kostenlos stornierbar bis (Std. vor Termin) (Zahl): Standard für alle Angebote ohne eigene Angabe. Bis wie viele Stunden vor Terminbeginn eine Buchung kostenlos storniert werden kann, z.B. 24 (Termin Montag 09:00 → kostenlos bis Sonntag 09:00). Die Frist steht in der Bestätigungs-Mail (Platzhalter {{Stornofrist}}) und auf der Stornierungs-Seite. Leer = jederzeit kostenlos stornierbar (bis Terminbeginn).</li>
-	<li>Stornogebühr nach Ablauf (% vom Preis) (Zahl): Standard für alle Angebote ohne eigene Angabe. Gebühr in Prozent vom «Preis» des Angebots, wenn nach Ablauf der kostenlosen Frist storniert wird, z.B. 80 (Preis CHF 120 → Gebühr CHF 96). Die Kundin oder der Kunde bestätigt die Gebühr auf der Stornierungs-Seite und erhält eine Rechnung mit QR-Zahlteil. Leer = nach Ablauf der Frist keine Online-Stornierung (Hinweis, dich direkt zu kontaktieren).</li>
+	<li>Stornogebühr nach Ablauf (% vom Preis) (Zahl): Standard für alle Angebote ohne eigene Angabe. Gebühr in Prozent vom «Preis» des Angebots, wenn nach Ablauf der kostenlosen Frist storniert wird, z.B. 80 (Preis CHF 120 → Gebühr CHF 96). Die Kundin oder der Kunde bestätigt die Gebühr auf der Stornierungs-Seite und erhält eine Rechnung mit QR-Zahlteil. Leer = nach Ablauf der Frist keine Online-Stornierung (Hinweis, dich direkt zu kontaktieren). Ohne «Rechnungsstellung» (Einstellungen › Terminbuchung) wird die Gebühr nur in der E-Mail genannt, ohne Rechnung.</li>
 	<li>Weitere Währungen (Käufer-Auswahl) (Liste)</li>
 	<li>Globale Anzahlung (%) (Zahl)</li>
 	<li>Rabatt-Codes (Liste)</li>

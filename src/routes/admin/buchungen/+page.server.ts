@@ -3,6 +3,7 @@ import { fail } from '@sveltejs/kit';
 import { SITE_TIME_ZONE, zonedTimeToUtc } from '$lib/utils/formatDate';
 import {
 	listBookings,
+	getBooking,
 	deleteBooking,
 	cancelSlot,
 	uncancelSlot,
@@ -13,7 +14,15 @@ import { expandArbeitstag } from '$lib/server/terminSlots';
 import { diagnoseArbeitstag } from '$lib/terminDiagnose.js';
 import { invalidateTermineCache } from '$lib/server/termineCache';
 import { sendDueBookingInvoices } from '$lib/server/bookingInvoices';
+import { cancelBookingByProvider } from '$lib/server/bookingCancel';
 import { createClient } from '$lib/prismicio';
+import {
+	ADMIN_SLOT_PREFIX,
+	addAdminSlot,
+	deleteAdminSlot,
+	listAdminSlots,
+	loadAllWorkdays
+} from '$lib/server/adminSlots';
 
 export const prerender = false;
 
@@ -28,10 +37,8 @@ export const load: PageServerLoad = async ({ fetch }) => {
 		(async () => {
 			const client = createClient({ fetch });
 			const dynamicClient = client as any;
-			const [workdays, offers] = await Promise.all([
-				dynamicClient.getAllByType('arbeitstag').catch(() => []),
-				dynamicClient.getAllByType('angebot').catch(() => [])
-			]);
+			// Prismic working days + single appointments entered here
+			const { workdays, offers } = await loadAllWorkdays(dynamicClient);
 
 			// Orte laden und den Slots zuordnen
 			const orte = await dynamicClient.getAllByType('ort').catch(() => []);
@@ -42,7 +49,14 @@ export const load: PageServerLoad = async ({ fetch }) => {
 				const offerDoc = offers.find((o: any) => o.uid === slot.angebotId);
 				const ortLink = (offerDoc?.data as any)?.ort;
 				const ortDoc = ortLink?.uid ? ortByUid.get(ortLink.uid) : null;
-				return { ...slot, ortName: ortDoc ? ((ortDoc.data as any).name ?? '') : '' };
+				return {
+					...slot,
+					ortName: ortDoc ? ((ortDoc.data as any).name ?? '') : '',
+					// Entered in the admin → can be removed here
+					adminSlotId: slot.baseUid.startsWith(ADMIN_SLOT_PREFIX)
+						? slot.baseUid.slice(ADMIN_SLOT_PREFIX.length)
+						: undefined
+				};
 			});
 			// Sources too: no free slots → explain why (per working day)
 			return { slots: withOrt, workdays: workdays as any[], offers: offers as any[] };
@@ -59,10 +73,18 @@ export const load: PageServerLoad = async ({ fetch }) => {
 	const allSlots = slotsResult.status === 'fulfilled' ? slotsResult.value.slots : [];
 	const slotSources = slotsResult.status === 'fulfilled' ? slotsResult.value : null;
 	const slotById = new Map(allSlots.map((s: any) => [s.id, s]));
-	const bookingsWithOrt = bookings.map((b) => ({
-		...b,
-		ortName: (slotById.get(b.terminId) as any)?.ortName ?? ''
-	}));
+	// Table «Gebuchte Termine»: only upcoming or running appointments (until their end, without
+	// buffer), next appointment first. The full list stays for overlap checks below
+	const nowMs = Date.now();
+	const zoned = (b: (typeof bookings)[number], time: string) =>
+		zonedTimeToUtc(b.datum, time, b.zeitzone || SITE_TIME_ZONE);
+	const bookingsWithOrt = bookings
+		.filter((b) => !b.datum || zoned(b, b.endzeit || b.uhrzeit || '23:59') > nowMs)
+		.sort((a, b) => zoned(a, a.uhrzeit || '00:00') - zoned(b, b.uhrzeit || '00:00'))
+		.map((b) => ({
+			...b,
+			ortName: (slotById.get(b.terminId) as any)?.ortName ?? ''
+		}));
 	const cancelledIds = new Set(cancelledResult.status === 'fulfilled' ? cancelledResult.value : []);
 	const bookedIds = new Set(bookings.map((b) => b.terminId));
 
@@ -121,7 +143,18 @@ export const load: PageServerLoad = async ({ fetch }) => {
 						.filter((h) => h.problems.length > 0);
 	}
 
+	// Offers for «Termin hinzufügen» (active, with duration)
+	const bookableOffers = (slotSources?.offers ?? [])
+		.filter((o: any) => o.data?.aktiv !== false && Number(o.data?.dauer) > 0)
+		.map((o: any) => ({
+			uid: o.uid as string,
+			titel: (o.data?.titel as string) || (o.uid as string),
+			dauer: Number(o.data.dauer)
+		}))
+		.sort((a: { titel: string }, b: { titel: string }) => a.titel.localeCompare(b.titel, 'de'));
+
 	return {
+		bookableOffers,
 		bookings: bookingsWithOrt,
 		freeSlots,
 		pastSlots,
@@ -132,6 +165,54 @@ export const load: PageServerLoad = async ({ fetch }) => {
 };
 
 export const actions: Actions = {
+	// Single free appointment without Prismic («Termin hinzufügen»)
+	addSlot: async ({ request, fetch }) => {
+		const form = await request.formData();
+		const datum = String(form.get('datum') ?? '');
+		const startzeit = String(form.get('startzeit') ?? '');
+		const angebote = form.getAll('angebot').map(String).filter(Boolean);
+		if (!/^\d{4}-\d{2}-\d{2}$/.test(datum) || !/^\d{2}:\d{2}$/.test(startzeit)) {
+			return fail(400, { addError: 'Datum und Startzeit angeben' });
+		}
+		if (!angebote.length) return fail(400, { addError: 'Mindestens ein Angebot wählen' });
+		if (zonedTimeToUtc(datum, startzeit, SITE_TIME_ZONE) < Date.now()) {
+			return fail(400, { addError: 'Der Termin liegt in der Vergangenheit' });
+		}
+		const offers = await (createClient({ fetch }) as any).getAllByType('angebot').catch(() => []);
+		const valid = angebote.filter((uid) =>
+			offers.some((o: any) => o.uid === uid && o.data?.aktiv !== false && Number(o.data?.dauer) > 0)
+		);
+		if (!valid.length) return fail(400, { addError: 'Angebot nicht gefunden oder ohne Dauer' });
+		// Slots end on the same day (expandArbeitstag drops longer ones → saved but never shown)
+		const [h, m] = startzeit.split(':').map(Number);
+		const longest = Math.max(
+			...offers
+				.filter((o: any) => valid.includes(o.uid))
+				.map((o: any) => Number(o.data?.dauer) + Math.max(0, Number(o.data?.puffer_danach ?? 0)))
+		);
+		if (h * 60 + m + longest > 24 * 60) {
+			return fail(400, { addError: 'Der Termin muss vor Mitternacht enden' });
+		}
+		await addAdminSlot({ datum, startzeit, angebote: valid, zeitzone: SITE_TIME_ZONE });
+		invalidateTermineCache();
+		return { added: true };
+	},
+
+	// Only admin entries, and only while none of their slots is booked
+	deleteSlot: async ({ request }) => {
+		const form = await request.formData();
+		const id = String(form.get('adminSlotId') ?? '');
+		if (!id || !(await listAdminSlots()).some((s) => s.id === id)) {
+			return fail(404, { addError: 'Termin nicht gefunden' });
+		}
+		const prefix = `${ADMIN_SLOT_PREFIX}${id}_`;
+		if ((await listBookings()).some((b) => b.terminId.startsWith(prefix))) {
+			return fail(409, { addError: 'Der Termin ist gebucht und kann nicht entfernt werden' });
+		}
+		await deleteAdminSlot(id);
+		invalidateTermineCache();
+	},
+
 	delete: async ({ request }) => {
 		const form = await request.formData();
 		const id = form.get('id');
@@ -139,6 +220,18 @@ export const actions: Actions = {
 			await deleteBooking(id);
 			invalidateTermineCache();
 		}
+	},
+
+	// «Absagen»: operator cancels a booked appointment — mail to the customer, slot stays blocked
+	absagen: async ({ request }) => {
+		const form = await request.formData();
+		const id = form.get('id');
+		if (typeof id !== 'string' || !id) return fail(400, { absageError: 'Buchung fehlt.' });
+		const booking = await getBooking(id);
+		if (!booking) return fail(404, { absageError: 'Buchung nicht gefunden.' });
+		const message = String(form.get('message') ?? '').slice(0, 2000);
+		const result = await cancelBookingByProvider(booking, message);
+		return { abgesagt: { titel: booking.titel, name: booking.name ?? '', ...result } };
 	},
 
 	cancel: async ({ request }) => {
@@ -200,12 +293,5 @@ export const actions: Actions = {
 			});
 		}
 		return { booked: name };
-	},
-
-	deleteAll: async () => {
-		const all = await listBookings();
-		await Promise.all(all.map((b) => deleteBooking(b.terminId)));
-		invalidateTermineCache();
-		return { ok: true };
 	}
 };

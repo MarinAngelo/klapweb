@@ -126,10 +126,10 @@
 						"label": "Sichtbar für Leistung (Plan)",
 						"options": [
 							"Terminbuchung",
-							"E-Commerce",
+							"Onlinehandel",
 							"P5.js",
 							"Variablen",
-							"Ressourcen-Buchung",
+							"Ressourcenverwaltung",
 							"Eventmanagement"
 						]
 					}
@@ -282,10 +282,10 @@
 						"label": "Sichtbar für Leistung (Plan)",
 						"options": [
 							"Terminbuchung",
-							"E-Commerce",
+							"Onlinehandel",
 							"P5.js",
 							"Variablen",
-							"Ressourcen-Buchung",
+							"Ressourcenverwaltung",
 							"Eventmanagement"
 						]
 					}
@@ -365,10 +365,10 @@
 						"label": "Sichtbar für Leistung (Plan)",
 						"options": [
 							"Terminbuchung",
-							"E-Commerce",
+							"Onlinehandel",
 							"P5.js",
 							"Variablen",
-							"Ressourcen-Buchung",
+							"Ressourcenverwaltung",
 							"Eventmanagement"
 						]
 					}
@@ -376,6 +376,233 @@
 			},
 			"items": {},
 			"imageUrl": "https://images.prismic.io/slice-machine/621a5ec4-0387-4bc5-9860-2dd46cbc07cd_default_ss.png?auto=compress,format"
+		},
+		{
+			"id": "textUndAktion",
+			"name": "Text und Aktion",
+			"docURL": "...",
+			"version": "sktwi1xtmkfgx8626",
+			"description": "Text mit Schaltfläche",
+			"primary": {
+				"label": {
+					"type": "Text",
+					"config": {
+						"label": "Label",
+						"placeholder": "z.B. Über uns"
+					}
+				},
+				"text_align": {
+					"type": "Select",
+					"config": {
+						"label": "Textausrichtung",
+						"placeholder": "",
+						"options": ["Links", "Mitte", "Rechts"],
+						"default_value": "Links"
+					}
+				},
+				"text": {
+					"type": "StructuredText",
+					"config": {
+						"label": "Text",
+						"placeholder": "",
+						"allowTargetBlank": true,
+						"multi": "paragraph,heading2,heading3,heading4,heading5,heading6,strong,em,hyperlink,list-item,o-list-item",
+						"labels": [
+							"size-xs",
+							"size-sm",
+							"size-lg",
+							"size-xl",
+							"size-2xl",
+							"size-3xl",
+							"size-4xl",
+							"size-5xl",
+							"size-6xl",
+							"weight-thin",
+							"weight-light",
+							"weight-medium",
+							"weight-semibold",
+							"weight-black",
+							"tracking-tight",
+							"tracking-wide",
+							"tracking-wider",
+							"tracking-widest",
+							"leading-tight",
+							"leading-loose",
+							"uppercase",
+							"lowercase",
+							"capitalize",
+							"underline",
+							"block",
+							"muted",
+							"display-thin",
+							"display-light",
+							"display-bold",
+							"display-black",
+							"giant-thin",
+							"giant-light",
+							"giant-bold",
+							"hero-thin",
+							"hero-light",
+							"hero-bold",
+							"subtitle",
+							"subtitle-bold",
+							"kicker",
+							"overline",
+							"copy"
+						]
+					}
+				},
+				"fullscreen_height": {
+					"type": "Boolean",
+					"config": {
+						"label": "Bildschirmhoch",
+						"placeholder_false": "Nein",
+						"placeholder_true": "Ja",
+						"default_value": false
+					}
+				},
+				"scroll_snap": {
+					"type": "Boolean",
+					"config": {
+						"label": "Scrollen einrasten",
+						"placeholder_false": "Nein",
+						"placeholder_true": "Ja",
+						"default_value": false
+					}
+				},
+				"bg_color": {
+					"type": "Color",
+					"config": {
+						"label": "Hintergrundfarbe",
+						"placeholder": "Hex-Farbcode (#RRGGBB)"
+					}
+				},
+				"text_color": {
+					"type": "Color",
+					"config": {
+						"label": "Schriftfarbe",
+						"placeholder": "Hex-Farbcode (#RRGGBB)"
+					}
+				},
+				"text_zoom_desktop": {
+					"type": "Number",
+					"config": {
+						"label": "Schriftgrösse Desktop (%)",
+						"placeholder": "100"
+					}
+				},
+				"text_zoom_mobile": {
+					"type": "Number",
+					"config": {
+						"label": "Schriftgrösse Mobile (%)",
+						"placeholder": "100"
+					}
+				},
+				"button_link": {
+					"type": "Link",
+					"config": {
+						"label": "Schaltfläche Link",
+						"placeholder": "",
+						"select": null,
+						"customtypes": ["page"]
+					}
+				},
+				"button_text": {
+					"type": "Text",
+					"config": {
+						"label": "Schaltfläche Beschriftung",
+						"placeholder": "Mehr erfahren"
+					}
+				},
+				"button_size": {
+					"type": "Select",
+					"config": {
+						"label": "Schaltfläche Grösse",
+						"placeholder": "",
+						"options": ["Klein", "Mittel", "Gross"],
+						"default_value": "Mittel"
+					}
+				},
+				"button_align": {
+					"type": "Select",
+					"config": {
+						"label": "Schaltfläche Ausrichtung",
+						"placeholder": "",
+						"options": ["Links", "Mitte", "Rechts"],
+						"default_value": "Mitte"
+					}
+				},
+				"mobile_full_width": {
+					"type": "Boolean",
+					"config": {
+						"label": "Mobile: Volle Breite",
+						"placeholder_false": "Nein",
+						"placeholder_true": "Ja",
+						"default_value": false
+					}
+				},
+				"button_color": {
+					"type": "Color",
+					"config": {
+						"label": "Schaltfläche Text- und Rahmenfarbe",
+						"placeholder": "Hex-Farbcode (#RRGGBB)"
+					}
+				},
+				"button_hover_color": {
+					"type": "Color",
+					"config": {
+						"label": "Text & Rahmen wenn Maus drüber",
+						"placeholder": "Hex-Farbcode (#RRGGBB)"
+					}
+				},
+				"button_bg_color": {
+					"type": "Color",
+					"config": {
+						"label": "Schaltfläche Hintergrundfarbe",
+						"placeholder": "Hex-Farbcode (#RRGGBB)"
+					}
+				},
+				"button_hover_bg_color": {
+					"type": "Color",
+					"config": {
+						"label": "Hintergrund wenn Maus drüber",
+						"placeholder": "Hex-Farbcode (#RRGGBB)"
+					}
+				},
+				"wave_bottom": {
+					"type": "Boolean",
+					"config": {
+						"label": "Untere Kante als Welle",
+						"placeholder_false": "Nein",
+						"placeholder_true": "Ja",
+						"default_value": false
+					}
+				},
+				"wave_height": {
+					"type": "Number",
+					"config": {
+						"label": "Wellenhöhe (px)",
+						"placeholder": "32"
+					}
+				},
+				"wave_count": {
+					"type": "Number",
+					"config": {
+						"label": "Anzahl Wellen",
+						"placeholder": "1"
+					}
+				},
+				"wave_start": {
+					"type": "Select",
+					"config": {
+						"label": "Wellenstart am linken Rand",
+						"placeholder": "0",
+						"options": ["0", "Maximale Höhe"],
+						"default_value": "0"
+					}
+				}
+			},
+			"items": {}
 		}
 	]
 }

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import AdminHeader from '$lib/components/admin/AdminHeader.svelte';
+	import { _ } from '$lib/stores/i18n';
 	import { enhance } from '$app/forms';
 	import { formatDateTimeShort } from '$lib/utils/formatDate';
 	export let data: PageData;
@@ -49,15 +50,7 @@
 
 <div class="admin-container">
 	<AdminHeader title="Aufgaben-Annahmen" count={data.annahmen.length}>
-		<form
-			method="POST"
-			action="?/deleteAll"
-			on:submit={(e) => {
-				if (!confirm('Alle Aufgaben löschen?')) e.preventDefault();
-			}}
-		>
-			<button type="submit" class="admin-btn admin-btn-danger-outline">Alle löschen</button>
-		</form>
+		<a href="/admin/aufgaben/e-mails" class="admin-btn">{$_('E-Mail-Vorschau')}</a>
 	</AdminHeader>
 
 	{#if data.blobError}

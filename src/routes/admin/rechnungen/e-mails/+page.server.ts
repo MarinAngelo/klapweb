@@ -2,6 +2,7 @@ import type { PageServerLoad } from './$types';
 import { createClient } from '$lib/prismicio';
 import { FEATURE_ECOMMERCE, FEATURE_GLOBAL_EVENTS } from '$lib/server/features';
 import { textStyleFrom } from '$lib/addressForm';
+import { loadMailTheme } from '$lib/mailLayout.js';
 import { invoiceSettingsFrom } from '$lib/server/invoicing/settings';
 import { getMailAddress, getNotifyTo } from '$lib/server/mailFrom';
 import { SAMPLE_CUSTOMER as SAMPLE, type PreviewMail } from '$lib/server/mailText';
@@ -11,6 +12,11 @@ import {
 	checkoutInvoiceMail,
 	dunningMail,
 	dunningOperatorMail,
+	checkoutCodeMail,
+	completionMail,
+	completionMailDraft,
+	orderBusinessMail,
+	orderConfirmationMail,
 	recurringInvoiceMail,
 	recurringOperatorMail
 } from '$lib/server/invoiceMails';
@@ -25,14 +31,16 @@ const day = (offset: number) => {
 
 // Access: /admin/* is protected centrally in hooks.server.ts (admin session)
 export const load: PageServerLoad = async ({ fetch }) => {
-	const settings = await createClient({ fetch })
-		.getSingle('settings')
-		.catch(() => null);
+	const client = createClient({ fetch });
+	const [settings, theme] = await Promise.all([
+		client.getSingle('settings').catch(() => null),
+		loadMailTheme(client).catch(() => null)
+	]);
 	const s = (settings?.data ?? {}) as Record<string, any>;
 	const co = invoiceSettingsFrom(s);
 	const style = textStyleFrom(s);
 	const notifyTo = await getNotifyTo();
-	const base = { name: SAMPLE.name, companyName: co.name, style };
+	const base = { name: SAMPLE.name, companyName: co.name, style, theme };
 	const nr = 'INV-1700000000000';
 	const pdf = `${nr}.pdf`;
 	const amount = `${co.currency} 250.00`;
@@ -53,6 +61,12 @@ export const load: PageServerLoad = async ({ fetch }) => {
 		Waehrung: co.currency,
 		Firma: co.name,
 		Zahlungsfrist: String(co.paymentTermsDays)
+	};
+	const orderNr = 'B-1700000000000';
+	const afterCompletion = s.invoice_after_completion === true;
+	const orderTemplate = {
+		subject: (s.order_confirmation_email_subject as string) || null,
+		body: Array.isArray(s.order_confirmation_email_body) ? s.order_confirmation_email_body : null
 	};
 	const dunningNote = `${nr} (${SAMPLE.name}): 1. Mahnung an ${SAMPLE.email} gesendet, neue Frist ${day(co.dunningTermsDays)}.`;
 
@@ -77,11 +91,11 @@ export const load: PageServerLoad = async ({ fetch }) => {
 		},
 		{
 			id: 'bestellung-intern',
-			label: 'Neue Bestellung (an Sie)',
-			when: 'Nach jeder Bestellung gegen Rechnung auf der Website.',
+			label: 'Neue Event-Anmeldung gegen Rechnung (an Sie)',
+			when: 'Nach jeder Event-Anmeldung gegen Rechnung auf der Website.',
 			to: co.email,
 			attachment: pdf,
-			active: checkoutActive,
+			active: FEATURE_GLOBAL_EVENTS,
 			...checkoutBusinessMail({
 				invoiceNumber: nr,
 				customerName: SAMPLE.name,
@@ -93,6 +107,74 @@ export const load: PageServerLoad = async ({ fetch }) => {
 					`E-Mail: ${SAMPLE.email}`
 				]
 			})
+		},
+		{
+			id: 'bestellbestaetigung',
+			label: 'Bestellbestätigung (ohne Rechnung)',
+			when: 'Nach einer Bestellung im Online-Shop, wenn «Rechnung erst bei erledigter Bestellung» aktiv ist. Die Rechnung folgt, sobald die Bestellung im Bestelleingang auf «Erledigt» steht. Eigener Text: Einstellungen › Online-Handel (Bestellbestätigung E-Mail).',
+			to: SAMPLE.email,
+			active: FEATURE_ECOMMERCE && afterCompletion,
+			...orderConfirmationMail({
+				...base,
+				orderNumber: orderNr,
+				template: orderTemplate,
+				tokens: { ...tokens, Bestellnummer: orderNr }
+			})
+		},
+		{
+			id: 'bestellung-shop-intern',
+			label: 'Neue Bestellung im Online-Shop (an Sie)',
+			when: 'Nach jeder Bestellung im Online-Shop (gegen Rechnung und bar).',
+			to: co.email,
+			active: FEATURE_ECOMMERCE,
+			...orderBusinessMail({
+				orderNumber: orderNr,
+				invoiceNumber: afterCompletion ? undefined : nr,
+				customerName: SAMPLE.name,
+				customerEmail: SAMPLE.email,
+				service: 'Beispiel-Leistung',
+				paymentMethod: 'rechnung',
+				fieldLines: [
+					`Vorname: ${SAMPLE.vorname}`,
+					`Nachname: ${SAMPLE.nachname}`,
+					`E-Mail: ${SAMPLE.email}`
+				]
+			})
+		},
+		{
+			id: 'abschluss',
+			label: 'Abschluss-Mail (Erstbestellung mit Paket)',
+			when: 'Wenn eine Erstbestellung mit Paket im Bestelleingang auf «Erledigt» gesetzt wird. Du bearbeitest den Entwurf und ergänzt die CMS-Zugangsdaten vor dem Senden. Eigener Text: Einstellungen › Online-Handel (Abschluss E-Mail).',
+			to: SAMPLE.email,
+			attachment: pdf,
+			active: FEATURE_ECOMMERCE,
+			...completionMail(
+				completionMailDraft({
+					...base,
+					template: {
+						subject: (s.completion_email_subject as string) || null,
+						body: Array.isArray(s.completion_email_body) ? s.completion_email_body : null
+					},
+					tokens: { ...tokens, Bestellnummer: orderNr },
+					withInvoice: true
+				}),
+				{
+					...tokens,
+					Bestellnummer: orderNr,
+					'CMS-URL': 'https://beispiel.prismic.io',
+					'CMS-Benutzername': SAMPLE.email,
+					'CMS-Passwort': '••••••••'
+				},
+				theme
+			)
+		},
+		{
+			id: 'checkout-code',
+			label: 'Code für gespeicherte Angaben (Bestellung)',
+			when: 'Wenn ein bekannter Kunde im ersten Schritt der Bestellung seine E-Mail-Adresse eingibt. Mit dem Code werden seine gespeicherten Angaben ins Formular übernommen.',
+			to: SAMPLE.email,
+			active: FEATURE_ECOMMERCE || FEATURE_GLOBAL_EVENTS,
+			...checkoutCodeMail({ ...base, name: undefined, code: '483920', minutes: 10 })
 		},
 		{
 			id: 'wiederkehrend',

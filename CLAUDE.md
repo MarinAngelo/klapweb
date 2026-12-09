@@ -56,6 +56,8 @@ Konkrete Regeln:
 - SvelteKit, Prismic Slice Machine, Tailwind CSS
 - Slices in `src/lib/slices/*/index.svelte` + `model.json`
 - CMS-Sprache Deutsch
+- **Tests:** `npm test` (Vitest, `vitest.config.ts`, Dateien `src/**/*.test.ts` neben dem Code) nur für reine Logik ohne Server/Prismic/Blobs (z.B. Termine, Stornobedingungen, Rabatt-Codes). Fall-IDs aus dem Testplan (A1, D4 …) im Testnamen
+- **Browser-Tests:** `npm run test:e2e` (Playwright, `playwright.config.ts`, `tests/e2e/`) startet einen eigenen Dev-Server auf Port 5179 mit `MAIL_CAPTURE_DIR` (Mails nicht senden, sondern als JSON in `test-mails/` ablegen, `installMailCapture` in `mailRedirect.ts`). Nur auf `main` (Prismic-Repo klapweb, Test-Store); Testtermine über «+ Termin hinzufügen», alles mit «Test E2E» wird vorher und nachher entfernt. `terminbuchung-einstellungen*.spec.ts` brauchen Test-Einstellungen in klapweb (stehen im Kopf der Datei, je Datei andere); `*.ohne-mail.spec.ts` laufen nur mit `npx playwright test -c playwright.ohne-mail.config.ts` (eigener Server ohne `RESEND_API_KEY`): vorher per Release veröffentlichen, danach Einstellungen-Version wiederherstellen
 
 ## Wichtige Konventionen
 
@@ -87,14 +89,29 @@ Regeln:
 
 - **Keine Inline-`style="…"`** für statische Werte oder Theme-Variablen — stattdessen Tailwind-Theme-Farbe oder zentrale Klasse; fehlt etwas: in `app.css` ergänzen
 - **CMS-Farben in Slices:** Wrapper bekommt `class="color-scope"` + nur CSS-Variablen (`--scope-color`, `--scope-bg`); Tönungen/Rahmen/Buttons via `.scope-*`-Klassen. Auf **Komponenten** (`Bounded`, `PrismicLink` …) ist ein `style="…"`-Attribut nur mit CSS-Variablen/CMS-Werten erlaubt (dort gibt es keine `style:`-Direktive)
-- **Admin & Kundenkonto** (`/admin`, `/konto`): neutrales, theme-unabhängiges UI-Kit `.admin-*` (app.css › Admin-UI), Kopfzeile via `AdminHeader.svelte` — keine eigenen Styles pro Seite; reduzierter Kontrast: kein reines Weiss/Schwarz, Farben nur über die Tokens `--admin-page`, `--admin-surface`, `--admin-text`, `--admin-dark`, `--admin-on-dark`, `--admin-on-color` … (app.css), nie `bg-white`/`text-white`/`text-black` oder Tailwind-Grautöne; Dunkelmodus per Knopf im Admin-Kopf (`AdminThemeToggle.svelte`, `localStorage` `klap_admin_theme`, vor dem ersten Zeichnen gesetzt in `AdminTheme.svelte`) überschreibt nur diese Tokens (`:root[data-admin-theme='dark']`) — neue Admin-Farben deshalb immer als Token
-- **Seiten mit Inhalts-Elementen** immer über `$lib/components/SliceZone.svelte` rendern (nicht `@prismicio/svelte`): setzt die Felder für alle Slices um (`COMMON_SLICE_FIELDS` in `build-customtypes.js`: `invert_colors` «Seitenfarben umkehren», `y_padding` «Vertikaler innerer Abstand» — `SliceShell` gibt ihn per Kontext an das äusserste `Bounded` des Slices, ausser der Slice setzt `yPaddingSize`/`yPaddingSame` selbst oder `yPadding="none"`)
+- **Kundenkonto** (`/konto`, alle Seiten inkl. Anmeldung/Registrierung/Passwort): Website-Stil (Seitenfarben, `Bounded`, `LoginCard`, `panel-tinted`), kein Admin-UI
+- **Kundenkonto = Dashboard mit Kacheln:** `/konto` zeigt pro Bereich eine Kachel (`KontoKachel`, Kennzahl → `/konto/<bereich>`), Bereichsseiten im Rahmen `KontoPage` (Titel, «← Mein Konto»). Daten nur über `$lib/server/konto.ts` (`requireKontoUser`, `loadKonto…`, `…Active`). **Neuer Bereich:** Loader in `konto.ts` + Route `/konto/<bereich>` + Kennzahl in `/konto/+page.server.ts` + Kachel in `/konto/+page.svelte`
+- **Systemseiten für einzelne Empfänger** (Links aus Mails, z.B. `/assistenz/lohn/<token>`): Landingpage-Prinzip ohne jede Leiste — keine Kopf-/Fusszeile, keine Rechtsleiste, kein Chat. Neue Routen dieser Art → Präfix in `SYSTEM_PAGE_PREFIXES` (`src/routes/+layout.svelte`); alle Seiten unter `/assistenz/` sind bereits erfasst
+- **Admin** (`/admin`): neutrales, theme-unabhängiges UI-Kit `.admin-*` (app.css › Admin-UI), Kopfzeile via `AdminHeader.svelte` — keine eigenen Styles pro Seite; reduzierter Kontrast: kein reines Weiss/Schwarz, Farben nur über die Tokens `--admin-page`, `--admin-surface`, `--admin-text`, `--admin-dark`, `--admin-on-dark`, `--admin-on-color` … (app.css), nie `bg-white`/`text-white`/`text-black` oder Tailwind-Grautöne; Dunkelmodus per Knopf im Admin-Kopf (`AdminThemeToggle.svelte`, `localStorage` `klap_admin_theme`, vor dem ersten Zeichnen gesetzt in `AdminTheme.svelte`) überschreibt nur diese Tokens (`:root[data-admin-theme='dark']`) — neue Admin-Farben deshalb immer als Token
+- **Admin mobil (ab 375 px):** Tabellen immer in `.admin-table-wrap` (scrollt seitlich mit Schatten-Hinweis), mehrspaltige Grids nur mit Breakpoint (`sm:grid-cols-2`, nie `grid-cols-2` für Formularfelder), keine festen Breiten (`min-w-[…]`, `w-[…px]`) ausserhalb von Tabellen
+- **Seiten mit Inhalts-Elementen** immer über `$lib/components/SliceZone.svelte` rendern (nicht `@prismicio/svelte`): setzt die Felder für alle Slices um (`COMMON_SLICE_FIELDS` in `build-customtypes.js`: `invert_colors` «Seitenfarben umkehren», `y_padding` «Vertikaler innerer Abstand», `y_padding_same` «Innerer Abstand oben / unten gleich» (alle ausser Titelbereich/P5Grafik; «Ja» ergänzt den Abstand unten, «Nein» behält die Form des Slices) — `SliceShell` gibt sie per Kontext an das äusserste `Bounded` des Slices, ausser der Slice setzt `yPaddingSize`/`yPaddingSame` selbst oder `yPadding="none"`)
 - **Seitenfarben in Slices/Komponenten** nie aus `$theme.pageColor`/`$theme.pageBgColor`, sondern `pageColors()` (`$lib/stores/pageColors`) — sonst greift «Seitenfarben umkehren» nicht
 - **Keine Tailwind-Palette-Farben** (`text-gray-500`, `bg-red-100` …) im öffentlichen Frontend — sie ignorieren das Theme. Ausnahme: Fehlermeldungen (`text-red-600`) und Admin
+- **Fokus = Hover:** jede eigene `:hover`-Regel auch für `:focus-visible` schreiben (`:is(:hover, :focus-visible)`), nie `:focus` (bliebe nach Mausklick stehen). Tailwind `hover:`/`group-hover:` gelten automatisch auch bei `:focus-visible` (Plugin in `tailwind.config.ts`). Fokusrahmen global einfarbig (`app.css` › `@layer base`: `outline: 1px solid currentColor`), Schaltflächen in der Hover-Randfarbe — kein `focus:outline-none` ohne eigenen Ersatz
 - **Kein `opacity-*` für Text** — zu wenig Kontrast; `.text-muted` verwenden (`opacity-*` nur für dekorative Elemente/Platzhalter)
 - **Text auf eigenem Hintergrund** (Panels, Buttons) braucht eine kontrastgeprüfte Farbe: neue Fälle in `updateContrastColors()` ergänzen, nicht per Hand abdunkeln
 - Wiederkehrende Kombinationen (≥ 2 Komponenten) als Klasse in `app.css`, nicht kopieren; komponenten-lokale `<style>`-Blöcke nur für wirklich Einmaliges
+- **Seitenrand** (Abstand Inhalt ↔ Fensterrand): nur über `--page-gutter` (Theme «Seitenrand» `page_gutter`, Zuordnung in `src/lib/utils/pageGutter.ts`, Server + Browser + Design Studio). `Bounded` nutzt `px-[var(--page-gutter)]`; Vollbreite auf dem Handy mit `-mx-[var(--page-gutter)] md:mx-0` (+ `px-[var(--page-gutter)] md:px-0`) — nie `px-6`/`-mx-6` für den Seitenrand
 - Theme-Farben unterstützen keine Opacity-Modifier (`bg-page/50`) — Tönungen über `color-mix()` in `app.css`
+
+## Design Studio (KlapStudio, Ctrl+Shift+K)
+
+- Feature `erweiterte_gestaltung`; Seite (Farben, Schrift), Kopf-/Fusszeile (Theme) und **alle Inhalts-Elemente** der Seite
+- Inhalts-Elemente generisch aus dem Modell (`KlapStudioSliceFields.svelte`, `$lib/utils/sliceModels.ts`, lädt `model.json` erst beim Öffnen): alle Felder vom Typ Color, Boolean, Select, Number der Variante → **neues Gestaltungsfeld im Slice-Modell erscheint automatisch**, kein Studio-Code nötig. Schieberegler statt Zahlenfeld: Bereich in `RANGES` ergänzen
+- **Farbsketch** (`text-bg-color.ts`, Maus X/Y → Hintergrund/Schrift) wirkt auf die Auswahl: Inhalts-Element (Ziel-Farbfelder wählbar, `applyColors()` in `KlapStudioSliceFields`), Kopf-/Fusszeile, sonst Seite. Der Sketch selbst setzt keine CSS-Variablen
+- **Hover-Vorschau:** `<html data-studio-hover="links buttons header footer">` (`$lib/utils/studioHover.ts`, Regeln in `app.css` › «Design Studio: Hover-Vorschau») zeigt Hover-Farben ohne Maus auf dem Element — automatisch beim Hover-Farbfeld (`use:hoverPreview`, Feld-ID mit `hover`), dauerhaft per Knopf ◐. Neue Hover-Regel für Links/Schaltflächen → dort ergänzen
+- Vorschau nur über Daten: `sliceOverrides` (`$lib/stores/designPreview`) → `SliceZone` mischt die Werte in `primary` und mountet das Element neu — **keine DOM-Eingriffe** in Slices aus dem Studio
+- Speichern: `/api/design-slice` (Admin-Session, `PRISMIC_WRITE_TOKEN`) prüft jedes Feld gegen das Modell, Slice per `id` im Seiten-Dokument → «Migration Release»
 
 ## Service Worker
 
@@ -153,6 +170,12 @@ Regeln:
 - Indexiert wird nur `<main data-pagefind-body>` auf Routen unter `[[lang=lang]]`, nie passwortgeschützte Seiten; ein Index pro `<html lang>` (wird serverseitig via `locals.htmlLang` → `hooks.server.ts` gesetzt)
 - Inhalte, die erst im Browser laden (Eventmanagement, Termine …), sind nicht durchsuchbar; Teile ausschliessen mit `data-pagefind-ignore`
 
+## Rezensionen (Feature `rezensionen`, ab Professionell)
+
+- Slice «Rezensionen»: Google-Rezensionen (Feld «Google-Ort» = Place-ID oder «Name, Ort») + von Hand erfasste Rezensionen (Gruppe `reviews`, Plattform frei wählbar). Neue Plattform mit API → eigenes Modul `src/lib/server/<plattform>Reviews.ts` + Feld im Slice + Zweig in `/api/rezensionen`
+- Google nur serverseitig (`src/lib/server/googleReviews.ts`, Places API (New), Env `GOOGLE_PLACES_API_KEY`): Besucher kontaktieren Google nie, keine Autorenfotos → kein Consent-Dienst. Ort kommt immer aus dem Slice in Prismic (`?doc=&slice=`), nie aus dem Request (sonst bezahlte Abfragen für beliebige Orte)
+- Cache: 1 h pro Instanz + Netlify-CDN (`s-maxage=3600`), nicht bei Vorschau-Cookie. Google liefert max. 5 Rezensionen; Autor-Link + «Google» bleiben sichtbar (Attributionspflicht)
+
 ## Kartenpunkt (Karten-Felder)
 
 - Alle Felder für einen Punkt auf der Karte heissen «Kartenpunkt» (Text-Feld, Platzhalter «OSM-Link oder Koordinaten, z.B. 47.3769, 8.5417»): `map_url`, `location_map_url`, `geo_koordinaten`, `Event.map_point`
@@ -164,6 +187,12 @@ Regeln:
 
 - Package `@netlify/blobs` v10: Auto-Detection funktioniert nicht mit `adapter-auto`
 - `siteID` + `token` immer explizit via `$env/dynamic/private` übergeben (nie `process.env`)
+
+## Teilen-Bild (`meta_image`)
+
+- Reihenfolge (`+layout.svelte`): Bild der Seite → Einstellungen der Sprache → Einstellungen der Hauptsprache (`mainShareImage`, `+layout.server.ts`)
+- **Seiten mit «Keine Indexierung»** (`no_index` der Seite bzw. `data.no_index` einer Route) übernehmen nichts SEO-Relevantes aus den Einstellungen: nur eigenes Bild, eigener Titel ohne « | Website-Name», eigene Beschreibung; ohne Bild keine `og:image`-Tags (`pageNoIndex` in `+layout.svelte`). «Ganze Website nicht indexieren» ist davon ausgenommen
+- **Leeres `meta_image` auf Seiten ist gewollt** — Prismic-Prüfung `share_image` (Content checks / MCP) ignorieren, keine Seiten «reparieren». Prüfen nur: «Meta Image» in den Einstellungen der Hauptsprache gesetzt, mind. 1200×630
 
 ## Prismic-Vorschau
 
@@ -243,6 +272,8 @@ Details: `docs/git-strategie.md`
 | `customtypes/_plans/{plan}/customtypes/{type}/index.json`       | Quelle für Custom Types mit Plan-Gate (z.B. `ort`)              | Ja        |
 | `src/lib/generated/prismic-field-reference.json`                | Generiert (planabhängig, auch bei `npm run build`) — gitignored | Nein      |
 
+**Page, Settings, Navigation, Theme:** Quelle `customtypes/<typ>/base.json`, `index.json` generiert (Feld-Gates in `gating.json` → `customTypes.<typ>.fields`, z.B. `theme.nav_dropdown_blur` → `erweiterte_gestaltung`). Änderungen am Modell in `base.json`, nie in `index.json`.
+
 **Gated Custom Types:** `customtypes/{type}/index.json` ist nur eine Kopie der Quelle in `_features/` bzw. `_plans/` und wird bei inaktivem Gate gelöscht. Änderungen in der Slice Machine UI landen in der Kopie → das Script überschreibt sie nicht, sondern warnt mit dem `cp`-Befehl, um sie in die Quelle zu übernehmen. Neuer Custom Type mit Plan-Gate: Quelle unter `_plans/{plan}/…` anlegen + Pfad in `.gitignore` ergänzen.
 
 ### gating.json — Struktur
@@ -281,6 +312,9 @@ Details: `docs/git-strategie.md`
 - Agency-Editor (`/agency/gating`) schreibt diese Felder — nur auf dem lokalen Dev-Server, danach committen und deployen. Erinnerung: Editor zeigt nach dem Speichern bzw. bei nicht committeter Config einen Hinweis, `npm run dev` warnt ebenfalls (`configUncommitted()`)
 - Lesen/Schreiben nur über `src/lib/gatingOverrides.js`. Die frühere `gating.overrides.json` (gitignored) wirkte nur lokal und wird nicht mehr gelesen; Reste meldet `npm run dev` mit Warnung
 - Ohne `"plan"` gilt überall «basis»
+- **Exklusive Kern-Features:** Feature in `gating.json` mit `"plans": []` = Code im Kern, aber in keinem Plan → nur Branches mit `"features": ["<id>"]` haben es (z.B. vorerst nur bei einem Kunden anbieten). Editor: Plan-Definition «Exklusiv (kein Plan)», Übersicht zeigt die Branches mit Schalter (lokal per git). Freigeben = Plan zuordnen, danach Schalter in den Branches entfernen
+- **`klap-web-ch` hat immer alle Features** (auch exklusive): Plan mit `"allFeatures": true` in `gating.json`. Prüfung nur über `planIncludesFeature()` (`src/lib/gatingOverrides.js`, genutzt von `features.ts`, `build-customtypes.js`, `check-anleitung.js`, Agency-Editor) — nie eigene `def.plans`-Abfrage schreiben
+- **Branch-Features** (Code nur auf einem Branch, z.B. Katalog auf `klap-web-ch`): Definition in `slicemachine.config.json` → `"branchFeatures": { "<id>": { "label", "env"? } }`, einschalten mit `"features"`. Nie in `gating.json` (Kern). `effectiveGating()` (`gatingOverrides.js`) führt sie mit `gating.json` zusammen (Kern-ID gewinnt); im Code `branchFeatureActive('<id>')` (`features.ts`). Editor: Karte «Features nur auf diesem Branch». Keine Gates für Modelle
 
 #### Agency-Editor: lokal vs. Production
 
@@ -380,6 +414,7 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 - Admin, Kundenkonto, passwortgeschützte Seiten, Agency-Editor, Aufgabenliste: gemeinsame Komponenten `src/lib/components/auth/` — `RememberMe.svelte` („Angemeldet bleiben“, Feld `remember`), `CancelLogin.svelte` („Abbrechen“ + Escape → vorherige Seite dieser Website, sonst Startseite), `LoginCard.svelte` (Login im Website-Stil)
 - Dauer zentral in `src/lib/auth/remember.ts` (`REMEMBER_DAYS` = 14); Server liest den Haken mit `wantsRemember(formData)`. Ohne Haken: Admin 8 h, Seiten-Passwort 24 h, Agency 1 h, Kundenkonto Browser-Sitzung (Server max. 1 Tag)
 - Neue Anmeldung → dieselben Komponenten + `wantsRemember()` verwenden
+- **Schutz gegen Passwort-Raten** (Admin, Agency): `src/lib/server/loginThrottle.ts` — pro Anmeldung + IP (nur Hash gespeichert, Blob-Store `login_attempts`) nach 5 Fehlversuchen in 15 Min. gesperrt, jede weitere Sperre doppelt so lang (max. 24 h), richtiges Passwort setzt zurück; gesperrte IP wird gar nicht geprüft. Store nicht erreichbar → Anmeldung bleibt möglich. Neue Anmeldung mit gemeinsamem Passwort → `loginLockedMinutes` / `loginFailed` / `loginSucceeded` verwenden
 
 ## Admin-Panel — Rechnungen & Kunden
 
@@ -420,9 +455,10 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 ### Rechnungsmodul (`src/lib/server/invoicing/`) — für alle Features
 
 - **Jede Rechnung nur über `createInvoice()`** (`$lib/server/invoicing`): rendert das PDF (`pdf.ts`, einziger Renderer) inkl. **Schweizer QR-Zahlteil** und speichert im Blob-Store `manuelle_rechnungen` (sichtbar in `/admin/rechnungen`). Versand macht der Aufrufer (eigener Mail-Text, `invoiceAttachment()`) oder `sendInvoiceMail()` (setzt «gesendet»)
-- Nutzer: Checkout `/api/invoice` (`source: 'checkout'`/`'event'`), Admin `/admin/rechnungen` (`'admin'`), Terminbuchung (`'terminbuchung'`, Einstellung «Rechnung nach dem Termin senden», nur Angebote mit «Preis»): Buchung merkt `invoicePending` + Preis + Rechnungsadresse vor, `sendDueBookingInvoices()` (`src/lib/server/bookingInvoices.ts`) erstellt und verschickt nach Terminende — stündlich via `netlify/functions/termin-rechnungen.ts` → `/api/cron/termin-rechnungen` (Schlüssel `cronKey()` aus `ADMIN_SECRET`) und beim Öffnen der Terminverwaltung. Neues Feature → `source` in `InvoiceSource` (`invoices.ts`) + Label in `SOURCE_LABELS` (`admin/rechnungen/+page.svelte`)
+- Nutzer: Checkout `/api/invoice` (`source: 'checkout'`/`'event'`), Admin `/admin/rechnungen` (`'admin'`), Terminbuchung (`'terminbuchung'`, Einstellung «Rechnungsstellung» (`booking_invoice`, nur Angebote mit «Preis»; aus = keine Rechnungen, die Stornogebühr wird nur in der Mail genannt)): Buchung merkt `invoicePending` + Preis + Rechnungsadresse vor, `sendDueBookingInvoices()` (`src/lib/server/bookingInvoices.ts`) erstellt und verschickt nach Terminende — stündlich via `netlify/functions/termin-rechnungen.ts` → `/api/cron/termin-rechnungen` (Schlüssel `cronKey()` aus `ADMIN_SECRET`) und beim Öffnen der Terminverwaltung. Neues Feature → `source` in `InvoiceSource` (`invoices.ts`) + Label in `SOURCE_LABELS` (`admin/rechnungen/+page.svelte`)
 - **Wiederkehrende Rechnungen** (zurzeit nur jährlich): Rechnung mit `recurrence` (`{ interval: 'jaehrlich', nextDate, active }`) ist Vorlage; `sendDueRecurringInvoices()` (`src/lib/server/recurringInvoices.ts`) erstellt am Fälligkeitstag eine Kopie (`source: 'wiederkehrend'`, `relatedId` = Vorlage), mailt sie an den Kunden + Info an `getNotifyTo()` und setzt `nextDate` ein Jahr weiter (verpasste Jahre werden nicht nachgeholt) — täglich via `netlify/functions/wiederkehrende-rechnungen.ts` → `/api/cron/wiederkehrende-rechnungen` (`cronKey()`) und beim Öffnen von `/admin/rechnungen`
 - **Mahnwesen:** Einstellungen › Rechnungen «Automatisch mahnen» (`invoice_dunning_active`, Standard aus), `invoice_dunning_days` / `invoice_dunning_terms_days` (Standard 10). `sendDueReminders()` (`src/lib/server/dunning.ts`): offene/gemahnte Rechnungen (nicht bar) nach Frist + Tagen → Mahnung per Mail mit Rechnungs-PDF, `paymentStatus: 'gemahnt'`, Eintrag in `dunning[]` mit neuer Frist; 2 Stufen, danach einmalige Info (`dunningDone`). Täglich via `netlify/functions/mahnungen.ts` → `/api/cron/mahnungen` und beim Öffnen von `/admin/rechnungen`. «gemahnt» gilt überall als unbezahlt (z.B. Stornierung von Buchungen)
+- **Rabatt-Codes** (Online-Handel + Terminbuchung, gemeinsame Codes): Einstellungen › Rechnungen «Rabatt-Codes» (`discount_codes`, Feld-Gate `ecommerce`|`terminbuchung`). Prüfung nur über `$lib/server/discountCodes.ts` (`checkDiscountCode`: Gross-/Kleinschreibung egal, Ablaufdatum), Eingabe nur über `$lib/components/DiscountCodeInput.svelte` (erscheint nur, wenn Codes erfasst sind). Terminbuchung: Buchung speichert `price` nach Rabatt + `discountCode`/`discountPercent`/`priceBeforeDiscount`, Rechnung = voller Preis + Rabattzeile
 - Positionen: `{ description, quantity, unitPrice, billingType? }`, Rabatt = Position mit negativem Preis. Total inkl. MWST = Betrag im QR-Code
 - Einstellungen: Tab «Rechnungen» (`invoice_*` + `invoice_qr_bill`, in `customtypes/settings/base.json`, Feld-Gate `features: [...]` = aktiv bei einem der Rechnungs-Features); Laden nur über `loadInvoiceSettings()` / `invoiceSettingsFrom()`
 - **QR-Rechnung** (`src/lib/qrBill.js`, Standard 2.3, nur strukturierte Adressen): IBAN CH/LI, Absender-Adresse aus «Verantwortliche Adresse» (Zeile «Strasse Nr.» + Zeile «PLZ Ort»), nur CHF/EUR. Referenz: normale IBAN → Creditor Reference `RF…`, QR-IBAN → 27-stellige QR-Referenz, beides aus der Rechnungsnummer. Fehlt etwas → PDF ohne QR-Teil, «Inhalte prüfen» meldet `invoice_qr` (nur wenn eine Rechnungs-Funktion aktiv ist, `activeInvoicingFeatures()` in `gatingOverrides.js`; Terminbuchung allein nur mit «Rechnung nach dem Termin senden»)
@@ -430,10 +466,10 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 
 ### E-Mail-Texte und Vorschau im Admin
 
-- **Mail-Texte pro Bereich als reine Funktionen** in `src/lib/server/<bereich>Mails.ts` (`bookingMails.ts` Terminbuchung, `invoiceMails.ts` Rechnungen/Bestellung/Mahnung, `ressourceMail.ts` Ressourcen-Buchung; Ausnahme: `netlify/functions/send-reminders.ts` hat eigene Kopien, kein `$lib`). Versand und Vorschau nutzen dieselben Funktionen — nie Mail-Text direkt beim Versand schreiben
+- **Mail-Texte pro Bereich als reine Funktionen** in `src/lib/server/<bereich>Mails.ts` (`bookingMails.ts` Terminbuchung, `invoiceMails.ts` Rechnungen/Bestellung/Mahnung, `ressourceMail.ts` Ressourcen-Buchung, `aufgabenMails.ts` Aufgaben; Ausnahme: `netlify/functions/send-reminders.ts` hat eigene Kopien, kein `$lib`). Versand und Vorschau nutzen dieselben Funktionen — nie Mail-Text direkt beim Versand schreiben
 - **Vorschau** pro Admin-Bereich unter `/admin/<bereich>/e-mails` mit `$lib/components/admin/MailPreview.svelte` + `PreviewMail[]` (`$lib/server/mailText.ts`, Beispielkunde `SAMPLE_CUSTOMER`), Schaltfläche «E-Mail-Vorschau» im Kopf des Bereichs. Neue Mail → Baustein + Eintrag in der Vorschau
 - **Sprachen in der Vorschau:** mehrsprachige Mails (z.B. Ressourcen-Buchung) mit `previewLanguages(client)` + Props `languages`/`lang` von `MailPreview`, Parameter `?mail_lang=` und Datenfeld `mailLang` — **nie** `?lang=` oder `data.lang` (stellen die Admin-Oberfläche um, `$page.data.lang` im i18n-Store)
-- **Anrede Du/Sie + Begrüssung:** Einstellungen › Main «Anrede in Standardtexten» (`address_form`, Standard «Sie») und «Begrüssung in Standardtexten» (`mail_greeting`, leer = «Guten Tag»). Server: `getTextStyle()` (`mailFrom.ts`) bzw. `textStyleFrom(settingsData)` → `{ du, greeting }`, Text mit `duSie(style.du, 'Ihre', 'Deine')` und `greetingLine(style, name)` (`$lib/addressForm`). Umgesetzt für die Mails der Terminbuchung und Rechnungen; neue Standardtexte an Kunden immer in beiden Formen
+- **Anrede Du/Sie, Absender Wir/Ich + Begrüssung:** Einstellungen › Main «Anrede in Standardtexten» (`address_form`, Standard «Sie»), «Absender in Standardtexten» (`sender_form`, Standard «Wir»), «Begrüssung in Standardtexten» (`mail_greeting`, leer = «Guten Tag») und «Verabschiedung in Standardtexten» (`mail_closing`, leer = «Freundliche Grüsse»). Server: `getTextStyle()` (`mailFrom.ts`) bzw. `textStyleFrom(settingsData)` → `{ du, ich, greeting, closing }`, Text mit `duSie(style.du, 'Ihre', 'Deine')`, `wirIch(style.ich, 'stehen wir', 'stehe ich')` `greetingLine(style, name)` und `closingLine(style)` (`$lib/addressForm`). Umgesetzt für alle Kunden-Mails (Terminbuchung, Rechnungen, Aufgaben, Ressourcen-Buchung, Newsletter-Anmeldung, Kundenkonto `kontoMails.ts`); mehrsprachige Mails über `styledText(lang, style)` (`mailText.ts`: `t`, `greeting`, `closing` — Einstellungen gelten auf Deutsch, andere Sprachen behalten ihre Übersetzung). Neue Standardtexte an Kunden immer in beiden Formen. **Website-Texte:** Layout-Daten `addressDu` → `$_` nimmt die Du-Fassung aus `duForms` (`translations.ts`); neuer öffentlicher Text in Sie-Form → Du-Fassung dort ergänzen; analog `senderIch` → `ichForms` (mit Sie) + `duIchForms` (mit Du, Pflicht für Schlüssel mit Du-Fassung) für Texte mit wir/uns/unser
 
 ### Terminbuchung: Stornierung (`/termin-stornieren`)
 
@@ -441,6 +477,17 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 - Bedingungen werden **beim Buchen in der Buchung gespeichert** (`price`, `cancelFreeUntil`, `cancelFeePercent`): Angebot «Kostenlos stornierbar bis (Std. vor Termin)» / «Stornogebühr nach Ablauf (%)», sonst Standard aus Einstellungen › Terminbuchung. Platzhalter `{{Stornofrist}}`
 - `cancelTerms()`: `free` (in der Frist bzw. ohne Frist), `fee` (nach der Frist, Gebühr % × Preis → Rechnung mit QR über das Rechnungsmodul), `contact` (nach der Frist ohne Gebühr oder ohne Preis → keine Online-Stornierung), `past` (Termin begonnen)
 - `cancelBooking()`: gibt den Termin frei, setzt eine offene Rechnung der Buchung auf `storniert` (bezahlt → Hinweis «Rückerstattung prüfen» an den Betreiber), erstellt die Gebührenrechnung, informiert Kunde + Betreiber
+
+### Bestelleingang (`/admin/bestellungen`)
+
+- Admin-Bereich `bestellungen` (Feature `ecommerce`): jede Shop-Bestellung (Warenkorb, Kauf-Schaltfläche; **gegen Rechnung und bar, beide über `/api/invoice`**, Preise serverseitig) wird im Blob-Store `bestellungen` gespeichert (`src/lib/server/orders.ts`: `saveOrder`, `listOrders`, `setOrderStatus`). Nummer `B-<timestamp>`, Token `{{Bestellnummer}}`
+- Status `neu` → `in_arbeit` → `erledigt`, `storniert`; Dashboard-Kachel zeigt die Zahl der neuen (`countNewOrders()`)
+- **Rechnung:** Einstellung «Rechnung erst bei erledigter Bestellung» (`invoice_after_completion`, Online-Handel, Standard aus). Aus = Rechnung sofort beim Checkout (wie bisher; bar ohne Mail an den Kunden), Bestellung verknüpft (`invoiceId`). An = Checkout speichert nur die Bestellung + «Bestellbestätigung E-Mail» (`order_confirmation_email_*`, `orderConfirmationMail`); bei «Erledigt» erstellt `setOrderStatus()` die Rechnung (gegen Rechnung: Mail mit «Rechnung E-Mail»-Text; bar: Quittung «offen», ohne Mail)
+- **Abschluss-Mail (Erstbestellung mit Paket):** «Erledigt» einer ersten Bestellung mit Paket (`isFirstPackageOrder`: Paket in `orderRefs`, keine frühere nicht stornierte Paket-Bestellung dieser E-Mail, Kunde nicht «Hat ein Paket») geht nur über den Entwurf im Bestelleingang (`/admin/bestellungen/entwurf` → `loadCompletionDraft`, Aktion `complete`; ohne Entwurf `completion_required`). Vorlage Einstellungen › Online-Handel «Abschluss E-Mail» (`completion_email_*`, `completionMailDraft`/`completionMail`); `{{CMS-URL}}`, `{{CMS-Benutzername}}`, `{{CMS-Passwort}}`, `{{Rechnungsnummer}}` erst beim Senden ersetzt. CMS-URL + Benutzername beim Kunden (`cmsUrl`, `cmsUsername`), **Passwort nie speichern**. Gegen Rechnung: Rechnung angehängt; bar bzw. Rechnung schon beim Checkout: ohne Anhang
+- **Projektname:** kein Formularfeld; `/api/invoice` übernimmt «Registrierter Domainname», sonst leer → im Bestelleingang editierbar, solange keine Rechnung existiert (`setOrderProject`), erscheint als «Projektname: …» auf der Rechnung (Rechnung speichert `extraLines`, damit das PDF im Admin gleich aussieht)
+- **Sperre:** «Erledigt» mit Rechnung → nur noch «Storniert»; «Storniert» storniert eine unbezahlte Rechnung (bezahlt → Hinweis «Rückerstattung prüfen») und ist endgültig
+- Paket-Prüfung (`packageCheck.ts`) zählt nicht stornierte Bestellungen mit Paket (`orderRefs`), auch ohne Rechnung
+- Event-Tickets (gegen Rechnung über `/api/invoice`, bar über `/api/create-invoice-bar`, `source: 'event'`) und Terminbuchungen gehören nicht dazu; Mail-Vorschau unter `/admin/rechnungen/e-mails`
 
 ### Kunden-Management (`/admin/kunden`)
 
@@ -469,6 +516,13 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 - Transport nur als Referenzen `?warenkorb=leistung:<uid>,page:<uid>` (`src/lib/utils/cartSpec.ts`) → Beauftragung → Zusammenfassung → `/api/invoice` (`cart`). **Preise immer serverseitig** via `src/lib/server/cartLines.ts`, nie aus dem Browser
 - Pakete im Warenkorb bringen ihre Zusatzleistungen (Pflicht) mit; Rabatt-Code gilt für Hauptpositionen, nicht für Zusatzleistungen
 - Zahlungsarten nur «gegen Rechnung» und «bar» — **keine Online-Zahlung, kein Stripe** (bewusst entfernt); Rechnung + PDF mit allen Positionen
+- **«Einzelne Leistungen nur mit Paket»** (Einstellungen › Online-Handel `leistung_requires_package`, Standard aus): Prüfung nur in `src/lib/server/packageCheck.ts` (`checkPackageRequirement`). Paket = Seite mit «E-Commerce aktiv» + Liste «Leistungen». Ok, wenn Paket im Warenkorb, frühere nicht stornierte Bestellung mit Paket (gleiche E-Mail; Rechnung speichert `orderRefs`) oder Kunde mit «Hat ein Paket» (`hasPackage`, `/admin/kunden`). Vorabprüfung `/api/checkout/paket-pruefen` (Hinweis in der Bestellübersicht, beide Zahlungsarten), verbindlich in `/api/invoice` (409 `package_required`)
+
+### Checkout: bekannte Kunden (E-Mail + Code)
+
+- `/beauftragung` Schritt 1 nur E-Mail → `/api/checkout/kunde-code`: bekannter Kunde (`kunden` oder `bestellungen`) → 6-stelliger Code per Mail (`checkoutCodeMail`, 10 Min., max. 5 Versuche, neuer Code frühestens nach 1 Min.); Antwort **immer neutral** `{ ok: true }` (verrät nicht, wer Kunde ist)
+- Schritt 2 Code → `/api/checkout/kunde-daten` → gespeicherte Angaben (letzte Bestellung vor Kundeneintrag, inkl. Telefon) füllen das Formular; «Ohne Code weiter» übernimmt nur die E-Mail. **Nie Kundendaten ohne Code herausgeben** (DSG)
+- Logik nur in `src/lib/server/checkoutCode.ts`, Blob-Store `checkout_codes` (Schlüssel = SHA-256 der E-Mail, nur Hash des Codes)
 
 ### E-Commerce Checkout-Anpassungen
 
@@ -481,9 +535,9 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 
 **"Bar"-Zahlungen:**
 
-- Neue API `/api/create-invoice-bar` erstellt Rechnung + Kunde
-- Rechnung mit `paymentStatus: 'offen'`, `paymentMethod: 'bar'`
-- Kein E-Mail-Versand (Zahlung liegt vor)
+- Shop-Bestellungen bar laufen über `/api/invoice` (`paymentMethod: 'bar'`, siehe Bestelleingang)
+- `/api/create-invoice-bar` nur noch für Event-Tickets bar (Rechnung `source: 'event'` + Kunde + Anmeldung)
+- Rechnung mit `paymentStatus: 'offen'`, `paymentMethod: 'bar'`, kein Rechnungs-Mail an den Kunden
 
 **Duplikat-Prüfung:**
 
@@ -501,27 +555,36 @@ Für E-Commerce/Admin Rechnungen erforderlich:
 
 Wenn Key oder Absender fehlt: Rechnung wird gespeichert, aber E-Mail versendet nicht → Status bleibt `'gespeichert'`
 
+**Lokal testen ohne echte Empfänger:** `MAIL_TEST_TO=<eigene Adresse>` in `.env` → im Dev-Server gehen **alle** Mails dorthin (Betreff «[TEST → echter Empfänger] …»), zentral in `src/lib/server/mailRedirect.ts` (Resend-SDK gepatcht, in `hooks.server.ts` installiert), nie in Production. Netlify Functions sind nicht abgedeckt
+
 ## Buchhaltung (`/admin/buchhaltung`)
 
-- Feature `buchhaltung` (gating.json, Paket Individuell), Admin-Bereich `buchhaltung`: nur Einnahmen/Ausgaben, Übersicht pro Jahr + Monat, CSV-Export `/admin/buchhaltung/buchhaltung.csv?jahr=`
+- Feature `buchhaltung` (gating.json, ab Professionell), Admin-Bereich `buchhaltung`: nur Einnahmen/Ausgaben, Übersicht pro Jahr + Monat, CSV-Export `/admin/buchhaltung/buchhaltung.csv?jahr=`
 - **Bezahlte Rechnungen = Einnahmen**, nie kopiert, sondern bei jedem Aufruf aus `manuelle_rechnungen` abgeleitet (`invoiceIncome()` in `src/lib/server/buchhaltung.ts`), Datum = `paidAt`. `paidAt` setzt `updateManualInvoice()` zentral beim Wechsel auf «bezahlt» (entfernt bei anderem Status), `createInvoice()` speichert `total` inkl. MwSt.
 - Manuelle Einträge: Blob-Store `buchhaltung` (Typ, Datum, Text, Betrag CHF inkl. MwSt., Kategorie aus `KATEGORIEN`), Beleg (PDF/Bild, max. 10 MB) im Store `buchhaltung_belege`, Abruf `/admin/buchhaltung/beleg/<id>`
 
 ## Stundenabrechnung (`/admin/stunden`)
 
-- Feature `stundenabrechnung` (gating.json, Paket Individuell), Formular-Variante `stunden` («Stundenabrechnung», `StundenErfassung.svelte`), Admin-Bereich `stunden`
-- Erfassen: Name (Pflicht), Von/Bis (`datetime-local`, Ortszeit), Tätigkeit, Spesen (CHF) + Spesen-Beschreibung → `/api/stunden` → Blob-Store `stunden` (`src/lib/server/stunden.ts`, Key = Startzeit + ID)
+- Feature `stundenabrechnung` (gating.json, exklusiv: nur Branches mit Schalter, z.B. nadja), Formular-Variante `stunden` («Stundenabrechnung», `StundenErfassung.svelte`), Admin-Bereich `stunden`
+- Erfassen: Name (Pflicht), Von/Bis (`datetime-local`, Ortszeit), Stundenart (`art`: `tag`/`nacht`, fehlt = Tag; Admin zeigt Summen getrennt, CSV mit «Total Tag/Nacht»), Tätigkeit, Spesen (CHF) + Spesen-Beschreibung → `/api/stunden` → Blob-Store `stunden` (`src/lib/server/stunden.ts`, Key = Startzeit + ID)
+- **Kundenkonto:** Feld «E-Mail» (optional, bei Anmeldung vorausgefüllt; leer + angemeldet → Konto-E-Mail) → `email`; «Mein Konto» zeigt die Einträge per `belongsToAccount()` (E-Mail, ältere Einträge ohne E-Mail per Name)
 - **Nur auf passwortgeschützten Seiten:** API verlangt Seiten-Freigabe (`hasPageAccess`) oder Admin-Session; «Inhalte prüfen» meldet die Variante auf ungeschützten Seiten
 - Admin: pro Person ein Abschnitt; **Offen** (Tabelle mit Dauer Std./Min., Total Dauer + Spesen, Bearbeiten/Löschen) und **Abgerechnet** (pro Abrechnung aufklappbar, nur lesen, «Zurücksetzen» → wieder offen). «Offene Stunden abrechnen» setzt `abgerechnetAm` + gemeinsame `abrechnung`-ID (`abrechnen()`); abgerechnete Einträge sind serverseitig gegen Ändern/Löschen gesperrt
+- **Brücke zur Assistenz (vorbereitet, nicht angeschlossen):** `src/lib/stundenAssistenz.ts` — `zuAssistenzStunden(entries, monat, personen)` rechnet Einträge in `MonatsStunden.stunden` um (Monat = Monat von «Von», Person per Name wie beim Assistenz-Import, Rest in `unbekannt`); Anschluss = Knopf in `/admin/assistenz` + `saveMonat()`
 - CSV-Export `/admin/stunden/stunden.csv` (Stunden dezimal, Spalte Status), Filter `?name=`, `?status=offen|abgerechnet`, `?abrechnung=<id>`
 
 ## Assistenz (`/admin/assistenz`)
 
-- Feature `assistenz` (gating.json, Paket Individuell), Admin-Bereich `assistenz`: Monatsstunden (Tag/Nacht) von Assistenzpersonen → Lohn, Abzüge, Netto, Monats- und Jahrestotal; nur Admin erfasst (kein Formular auf der Website)
+- Feature `assistenz` (gating.json, exklusiv: nur Branches mit Schalter, z.B. nadja), Admin-Bereich `assistenz`: Monatsstunden (Tag/Nacht) von Assistenzpersonen → Lohn, Abzüge, Netto, Monats- und Jahrestotal; nur Admin erfasst (kein Formular auf der Website)
 - Rechnung nur in `src/lib/assistenz.ts` (rein, Server + Browser für Live-Totale), Speicher `src/lib/server/assistenz.ts`: Blob-Store `assistenz`, Schlüssel `config` (Personen, Sätze, Jahresbeginn) + `monat-YYYY-MM`
 - Sozialabzüge = alle Abzüge ausser Quellensteuer (`istSozialabzug`, Feld `Betraege.sozialabzuege`): eigene Spalte nach AHV/IV/EO + ALV, vor Quellensteuer — Monat, Jahr, pro Person, CSV
-- Brutto = Tag- + Nachtlohn + Ferienentschädigung (`Saetze.ferien`, Prozent auf Tag+Nacht, Standard 8.33), Abzüge vom Brutto
-- Sätze/Abzüge versioniert mit «Gültig ab» (spätere Änderung rechnet frühere Monate nie neu), Erfassung mit festen Abzugsfeldern AHV/IV/EO, ALV, Quellensteuer (`ABZUG_FELDER`, für alle Personen gleich; Datenmodell bleibt eine Liste `abzuege`, ältere/importierte Versionen mit mehreren Abzügen werden weiter gerechnet und beim Bearbeiten nach Name zugeordnet, unbekannte ins erste Feld), Abzug = Prozent vom Brutto; Lohn, Ferienentschädigung und jeder Abzug pro Person und Monat auf 5 Rappen gerundet (`fuenfRappen`, .025 aufwärts, geprüft an echten Lohnabrechnungen); Personen mit «Aktiv ab/bis», Löschen nur ohne erfasste Stunden
+- Brutto = Tag- + Nachtlohn + Ferienentschädigung (Prozent auf Tag+Nacht: `Person.ferien` = Auswahl aus `FERIEN_SAETZE` 10.64/13.04, sonst Standard `Saetze.ferien` (Pflichtfeld, mind. `FERIEN_MIN` 8.33; fehlt in älteren Versionen → Warnung auf der Monatsseite); keine Ferienentschädigung nie möglich; nur über `ferienProzent()`), Abzüge vom Brutto. `Person.ferien` ist nicht versioniert (Änderung gilt für alle Monate der Person). Unter 20 (Geburtsdatum, Monatsanfang) mit weniger als `FERIEN_MIN_U20` → nur Warnung (`ferienUnterMinimum`), keine automatische Korrektur
+- Sätze/Abzüge versioniert mit «Gültig ab» (spätere Änderung rechnet frühere Monate nie neu), Erfassung mit festen Abzugsfeldern AHV/IV/EO, ALV, Quellensteuer (`ABZUG_FELDER`, für alle Personen gleich; Datenmodell bleibt eine Liste `abzuege`, ältere/importierte Versionen mit mehreren Abzügen werden weiter gerechnet und beim Bearbeiten nach Name zugeordnet, unbekannte ins erste Feld), Abzug = Prozent vom Brutto; Lohn, Ferienentschädigung und jeder Abzug pro Person und Monat auf 5 Rappen gerundet (`fuenfRappen`, .025 aufwärts, geprüft an echten Lohnabrechnungen); Personen mit «Aktiv ab/bis», Löschen nur ohne erfasste Stunden; Personalien (`PERSON_DETAILS`: Anrede, Vor-/Nachname, Geburtsdatum, Zivilstand, Nationalität, E-Mail, Adresse, PLZ, Ort, AHV-Nr. mit Prüfziffer, IBAN) optional, Format-Prüfung in `CHECKED_DETAILS` (Formular beim Tippen + Server), nur in «Personen & Sätze» — `name` bleibt Anzeige und Import-Schlüssel; AHV-Nr./Bank nie in Mails, CSV oder Logs
+- **Stundenkontingente** (`KONTINGENT_FELDER`, zurzeit nur IV) in den Sätzen versioniert (`Saetze.kontingente`: `tagMax` = Tagstunden pro Monat, `nachtProNacht`, `umwandlung`), gelten für alle Personen zusammen; Nacht-Maximum = Nächte im Monat × Stunden je Nacht (`berechneKontingente`), nicht genutzte Nächte (Rest-Nachtstunden ÷ Stunden je Nacht) × Umwandlungssatz erhöhen das Tageskontingent, Monatsseite zeigt nicht ausgeschöpfte bzw. überschrittene Stunden (`Kontingente.svelte`)
+- **Verschlüsselung:** AHV-Nr. und IBAN (`ENCRYPTED_FIELDS`) liegen in Personen und Anträgen AES-256-GCM-verschlüsselt im Store (`src/lib/server/assistenzCrypto.ts`, Schlüssel `ASSISTENZ_ENCRYPTION_KEY`, in `.env` und Netlify identisch). Nur über `loadConfig`/`saveConfig` bzw. `assistenzAntraege.ts` lesen/schreiben — nie direkt `config` im Store. Ohne Schlüssel Klartext + Warnung im Admin; Klartext wird beim nächsten Laden mit Schlüssel verschlüsselt; Schlüssel verloren = Werte verloren
+- **Personalien-Formular:** Formular-Variante `assistenzAntrag` («Personalien Assistenz», `AssistenzAntrag.svelte`, Pflichtfelder `ANTRAG_REQUIRED` + «Gewünschte Anstellungsform» aus `ANSTELLUNGEN` → vorausgefüllte Anstellung beim Übernehmen) → `/api/assistenz/antrag` (Honeypot, 5 pro Stunde und IP) → Antrag im Store `assistenz` unter `antrag-<ts>-<id>` (`src/lib/server/assistenzAntraege.ts`), Mail an `getNotifyTo()` nur mit Name + Link (`assistenzMails.ts`, Vorschau `/admin/assistenz/e-mails`). Prüfen in `/admin/assistenz/antraege`: korrigieren, «Übernehmen» als neue Person oder für eine bestehende (ersetzt nur die Personalien), «Ablehnen» löscht
+- **Arbeitsvertrag:** Vorlage mit Platzhaltern `{{…}}` + Arbeitgeber-Angaben in `/admin/assistenz/vertrag` (`config.vertragVorlage`, leer = `DEFAULT_VERTRAG`; `config.arbeitgeber`, AHV-Nr. verschlüsselt), Logik rein in `src/lib/assistenzVertrag.ts` (`VERTRAG_PLATZHALTER`, `vertragTokens`, Markup `#`/`##`/`^`/`[x]`/`|…|`/`[Unterschriften]`), PDF `assistenzVertragPdf.ts`, Speicher/Link/Mail `src/lib/server/assistenzVertrag.ts`: Dateien AES-verschlüsselt (`encryptBytes`) unter `vertragdatei-<docId>`, Liste `vertrag-<personId>`. Unterschrift der arbeitgebenden Person als Bild (PNG/JPEG, verschlüsselt `unterschrift-arbeitgeber`) wird über der Linie eingesetzt → Mailtext «bereits unterschrieben» (`arbeitgeberSigniert`). Erstellen beim «Übernehmen» (Personalien, Beginn Pflicht) oder auf `/admin/assistenz/person/<id>` (auch unterschriebenen Vertrag hochladen). **Nie als Mail-Anhang** (AHV-Nr., IBAN): Mail `vertragMail` mit persönlichem Link `/assistenz/vertrag/<token>` (30 Tage, Store nur Hash `vertraglink-…`). Neuer Platzhalter → `VERTRAG_PLATZHALTER` + `vertragTokens`
+- **Lohnabrechnung:** nach Monatsende auf der Monatsseite (Bereich «Lohnabrechnungen», nur aus gespeicherten Stunden, `monatAbgeschlossen`) pro Person oder alle offenen (`lohnAktion()`: «erstellen» = keine/geänderte Beträge → erstellen + senden, «senden» = erstellt, nicht gesendet → nur senden; Knopf-Text nennt Anzahl und Aktion) → `createAndSendLohn({ erstellen, senden })` (`src/lib/server/assistenzLohn.ts`): PDF `assistenzLohnPdf.ts` (Layout wie die bisherigen Abrechnungen, Zeilen `lohnPositionen()` in `src/lib/assistenzLohn.ts`), verschlüsselt `lohndatei-<id>`, Status pro Monat `lohn-<monat>` (Snapshot brutto/netto → Badge «Stunden geändert»). **Nie als Anhang:** `lohnMail` mit zwei Links (30 Tage, Store nur Hash `lohnlink-…`): `/assistenz/lohn/<token>/pdf` (Download) und `/assistenz/lohn/<token>` (Website-Stil, «Ja, die Lohnabrechnung ist korrekt» bzw. «Unstimmigkeit melden» nur per Knopf/POST) → Mail an `getNotifyTo()` (`lohnBestaetigtMail` / `lohnBeanstandetMail`). Neu erstellen ersetzt die Abrechnung, alte Links werden ungültig; Bestätigung ist endgültig
 - Import `/admin/assistenz/import` (`src/lib/server/assistenzImport.ts`): .ods (ZIP/XML ohne Bibliothek) oder CSV, erkennt Monatsblöcke (Titel «September 2026» + Kopfzeile Person/Tagstunden/Nachtstunden), auch den eigenen CSV-Export; «Prüfen» = Trockenlauf mit demselben Code; Personen per Name, Sätze nur wenn noch keine; bestehende Monate nur mit «überschreiben»
 - Assistenzjahr frei wählbar (Standard September–August), CSV-Export `/admin/assistenz/assistenz.csv?jahr=` bzw. `?monat=` (Block pro Monat + Jahrestotal pro Person)
 

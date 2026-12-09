@@ -153,6 +153,15 @@
 						"default_value": true
 					}
 				},
+				"cards_clickable": {
+					"type": "Boolean",
+					"config": {
+						"label": "Ganze Kachel klickbar",
+						"placeholder_false": "Nein",
+						"placeholder_true": "Ja",
+						"default_value": false
+					}
+				},
 				"cards": {
 					"type": "Group",
 					"config": {
@@ -187,7 +196,7 @@
 								"type": "Number",
 								"config": {
 									"label": "Transparenz der Überlagerungsfarbe",
-									"placeholder": "0 - 100 %"
+									"placeholder": "leer oder 0 = keine Überlagerung · 1 = Farbe deckt Bild ganz ab · 99 = kaum sichtbar"
 								}
 							},
 							"text": {

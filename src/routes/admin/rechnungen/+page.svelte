@@ -558,7 +558,14 @@
 										value={inv.id}
 									/>
 								</td>
-								<td class="admin-mono nowrap">{inv.invoiceNumber}</td>
+								<td class="admin-mono nowrap">
+									{inv.invoiceNumber}
+									{#if inv.orderNumber}
+										<a href="/admin/bestellungen" class="admin-muted block text-xs"
+											>{$_('Bestellung')} {inv.orderNumber}</a
+										>
+									{/if}
+								</td>
 								<td>{formatDateShort(inv.date?.slice(0, 10))}</td>
 								<td>{inv.vorname} {inv.nachname}</td>
 								<td class="admin-muted">{inv.email || '—'}</td>
@@ -1013,7 +1020,7 @@
 						<div class="space-y-4">
 							<fieldset class="admin-fieldset">
 								<legend>Kundenangaben</legend>
-								<div class="grid grid-cols-2 gap-4 mt-4">
+								<div class="mt-4 grid gap-4 sm:grid-cols-2">
 									<input
 										type="text"
 										placeholder="Vorname"
@@ -1210,7 +1217,7 @@
 					{:else if editModalTab === 'view'}
 						<!-- View Mode -->
 						<div class="space-y-4 text-sm">
-							<div class="grid grid-cols-2 gap-4">
+							<div class="grid gap-4 sm:grid-cols-2">
 								<div>
 									<strong>Kunde:</strong>
 									{editingInvoice.vorname}

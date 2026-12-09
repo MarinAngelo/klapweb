@@ -4,18 +4,16 @@ import { cancelDeadline, cancelLink, formatDeadline } from '$lib/server/bookingC
 import { createClient } from '$lib/prismicio';
 import { env } from '$env/dynamic/private';
 import { formatDateWithWeekday, SITE_TIME_ZONE, zonedTimeToUtc } from '$lib/utils/formatDate';
-import {
-	osmMarkerUrl,
-	osmSearchUrl,
-	parseMapPoint,
-	resolveGoogleShortLink
-} from '$lib/mapPoint.js';
+import { loadOfferLocation } from '$lib/server/bookingLocation';
 import { expandArbeitstag } from '$lib/server/terminSlots';
+import { loadAllWorkdays } from '$lib/server/adminSlots';
 import { invalidateTermineCache } from '$lib/server/termineCache';
 import { getMailFrom } from '$lib/server/mailFrom';
 import { isAdmin } from '$lib/server/adminAuth';
 import { confirmationMail, providerBookingMail } from '$lib/server/bookingMails';
 import { textStyleFrom } from '$lib/addressForm';
+import { loadMailTheme, type MailTheme } from '$lib/mailLayout.js';
+import { checkDiscountCode, discountCodesFrom, discountedPrice } from '$lib/server/discountCodes';
 
 function buildDatetimeStr(datum: string, uhrzeit: string): string {
 	// Returns floating local datetime string: YYYYMMDDTHHMMSS
@@ -122,6 +120,12 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 		byAdmin?: boolean;
 		/** Admin booking: send the confirmation to the customer (only with e-mail) */
 		sendConfirmation?: boolean;
+		/** Online booking: AGB + privacy policy accepted in the summary step (required) */
+		agbAccepted?: boolean;
+		/** Text of the additional confirmation checkbox, if the customer ticked one */
+		extraConfirmation?: string;
+		/** «Rabatt-Code» from the summary step (offers with «Preis» only) */
+		discountCode?: string;
 	};
 	try {
 		body = await request.json();
@@ -138,6 +142,10 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 	const byAdmin = !!body.byAdmin;
 	if (byAdmin && !isAdmin(cookies)) {
 		return new Response(JSON.stringify({ error: 'Nicht angemeldet' }), { status: 403 });
+	}
+	// Online bookings only with accepted AGB (summary step of the form)
+	if (!byAdmin && body.agbAccepted !== true) {
+		return new Response(JSON.stringify({ error: 'Bitte die AGB akzeptieren.' }), { status: 400 });
 	}
 
 	// Check if already booked or cancelled
@@ -183,6 +191,8 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 	// Cancellation terms: offer, otherwise default of the settings
 	let cancelHours: number | null = null;
 	let cancelFeePercent: number | null = null;
+	// Page colours for the HTML confirmation
+	let mailTheme: MailTheme | null = null;
 
 	try {
 		const client = createClient({ fetch });
@@ -199,13 +209,14 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 				: null;
 		}
 
-		const [workdays, offers] = await Promise.all([
-			dynamicClient.getAllByType('arbeitstag'),
-			dynamicClient.getAllByType('angebot')
+		const [{ workdays, offers }, theme] = await Promise.all([
+			loadAllWorkdays(dynamicClient),
+			loadMailTheme(client).catch(() => null)
 		]);
+		mailTheme = theme;
 		const today = new Date().toISOString().slice(0, 10);
 		const slot = workdays
-			.flatMap((doc) => expandArbeitstag(doc, offers, today))
+			.flatMap((doc: any) => expandArbeitstag(doc, offers, today))
 			.find((item) => item.id === terminId);
 		if (!slot) throw new Error('Termin nicht gefunden');
 		datum = slot.datum;
@@ -229,30 +240,11 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 			positive(od.cancel_free_hours) ?? positive(settingsData.booking_cancel_free_hours);
 		cancelFeePercent =
 			positive(od.cancel_fee_percent) ?? positive(settingsData.booking_cancel_fee_percent);
-		const ortLink = (offerDoc?.data as any)?.ort;
-		if (ortLink?.uid) {
-			try {
-				const ortDoc = await dynamicClient.getByUID('ort', ortLink.uid);
-				const o = ortDoc.data as any;
-				// Inactive location («Aktiv» off) → no location details
-				if (o.aktiv !== false) {
-					const lines = (blocks: unknown) =>
-						Array.isArray(blocks) ? blocks.map((b: any) => b?.text ?? '').filter(Boolean) : [];
-					ortName = o.name ?? '';
-					ortAdresse = lines(o.adresse).join(', ');
-					ortWegbeschreibung = lines(o.wegbeschreibung).join('\n');
-					ortTelefon = (o.telefon ?? '').trim();
-					// Map link: exact «Kartenpunkt» of the location, otherwise search for the address
-					const punkt =
-						parseMapPoint(o.geo_koordinaten) ??
-						(await resolveGoogleShortLink(o.geo_koordinaten ?? '', fetch)).point;
-					const suche = [ortName, ortAdresse].filter(Boolean).join(', ');
-					ortKarte = punkt ? osmMarkerUrl(punkt) : suche ? osmSearchUrl(suche) : '';
-				}
-			} catch {
-				/* Ort nicht erreichbar */
-			}
-		}
+		({ ortName, ortAdresse, ortWegbeschreibung, ortTelefon, ortKarte } = await loadOfferLocation(
+			dynamicClient,
+			offerDoc,
+			fetch
+		));
 	} catch {
 		return new Response(JSON.stringify({ error: 'Termin nicht gefunden' }), { status: 404 });
 	}
@@ -280,6 +272,23 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 		);
 	}
 
+	// Discount code: checked here (never trust the browser), only for offers with a price
+	let discount: { code: string; percent: number; before: number } | null = null;
+	if (body.discountCode?.trim() && offerPrice) {
+		const check = checkDiscountCode(discountCodesFrom(settingsData), body.discountCode);
+		if (!check.ok) {
+			return new Response(
+				JSON.stringify({
+					error:
+						check.reason === 'expired' ? 'Abgelaufener Rabatt-Code.' : 'Ungültiger Rabatt-Code.'
+				}),
+				{ status: 400 }
+			);
+		}
+		discount = { code: check.code, percent: check.percent, before: offerPrice };
+		offerPrice = discountedPrice(offerPrice, check.percent);
+	}
+
 	const cancelFreeUntil = cancelDeadline(datum, uhrzeit, zeitzone, cancelHours);
 	const cancelToken = crypto.randomUUID().replace(/-/g, '');
 	const stornoLink = cancelLink(origin, { terminId, cancelToken });
@@ -298,6 +307,9 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 		email,
 		telefon: telefon?.trim() || undefined,
 		price: offerPrice ?? undefined,
+		discountCode: discount?.code,
+		discountPercent: discount?.percent,
+		priceBeforeDiscount: discount?.before,
 		cancelFreeUntil,
 		cancelFeePercent: cancelFreeUntil ? (cancelFeePercent ?? undefined) : undefined,
 		cancelToken,
@@ -310,7 +322,14 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 				: undefined,
 		arbeitstagId,
 		angebotId,
-		source: byAdmin ? 'admin' : 'online'
+		source: byAdmin ? 'admin' : 'online',
+		// Proof of the AGB acceptance (online bookings)
+		agbAcceptedAt: byAdmin ? undefined : new Date().toISOString(),
+		// Proof of the additional confirmation (e.g. payment on site)
+		extraConfirmation:
+			!byAdmin && typeof body.extraConfirmation === 'string' && body.extraConfirmation.trim()
+				? body.extraConfirmation.trim().slice(0, 500)
+				: undefined
 	});
 	invalidateTermineCache();
 
@@ -371,6 +390,7 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 				: '',
 			icsLink: icsDownloadLink,
 			stornoLink,
+			theme: mailTheme,
 			style: textStyleFrom(settingsData)
 		});
 
@@ -434,7 +454,8 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 					ortAdresse,
 					name,
 					email,
-					extraLines
+					extraLines,
+					discount: discount ? { ...discount, price: offerPrice ?? discount.before } : null
 				});
 				resend.emails
 					.send({

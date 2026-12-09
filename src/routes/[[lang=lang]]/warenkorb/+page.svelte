@@ -16,6 +16,11 @@
 	$: langPrefix = $page.params.lang ? `/${$page.params.lang}` : '';
 	$: currency = parseCurrencyCode($page.data.settings?.data?.invoice_currency) || 'CHF';
 	$: hasPackage = $cart.some((item) => item.type === 'page');
+	// «Einzelne Leistungen nur mit Paket»: hint only; the checkout checks the customer's packages
+	$: packageHint =
+		$page.data.settings?.data?.leistung_requires_package === true &&
+		!hasPackage &&
+		$cart.some((item) => item.type === 'leistung');
 	$: checkoutHref = `${langPrefix}/beauftragung?warenkorb=${encodeURIComponent(serializeCart($cart))}`;
 
 	// Totals per billing type (display prices; the checkout recalculates them on the server)
@@ -78,6 +83,14 @@
 		{#if hasPackage}
 			<p class="text-sm opacity-60 mb-1">
 				{$_('Zusatzleistungen der Pakete (z. B. Hosting) werden in der Bestellübersicht ergänzt.')}
+			</p>
+		{/if}
+
+		{#if packageHint}
+			<p role="note" class="panel-tinted mt-6 rounded-lg border-l-4 p-4 text-sm">
+				{$_(
+					'Einzelne Leistungen setzen ein Paket voraus. Haben Sie bereits ein Paket, prüfen wir das bei der Bestellung anhand Ihrer E-Mail-Adresse.'
+				)}
 			</p>
 		{/if}
 

@@ -133,9 +133,18 @@
 				"type": "Select",
 				"config": {
 					"label": "Anrede in Standardtexten",
-					"placeholder": "Sie oder Du in automatischen E-Mails",
+					"placeholder": "Sie oder Du auf der Website und in automatischen E-Mails",
 					"options": ["Sie", "Du"],
 					"default_value": "Sie"
+				}
+			},
+			"sender_form": {
+				"type": "Select",
+				"config": {
+					"label": "Absender in Standardtexten",
+					"placeholder": "Wir oder Ich auf der Website und in automatischen E-Mails",
+					"options": ["Wir", "Ich"],
+					"default_value": "Wir"
 				}
 			},
 			"mail_greeting": {
@@ -143,6 +152,13 @@
 				"config": {
 					"label": "Begrüssung in Standardtexten",
 					"placeholder": "Leer = «Guten Tag», z.B. «Hallo»"
+				}
+			},
+			"mail_closing": {
+				"type": "Text",
+				"config": {
+					"label": "Verabschiedung in Standardtexten",
+					"placeholder": "Leer = «Freundliche Grüsse», z.B. «Liebe Grüsse»"
 				}
 			},
 			"privacy_policy": {
@@ -541,7 +557,7 @@
 			"user_backend_active": {
 				"type": "Boolean",
 				"config": {
-					"label": "User-Backend aktivieren",
+					"label": "Kundenkonto aktivieren",
 					"placeholder_false": "Nein",
 					"placeholder_true": "Ja",
 					"default_value": false
@@ -1040,6 +1056,35 @@
 				"config": {
 					"label": "Neue Zahlungsfrist in der Mahnung (Tage)",
 					"placeholder": "10"
+				}
+			},
+			"discount_codes": {
+				"type": "Group",
+				"config": {
+					"label": "Rabatt-Codes",
+					"repeat": true,
+					"fields": {
+						"code": {
+							"type": "Text",
+							"config": {
+								"label": "Code",
+								"placeholder": "z.B. SOMMER2025"
+							}
+						},
+						"discount_percent": {
+							"type": "Number",
+							"config": {
+								"label": "Rabatt (%)",
+								"placeholder": "z.B. 10"
+							}
+						},
+						"expiry_date": {
+							"type": "Timestamp",
+							"config": {
+								"label": "Ablaufdatum (optional)"
+							}
+						}
+					}
 				}
 			}
 		}

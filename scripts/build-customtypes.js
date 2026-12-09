@@ -47,7 +47,12 @@ import {
 	rmSync,
 	statSync
 } from 'fs';
-import { configUncommitted, readOverrides } from '../src/lib/gatingOverrides.js';
+import {
+	configUncommitted,
+	effectiveGating,
+	planIncludesFeature,
+	readOverrides
+} from '../src/lib/gatingOverrides.js';
 import { ALL_CHAPTERS, readChapterIndex } from '../src/lib/anleitung/load.js';
 import { join, dirname } from 'path';
 
@@ -102,7 +107,8 @@ function copyCustomType(srcPath, typeId, label) {
 }
 
 const config = read('slicemachine.config.json');
-const gating = read('gating.json');
+// gating.json + branch features of this branch (slicemachine.config.json «branchFeatures»)
+const gating = effectiveGating(read('gating.json'), config);
 // Feature-Schalter des Agency-Editors für diesen Branch (slicemachine.config.json, src/lib/gatingOverrides.js)
 const overrides = readOverrides(ROOT);
 
@@ -127,9 +133,9 @@ const activePlanChain = resolvePlanChain(config.plan || 'basis');
 
 // ── Aktive Features aus Plan + gating.features ───────────────────────────────────
 
-const features = Object.entries(gating.features ?? {})
-	.filter(([, def]) => (def.plans ?? []).some((p) => activePlanChain.includes(p)))
-	.map(([id]) => id);
+const features = Object.keys(gating.features ?? {}).filter((id) =>
+	planIncludesFeature(gating, activePlanChain, id)
+);
 
 // Zusatz-Features / abgeschaltete Features dieses Branches (slicemachine.config.json)
 const enabledFeatures = (overrides.enabled ?? []).filter((f) => gating.features?.[f]);
@@ -215,6 +221,21 @@ const COMMON_SLICE_FIELDS = {
 			}
 		}
 	},
+	// Inner spacing top and bottom instead of top only (Bounded); fullscreen slices have none
+	y_padding_same: {
+		place: 'tail',
+		before: 'y_padding', // directly before an existing y_padding of the slice
+		exclude: ['P5Grafik', 'Titelbereich'],
+		field: {
+			type: 'Boolean',
+			config: {
+				label: 'Innerer Abstand oben / unten gleich',
+				placeholder_false: 'Nein',
+				placeholder_true: 'Ja',
+				default_value: false
+			}
+		}
+	},
 	// Replaces the slice's inner spacing (Bounded); fullscreen slices have none
 	y_padding: {
 		place: 'tail',
@@ -239,7 +260,7 @@ const SLICE_COLOR_FIELDS = [
 
 function withCommonSliceFields(primary, sliceName) {
 	let entries = Object.entries(primary ?? {});
-	for (const [key, { place, exclude, field }] of Object.entries(COMMON_SLICE_FIELDS)) {
+	for (const [key, { place, before, exclude, field }] of Object.entries(COMMON_SLICE_FIELDS)) {
 		if (exclude?.includes(sliceName) || entries.some(([k]) => k === key)) continue;
 		const lastColor = entries.reduce(
 			(last, [k], i) => (SLICE_COLOR_FIELDS.includes(k) ? i : last),
@@ -249,7 +270,13 @@ function withCommonSliceFields(primary, sliceName) {
 			([k, f]) => f?.type === 'Group' || animationFields.includes(k)
 		);
 		const tail = tailStart === -1 ? entries.length : tailStart;
-		const at = place === 'afterColors' && lastColor !== -1 ? lastColor + 1 : tail;
+		const beforeIndex = before ? entries.findIndex(([k]) => k === before) : -1;
+		const at =
+			beforeIndex !== -1
+				? beforeIndex
+				: place === 'afterColors' && lastColor !== -1
+					? lastColor + 1
+					: tail;
 		entries = [...entries.slice(0, at), [key, field], ...entries.slice(at)];
 	}
 	return Object.fromEntries(entries);
@@ -464,7 +491,7 @@ function addLinkTargets(node) {
 
 // ── 1. Custom Types ──────────────────────────────────────────────────────────────
 
-const managedTypes = ['page', 'settings', 'navigation'];
+const managedTypes = ['page', 'settings', 'navigation', 'theme'];
 
 // ── Warnung: Slice-Choices in index.json aber nicht in base.json ─────────────────
 // Passiert wenn man in der Slice Machine UI einen Slice zur Page hinzufügt,

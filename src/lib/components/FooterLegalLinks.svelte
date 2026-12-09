@@ -5,6 +5,7 @@
 	import { _ } from '$lib/stores/i18n';
 	import { getLegalHref } from '$lib/utils/legalHref';
 	import { consentSettingsOpen } from '$lib/stores/consent';
+	import { page } from '$app/stores';
 
 	export let settings: Content.SettingsDocument;
 	export let lang: string | undefined;
@@ -16,6 +17,8 @@
 	// Legal pages in the current language
 	$: getStaticHref = (deSlug: string, enSlug: string) =>
 		getLegalHref(lang, mainLang, deSlug, enSlug) + (landing ? '?landing' : '');
+	// AGB page has content: own text from Prismic or the generated cancellation section (AGBContent)
+	$: hasAgb = (settingsData.agb?.length ?? 0) > 0 || !!$page.data.bookingCancelTerms;
 </script>
 
 <p class="footer-buttonbar-p">
@@ -32,7 +35,7 @@
 		{$_('Impressum')}
 	</a>
 
-	{#if settingsData.agb && settingsData.agb.length > 0}
+	{#if hasAgb}
 		&nbsp;|&nbsp;
 		<a href={getStaticHref('agb', 'terms-and-conditions')} class="footer-link hover:underline">
 			{$_('AGB')}

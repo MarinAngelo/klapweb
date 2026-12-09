@@ -40,7 +40,7 @@
 					"type": "Number",
 					"config": {
 						"label": "Transparenz",
-						"placeholder": "Zahl zwischen 0 und 80 %"
+						"placeholder": "100 oder leer = Karte voll sichtbar · 0 = Karte unsichtbar"
 					}
 				},
 				"bg_color": {

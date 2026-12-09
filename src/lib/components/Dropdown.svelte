@@ -5,6 +5,7 @@
 	import SvgIcons from './SvgIcons.svelte';
 	import { createEventDispatcher, onMount, onDestroy } from 'svelte';
 	import { headerHeight } from '$lib/stores/headerHeight';
+	import { openNavDropdowns } from '$lib/stores/navDropdownOpen';
 
 	export let item;
 	export let subItems;
@@ -49,24 +50,16 @@
 
 	const dispatch = createEventDispatcher();
 	let isOpen = false;
-	let dropdownBg = '';
 	let dropdownTop = 0;
-
-	function resolveHeaderBg(el: HTMLElement): string {
-		const header = el.closest('header');
-		if (header) {
-			const c = getComputedStyle(header).backgroundColor;
-			if (c && c !== 'rgba(0, 0, 0, 0)') return c;
-		}
-		return headerBgColor;
-	}
+	// Inside the header: follow its live background (Header fades it to opaque while scrolling
+	// over a banner via --navbar-current-bg); elsewhere the passed colour
+	$: dropdownBg = `var(--navbar-current-bg, ${headerBgColor || 'transparent'})`;
 
 	let containerEl: HTMLElement;
 
 	function openDropdown() {
 		if (!isOpen && typeof window !== 'undefined') {
 			window.dispatchEvent(new CustomEvent('close-dropdown'));
-			dropdownBg = resolveHeaderBg(containerEl);
 			// Berechne den Abstand zum unteren Rand des Headers
 			const rect = containerEl.getBoundingClientRect();
 			dropdownTop = $headerHeight - rect.bottom;
@@ -97,7 +90,17 @@
 			window.addEventListener('close-dropdown', handleGlobalClose);
 		}
 	});
+	// Count open navigation menus (Header blurs the page while one is open)
+	let counted = false;
+	function setCounted(open: boolean) {
+		if (open === counted) return;
+		counted = open;
+		openNavDropdowns.update((n) => Math.max(0, n + (open ? 1 : -1)));
+	}
+	$: setCounted(isOpen && !selectMode);
+
 	onDestroy(() => {
+		setCounted(false);
 		if (typeof window !== 'undefined') {
 			window.removeEventListener('close-dropdown', handleGlobalClose);
 		}
@@ -149,21 +152,31 @@
 		on:pointerenter={(e) => isMouse(e) && openDropdown()}
 		on:pointerleave={(e) => isMouse(e) && closeDropdown()}
 	>
-		<DropdownButton
-			{item}
-			{headerLinkColor}
-			{headerLinkFontSize}
-			onClick={toggleDropdown}
-			{isOpen}
-		/>
+		<!-- Slot «trigger»: own button instead of the navigation entry (e.g. account icon) -->
+		<slot name="trigger" toggle={toggleDropdown} {isOpen}>
+			<DropdownButton
+				{item}
+				{headerLinkColor}
+				{headerLinkFontSize}
+				onClick={toggleDropdown}
+				{isOpen}
+			/>
+		</slot>
 
 		{#if isOpen}
 			<ul
 				use:fitMenu
 				class="dropdown-menu left-0 shadow-lg z-40 rounded pt-4 pb-4 [min-width:14rem]"
-				style:background-color={dropdownBg || headerBgColor}
+				style:background-color={dropdownBg}
 				style:--dropdown-top="{dropdownTop}px"
 			>
+				<!-- Default slot: own entries instead of navigation sub items (<li> each) -->
+				<slot
+					close={() => {
+						closeDropdown();
+						dispatch('click');
+					}}
+				/>
 				{#each subItems as dropdownItem}
 					{@const children = childrenOf(dropdownItem)}
 					{#if children.length}
@@ -193,7 +206,7 @@
 								<ul
 									use:fitFlyout
 									class="dropdown-submenu shadow-lg rounded pt-3 pb-3 [min-width:14rem]"
-									style:background-color={dropdownBg || headerBgColor}
+									style:background-color={dropdownBg}
 								>
 									{#each children as child}
 										<li
@@ -312,7 +325,8 @@
 		}
 	}
 
-	:global(.dropdown-link:hover) {
+	:global(.dropdown-link:hover),
+	:global(.dropdown-link:focus-visible) {
 		color: var(--header-link-hover-color) !important;
 		text-decoration: underline !important;
 	}
@@ -371,6 +385,7 @@
 	}
 
 	.select-dropdown-menu button:hover,
+	.select-dropdown-menu button:focus-visible,
 	.select-dropdown-menu button.active {
 		background-color: color-mix(in srgb, var(--page-color) 8%, var(--page-bg-color));
 	}
