@@ -6,7 +6,6 @@
 	import PrismicRichText from '$lib/components/PrismicRichText.svelte';
 	import Button from '$lib/components/Button.svelte';
 	import { _ } from '$lib/stores/i18n';
-	import { components } from '$lib/slices';
 	import { renderableSlices } from '$lib/utils/renderableSlices';
 	import AddToCartButton from '$lib/components/AddToCartButton.svelte';
 	import { formatPrice, parseCurrencyCode } from '$lib/pricing';
@@ -31,7 +30,7 @@
 <article>
 	<!-- Slices -->
 	{#if slices.length > 0}
-		<SliceZone {slices} {components} />
+		<SliceZone {slices} components={data.components} />
 	{:else if isFilled.richText(leistung.data.beschreibung)}
 		<Bounded tag="header" class="py-12">
 			<!-- Full container width: aligned with the page title, same spacing left and right -->
