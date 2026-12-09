@@ -3,7 +3,6 @@
 	import { tick } from 'svelte';
 	import { _ } from '$lib/stores/i18n';
 	import SliceZone from '$lib/components/SliceZone.svelte';
-	import { components } from '$lib/slices';
 	import { currencySelection } from '$lib/stores/currency';
 	import Bounded from '$lib/components/Bounded.svelte';
 	import InputField from '$lib/components/InputField.svelte';
@@ -16,6 +15,8 @@
 		globalDepositPct?: number | null;
 		plaeneData?: Record<string, Array<Array<{ label: string; wert: string | null }>>>;
 		pageLeistungen?: any[];
+		guideChapters?: Record<string, unknown>;
+		components: Record<string, import('svelte').ComponentType>;
 	};
 
 	$: hasPrice = data.page?.data?.ecommerce_price_chf != null;
@@ -60,7 +61,7 @@
 
 <SliceZone
 	slices={renderableSlices(data.page.data.slices)}
-	{components}
+	components={data.components}
 	context={{
 		baseCurrency: data.baseCurrency,
 		globalDepositPct: data.globalDepositPct ?? null,
