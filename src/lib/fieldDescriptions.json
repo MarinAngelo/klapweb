@@ -366,5 +366,17 @@
 	"Text.wave_start": {
 		"de-ch": "«0» beginnt am linken Rand an der Kante, «Maximale Höhe» am tiefsten Punkt der Welle. Zwei aufeinanderfolgende Elemente mit unterschiedlichem Start wirken gegenläufig.",
 		"en-us": "«0» starts at the edge on the left, «Maximale Höhe» at the lowest point of the wave. Two consecutive elements with different starts look opposed."
+	},
+	"Lighthouse.title": {
+		"de-ch": "Überschrift über den Werten, z.B. «So schnell ist diese Website». Leer = keine Überschrift.",
+		"en-us": "Heading above the scores, e.g. “How fast this website is”. Empty = no heading."
+	},
+	"Lighthouse.text": {
+		"de-ch": "Kurze Einleitung unter der Überschrift (optional), z.B. was die Werte bedeuten.",
+		"en-us": "Short introduction below the heading (optional), e.g. what the scores mean."
+	},
+	"Lighthouse.show_date": {
+		"de-ch": "Zeigt unter den Werten, wann gemessen wurde. Die Werte werden nach jeder Veröffentlichung der Website neu gemessen (Lighthouse, Mobil).",
+		"en-us": "Shows below the scores when they were measured. The scores are measured again after every deploy of the website (Lighthouse, mobile)."
 	}
 }

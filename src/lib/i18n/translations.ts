@@ -1531,6 +1531,24 @@ export const translations: Record<string, Record<string, string>> = {
 		'en-us': 'Loading reviews…'
 	},
 	'Zur Rezension': { 'de-ch': 'Zur Rezension', 'en-us': 'View review' },
+	// Inhalts-Element «Lighthouse-Werte»
+	Geschwindigkeit: { 'de-ch': 'Geschwindigkeit', 'en-us': 'Performance' },
+	Barrierefreiheit: { 'de-ch': 'Barrierefreiheit', 'en-us': 'Accessibility' },
+	'Best Practices': { 'de-ch': 'Best Practices', 'en-us': 'Best practices' },
+	SEO: { 'de-ch': 'SEO', 'en-us': 'SEO' },
+	Gut: { 'de-ch': 'Gut', 'en-us': 'Good' },
+	Verbesserungsbedarf: { 'de-ch': 'Verbesserungsbedarf', 'en-us': 'Needs improvement' },
+	Schlecht: { 'de-ch': 'Schlecht', 'en-us': 'Poor' },
+	'Werte werden geladen…': { 'de-ch': 'Werte werden geladen…', 'en-us': 'Loading scores…' },
+	'{label}: {n} von 100': { 'de-ch': '{label}: {n} von 100', 'en-us': '{label}: {n} out of 100' },
+	'Gemessen mit Lighthouse (Mobil) am {date}': {
+		'de-ch': 'Gemessen mit Lighthouse (Mobil) am {date}',
+		'en-us': 'Measured with Lighthouse (mobile) on {date}'
+	},
+	'Zurzeit sind keine Messwerte verfügbar.': {
+		'de-ch': 'Zurzeit sind keine Messwerte verfügbar.',
+		'en-us': 'No scores are available at the moment.'
+	},
 	'Code kopieren': { 'de-ch': 'Code kopieren', 'en-us': 'Copy code' },
 	'Vorher/Nachher-Vergleich': {
 		'de-ch': 'Vorher/Nachher-Vergleich',
