@@ -15,7 +15,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { onMount } from 'svelte';
-	import { t } from '$lib/i18n/translations';
+	import { t } from '$lib/i18n/t';
 	import { _ } from '$lib/stores/i18n';
 	import { getLegalHref } from '$lib/utils/legalHref';
 	import { formatDateWithWeekday } from '$lib/utils/formatDate';

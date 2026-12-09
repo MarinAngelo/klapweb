@@ -1,4 +1,5 @@
 import { sveltekit } from '@sveltejs/kit/vite';
+import { i18nPlugin } from './scripts/vite-plugin-i18n.js';
 import { defineConfig } from 'vite';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize, sep } from 'node:path';
@@ -78,7 +79,7 @@ function reloadOnPrismicPublish() {
 }
 
 export default defineConfig({
-	plugins: [servePagefindIndex(), reloadOnPrismicPublish(), sveltekit()],
+	plugins: [i18nPlugin(), servePagefindIndex(), reloadOnPrismicPublish(), sveltekit()],
 	server: {
 		host: '0.0.0.0',
 		port: 5173,

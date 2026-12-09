@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { FEATURE_NEWSLETTER } from '$lib/server/features';
 import { listSubscribersWithStatus } from '$lib/server/newsletter';
-import { t } from '$lib/i18n/translations';
+import { t } from '$lib/i18n/t';
 
 // CSV-Export der Newsletter-Abonnenten (u.a. Nachweis der Einwilligungen)
 export const prerender = false;

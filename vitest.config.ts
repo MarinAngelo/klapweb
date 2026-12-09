@@ -1,4 +1,5 @@
 import { sveltekit } from '@sveltejs/kit/vite';
+import { i18nPlugin } from './scripts/vite-plugin-i18n.js';
 import { defineConfig } from 'vitest/config';
 
 /**
@@ -7,7 +8,7 @@ import { defineConfig } from 'vitest/config';
  * (Prismic polling, Pagefind) never run in tests.
  */
 export default defineConfig({
-	plugins: [sveltekit()],
+	plugins: [i18nPlugin(), sveltekit()],
 	test: {
 		include: ['src/**/*.test.{js,ts}'],
 		environment: 'node',
