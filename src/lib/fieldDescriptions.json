@@ -376,7 +376,7 @@
 		"en-us": "Short introduction below the heading (optional), e.g. what the scores mean."
 	},
 	"Lighthouse.show_date": {
-		"de-ch": "Zeigt unter den Werten, wann gemessen wurde. Die Werte werden nach jeder Veröffentlichung der Website neu gemessen (Lighthouse, Mobil).",
-		"en-us": "Shows below the scores when they were measured. The scores are measured again after every deploy of the website (Lighthouse, mobile)."
+		"de-ch": "Zeigt unter den Werten, wann gemessen wurde. Gemessen wird einmal täglich mit Google PageSpeed Insights (Startseite, Mobil).",
+		"en-us": "Shows below the scores when they were measured. The scores are measured once a day with Google PageSpeed Insights (home page, mobile)."
 	}
 }
