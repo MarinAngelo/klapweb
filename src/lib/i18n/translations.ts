@@ -2,8 +2,9 @@
  * Zentrale Übersetzungsdatei
  * Key: Immer der deutsche Text (de-ch)
  * Values: Objekt mit den jeweiligen Übersetzungen
+ * Nur Daten: Nachschlagen über t() aus $lib/i18n/t (Browser lädt nur die nötige Sprache,
+ * scripts/vite-plugin-i18n.js)
  */
-import { dev } from '$app/environment';
 export const translations: Record<string, Record<string, string>> = {
 	'Mehr erfahren': {
 		'de-ch': 'Mehr erfahren',
@@ -1531,6 +1532,24 @@ export const translations: Record<string, Record<string, string>> = {
 		'en-us': 'Loading reviews…'
 	},
 	'Zur Rezension': { 'de-ch': 'Zur Rezension', 'en-us': 'View review' },
+	// Inhalts-Element «Lighthouse-Werte»
+	Geschwindigkeit: { 'de-ch': 'Geschwindigkeit', 'en-us': 'Performance' },
+	Barrierefreiheit: { 'de-ch': 'Barrierefreiheit', 'en-us': 'Accessibility' },
+	'Best Practices': { 'de-ch': 'Best Practices', 'en-us': 'Best practices' },
+	SEO: { 'de-ch': 'SEO', 'en-us': 'SEO' },
+	Gut: { 'de-ch': 'Gut', 'en-us': 'Good' },
+	Verbesserungsbedarf: { 'de-ch': 'Verbesserungsbedarf', 'en-us': 'Needs improvement' },
+	Schlecht: { 'de-ch': 'Schlecht', 'en-us': 'Poor' },
+	'Werte werden geladen…': { 'de-ch': 'Werte werden geladen…', 'en-us': 'Loading scores…' },
+	'{label}: {n} von 100': { 'de-ch': '{label}: {n} von 100', 'en-us': '{label}: {n} out of 100' },
+	'Gemessen mit Lighthouse (Mobil) am {date}': {
+		'de-ch': 'Gemessen mit Lighthouse (Mobil) am {date}',
+		'en-us': 'Measured with Lighthouse (mobile) on {date}'
+	},
+	'Zurzeit sind keine Messwerte verfügbar.': {
+		'de-ch': 'Zurzeit sind keine Messwerte verfügbar.',
+		'en-us': 'No scores are available at the moment.'
+	},
 	'Code kopieren': { 'de-ch': 'Code kopieren', 'en-us': 'Copy code' },
 	'Vorher/Nachher-Vergleich': {
 		'de-ch': 'Vorher/Nachher-Vergleich',
@@ -4827,31 +4846,3 @@ export const duIchForms: Record<string, string> = {
 	'Eine Online-Stornierung ist nicht mehr möglich. Bitte kontaktieren Sie uns direkt.':
 		'Eine Online-Stornierung ist nicht mehr möglich. Bitte kontaktiere mich direkt.'
 };
-
-/**
- * `du` = Settings «Anrede in Standardtexten» is «Du», `ich` = «Absender in Standardtexten» is «Ich»
- * → German variant (duForms / ichForms / duIchForms) where available
- */
-export function t(key: string, lang: string, du = false, ich = false): string {
-	const entry = translations[key];
-	if (!entry) {
-		if (dev) console.warn(`[i18n] Fehlender Key: "${key}"`);
-		return key;
-	}
-
-	// Wir suchen eine passende Übersetzung (z.B. 'en' findet 'en-us')
-	const langBase = lang.split('-')[0]; // 'en' oder 'de'
-	if (langBase === 'de' && (du || ich)) {
-		// Du + Ich: combined form; key without Du form → Ich form; otherwise at least the Du form
-		const variant =
-			du && ich
-				? (duIchForms[key] ?? (duForms[key] ? duForms[key] : ichForms[key]))
-				: ich
-					? ichForms[key]
-					: duForms[key];
-		if (variant) return variant;
-	}
-	const foundKey = Object.keys(entry).find((k) => k.startsWith(langBase));
-
-	return entry[foundKey || ''] || entry['de-ch'] || key;
-}

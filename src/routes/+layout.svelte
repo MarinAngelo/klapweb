@@ -30,7 +30,6 @@
 
 	import { updateTheme, updateContrastColors } from '$lib/utils/themeUpdater';
 	import { theme } from '$lib/stores/theme';
-	import { headerHeight } from '$lib/stores/headerHeight';
 	import { variables, richVariables } from '$lib/stores/variables';
 	import { currencySelection } from '$lib/stores/currency';
 	import { addonRows } from '$lib/stores/addonRows';
@@ -451,7 +450,8 @@
 			s.primary?.banner_overlap === true
 	);
 	// Default page «Website im Aufbau» (home redirect) is always a landing page
-	$: isUnderConstruction = $page.route.id === '/[[lang=lang]]/im-aufbau';
+	$: isUnderConstruction =
+		$page.route.id === '/[[lang=lang]]/im-aufbau' || $page.data?.underConstruction === true;
 	$: isLandingPage =
 		$page.data?.page?.data?.landing_page === true ||
 		$errorPageLanding ||
@@ -508,6 +508,10 @@
 		!isAdminPage &&
 		!isSystemPage;
 	$: stickyHeader = !hideChrome && (prismicTheme?.data?.sticky_header ?? false);
+	// Pages built in code (not from Prismic slices) end without spacing → gap to the footer here.
+	// Prismic pages control it per slice (y_padding); routes rendering only a SliceZone are excluded
+	const SLICE_ROUTES = ['/[[lang=lang]]', '/[[lang=lang]]/[uid]'];
+	$: codePageSpacing = !hideChrome && !SLICE_ROUTES.includes($page.route.id ?? '');
 
 	let studioOpen = false;
 
@@ -621,8 +625,7 @@
 	<main
 		id="main-content"
 		data-pagefind-body={searchIndexed ? '' : undefined}
-		style:padding-top={stickyHeader && !hasBannerOverlap ? `${$headerHeight}px` : undefined}
-		class={`${isLandingPage && !isFullscreenP5LandingPage && !isFullscreenTextWithImageLandingPage ? 'pb-24' : ''} ${stickyHeader ? 'header-is-sticky' : ''}`}
+		class={`${isLandingPage && !isFullscreenP5LandingPage && !isFullscreenTextWithImageLandingPage ? 'pb-24' : ''} ${codePageSpacing ? 'pb-20 md:pb-28' : ''} ${stickyHeader ? 'header-is-sticky' : ''}`}
 	>
 		{#if $page.data?.title && !hasBannerOverlap && !isDokuPage}
 			<Bounded class="bg-page-bg text-page" as="section">

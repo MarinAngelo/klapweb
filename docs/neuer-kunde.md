@@ -64,7 +64,7 @@ In dieser Reihenfolge, jeweils veröffentlichen:
 Impressum, Datenschutz und AGB kommen aus dem Code (`[legal=legal]`), die Angaben dazu aus den
 Einstellungen.
 
-Solange die Website im Aufbau ist: Einstellungen › «Startseite umleiten» = Ja
+Solange die Website im Aufbau ist: Einstellungen › «Platzhalter statt Startseite» = Ja
 (Vorschau der Startseite zeigt trotzdem die echte Startseite) und SEO › «Ganze Website nicht
 indexieren» = Ja.
 
@@ -116,7 +116,7 @@ git push -u origin <kunde>
 2. Prismic › Einstellungen › «Website Domain» auf die Kunden-Domain setzen (Sitemap, robots.txt).
 3. Vorschau-Domain (Schritt 7.1) und Live-Ansicht-URL (Schritt 7.3) in Prismic auf die
    Kunden-Domain ändern.
-4. Zum Start: «Startseite umleiten» = Nein und «Ganze Website nicht indexieren» = Nein
+4. Zum Start: «Platzhalter statt Startseite» = Nein und «Ganze Website nicht indexieren» = Nein
    (in allen Sprachen der Einstellungen), veröffentlichen.
 
 ## Danach: Kern-Änderungen übernehmen

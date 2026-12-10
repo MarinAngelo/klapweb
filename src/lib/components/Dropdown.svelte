@@ -50,24 +50,16 @@
 
 	const dispatch = createEventDispatcher();
 	let isOpen = false;
-	let dropdownBg = '';
 	let dropdownTop = 0;
-
-	function resolveHeaderBg(el: HTMLElement): string {
-		const header = el.closest('header');
-		if (header) {
-			const c = getComputedStyle(header).backgroundColor;
-			if (c && c !== 'rgba(0, 0, 0, 0)') return c;
-		}
-		return headerBgColor;
-	}
+	// Inside the header: follow its live background (Header fades it to opaque while scrolling
+	// over a banner via --navbar-current-bg); elsewhere the passed colour
+	$: dropdownBg = `var(--navbar-current-bg, ${headerBgColor || 'transparent'})`;
 
 	let containerEl: HTMLElement;
 
 	function openDropdown() {
 		if (!isOpen && typeof window !== 'undefined') {
 			window.dispatchEvent(new CustomEvent('close-dropdown'));
-			dropdownBg = resolveHeaderBg(containerEl);
 			// Berechne den Abstand zum unteren Rand des Headers
 			const rect = containerEl.getBoundingClientRect();
 			dropdownTop = $headerHeight - rect.bottom;
@@ -175,7 +167,7 @@
 			<ul
 				use:fitMenu
 				class="dropdown-menu left-0 shadow-lg z-40 rounded pt-4 pb-4 [min-width:14rem]"
-				style:background-color={dropdownBg || headerBgColor}
+				style:background-color={dropdownBg}
 				style:--dropdown-top="{dropdownTop}px"
 			>
 				<!-- Default slot: own entries instead of navigation sub items (<li> each) -->
@@ -214,7 +206,7 @@
 								<ul
 									use:fitFlyout
 									class="dropdown-submenu shadow-lg rounded pt-3 pb-3 [min-width:14rem]"
-									style:background-color={dropdownBg || headerBgColor}
+									style:background-color={dropdownBg}
 								>
 									{#each children as child}
 										<li

@@ -48,5 +48,18 @@ export const createClient = ({ cookies, ...config }: CreateClientConfig = {}) =>
 
 	enableAutoPreviews({ client, cookies });
 
+	// Prismic still finds a renamed document under its old UID. After swapping UIDs (e.g. a new
+	// page becomes «home», the old one «home_») getByUID('home') would return the old page first
+	// → prefer the document whose current UID matches; old UIDs keep working as before.
+	const untyped = client as any;
+	const getByUIDFirstMatch = untyped.getByUID.bind(client);
+	untyped.getByUID = async (documentType: string, uid: string, params?: object) => {
+		const { results } = await untyped.getByUIDs(documentType, [uid], { ...params, pageSize: 100 });
+		return (
+			results.find((doc: { uid?: string | null }) => doc.uid === uid) ??
+			getByUIDFirstMatch(documentType, uid, params)
+		);
+	};
+
 	return client;
 };

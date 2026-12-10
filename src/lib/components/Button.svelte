@@ -1,7 +1,7 @@
 <script lang="ts">
 	import PrismicLink from '$lib/components/PrismicLink.svelte';
 	import { page } from '$app/stores';
-	import { t } from '$lib/i18n/translations';
+	import { t } from '$lib/i18n/t';
 	import { getBeauftragunHref } from '$lib/utils/beauftragungHref';
 	import { theme } from '$lib/stores/theme';
 	import SvgIcons from '$lib/components/SvgIcons.svelte';

@@ -98,6 +98,9 @@
 						},
 						"rezensionen": {
 							"type": "SharedSlice"
+						},
+						"lighthouse": {
+							"type": "SharedSlice"
 						}
 					}
 				}

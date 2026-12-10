@@ -6,7 +6,7 @@
 	 */
 	import { onMount, createEventDispatcher } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { t } from '$lib/i18n/translations';
+	import { t } from '$lib/i18n/t';
 	import { translationNoticeShown } from '$lib/stores/preferredLang';
 
 	/** Language the visitor wanted (texts of the modal) */

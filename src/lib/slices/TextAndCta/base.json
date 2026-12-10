@@ -1,8 +1,8 @@
 {
 	"id": "text_and_cta",
 	"type": "SharedSlice",
-	"name": "Text&Aktion",
-	"description": "Text&Aktion",
+	"name": "Text&Aktion (veraltet)",
+	"description": "Veraltet: «Text» mit Variante «Text und Aktion» verwenden",
 	"variations": [
 		{
 			"id": "default",

@@ -18,7 +18,7 @@ import { env } from '$env/dynamic/private';
 import { createHash, createHmac, timingSafeEqual } from 'crypto';
 import * as prismic from '@prismicio/client';
 import { listCustomers } from '$lib/server/customers';
-import { t } from '$lib/i18n/translations';
+import { t } from '$lib/i18n/t';
 import { getMailAddress } from '$lib/server/mailFrom';
 import { styledText } from '$lib/server/mailText';
 import { textStyleFrom, type TextStyle } from '$lib/addressForm';

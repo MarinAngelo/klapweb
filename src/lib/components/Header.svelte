@@ -227,6 +227,15 @@
 	$: currentPath = $page.url.pathname;
 	$: hideHeaderOnLoad = $theme.hideHeaderOnLoad;
 	$: stickyHeader = prismicTheme?.data?.sticky_header ?? false;
+	// Sticky without banner: «sticky» keeps the header in the flow already in the server HTML
+	// (no padding added after measuring → no layout shift); over a banner it stays fixed
+	$: headerPosition = stickyHeader
+		? bannerTop
+			? 'fixed'
+			: 'sticky'
+		: bannerTop
+			? 'absolute'
+			: 'relative';
 	// Theme «Hintergrund unscharf bei offenem Menü» (feature erweiterte_gestaltung): blur below the header
 	$: dropdownBlur =
 		!!$page.data.navDropdownBlurAllowed &&
@@ -244,7 +253,7 @@
 	class="smart-header w-full transition-all duration-700 ease-in-out pointer-events-auto"
 	class:opacity-0={$isLightboxOpen}
 	class:pointer-events-none={$isLightboxOpen}
-	style:position={stickyHeader ? 'fixed' : bannerTop ? 'absolute' : 'relative'}
+	style:position={headerPosition}
 	style:top="0"
 	style:left="0"
 	style:z-index="9999"

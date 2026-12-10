@@ -575,7 +575,7 @@
 			"home_redirect_active": {
 				"type": "Boolean",
 				"config": {
-					"label": "Startseite umleiten",
+					"label": "Platzhalter statt Startseite",
 					"placeholder_false": "Nein",
 					"placeholder_true": "Ja",
 					"default_value": false
@@ -584,7 +584,7 @@
 			"home_redirect_url": {
 				"type": "Link",
 				"config": {
-					"label": "Umleitungs-Seite",
+					"label": "Platzhalter-Seite",
 					"placeholder": "Leer = Standardseite «Website im Aufbau»",
 					"select": "document",
 					"customtypes": ["page"]
