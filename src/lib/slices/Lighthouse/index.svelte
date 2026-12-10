@@ -63,6 +63,7 @@
 
 	// Same thresholds as Lighthouse
 	const rating = (s: number) => (s >= 90 ? 'Gut' : s >= 50 ? 'Verbesserungsbedarf' : 'Schlecht');
+	const level = (s: number) => (s >= 90 ? 'good' : s >= 50 ? 'average' : 'poor');
 
 	const R = 44;
 	const CIRC = 2 * Math.PI * R;
@@ -107,38 +108,31 @@
 				>
 					<svg
 						viewBox="0 0 100 100"
-						class="h-20 w-20 sm:h-24 sm:w-24"
+						class="gauge gauge-{level(item.score)} h-20 w-20 sm:h-24 sm:w-24"
 						role="img"
 						aria-label={$_('{label}: {n} von 100')
 							.replace('{label}', $_(item.label))
 							.replace('{n}', String(item.score))}
 					>
+						<circle cx="50" cy="50" r={R - 4} class="gauge-fill" />
+						<circle cx="50" cy="50" r={R} fill="none" stroke-width="8" class="gauge-track" />
 						<circle
 							cx="50"
 							cy="50"
 							r={R}
 							fill="none"
-							stroke="currentColor"
-							stroke-width="8"
-							class="opacity-20"
-						/>
-						<circle
-							cx="50"
-							cy="50"
-							r={R}
-							fill="none"
-							stroke="currentColor"
 							stroke-width="8"
 							stroke-linecap="round"
 							stroke-dasharray={dash(item.score)}
 							transform="rotate(-90 50 50)"
+							class="gauge-arc"
 						/>
 						<text
 							x="50"
 							y="50"
 							text-anchor="middle"
 							dominant-baseline="central"
-							fill="currentColor"
+							class="gauge-text"
 							font-size="28"
 							font-weight="700">{item.score}</text
 						>
@@ -160,3 +154,36 @@
 		<p class="text-muted">{$_('Zurzeit sind keine Messwerte verfügbar.')}</p>
 	{/if}
 </Bounded>
+
+<style>
+	/* Lighthouse traffic-light colours (fixed, independent of the theme). Number sits on its own
+	   light tint, so the dark text keeps its contrast on any page background. */
+	.gauge-good {
+		--gauge: #0cce6b;
+		--gauge-text: #008800;
+		--gauge-fill: #e7faf0;
+	}
+	.gauge-average {
+		--gauge: #ffa400;
+		--gauge-text: #b83000;
+		--gauge-fill: #fff3df;
+	}
+	.gauge-poor {
+		--gauge: #ff4e42;
+		--gauge-text: #c00000;
+		--gauge-fill: #ffebe9;
+	}
+	.gauge-fill {
+		fill: var(--gauge-fill);
+	}
+	.gauge-track {
+		stroke: var(--gauge);
+		opacity: 0.2;
+	}
+	.gauge-arc {
+		stroke: var(--gauge);
+	}
+	.gauge-text {
+		fill: var(--gauge-text);
+	}
+</style>
