@@ -138,6 +138,9 @@
 		slice.primary?.anim_duration
 	);
 	$: yPaddingSize = (slice.primary as any)?.y_padding as string | undefined;
+	// «Innerer Abstand oben / unten gleich»: Bounded ignores the SliceShell context once the slice
+	// passes yPaddingSize itself → pass it as well (otherwise «Ja» had no effect)
+	$: yPaddingSame = ((slice.primary as any)?.y_padding_same as boolean | undefined) ?? false;
 	$: marginTopSize = (slice.primary as any)?.margin_top as string | undefined;
 
 	// CMS-Name hat Vorrang; Fallback: per-Seite-Zählung (form_1, form_2 ...)
@@ -605,6 +608,7 @@
 <Bounded
 	as="section"
 	{yPaddingSize}
+	{yPaddingSame}
 	{marginTopSize}
 	data-slice-type={slice.slice_type}
 	data-slice-variation={slice.variation}
