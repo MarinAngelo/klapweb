@@ -1,7 +1,7 @@
 <script lang="ts">
 	/**
-	 * «Lighthouse-Werte»: scores of the Netlify Lighthouse plugin for the latest production deploy,
-	 * loaded in the browser via /api/lighthouse (cached, see there). Theme colours only.
+	 * «Lighthouse-Werte»: Google PageSpeed Insights scores of the home page (mobile), measured daily
+	 * by netlify/functions/lighthouse.ts, loaded in the browser via /api/lighthouse. Theme colours only.
 	 */
 	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
@@ -45,7 +45,7 @@
 			if (resp.ok) {
 				const data = await resp.json();
 				scores = data.scores ?? null;
-				measuredAt = data.deployedAt ?? null;
+				measuredAt = data.measuredAt ?? null;
 			}
 		} catch {
 			scores = null;

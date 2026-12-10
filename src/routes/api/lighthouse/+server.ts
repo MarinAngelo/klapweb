@@ -1,68 +1,59 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
+import { getStore } from '@netlify/blobs';
+import { dev } from '$app/environment';
+import { createClient } from '$lib/prismicio';
 
-const NETLIFY_API = 'https://api.netlify.com/api/v1';
-
-// Public (Inhalts-Element «Lighthouse-Werte»): scores change only on deploy → cache 1 h per
-// instance + Netlify CDN, so visitors never trigger a Netlify API call each
+// Public (Inhalts-Element «Lighthouse-Werte»): latest Google PageSpeed Insights scores, measured
+// daily by netlify/functions/lighthouse.ts (blob store «lighthouse», key «latest»).
+// Cache 1 h per instance + Netlify CDN, so visitors never read the blob store each.
 const CACHE_MS = 60 * 60 * 1000;
 let cached: { at: number; body: string } | null = null;
 
-export const GET: RequestHandler = async () => {
+export const GET: RequestHandler = async ({ fetch }) => {
 	if (cached && Date.now() - cached.at < CACHE_MS) return ok(cached.body);
-	const siteId = env.NETLIFY_SITE_ID;
+	const siteID = env.NETLIFY_SITE_ID;
 	const token = env.NETLIFY_TOKEN;
-
-	if (!siteId || !token) {
-		return new Response(
-			JSON.stringify({ error: 'NETLIFY_SITE_ID oder NETLIFY_TOKEN nicht konfiguriert' }),
-			{ status: 500 }
-		);
+	if (!siteID || !token) {
+		return json({ error: 'NETLIFY_SITE_ID oder NETLIFY_TOKEN nicht konfiguriert' }, 500);
 	}
 
-	const deploysRes = await fetch(`${NETLIFY_API}/sites/${siteId}/deploys?per_page=10`, {
-		headers: { Authorization: `Bearer ${token}` }
-	}).catch(() => null);
-
-	if (!deploysRes?.ok) {
-		return new Response(
-			JSON.stringify({ error: `Netlify API Fehler ${deploysRes?.status ?? 'Netzwerk'}` }),
-			{ status: 502 }
-		);
-	}
-
-	const deploys: any[] = await deploysRes.json();
-
-	// Neuestes production-Deploy mit lighthouse.averages
-	const deploy =
-		deploys.find(
-			(d) => d.context === 'production' && d.state === 'ready' && d.lighthouse?.averages
-		) ?? deploys.find((d) => d.lighthouse?.averages);
-
-	if (!deploy) {
-		return new Response(JSON.stringify({ error: 'Keine Lighthouse-Daten gefunden.' }), {
-			status: 404
-		});
-	}
-
-	const avg = deploy.lighthouse.averages as Record<string, number>;
-	const toScore = (v: number | undefined) => (v != null ? Math.round(v) : null);
-
-	const body = JSON.stringify({
-		deployUrl: deploy.deploy_ssl_url ?? deploy.deploy_url ?? '',
-		deployedAt: deploy.published_at ?? deploy.created_at ?? null,
-		formFactor: deploy.lighthouse.details?.formFactor ?? 'mobile',
-		scores: {
-			performance: toScore(avg['performance']),
-			accessibility: toScore(avg['accessibility']),
-			bestPractices: toScore(avg['best-practices']),
-			seo: toScore(avg['seo']),
-			pwa: toScore(avg['pwa'])
+	const latest = await getStore({ name: 'lighthouse', siteID, token })
+		.get('latest', { type: 'json' })
+		.catch(() => null);
+	if (!latest) {
+		// Dev server: the local .env points to another Netlify site → show the live website's values
+		if (dev) {
+			const live = await fetchLive(fetch);
+			if (live) return ok(live);
 		}
-	});
+		return json({ error: 'Noch keine Messung vorhanden.' }, 404);
+	}
+
+	const body = JSON.stringify(latest);
 	cached = { at: Date.now(), body };
 	return ok(body);
 };
+
+/** Values of the live website (Settings «Domain»), only used by the dev server */
+async function fetchLive(fetch: typeof globalThis.fetch): Promise<string | null> {
+	try {
+		const settings = await createClient({ fetch }).getSingle('settings');
+		const domain = String((settings.data as Record<string, unknown>).domain || '').trim();
+		if (!domain) return null;
+		const base = (domain.startsWith('http') ? domain : `https://${domain}`).replace(/\/$/, '');
+		const res = await globalThis.fetch(`${base}/api/lighthouse`);
+		return res.ok ? await res.text() : null;
+	} catch {
+		return null;
+	}
+}
+
+const json = (data: unknown, status: number) =>
+	new Response(JSON.stringify(data), {
+		status,
+		headers: { 'Content-Type': 'application/json' }
+	});
 
 const ok = (body: string) =>
 	new Response(body, {

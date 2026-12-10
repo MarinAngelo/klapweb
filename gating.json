@@ -341,7 +341,8 @@
 			"feature": "rezensionen"
 		},
 		"Lighthouse": {
-			"plan": "klap-web-ch"
+			"plan": "klap-web-ch",
+			"env": ["PAGESPEED_API_KEY", "NETLIFY_SITE_ID", "NETLIFY_TOKEN"]
 		}
 	},
 	"admin_sections": {
