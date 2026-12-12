@@ -7,7 +7,7 @@
   Quelle für das Prismic-Feld «Chat-Bot Wissensbasis» (Einstellungen → Tab «Chat-Bot»).
   Übernehmen: Datei im Browser öffnen → alles markieren (Ctrl+A) → kopieren → in das Feld einfügen → veröffentlichen.
   Überschriften und Listen bleiben erhalten. Der Bot liest die Änderung nach spätestens 5 Minuten.
- Stand der Anleitungen: 2026-11-11 (aktualisieren: Claude-Task /chatbot-wissensbasis, Feldreferenz: npm run wissensbasis)
+ Stand der Anleitungen: 2026-12-06 (aktualisieren: Claude-Task /chatbot-wissensbasis, Feldreferenz: npm run wissensbasis)
 -->
 <style>
 	body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
@@ -82,6 +82,7 @@
 	<li>Kundenverwaltung (Kundenliste im Admin-Bereich)</li>
 	<li>Kundenkonto (Besucher können sich registrieren und ihre Buchungen sehen)</li>
 	<li>Inhaltsverzeichnis für lange Seiten, Orte / Standorte</li>
+	<li>Rezensionen: Google-Bewertungen automatisch anzeigen, dazu eigene Kundenstimmen von anderen Plattformen</li>
 	<li>Zusatzleistung: Hosting &amp; Wartung Professionell, CHF 40 jährlich</li>
 </ul>
 
@@ -157,6 +158,7 @@
 </ul>
 
 <h2>Bestehenden Inhalt bearbeiten</h2>
+<h3>Schritt für Schritt</h3>
 <h4>1. Dokument öffnen</h4>
 <p>Klicke in Prismic auf der Startseite das Dokument in der Liste an, z. B. die Seite «Über mich».</p>
 
@@ -173,6 +175,7 @@
 <p>Wenn alles fertig ist, klicke auf <strong>Publish</strong>. Erst dann ist die Änderung auf der Website sichtbar.</p>
 
 <h2>Neue Seite erstellen</h2>
+<h3>Schritt für Schritt</h3>
 <h4>1. Neues Dokument anlegen</h4>
 <p>Klicke auf der Prismic-Startseite oben rechts auf <strong>Create a new page</strong>.</p>
 
@@ -207,6 +210,7 @@
 <p>Solange sie nicht verlinkt ist, finden Besucher sie nicht. Du erreichst sie aber direkt über die Adresse mit der UID.</p>
 
 <h2>Seite in der Navigation verlinken</h2>
+<h3>Navigation bearbeiten Schritt für Schritt</h3>
 <h4>1. Navigation öffnen</h4>
 <p>Öffne auf der Prismic-Startseite das Dokument <strong>Navigation</strong>.</p>
 
@@ -273,6 +277,7 @@
 <h2>Eigene Videos</h2>
 <p>Im Element <strong>Anleitung</strong> kannst du eigene Videos zeigen, ohne YouTube und ohne Cookie-Banner.</p>
 
+<h3>Eigenes Video einbinden</h3>
 <h4>1. Video exportieren</h4>
 <p>Exportiere das Video als MP4-Datei.</p>
 <ul>
@@ -295,6 +300,7 @@
 <p>YouTube- und Vimeo-Videos erscheinen erst, wenn Besucher sie im Cookie-Banner erlauben.</p>
 
 <h2>Vorschau vor dem Veröffentlichen</h2>
+<h3>Schritt für Schritt</h3>
 <h4>1. Vorschau öffnen</h4>
 <p>Klicke im Editor oben rechts auf das Augen-Symbol (Vorschau).</p>
 
@@ -371,17 +377,27 @@
 	<li><strong>Benachrichtigungen an (intern)</strong></li>
 </ul>
 
-<h3>Startseite umleiten</h3>
+<h3>Standardtexte (Anrede und Absender)</h3>
+<p>Diese Felder gelten für alle E-Mails an Kundinnen und Kunden (z. B. Terminbuchung, Rechnungen, Kundenkonto) und für die Texte der Website:</p>
 <ul>
-	<li><strong>Startseite umleiten</strong></li>
-	<li><strong>Umleitungs-Seite</strong></li>
+	<li><strong>Anrede in Standardtexten</strong></li>
+	<li><strong>Absender in Standardtexten</strong></li>
+	<li><strong>Begrüssung in Standardtexten</strong></li>
+	<li><strong>Verabschiedung in Standardtexten</strong></li>
+</ul>
+
+<h3>Platzhalter statt Startseite</h3>
+<ul>
+	<li><strong>Platzhalter statt Startseite</strong></li>
+	<li><strong>Platzhalter-Seite</strong></li>
 </ul>
 <p>Die Standardseite «Website im Aufbau» zeigt nur die rechtlichen Links, keine Navigation.</p>
-<p>Die Vorschau der Startseite in Prismic («Preview the page») zeigt trotz Umleitung die echte Startseite. So kannst du sie fertig gestalten, bevor du die Umleitung ausschaltest.</p>
+<p>Die Vorschau der Startseite in Prismic («Preview the page») zeigt trotz Platzhalter die echte Startseite. So kannst du sie fertig gestalten, bevor du den Platzhalter ausschaltest.</p>
 
 <h3>Tab «SEO»</h3>
 <ul>
 	<li>globale SEO-Angaben</li>
+	<li><strong>Ganze Website nicht indexieren</strong></li>
 	<li><strong>Favicon (64 × 64 px, quadratisch)</strong></li>
 	<li><strong>App-Icon – quadratisch (mind. 512 × 512 px)</strong></li>
 	<li><strong>App &amp; Browser Statusleisten-Farbe</strong></li>
@@ -390,13 +406,14 @@
 <h3>Weitere Tabs je nach Paket</h3>
 <ul>
 	<li><strong>Chat-Bot</strong></li>
-	<li><strong>Rechnungen:</strong> <strong>Grundwährung</strong>, <strong>IBAN</strong>, <strong>Bank</strong>, <strong>BIC / SWIFT</strong>, <strong>Zahlungsfrist (Tage)</strong>, <strong>MWST-Satz (%)</strong>, <strong>QR-Zahlteil auf Rechnungen</strong></li>
+	<li><strong>Rechnungen:</strong> <strong>Grundwährung</strong>, <strong>IBAN</strong>, <strong>Bank</strong>, <strong>BIC / SWIFT</strong>, <strong>Zahlungsfrist (Tage)</strong>, <strong>MWST-Satz (%)</strong>, <strong>QR-Zahlteil auf Rechnungen</strong>, <strong>Automatisch mahnen</strong>, <strong>Rabatt-Codes</strong></li>
 	<li><strong>Terminbuchung</strong></li>
 	<li><strong>Online-Handel</strong></li>
 	<li><strong>Ressourcenbuchung</strong></li>
 </ul>
 
 <h2>Design anpassen (Design-Vorlage)</h2>
+<h3>Design anpassen Schritt für Schritt</h3>
 <h4>1. Design-Vorlage öffnen</h4>
 <p>Öffne auf der Prismic-Startseite das Dokument vom Typ <strong>Design Vorlage</strong>.</p>
 <p>Es ist immer nur die Vorlage aktiv, bei der <strong>Aktiv</strong> eingeschaltet ist.</p>
@@ -407,6 +424,7 @@
 	<li>Hauptschrift</li>
 	<li>Schriftgrössen für Mobile und Desktop</li>
 	<li>Container-Breite</li>
+	<li><strong>Seitenrand:</strong> Abstand zwischen Inhalt und Fensterrand</li>
 	<li>Link- und Schaltflächen-Farben</li>
 	<li>Highlight-Farben</li>
 	<li>Titel-Animation</li>
@@ -417,7 +435,8 @@
 	<li>Logo und Logo-Grösse</li>
 	<li>Farben und Schriften</li>
 	<li>fixierte Kopfzeile (Sticky)</li>
-	<li>optional eine kurvige untere Kante (Welle)</li>
+	<li>optional eine kurvige untere Kante (Welle): <strong>Untere Kante Kurvig</strong></li>
+	<li><strong>Animiertes Menü-Symbol (Mobile)</strong></li>
 </ul>
 
 <h4>4. Tab «Fusszeile»</h4>
@@ -463,6 +482,7 @@
 	<li><strong>Akkordeon:</strong> aufklappbare Einträge, z. B. für häufige Fragen; mit optionaler Suche. Variante «Bild und Text» mit Bildern; dort legt das Feld <strong>Titel-Ebene</strong> fest, ob die Titel als H2 bis H6 dargestellt werden. Titel mit H2 oder H3 erscheinen im Inhaltsverzeichnis.</li>
 	<li><strong>Inhaltsverzeichnis:</strong> listet automatisch alle Überschriften der Seite. <strong>Tiefe</strong> wählt «Nur H2» oder «H2 und H3».</li>
 	<li><strong>Zitat:</strong> Einzelzitat oder Testimonials (Kundenstimmen).</li>
+	<li><strong>Rezensionen</strong> (ab Paket Professionell): Bewertungen von Google automatisch und weitere von Hand erfasst (siehe «Rezensionen»).</li>
 	<li><strong>Timeline:</strong> zeitlicher Ablauf.</li>
 	<li><strong>Formulare:</strong> Kontaktformular und Spezialformulare (siehe unten).</li>
 	<li><strong>Kontakt, Adresse und Karte, Karte einbetten:</strong> Kontaktangaben und Karten. Den Ort trägst du im Feld «Kartenpunkt» ein (siehe «Karten und Kartenpunkt»).</li>
@@ -487,6 +507,7 @@
 <h3>Für alle Inhalts-Elemente</h3>
 <ul>
 	<li><strong>Vertikaler innerer Abstand:</strong> Abstand innerhalb des Elements («kein Abstand», «wenig», «mittel», «gross»), ersetzt den Standardabstand. Mit «wenig» oder «kein Abstand» rücken Elemente näher zusammen. Leer = Standard. Nicht bei Titelbereich und P5-Grafik.</li>
+	<li><strong>Innerer Abstand oben / unten gleich:</strong> Bei «Ja» erhält das Element unten denselben Abstand wie oben. Bei «Nein» bleibt die Form des Elements (meist nur oben ein Abstand). Nicht bei Titelbereich und P5-Grafik.</li>
 	<li><strong>Seitenfarben umkehren:</strong> Bei «Ja» wird die Hintergrundfarbe der Seite zur Schriftfarbe und die Schriftfarbe zum Hintergrund, z. B. um einen Abschnitt hervorzuheben. Eigene Farben des Inhalts-Elements (Hintergrund- oder Schriftfarbe) haben Vorrang.</li>
 </ul>
 
@@ -509,6 +530,7 @@
 <p><strong>Achtung:</strong> Durchsucht wird immer nur die Seite, auf der die Suche steht, nicht die ganze Website.</p>
 
 <h2>Kontaktformular</h2>
+<h3>Einrichtung Schritt für Schritt</h3>
 <h4>1. Formular einfügen</h4>
 <p>Füge auf der gewünschten Seite das Element <strong>Formulare</strong> in der Variante <strong>Standard</strong> ein.</p>
 
@@ -549,6 +571,7 @@
 </ul>
 
 <h2>Passwortgeschützte Seiten</h2>
+<h3>Einrichtung Schritt für Schritt</h3>
 <h4>1. Passwort festlegen</h4>
 <p>Öffne die <strong>Einstellungen</strong> und trage ein Passwort ein:</p>
 <ul>
@@ -576,6 +599,7 @@
 </ul>
 
 <h2>Mehrsprachigkeit</h2>
+<h3>Einrichtung Schritt für Schritt</h3>
 <h4>1. Sprache einrichten lassen</h4>
 <p>Die zusätzliche Sprache richtet Angelo in Prismic ein.</p>
 <p>Eine Zusatzsprache ist im kostenlosen Prismic-Plan enthalten; für mehr Sprachen musst du den Prismic-Plan auf deine Rechnung erweitern.</p>
@@ -614,6 +638,7 @@
 <h2>Der Admin-Bereich deiner Website</h2>
 <p>Für Buchungen, Kunden, Rechnungen, Newsletter und Kontrollen gibt es einen geschützten Verwaltungsbereich direkt auf deiner Website (nicht in Prismic).</p>
 
+<h3>Erste Schritte</h3>
 <h4>1. Admin-Bereich aufrufen</h4>
 <p>Rufe im Browser deine-website.ch/admin auf.</p>
 
@@ -624,6 +649,7 @@
 <h4>3. Dashboard</h4>
 <p>Im Dashboard erscheinen die Bereiche, die in deinem Paket enthalten sind, z. B.:</p>
 <ul>
+	<li>Bestellungen (Bestelleingang aus dem Online-Shop)</li>
 	<li>Rechnungen</li>
 	<li>Kunden</li>
 	<li>Terminverwaltung</li>
@@ -660,7 +686,7 @@
 	<li><strong>Unbekannte Platzhalter:</strong> z. B. ein Tippfehler wie {{Resource}} statt {{Ressource}} – mit Vorschlag «meintest du …?».</li>
 	<li><strong>Fehlende Pflichtangaben:</strong> in den Einstellungen für Impressum und Datenschutzerklärung.</li>
 	<li><strong>E-Mail-Versand:</strong> «Absender-E-Mail» leer oder Domain beim Mail-Dienst nicht eingerichtet.</li>
-	<li><strong>QR-Zahlteil:</strong> IBAN oder «Verantwortliche Adresse» unvollständig.</li>
+	<li><strong>QR-Zahlteil:</strong> IBAN oder «Verantwortliche Adresse» unvollständig (nur wenn eine Rechnungs-Funktion aktiv ist).</li>
 	<li><strong>Terminbuchung:</strong> Arbeitstage oder Angebote, aus denen keine freien Termine entstehen, mit dem Grund.</li>
 	<li><strong>Stundenabrechnung:</strong> Formular «Stundenabrechnung» auf einer Seite ohne Passwortschutz.</li>
 	<li><strong>Leere Inhalts-Elemente:</strong> Inhalts-Elemente ohne Inhalt.</li>
@@ -669,8 +695,7 @@
 
 <h2>Terminbuchung einrichten</h2>
 <h3>Terminbuchungssystem</h3>
-<h4>Überblick</h4><p>Das Buchungssystem ermöglicht es Gästen, freie Zeitfenster flexibel über mehrere Angebote hinweg zu buchen. Du definierst im CMS einfach Arbeitstage, Angebote, Dauer, Pufferzeiten und Wiederholungen – das System berechnet automatisch die verfügbaren Termine und verwaltet Buchungen sowie gesperrte Zeiträume in Echtzeit.</p><p>Der aktuelle Aufbau besteht aus drei CMS-Typen:</p><ul><li><strong>Buchbares Angebot</strong>: die eigentliche Leistung, zum Beispiel „Massage 60 Minuten“</li><li><strong>Arbeitstag</strong>: der Zeitraum, an dem buchbare Angebote verfügbar sind</li><li><strong>Ort / Standort</strong>: der physische Ort, an dem das Angebot stattfindet (optional)</li></ul><p>Alle diese CMS-Typen müssen zuerst mit <strong>{{create}}</strong> erfasst werden, bevor sie verwendet werden können</p><p>Ein Termin im Buchungsformular entsteht aus:</p><p>Arbeitstag + buchbare Angebote + Dauer und Puffer des Angebots + Buchungsintervall des Arbeitstags </p><p>Ein Angebot kann optional einen <strong>Ort</strong> verknüpfen. Der Ort wird in den E-Mails und im Admin-Panel angezeigt.</p>
-<h3>Terminbuchung einrichten Schritt für Schritt</h3>
+<h3>Einrichtung Schritt für Schritt</h3>
 <h4>1. Orte anlegen (optional)</h4>
 <p>Klicke auf <strong>Create a new page</strong> und wähle <strong>Ort / Standort</strong>.</p>
 <ul>
@@ -744,6 +769,15 @@
 <p>Schreibe die Feldnamen <strong>Name</strong> und <strong>E-Mail</strong> genau so.</p>
 <p>Weitere Felder sind möglich, z. B. Telefon oder Nachricht. Eine eigene AGB-Checkbox brauchst du nicht.</p>
 <p>Der Knopf am Formular heisst <strong>Weiter</strong>. Danach sieht der Kunde eine <strong>Zusammenfassung</strong> (Angebot, Termin, Dauer, seine Angaben). Erst wenn er die AGB und die Datenschutzerklärung bestätigt, kann er <strong>Kostenpflichtig buchen</strong>. Mit <strong>Zurück</strong> ändert er seine Angaben. Der Zeitpunkt der Bestätigung wird mit der Buchung gespeichert.</p>
+<p>Eine weitere Checkbox, die der Kunde ebenfalls bestätigen muss, erfasst du in den Einstellungen, Tab «Terminbuchung»:</p>
+<ul>
+	<li><strong>Zusätzliche Bestätigung (Zusammenfassung):</strong> z. B. «Ich bezahle nach der Behandlung bar oder mit TWINT». Leer = keine zusätzliche Checkbox. Der bestätigte Text wird mit der Buchung gespeichert.</li>
+</ul>
+<p>Hat das Angebot einen Preis, zeigt die Zusammenfassung ihn an. Darunter gibt der Kunde einen <strong>Rabatt-Code</strong> ein, sobald du in den Einstellungen, Tab «Rechnungen», mindestens einen Code erfasst hast:</p>
+<ul>
+	<li><strong>Rabatt-Codes</strong></li>
+</ul>
+<p>Ein gültiger Code senkt den Preis um den angegebenen Prozentsatz. Die Buchung speichert den reduzierten Preis; die Rechnung nach dem Termin zeigt den vollen Preis und darunter den Rabatt, eine Stornogebühr rechnet mit dem reduzierten Preis. In der Benachrichtigung an dich steht der verwendete Code. Abgelaufene Codes werden abgelehnt. Es sind dieselben Codes wie im Online-Handel.</p>
 <p>Mit Feldern, die genau <strong>Adresse</strong>, <strong>PLZ</strong> und <strong>Ort</strong> heissen, steht die Adresse des Kunden später auf der Rechnung.</p>
 
 <h4>6. Angebote als Kacheln zeigen (optional)</h4>
@@ -793,8 +827,25 @@
 <p>Mache danach eine Testbuchung.</p>
 
 <h3>Buchungen verwalten</h3>
-<p>Öffne im Admin-Bereich die <strong>Terminverwaltung</strong>. Dort siehst du gebuchte, freie und gesperrte Termine.</p>
-<p><strong>Achtung:</strong> Eine gelöschte Buchung gibt den Termin wieder frei. Der Kunde erhält dabei keine automatische Absage-Mail.</p>
+<p>Öffne im Admin-Bereich die <strong>Terminverwaltung</strong>. Dort siehst du gebuchte, freie und gesperrte Termine. Unter «Gebuchte Termine» stehen nur anstehende und laufende Termine, der nächste zuoberst.</p>
+<p>Jede Buchung hat zwei Links:</p>
+<ul>
+	<li><strong>Absagen:</strong> Du sagst den Termin ab. Der Kunde erhält eine E-Mail, auf Wunsch mit deiner Nachricht (z. B. dem Grund). Eine offene Rechnung wird storniert; ist sie schon bezahlt, erhältst du den Hinweis, die Rückerstattung zu prüfen. Der Termin bleibt gesperrt und ist nicht wieder buchbar. Freigeben kannst du ihn bei den gesperrten Terminen.</li>
+	<li><strong>Löschen:</strong> Entfernt die Buchung still, ohne E-Mail und ohne Änderung an Rechnungen. Der Termin wird wieder frei buchbar. Gedacht für Test- oder Fehlbuchungen.</li>
+</ul>
+
+<h3>Freie Termine sperren und freigeben</h3>
+<p>Unter <strong>Freie Termine</strong> stehen alle buchbaren Termine. Ein gesperrter Termin ist auf der Website nicht mehr buchbar, z. B. bei Ferien, Krankheit oder einem privaten Termin.</p>
+<ul>
+	<li><strong>Einen Termin sperren:</strong> Link <strong>Sperren</strong> in der Zeile des Termins.</li>
+	<li><strong>Mehrere Termine sperren:</strong> Kästchen der Termine anhaken, dann <strong>Ausgewählte sperren</strong>.</li>
+	<li><strong>Ganzen Bereich auswählen (Maus):</strong> Kästchen des ersten Termins anklicken, Shift-Taste gedrückt halten und das Kästchen des letzten Termins anklicken. Alle Termine dazwischen werden mit ausgewählt. Mit der Tastatur: Shift + Leertaste auf dem letzten Termin.</li>
+	<li><strong>Ganzen Bereich auswählen (Handy, Tablet):</strong> <strong>Bereich auswählen</strong> antippen, dann den ersten und den letzten Termin antippen.</li>
+	<li><strong>Alle auswählen:</strong> Kästchen im Tabellenkopf. Es wählt alle Termine, die gerade angezeigt werden.</li>
+	<li><strong>Filter:</strong> Über den Spalten «Datum» und «Titel» zeigst du nur die Termine eines Tages bzw. eines Angebots. Zusammen mit «Alle auswählen» sperrst du so z. B. einen ganzen Tag auf einmal. <strong>Filter zurücksetzen</strong> zeigt wieder alle.</li>
+</ul>
+<p>Gesperrte Termine stehen unter <strong>Gesperrte Termine</strong>. Mit <strong>Freigeben</strong> sind sie wieder buchbar. Termine, die schon vorbei sind, stehen unter <strong>Vergangene Termine</strong>.</p>
+<p>Gibt es keine freien Termine, nennt die Terminverwaltung mögliche Ursachen in Prismic (z. B. Arbeitstag ohne Angebot oder Angebot ohne Dauer).</p>
 
 <h3>Einzelnen Termin hinzufügen</h3>
 <p>Ohne Arbeitstag in Prismic: Wähle in der Terminverwaltung bei den freien Terminen <strong>Termin hinzufügen</strong>.</p>
@@ -860,6 +911,7 @@
 </ul>
 
 <h2>Eventmanagement (Veranstaltungen)</h2>
+<h3>Event erfassen Schritt für Schritt</h3>
 <h4>1. Event anlegen</h4>
 <p>Klicke auf <strong>Create a new page</strong> und wähle <strong>Event</strong>.</p>
 
@@ -943,6 +995,7 @@
 <p>Anmeldungen über die Website findest du im Admin-Bereich unter <strong>Event-Anmeldungen</strong>.</p>
 
 <h2>Newsletter / Info-Mails</h2>
+<h3>Newsletter versenden Schritt für Schritt</h3>
 <h4>1. Newsletter schreiben</h4>
 <p>Klicke in Prismic auf <strong>Create a new page</strong> und wähle <strong>Newsletter</strong>.</p>
 <ul>
@@ -997,6 +1050,7 @@
 <h2>Buchhaltung</h2>
 <p>Eine einfache Buchhaltung mit Einnahmen und Ausgaben, im Admin-Bereich unter <strong>Buchhaltung</strong>.</p>
 
+<h3>Erste Schritte</h3>
 <h4>1. Übersicht</h4>
 <p>Oben wählst du das Jahr. Die Übersicht zeigt die Summe der Einnahmen, der Ausgaben und das Ergebnis, darunter die Beträge pro Monat.</p>
 
@@ -1019,6 +1073,8 @@
 	<li><strong>Beleg:</strong> optional ein PDF oder Foto der Quittung, höchstens 10 MB</li>
 </ul>
 <p>Mit «Anzeigen» öffnest du den Beleg später wieder.</p>
+<p>Mit <strong>Bearbeiten</strong> am Ende der Zeile änderst du einen Eintrag, auch den Beleg (ersetzen oder entfernen).</p>
+<p>Zum Löschen hakst du einen oder mehrere Einträge an und wählst <strong>Löschen</strong>. Bezahlte Rechnungen lassen sich hier nicht auswählen.</p>
 
 <h4>4. Export</h4>
 <p>«CSV-Export» lädt alle Buchungen des gewählten Jahres als Tabelle für Excel oder deine Treuhand, mit Total und Ergebnis.</p>
@@ -1027,6 +1083,7 @@
 <p>Die Buchhaltung ersetzt keine vollständige Buchhaltung mit Bilanz und MwSt.-Abrechnung. Sie gibt dir einen schnellen Überblick und sammelt Belege an einem Ort.</p>
 
 <h2>Stundenabrechnung</h2>
+<h3>Einrichtung Schritt für Schritt</h3>
 <h4>1. Geschützte Seite erstellen</h4>
 <p>Erstelle eine Seite (z. B. «Stunden») und schalte dieses Feld ein:</p>
 <ul>
@@ -1070,27 +1127,53 @@
 <h2>Assistenz</h2>
 <p>Monatliche Tag- und Nachtstunden von Assistenzpersonen erfassen, daraus Lohn, Abzüge und Totale berechnen, im Admin-Bereich unter <strong>Assistenz</strong>.</p>
 
+<h3>Einrichtung Schritt für Schritt</h3>
 <h4>1. Personen erfassen</h4>
 <p>Unter <strong>Personen &amp; Sätze</strong> › Personen, in der letzten Zeile der Tabelle:</p>
 <ul>
 	<li><strong>Name</strong></li>
-	<li><strong>Anstellung:</strong> freier Text, z. B. Fix oder Springer</li>
+	<li><strong>Anstellung:</strong> Fix oder Springer*in</li>
 	<li><strong>Aktiv ab / Aktiv bis:</strong> erster und letzter Monat, leer = unbefristet</li>
+	<li><strong>Ferienentschädigung (%):</strong> «Standard» = Satz aus den Stundensätzen, freiwillig höher: 10.64 % (5 Wochen Ferien) oder 13.04 % (6 Wochen). Bis zum vollendeten 20. Altersjahr sind 10.64 % Pflicht: Ist ein Geburtsdatum erfasst und der Satz tiefer, erscheint eine Warnung in der Tabelle und auf der Monatsseite. Eine Änderung gilt für alle Monate der Person</li>
 </ul>
-<p>Mit ↑ und ↓ legst du die Reihenfolge in den Monatstabellen fest.</p>
+<p>Eine neue Person erscheint zuoberst. Mit ↑ und ↓ legst du die Reihenfolge in den Monatstabellen fest.</p>
+<p>Personalien erfasst du über <strong>Bearbeiten</strong> bei der Person, alle Felder freiwillig:</p>
+<ul>
+	<li><strong>Anrede, Vorname, Nachname</strong></li>
+	<li><strong>Geburtsdatum, Zivilstand, Nationalität</strong> (für den Arbeitsvertrag)</li>
+	<li><strong>E-Mail</strong> (an diese Adresse geht der Arbeitsvertrag)</li>
+	<li><strong>Adresse, Adresszusatz, PLZ, Ort</strong></li>
+	<li><strong>AHV-Nr.:</strong> 13 Ziffern, z. B. 756.1234.5678.97, wird geprüft und einheitlich formatiert</li>
+	<li><strong>Bank-/Postverbindung (IBAN):</strong> z. B. CH93 0076 2011 6238 5295 7, auch ausländische IBAN; wird geprüft und in Vierergruppen formatiert</li>
+</ul>
+<p>Der <strong>Name</strong> in der Tabelle bleibt die Anzeige in den Monatstabellen und die Erkennung beim Import.</p>
+
+<h3>Personalien über die Website</h3>
+<p>Neue Assistenzpersonen können ihre Personalien selbst eintragen.</p>
+<h4>1. Formular auf einer Seite einfügen</h4>
+<p>Inhalts-Element <strong>Formular</strong>, Variante <strong>Personalien Assistenz</strong>. Überschrift, Einleitungstext, Text des Senden-Buttons und Text nach dem Senden sind frei wählbar. Pflicht sind Vorname, Nachname, Geburtsdatum, Zivilstand, Nationalität, E-Mail, «Gewünschte Anstellungsform» (Fix oder Springer*in), Adresse, PLZ, Ort, AHV-Nr., IBAN und die Checkbox «Ich akzeptiere die Datenschutzbestimmungen» (Link auf deine Datenschutzerklärung).</p>
+<h4>2. Angaben prüfen</h4>
+<p>Nach dem Absenden kommt eine E-Mail mit dem Namen (ohne AHV-Nr. und IBAN). In der Übersicht <strong>Personalien</strong> öffnen (die Zahl zeigt offene Angaben):</p>
+<ul>
+	<li><strong>Felder korrigieren</strong>, falls nötig</li>
+	<li><strong>Übernehmen als:</strong> «Neue Person» (mit Name, Anstellung — vorausgefüllt mit der gewünschten Anstellungsform — und Aktiv ab) oder eine bestehende Person — dann werden nur deren Personalien ersetzt</li>
+	<li><strong>Arbeitsvertrag erstellen und per E-Mail senden:</strong> ist eingeschaltet; Beginn (Pflicht), Probezeit, Arbeitszeit Tag und Anzahl Nächte eintragen. Beim Übernehmen entsteht der Vertrag, und die Person erhält eine E-Mail mit einem persönlichen Download-Link</li>
+	<li><strong>Ablehnen:</strong> löscht die Angaben, ohne sie zu übernehmen</li>
+</ul>
 
 <h4>2. Stundensätze und Abzüge</h4>
 <p>Unter <strong>Personen &amp; Sätze</strong> › Stundensätze und Abzüge › «Neue Sätze ab Monat»:</p>
 <ul>
 	<li><strong>Gültig ab:</strong> ab diesem Monat gelten die Sätze, bis zur nächsten Änderung</li>
 	<li><strong>Tag CHF / Stunde</strong> und <strong>Nacht CHF / Stunde</strong></li>
-	<li><strong>Ferienentschädigung (%):</strong> Zuschlag auf Tag- und Nachtlohn, z. B. 8.33 bei 4 Wochen Ferien. Er gehört zum Bruttolohn, die Abzüge werden davon berechnet</li>
+	<li><strong>Ferienentschädigung Standard (%):</strong> Pflichtfeld, mindestens 8.33 % (gesetzliches Minimum von 4 Wochen Ferien). Zuschlag auf Tag- und Nachtlohn; er gehört zum Bruttolohn, die Abzüge werden davon berechnet. Gilt für alle Personen ohne eigenen Wert</li>
 	<li><strong>Abzüge in Prozent vom Bruttolohn:</strong> AHV/IV/EO (z. B. 5.3), ALV (z. B. 1.1) und Quellensteuer (im vereinfachten Abrechnungsverfahren der SVA 5 % für alle). Leer lassen = kein Abzug. Die Sätze gelten für alle Personen gleich</li>
+	<li><strong>Stundenkontingente (IV):</strong> «Maximale Anzahl Tagesstunden» pro Monat und «Maximale Stunden je Nacht», für alle Personen zusammen. Die maximalen Nachtstunden ergeben sich aus der Anzahl Nächte im Monat × Stunden je Nacht. Mit dem «Umwandlungssatz Nacht zu Tagesstunden» ergibt jede nicht genutzte Nacht zusätzliche Tagesstunden: Bei 30 Nächten und 19 genutzten bleiben 11 Nächte × 1.67 = 18.37 Stunden. Leer lassen = kein Kontingent</li>
 </ul>
 <p>Bei einer Lohnerhöhung erfasst du neue Sätze mit dem Monat der Erhöhung. Frühere Monate rechnen weiter mit den alten Sätzen.</p>
 
 <h4>3. Stunden eines Monats eintragen</h4>
-<p>In der Übersicht einen Monat anklicken. Pro Person Tag- und Nachtstunden eintragen, z. B. 8 oder 8.5, dann «Speichern». Lohn, Abzüge und Totale rechnen sich schon beim Tippen mit. Mit ← und → wechselst du den Monat. «Löschen» am Ende einer Zeile entfernt die Stunden dieser Person im Monat.</p>
+<p>In der Übersicht einen Monat anklicken. Pro Person Tag- und Nachtstunden eintragen, z. B. 8 oder 8.5, dann «Speichern». Lohn, Abzüge und Totale rechnen sich schon beim Tippen mit. Unter dem Monatstotal siehst du bei erfassten Kontingenten, wie viele Tag- und Nachtstunden nicht ausgeschöpft bzw. überschritten sind. Mit ← und → wechselst du den Monat. «Löschen» am Ende einer Zeile entfernt die Stunden dieser Person im Monat.</p>
 
 <h4>4. Übersicht und Export</h4>
 <p>Die Übersicht zeigt ein Assistenzjahr (Standard: September bis August) mit allen Monaten, dem Jahrestotal und dem Total pro Person. Die Spalte <strong>Sozialabzüge</strong> fasst AHV/IV/EO und ALV zusammen, pro Monat und fürs ganze Jahr (ohne Quellensteuer). «CSV-Export» lädt das Jahr oder einen einzelnen Monat als Tabelle für Excel.</p>
@@ -1104,6 +1187,45 @@
 </ul>
 <p>Stundensätze aus der Datei werden nur übernommen, wenn noch keine erfasst sind. Auch der CSV-Export lässt sich wieder importieren.</p>
 
+<h3>Arbeitsvertrag</h3>
+<p>Der Arbeitsvertrag entsteht als PDF aus einer Vorlage und den Angaben der Person.</p>
+<h4>1. Arbeitgebende Person und Vorlage</h4>
+<p>In der Übersicht <strong>Arbeitsvertrag</strong> öffnen:</p>
+<ul>
+	<li><strong>Arbeitgebende Person:</strong> Vor- und Nachname, Adresse, PLZ, Ort, Geburtsdatum, Nationalität / Heimatort, AHV-Nr. — einmal erfassen, gilt für alle Verträge</li>
+	<li><strong>Unterschrift:</strong> entweder «Mit Maus oder Finger» direkt im Feld unterschreiben oder «Foto oder Scan»: auf weissem Papier unterschreiben, fotografieren, Bild wählen, mit «Nach links/rechts drehen» ausrichten, mit der Maus ein Rechteck um die Unterschrift ziehen. «Hintergrund entfernen» macht das Papier durchsichtig, mit dem Regler «Stärke» nachbessern, bis in der «Vorschau im Vertrag» nur noch die Unterschrift zu sehen ist. Dann «Unterschrift speichern». Sie steht dann in jedem neu erstellten Vertrag über der Linie «Arbeitgebende Person». Die Assistenzperson unterschreibt nur noch selbst, behält ein Exemplar und gibt dir eines zurück. Ohne Bild bleibt die Linie leer, und du unterschreibst die zurückgegebenen Exemplare von Hand</li>
+	<li><strong>Vorlage:</strong> der Vertragstext mit Platzhaltern wie {{Vorname}}, {{Beginn}} oder {{Stundenlohn}}. Vorbelegt mit dem Standardvertrag. Unter «Platzhalter und Formatierung» stehen alle Platzhalter und Zeichen für Titel, Kästchen und Tabellen. Fehlt ein Wert, steht im Vertrag «____» zum Ausfüllen von Hand. «Standardtext wiederherstellen» verwirft eigene Änderungen</li>
+</ul>
+<p>Stundenlohn, Nachtpauschale und Ferienzuschlag kommen aus den Stundensätzen, die zum Beginn gelten.</p>
+<h4>2. Vertrag erstellen und senden</h4>
+<p>Entweder beim Übernehmen von Personalien (siehe oben) oder unter <strong>Personen &amp; Sätze</strong> › <strong>Vertrag</strong> bei der Person:</p>
+<ul>
+	<li><strong>Beginn, Probezeit, Arbeitszeit Tag, Anzahl Nächte</strong> eintragen</li>
+	<li><strong>Download-Link per E-Mail senden:</strong> die Person erhält einen persönlichen Link, 30 Tage gültig. Der Vertrag wird nicht angehängt, weil er AHV-Nr. und IBAN enthält</li>
+	<li><strong>Erneut senden:</strong> schickt einen neuen Link, z. B. wenn der alte abgelaufen ist</li>
+</ul>
+<h4>3. Unterschriebenen Vertrag ablegen</h4>
+<p>Auf derselben Seite unter «Unterschriebenen Vertrag hochladen» das eingescannte PDF oder ein Foto hochladen (max. 10 MB). Alle Dokumente der Person stehen in der Liste zum Ansehen und Herunterladen.</p>
+
+<h3>Lohnabrechnung</h3>
+<p>Nach Ende eines Monats erhält jede Person mit Stunden ihre Lohnabrechnung als PDF: Stundenlohn, Nachtpauschale, Ferienentschädigung, Bruttolohn, Abzüge und Nettolohn, dazu AHV-Nr. und IBAN.</p>
+<h4>1. Erstellen und senden</h4>
+<p>Den Monat öffnen und die Stunden speichern. Darunter steht der Bereich <strong>Lohnabrechnungen</strong> (erst nach Monatsende):</p>
+<ul>
+	<li><strong>Knopf unter der Tabelle:</strong> nennt die Anzahl und was passiert. «… erstellen und senden» für Personen ohne Abrechnung oder mit seither geänderten Stunden, «… offene Lohnabrechnungen senden» für Abrechnungen, die schon erstellt, aber noch nicht gesendet sind. Sind alle erstellt und gesendet, fehlt der Knopf</li>
+	<li><strong>Erstellen und senden</strong>, <strong>Senden</strong> (schon erstellt, noch nicht gesendet) bzw. <strong>Neu erstellen und senden</strong> in der Zeile: nur für diese Person. Die frühere Abrechnung wird ersetzt, ihre Links funktionieren nicht mehr</li>
+	<li><strong>PDF:</strong> die gespeicherte Abrechnung ansehen</li>
+</ul>
+<p>Die Person erhält eine E-Mail mit zwei persönlichen Links (30 Tage gültig): einen zum Herunterladen und einen zum Bestätigen. Das PDF wird nicht angehängt, weil es AHV-Nr. und IBAN enthält. Ohne E-Mail-Adresse wird die Abrechnung nur erstellt — dann das PDF selbst übergeben. Personen ohne Stunden im Monat (leere Zeile) erhalten keine Lohnabrechnung und erscheinen nicht in der Liste.</p>
+<h4>2. Bestätigung</h4>
+<p>Auf der Bestätigungsseite klickt die Person «Ja, die Lohnabrechnung ist korrekt» oder meldet unter «Unstimmigkeit melden», was nicht stimmt. Beides kommt als E-Mail an dich (Empfänger: Einstellungen › «Benachrichtigungen an»). Der Status steht in der Zeile:</p>
+<ul>
+	<li><strong>Gesendet, offen:</strong> noch keine Antwort</li>
+	<li><strong>Bestätigt:</strong> mit Datum, die Abrechnung ist abgeschlossen</li>
+	<li><strong>Unstimmigkeit gemeldet:</strong> mit dem Text der Person. Stunden korrigieren, speichern und «Neu erstellen und senden»</li>
+	<li><strong>Stunden geändert:</strong> die Stunden wurden nach dem Erstellen geändert, die Abrechnung stimmt nicht mehr</li>
+</ul>
+
 <h3>Personen, die nicht mehr arbeiten</h3>
 <p>Nicht löschen, sondern «Aktiv bis» setzen. So bleiben frühere Monate vollständig. Löschen geht nur bei Personen ohne erfasste Stunden.</p>
 
@@ -1115,11 +1237,14 @@
 	<li><strong>Kundenliste:</strong> Admin-Bereich → «Kunden»: Liste aller Kunden mit Datum, Name, E-Mail, Firma, Adresse, Sprache und Quelle (manuell erfasst, Online-Handel, Terminbuchung).</li>
 	<li><strong>Automatisch gespeichert:</strong> Kunden aus Bestellungen und Buchungen werden automatisch gespeichert.</li>
 	<li><strong>+ Neuer Kunde:</strong> Damit erfasst du Kunden von Hand.</li>
+	<li><strong>Bearbeiten:</strong> pro Zeile; ändert Name, Firma, E-Mail, Telefon und Adresse. Vor- und Nachname sind Pflicht, die E-Mail darf nicht schon bei einem anderen Kunden stehen.</li>
+	<li><strong>Mit Online-Handel:</strong> Spalte <strong>Hat ein Paket</strong> (gilt für «Einzelne Leistungen nur mit Paket») sowie <strong>CMS-URL</strong> und <strong>CMS-Benutzername</strong> (füllen die Abschluss-Mail im Bestelleingang vor).</li>
 	<li><strong>Doppelte Einträge:</strong> werden verhindert (Prüfung über E-Mail, sonst über Vor- und Nachname).</li>
 	<li><strong>Sprache:</strong> Die Sprache eines Kunden bestimmt, in welcher Sprache er E-Mails erhält.</li>
 </ul>
 
 <h2>Kundenkonto</h2>
+<h3>Einrichtung Schritt für Schritt</h3>
 <h4>1. Kundenkonto einschalten</h4>
 <p>Schalte in den <strong>Einstellungen</strong> dieses Feld ein und veröffentliche:</p>
 <ul>
@@ -1135,9 +1260,15 @@
 </ul>
 
 <h4>3. Im Konto</h4>
-<p>Im Konto sehen Kunden ihre kommenden und vergangenen Buchungen.</p>
+<p>Unter <strong>Mein Konto</strong> sieht der Kunde pro Bereich eine Kachel mit einer Kennzahl. Ein Klick öffnet den Bereich:</p>
+<ul>
+	<li><strong>Termine:</strong> bevorstehende und vergangene Buchungen, mit dem nächsten Termin auf der Kachel</li>
+	<li><strong>Stunden</strong> (nur mit Stundenabrechnung): die eigenen erfassten Stunden, offen und abgerechnet</li>
+</ul>
+<p>Es erscheinen nur Kacheln der Funktionen, die deine Website nutzt. <strong>Abmelden</strong> steht im Menü unter dem Kontosymbol in der Kopfzeile.</p>
 
 <h2>Online-Handel (Produkte und Dienstleistungen verkaufen)</h2>
+<h3>Einrichtung Schritt für Schritt</h3>
 <h4>1. Grundeinstellungen</h4>
 <p>Öffne die <strong>Einstellungen</strong>.</p>
 <p>Tab <strong>Rechnungen</strong>:</p>
@@ -1202,7 +1333,34 @@
 <h3>Ablauf für Käufer</h3>
 <p>Produktseite → Kauf-Schaltfläche → Beauftragungsseite (Angaben und Zusatzleistungen) → Bestellübersicht → Bestätigung.</p>
 <p>Bei «gegen Rechnung» wird automatisch eine Rechnung (mit QR-Zahlteil, wenn eingeschaltet) erstellt und per E-Mail verschickt.</p>
-<p>Bestellungen erscheinen im Admin-Bereich unter «Rechnungen» und die Käufer unter «Kunden».</p>
+<p>Neue Bestellungen erscheinen im Admin-Bereich unter «Bestellungen» (die Kachel zeigt die Zahl der neuen), die Rechnung dazu unter «Rechnungen» und die Käufer unter «Kunden».</p>
+
+<h3>Bekannte Kunden</h3>
+<p>Beim Bestellen geben Käufer zuerst nur ihre E-Mail-Adresse ein. Ist die Adresse von einer früheren Bestellung oder aus der Kundenliste bekannt, erhalten sie einen Code per E-Mail. Mit dem Code werden Name, Adresse und Telefon ins Formular übernommen und können noch geändert werden. Ohne Code geht es mit dem leeren Formular weiter.</p>
+<p>Die Website zeigt nie an, ob eine Adresse bekannt ist, und gibt gespeicherte Angaben nur mit dem Code heraus.</p>
+
+<h3>Bestelleingang</h3>
+<p>Unter «Bestellungen» setzt du pro Bestellung den Status: <strong>Neu</strong>, <strong>In Arbeit</strong>, <strong>Erledigt</strong> oder <strong>Storniert</strong>. Der Zahlungsstatus (offen, bezahlt) steht daneben und wird in den Rechnungen geändert.</p>
+<p>Wann die Rechnung entsteht, bestimmst du in den Einstellungen, Tab Online-Handel:</p>
+<ul>
+	<li><strong>Rechnung erst bei erledigter Bestellung</strong></li>
+</ul>
+<ul>
+	<li><strong>Aus:</strong> Die Rechnung entsteht sofort bei der Bestellung und geht bei «gegen Rechnung» an den Kunden.</li>
+	<li><strong>Ein:</strong> Der Kunde erhält zuerst eine Bestellbestätigung ohne Rechnung. Setzt du die Bestellung auf «Erledigt», wird die Rechnung erstellt und verschickt. Bei Barzahlung entsteht eine Quittung (offen), ohne E-Mail.</li>
+</ul>
+<p>Den Text der Bestellbestätigung legst du ebenfalls dort fest (Platzhalter z. B. <code>{{Bestellnummer}}</code>, <code>{{Vorname}}</code>, <code>{{Betrag}}</code>):</p>
+<ul>
+	<li><strong>Bestellbestätigung E-Mail: Betreff</strong></li>
+	<li><strong>Bestellbestätigung E-Mail: Text</strong></li>
+</ul>
+<p>Bei der <strong>ersten Bestellung eines Pakets</strong> öffnet «Erledigt» einen Entwurf der Abschluss-Mail. Dort ergänzt du CMS-URL, Benutzername und Passwort und passt den Text an. Erst «Rechnung erstellen und senden» (bzw. «Erledigt und senden» bei Barzahlung) verschickt die Mail. CMS-URL und Benutzername werden beim Kunden gespeichert, das Passwort nicht. Die Vorlage legst du in den Einstellungen fest:</p>
+<ul>
+	<li><strong>Abschluss E-Mail: Betreff</strong></li>
+	<li><strong>Abschluss E-Mail: Text</strong></li>
+</ul>
+<p>Den <strong>Projektnamen</strong> fragt das Bestellformular nicht ab. Hat der Kunde einen registrierten Domainnamen angegeben, wird dieser übernommen. Sonst trägst du den Projektnamen im Bestelleingang ein, solange die Rechnung noch nicht erstellt ist. Er erscheint auf der Rechnung.</p>
+<p>Eine erledigte Bestellung mit Rechnung lässt sich nur noch stornieren. Dabei wird eine unbezahlte Rechnung mitstorniert; ist sie schon bezahlt, erhältst du den Hinweis, die Rückerstattung zu prüfen.</p>
 
 <h3>Warenkorb</h3>
 <ul>
@@ -1213,7 +1371,28 @@
 	<li>Ein Rabatt-Code gilt für die Hauptpositionen, nicht für Zusatzleistungen.</li>
 </ul>
 
+<h3>Rabatt-Codes</h3>
+<p>Rabatt-Codes erfasst du in den Einstellungen, Tab «Rechnungen» (Code, Rabatt in Prozent, optional ein Ablaufdatum):</p>
+<ul>
+	<li><strong>Rabatt-Codes</strong></li>
+</ul>
+<p>Der Kunde gibt den Code in der Bestellübersicht ein. Gross- und Kleinschreibung spielen keine Rolle, abgelaufene Codes werden abgelehnt. Ohne erfassten Code erscheint das Eingabefeld nicht. Ist auch die Terminbuchung aktiv, gelten dieselben Codes für Termine.</p>
+
+<h3>Einzelne Leistungen nur mit Paket</h3>
+<p>Schalte in den Einstellungen, Tab Online-Handel, dieses Feld ein, wenn einzelne Leistungen nur zusammen mit einem Paket gekauft werden dürfen:</p>
+<ul>
+	<li><strong>Einzelne Leistungen nur mit Paket</strong></li>
+</ul>
+<p>Als Paket gilt eine Produktseite mit Leistungen (z. B. deine Plan-Seiten). Eine Bestellung mit einzelnen Leistungen klappt, wenn:</p>
+<ul>
+	<li>ein Paket im selben Warenkorb liegt, oder</li>
+	<li>zur E-Mail-Adresse schon eine Bestellung mit Paket existiert (auch wenn sie noch nicht bezahlt ist), oder</li>
+	<li>der Kunde im Admin-Bereich unter «Kunden» den Haken <strong>Hat ein Paket</strong> hat. Setze ihn für Kunden, die ihr Paket vor dem Online-Shop gekauft haben.</li>
+</ul>
+<p>Sonst zeigt die Bestellübersicht einen Hinweis mit Links zu den Paketen, und die Bestellung wird nicht ausgelöst.</p>
+
 <h2>Rechnungsstellung</h2>
+<h3>Rechnung erstellen Schritt für Schritt</h3>
 <h4>1. Rechnungen öffnen</h4>
 <p>Öffne im Admin-Bereich <strong>Rechnungen</strong>.</p>
 
@@ -1284,9 +1463,10 @@
 <h3>E-Mails ansehen</h3>
 <p>Wähle unter <strong>Rechnungen</strong> oben <strong>E-Mail-Vorschau</strong>.</p>
 <p>Du siehst alle E-Mails zu Rechnungen: Rechnung, Bestellung gegen Rechnung, jährliche Rechnung, Mahnung und die Meldungen an dich.</p>
-<p>Anrede (Sie oder Du) und Begrüssung legst du in den <strong>Einstellungen</strong> im Tab <strong>Main</strong> fest.</p>
+<p>Anrede (Sie oder Du), Absender (Wir oder Ich), Begrüssung und Verabschiedung legst du in den <strong>Einstellungen</strong> im Tab <strong>Main</strong> fest (siehe «Einstellungen»).</p>
 
 <h2>Ressourcenverwaltung (Ferienwohnung, Zimmer, Räume)</h2>
+<h3>Einrichtung Schritt für Schritt</h3>
 <h4>1. Ressource anlegen</h4>
 <p>Klicke auf <strong>Create a new page</strong> und wähle <strong>Ressource</strong>. Tab <strong>Main</strong>:</p>
 <ul>
@@ -1373,6 +1553,7 @@
 <p>Die PWA ist ab Paket Individuell automatisch aktiv. Es gibt keinen Schalter zum Einschalten.</p>
 <p>App-Icon und Farbe sind optional. Ohne App-Icon wird das «Social Image» verwendet, ohne Farbe die Hintergrundfarbe des Designs.</p>
 
+<h3>Einrichtung Schritt für Schritt</h3>
 <h4>1. App-Icon und Farbe anpassen (optional)</h4>
 <p>Öffne die <strong>Einstellungen</strong> und den Tab <strong>SEO</strong>:</p>
 <ul>
@@ -1399,6 +1580,7 @@
 </ul>
 
 <h2>Chat-Bot</h2>
+<h3>Einrichtung Schritt für Schritt</h3>
 <h4>1. Chat-Bot einschalten</h4>
 <p>Öffne die <strong>Einstellungen</strong> und den Tab <strong>Chat-Bot</strong>:</p>
 <ul>
@@ -1460,12 +1642,24 @@
 </ul>
 
 <h2>Design Studio und erweiterte Gestaltung</h2>
+<h3>Design Studio</h3>
+<p>Mit <strong>Ctrl+Shift+K</strong> öffnest du auf der Website das Design Studio. Dort probierst du Farben, Schrift, Kopf- und Fusszeile sowie einzelne Inhalts-Elemente direkt auf der Seite aus.</p>
+<p>Unter <strong>Inhalts-Elemente</strong> wählst du ein Element der Seite. Das Studio zeigt alle seine Gestaltungsfelder aus Prismic: Farben, Schalter, Auswahlfelder und Zahlen, bei vielen Feldern mit Suche. Geänderte Felder sind markiert; ↺ setzt ein Feld zurück, ∅ leert eine Farbe.</p>
+<p>Der <strong>Farbsketch</strong> (Knopf ⬡) wählt Hintergrund- und Schriftfarbe mit der Maus: nach links/rechts die Hintergrundfarbe, nach oben/unten die Schriftfarbe, nur Kombinationen mit genug Kontrast. Er wirkt auf das, was gerade gewählt ist: die Seite, die Kopf- oder Fusszeile oder ein Inhalts-Element. Beim Inhalts-Element wählst du, welche Farbfelder er ändert (z.B. Hintergrund der Karten statt des ganzen Elements). Doppelklick sperrt die aktuelle Farbe.</p>
+<p><strong>Farben «wenn Maus darüber»</strong> (Hover) siehst du, ohne mit der Maus auf dem Link zu sein: Sobald die Maus im Studio über einem solchen Farbfeld ist oder dessen Farbauswahl offen ist, zeigen die betroffenen Links bzw. Schaltflächen ihre Hover-Farbe. Der Knopf ◐ oben im Studio zeigt den Hover-Zustand dauerhaft für alle Bereiche.</p>
+<p>Änderungen sind zuerst nur eine Vorschau in deinem Browser. Mit «In Prismic speichern» übernimmst du sie (vorher unter /admin anmelden).</p>
+<p>Gespeicherte Änderungen findest du in Prismic im «Migration Release». Erst nach dem Veröffentlichen sind sie auf der Website sichtbar.</p>
+
 <h3>Schaltflächen-Stile</h3>
 <p>In der Design-Vorlage unter <strong>Button-Stile</strong> legst du eigene Stile mit Schrift- und Hintergrundfarbe (auch für Hover) und Symbol fest.</p>
 <p>Diese Stile stehen dann in den Inhalts-Elementen bei «Button-Stil» zur Auswahl.</p>
 
 <h3>Icons</h3>
 <p>Unter dem Typ <strong>Icon</strong> erfasst du eigene SVG-Icons.</p>
+
+<h3>Unscharfer Hintergrund beim Menü</h3>
+<p>In der Design-Vorlage im Tab «Kopfzeile» schaltest du <strong>Hintergrund unscharf bei offenem Menü</strong> ein.</p>
+<p>Klappt ein Menü der Navigation auf, wird die Seite darunter unscharf. Kopfzeile und Menü bleiben scharf.</p>
 
 <h3>Variablen</h3>
 <p>Im Dokument <strong>Variablen</strong> definierst du Platzhalter, z. B. Token-Name «Telefon» und Wert.</p>
@@ -1479,6 +1673,7 @@
 <h2>P5.js Grafik (animierte Grafiken)</h2>
 <p>Das Element <strong>P5.js Grafik</strong> zeigt eine animierte, vom Computer gezeichnete Grafik, z. B. als Blickfang im Kopfbereich einer Seite.</p>
 
+<h3>Einrichtung Schritt für Schritt</h3>
 <h4>1. Element einfügen</h4>
 <p>Füge auf der Seite das Element <strong>P5.js Grafik</strong> ein.</p>
 
@@ -1499,6 +1694,8 @@
 <ul>
 	<li><strong>Überlappend mit Kopfzeile</strong></li>
 	<li><strong>Titelbild Höhe</strong></li>
+	<li><strong>Text in Farben der Animation</strong></li>
+	<li><strong>Text schwebt mit der Animation</strong></li>
 </ul>
 
 <h4>5. Veröffentlichen</h4>
@@ -1506,6 +1703,45 @@
 
 <h3>Eigene Grafik</h3>
 <p>Eine eigene Grafik (Sketch) programmiert Angelo auf Anfrage; sie erscheint danach in der Auswahl «Sketch».</p>
+
+<h2>Rezensionen (Google und weitere)</h2>
+<p>Das Element <strong>Rezensionen</strong> zeigt Bewertungen deiner Kundinnen und Kunden: automatisch bis zu 5 Google-Rezensionen (die Auswahl trifft Google) und zusätzlich beliebige Rezensionen, die du von Hand erfasst (z. B. von Facebook, Tripadvisor oder aus einer E-Mail).</p>
+
+<h3>Element einrichten Schritt für Schritt</h3>
+<h4>1. Element einfügen</h4>
+<p>Füge auf der Seite das Element <strong>Rezensionen</strong> ein.</p>
+<ul>
+	<li><strong>Titel:</strong> z. B. «Das sagen unsere Kundinnen»</li>
+</ul>
+
+<h4>2. Google-Rezensionen</h4>
+<ul>
+	<li><strong>Google-Ort:</strong> Name und Ort, genau wie auf Google Maps, z. B. «Praxis Muster, Zürich». Leer lassen, wenn keine Google-Rezensionen erscheinen sollen.</li>
+	<li><strong>Gesamtbewertung anzeigen:</strong> Durchschnitt mit Sternen, Anzahl Rezensionen und Link «Alle Rezensionen auf Google».</li>
+	<li><strong>Anzahl Google-Rezensionen:</strong> Google liefert höchstens 5 Rezensionen (die «relevantesten»); leer = 5.</li>
+</ul>
+<p>Die Rezensionen werden von Google geladen und stündlich aktualisiert. Du kannst sie nicht bearbeiten oder auswählen; antworten oder melden kannst du nur bei Google selbst.</p>
+
+<h4>3. Rezensionen von Hand erfassen</h4>
+<p>Unter <strong>Weitere Rezensionen (von Hand)</strong> pro Rezension:</p>
+<ul>
+	<li><strong>Plattform:</strong> Google, Facebook, Tripadvisor, Trustpilot oder «Andere»</li>
+	<li><strong>Name:</strong> so, wie die Person zitiert werden möchte (z. B. «Anna B.»)</li>
+	<li><strong>Sterne:</strong> 1 bis 5</li>
+	<li><strong>Text</strong> und <strong>Datum</strong></li>
+	<li><strong>Link zur Rezension:</strong> optional, auf der Plattform</li>
+</ul>
+<p>Veröffentliche nur Rezensionen, die es wirklich gibt, und nur mit Einverständnis der Person, wenn sie nicht schon öffentlich auf einer Plattform steht.</p>
+
+<h4>4. Farben</h4>
+<ul>
+	<li><strong>Hintergrundfarbe</strong></li>
+	<li><strong>Textfarbe</strong></li>
+	<li><strong>Karten Hintergrundfarbe:</strong> leer = leichte Tönung der Hintergrundfarbe</li>
+</ul>
+
+<h4>5. Veröffentlichen</h4>
+<p>Veröffentliche die Seite. In der Vorschau erscheinen die Google-Rezensionen ebenfalls.</p>
 
 <!-- AUTO:ANLEITUNGEN:END -->
 
@@ -1526,6 +1762,7 @@
 	<li>Schriftgrösse Mobile (%) (Zahl)</li>
 	<li>Karte links (Ein/Aus)</li>
 	<li>Vollbreite auf Mobile (Ein/Aus)</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 	<li>Animation aktivieren (Ein/Aus)</li>
 	<li>Animations-Richtung (Auswahl): Optionen: Oben, Unten, Links, Rechts, Keine</li>
@@ -1547,6 +1784,7 @@
 	<li>Link-Farbe (leer = Seitenfarbe) (Farbe)</li>
 	<li>Rahmen-Farbe (leer = Schriftfarbe) (Farbe)</li>
 	<li>Rahmen um die Sektion (Ein/Aus)</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 	<li>Akkordeon Elemente (Liste)</li>
 	<li>Animation aktivieren (Ein/Aus)</li>
@@ -1567,8 +1805,9 @@
 	<li>Video Einbettungs-Code (alternativ) (Text)</li>
 	<li>Vollbreite auf Mobile (Ein/Aus)</li>
 	<li>Claude Anleitung Titel (Text)</li>
-	<li>Kapitel aus der Anleitung (Auswahl): Optionen: Alle übrigen Kapitel, Prismic: Grundbegriffe, Prismic: Die Startseite (Übersicht), Prismic: Die Bearbeitungsseite (Editor), Bestehenden Inhalt bearbeiten, Neue Seite erstellen, Seite in der Navigation verlinken, Bilder und Dateien, Karten und Kartenpunkt, Eigene Videos, Vorschau vor dem Veröffentlichen, SEO (Google und Social Media), Einstellungen (Settings), Design anpassen (Design-Vorlage), Inhalts-Elemente im Überblick, Suche auf einer Seite, Kontaktformular, Cookie-Banner und Datenschutz, Passwortgeschützte Seiten, Mehrsprachigkeit, Der Admin-Bereich deiner Website, Inhalte prüfen, Terminbuchung einrichten, Eventmanagement (Veranstaltungen), Newsletter / Info-Mails, Buchhaltung, Stundenabrechnung, Assistenz, Kundenverwaltung, Kundenkonto, Online-Handel (Produkte und Dienstleistungen verkaufen), Rechnungsstellung, Ressourcenverwaltung (Ferienwohnung, Zimmer, Räume), Progressive Web App (PWA), Chat-Bot, Design Studio und erweiterte Gestaltung, P5.js Grafik (animierte Grafiken)</li>
+	<li>Kapitel aus der Anleitung (Auswahl): Optionen: Alle übrigen Kapitel, Prismic: Grundbegriffe, Prismic: Die Startseite (Übersicht), Prismic: Die Bearbeitungsseite (Editor), Bestehenden Inhalt bearbeiten, Neue Seite erstellen, Seite in der Navigation verlinken, Bilder und Dateien, Karten und Kartenpunkt, Eigene Videos, Vorschau vor dem Veröffentlichen, SEO (Google und Social Media), Einstellungen (Settings), Design anpassen (Design-Vorlage), Inhalts-Elemente im Überblick, Suche auf einer Seite, Kontaktformular, Cookie-Banner und Datenschutz, Passwortgeschützte Seiten, Mehrsprachigkeit, Der Admin-Bereich deiner Website, Inhalte prüfen, Terminbuchung einrichten, Eventmanagement (Veranstaltungen), Newsletter / Info-Mails, Buchhaltung, Stundenabrechnung, Assistenz, Kundenverwaltung, Kundenkonto, Online-Handel (Produkte und Dienstleistungen verkaufen), Rechnungsstellung, Ressourcenverwaltung (Ferienwohnung, Zimmer, Räume), Progressive Web App (PWA), Chat-Bot, Design Studio und erweiterte Gestaltung, P5.js Grafik (animierte Grafiken), Rezensionen (Google und weitere)</li>
 	<li>Seitenfarben umkehren (Ein/Aus)</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 	<li>Schritte (Liste)</li>
 	<li>Animation aktivieren (Ein/Aus)</li>
@@ -1583,6 +1822,7 @@
 	<li>Hintergrundfarbe (leer = Seitenfarbe) (Farbe)</li>
 	<li>Schriftfarbe (leer = Seitenfarbe) (Farbe)</li>
 	<li>Seitenfarben umkehren (Ein/Aus)</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 </ul>
 <h3>Bild (Inhalts-Element)</h3>
@@ -1594,6 +1834,7 @@
 	<li>Hintergrundfarbe (Farbe)</li>
 	<li>Schriftfarbe (Farbe)</li>
 	<li>Seitenfarben umkehren (Ein/Aus)</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 	<li>Animation aktivieren (Ein/Aus)</li>
 	<li>Animations-Richtung (Auswahl): Optionen: Oben, Unten, Links, Rechts, Keine</li>
@@ -1615,6 +1856,7 @@
 	<li>Kartenpunkt (Text): Der Veranstaltungsort: unter dem Event erscheint der Link «Standort auf der Karte anzeigen»; leer = kein Link. Am einfachsten: auf openstreetmap.org den Ort suchen, «Teilen» wählen und den Kurzlink einfügen (beginnt mit https://osm.org/go/). Du kannst auch Koordinaten eingeben (Breite, Länge, z.B. 47.3769, 8.5417) oder einen Link von Google Maps, Apple Karten oder map.geo.admin.ch (swisstopo). Angezeigt wird immer eine OpenStreetMap-Karte. Ein Google-Link auf einen Ort ohne Koordinaten wird nicht erkannt — «Inhalte prüfen» im Admin zeigt solche Einträge an.</li>
 	<li>Vollbreite auf Mobile (Ein/Aus)</li>
 	<li>Seitenfarben umkehren (Ein/Aus)</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 	<li>Weitere Daten (Liste)</li>
 	<li>Animation aktivieren (Ein/Aus)</li>
@@ -1626,6 +1868,7 @@
 <ul>
 	<li>Serie / Eltern-Event (Link)</li>
 	<li>Seitenfarben umkehren (Ein/Aus)</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 	<li>Animation aktivieren (Ein/Aus)</li>
 	<li>Animations-Richtung (Auswahl): Optionen: Oben, Unten, Links, Rechts, Keine</li>
@@ -1643,6 +1886,7 @@
 	<li>Gesendet Text (formatierter Text)</li>
 	<li>Vollbreite auf Mobile (Ein/Aus)</li>
 	<li>Seitenfarben umkehren (Ein/Aus)</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 	<li>Formular Felder (Liste)</li>
 	<li>Animation aktivieren (Ein/Aus)</li>
@@ -1676,6 +1920,7 @@
 	<li>Überlappend mit Kopfzeile (Ein/Aus)</li>
 	<li>Transparenz der Kopfzeile (Zahl)</li>
 	<li>Vollbild-Raster (Randlos) (Ein/Aus)</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 	<li>Einblend-Animation (Ein/Aus)</li>
 	<li>Bild (Bild)</li>
@@ -1686,6 +1931,7 @@
 	<li>HTML Code (formatierter Text)</li>
 	<li>Vollbreite auf Mobile (Ein/Aus)</li>
 	<li>Seitenfarben umkehren (Ein/Aus)</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 	<li>Animation aktivieren (Ein/Aus)</li>
 	<li>Animations-Richtung (Auswahl): Optionen: Oben, Unten, Links, Rechts, Keine</li>
@@ -1703,6 +1949,7 @@
 	<li>Seitenfarben umkehren (Ein/Aus)</li>
 	<li>Linkfarbe (Farbe)</li>
 	<li>Linkfarbe wenn Maus darüber (Farbe)</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 </ul>
 <h3>Kacheln (Inhalts-Element)</h3>
@@ -1721,6 +1968,8 @@
 	<li>Farbe der Umrandung (Farbe)</li>
 	<li>Runde Ecken (Ein/Aus)</li>
 	<li>Vollbreite auf Mobile (Ein/Aus)</li>
+	<li>Ganze Kachel klickbar (Ein/Aus): Macht jede Kachel als Ganzes zum Link auf die Adresse ihrer Schaltfläche. Die Schaltfläche selbst fällt weg; beim Darüberfahren hebt sich der Rahmen der Kachel hervor. Kacheln ohne Link bleiben unverändert.</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 	<li>Kacheln (Liste)</li>
 	<li>Animation aktivieren (Ein/Aus)</li>
@@ -1745,6 +1994,7 @@
 	<li>Nummer/Adresse anzeigen (Ein/Aus)</li>
 	<li>Hintergrundfarbe (Farbe)</li>
 	<li>Seitenfarben umkehren (Ein/Aus)</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 	<li>Oberer äusserer Abstand (Auswahl): Optionen: wenig, mittel, gross</li>
 	<li>Animation aktivieren (Ein/Aus)</li>
@@ -1754,6 +2004,17 @@
 	<li>App (Auswahl): Optionen: WhatsApp, Telegram, Signal, Telefon, E-Mail, Facebook Messenger, Instagram</li>
 	<li>Beschriftung (optional, überschreibt App-Name) (Text)</li>
 	<li>Nummer / Adresse / Benutzername (Text)</li>
+</ul>
+<h3>Lighthouse-Werte (Inhalts-Element)</h3>
+<ul>
+	<li>Titel (formatierter Text): Überschrift über den Werten, z.B. «So schnell ist diese Website». Leer = keine Überschrift.</li>
+	<li>Text (formatierter Text): Kurze Einleitung unter der Überschrift (optional), z.B. was die Werte bedeuten.</li>
+	<li>Datum der Messung anzeigen (Ein/Aus): Zeigt unter den Werten, wann gemessen wurde. Gemessen wird einmal täglich mit Google PageSpeed Insights (Startseite, Mobil).</li>
+	<li>Hintergrundfarbe (Farbe)</li>
+	<li>Textfarbe (Farbe)</li>
+	<li>Seitenfarben umkehren (Ein/Aus)</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
+	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 </ul>
 <h3>LinkListe (Inhalts-Element)</h3>
 <ul>
@@ -1785,6 +2046,7 @@
 	<li>Transparenz (Zahl)</li>
 	<li>Vollbreite auf Mobile (Ein/Aus)</li>
 	<li>Seitenfarben umkehren (Ein/Aus)</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 	<li>Animation aktivieren (Ein/Aus)</li>
 	<li>Animations-Richtung (Auswahl): Optionen: Oben, Unten, Links, Rechts, Keine</li>
@@ -1809,6 +2071,8 @@
 	<li>Canvas Überlagerungsfarbe (Farbe)</li>
 	<li>Transparenz Canvas-Überlagerung (Zahl)</li>
 	<li>Text (formatierter Text)</li>
+	<li>Text in Farben der Animation (Ein/Aus): Färbt den Text (Überschriften und Absätze) mit einem Farbverlauf in den Farben der Animation, dazu Schrift und Rahmen der Schaltfläche. Die Farben wandern im selben Takt wie die Partikel durch das Farbspektrum, jeder Buchstabe hat ungefähr die Farbe der Partikel darunter. Die Hover-Farben der Schaltfläche bleiben wie eingestellt. Wirkt nur mit dem Sketch «Particle Flow». Die hellen Farben sind auf dunklem Hintergrund gut lesbar, auf hellem Hintergrund nicht verwenden.</li>
+	<li>Text schwebt mit der Animation (Ein/Aus): Überschriften, Absätze und die Schaltfläche bewegen sich um wenige Pixel mit der Strömung der Partikel, wie ein leichtes Schweben. Wirkt nur mit dem Sketch «Particle Flow»; bei «Bewegung reduzieren» im Betriebssystem bleibt der Text still.</li>
 	<li>Schriftart (Auswahl): Optionen: Inter, Roboto, Open Sans, Montserrat, Poppins, Lato, Raleway, Oswald, Nunito, DM Sans, Outfit, Plus Jakarta Sans, Josefin Sans, Quicksand, Cabin, Playfair Display, Merriweather, Lora, Cormorant Garamond, Crimson Pro, Nunito Sans</li>
 	<li>Eigene Schriftart (Link)</li>
 	<li>Schaltflächenlink (Link)</li>
@@ -1831,6 +2095,7 @@
 	<li>Textfarbe (Farbe)</li>
 	<li>Seitenfarben umkehren (Ein/Aus)</li>
 	<li>Sticky Header (Ein/Aus)</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 </ul>
 <h3>Preisaufstellung (Inhalts-Element)</h3>
@@ -1843,6 +2108,7 @@
 	<li>Label Total (Text)</li>
 	<li>Vollbreite auf Mobile (Ein/Aus)</li>
 	<li>Seitenfarben umkehren (Ein/Aus)</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 	<li>Animation aktivieren (Ein/Aus)</li>
 	<li>Animations-Richtung (Auswahl): Optionen: Oben, Unten, Links, Rechts, Keine</li>
@@ -1860,6 +2126,7 @@
 	<li>Button-Stil (Link)</li>
 	<li>Vollbreite auf Mobile (Ein/Aus)</li>
 	<li>Seitenfarben umkehren (Ein/Aus)</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 	<li>Animation aktivieren (Ein/Aus)</li>
 	<li>Animations-Richtung (Auswahl): Optionen: Oben, Unten, Links, Rechts, Keine</li>
@@ -1880,11 +2147,26 @@
 	<li>Hintergrundfarbe (leer = Seitenfarbe) (Farbe)</li>
 	<li>Schriftfarbe (leer = Seitenfarbe) (Farbe)</li>
 	<li>Seitenfarben umkehren (Ein/Aus)</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 	<li>Animation aktivieren (Ein/Aus)</li>
 	<li>Animations-Richtung (Auswahl): Optionen: Oben, Unten, Links, Rechts, Keine</li>
 	<li>Verzögerung (ms) (Zahl)</li>
 	<li>Animationsdauer (ms) (Zahl)</li>
+</ul>
+<h3>Rezensionen (Inhalts-Element)</h3>
+<ul>
+	<li>Titel (formatierter Text)</li>
+	<li>Google-Ort (Text)</li>
+	<li>Gesamtbewertung anzeigen (Ein/Aus)</li>
+	<li>Anzahl Google-Rezensionen (Zahl)</li>
+	<li>Hintergrundfarbe (Farbe)</li>
+	<li>Textfarbe (Farbe)</li>
+	<li>Seitenfarben umkehren (Ein/Aus)</li>
+	<li>Karten Hintergrundfarbe (Farbe)</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
+	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
+	<li>Weitere Rezensionen (von Hand) (Liste)</li>
 </ul>
 <h3>Schaltfläche (Inhalts-Element)</h3>
 <ul>
@@ -1898,6 +2180,7 @@
 	<li>Text &amp; Rahmen wenn Maus drüber (Farbe)</li>
 	<li>Schaltfläche Hintergrundfarbe (Farbe)</li>
 	<li>Hintergrund wenn Maus drüber (Farbe)</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 	<li>Oberer äusserer Abstand (Auswahl): Optionen: wenig, mittel, gross</li>
 	<li>Seitenfarben umkehren (Ein/Aus)</li>
@@ -1914,6 +2197,7 @@
 	<li>Textfarbe (Farbe)</li>
 	<li>Seitenfarben umkehren (Ein/Aus)</li>
 	<li>Karten Hintergrundfarbe (Farbe)</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 	<li>Zitat (formatierter Text)</li>
 	<li>Name (Text)</li>
@@ -1936,8 +2220,28 @@
 	<li>Animations-Richtung (Auswahl): Optionen: Oben, Unten, Links, Rechts, Keine</li>
 	<li>Verzögerung (ms) (Zahl)</li>
 	<li>Animationsdauer (ms) (Zahl)</li>
+	<li>Label (Text)</li>
+	<li>Textausrichtung (Auswahl): Optionen: Links, Mitte, Rechts</li>
+	<li>Bildschirmhoch (Ein/Aus)</li>
+	<li>Scrollen einrasten (Ein/Aus)</li>
+	<li>Schriftfarbe (Farbe)</li>
+	<li>Schriftgrösse Desktop (%) (Zahl)</li>
+	<li>Schriftgrösse Mobile (%) (Zahl)</li>
+	<li>Schaltfläche Link (Link)</li>
+	<li>Schaltfläche Beschriftung (Text)</li>
+	<li>Schaltfläche Grösse (Auswahl): Optionen: Klein, Mittel, Gross</li>
+	<li>Schaltfläche Ausrichtung (Auswahl): Optionen: Links, Mitte, Rechts</li>
+	<li>Mobile: Volle Breite (Ein/Aus)</li>
+	<li>Schaltfläche Text- und Rahmenfarbe (Farbe)</li>
+	<li>Text &amp; Rahmen wenn Maus drüber (Farbe)</li>
+	<li>Schaltfläche Hintergrundfarbe (Farbe)</li>
+	<li>Hintergrund wenn Maus drüber (Farbe)</li>
+	<li>Untere Kante als Welle (Ein/Aus): Ersetzt die gerade Kante zum nächsten Inhalts-Element durch eine Welle. Die Welle hat die Hintergrundfarbe dieses Elements und ragt in das nächste hinein. Sichtbar nur, wenn sich die Hintergrundfarben der beiden Elemente unterscheiden.</li>
+	<li>Wellenhöhe (px) (Zahl): Höhe der Welle in Pixeln, von 8 bis 160. Leer = 32. Die Welle ragt so weit in das nächste Element hinein; bei hohen Werten dort genug Abstand oben einplanen.</li>
+	<li>Anzahl Wellen (Zahl): Wie viele Wellen über die ganze Breite laufen, von 1 bis 8. Leer = 1.</li>
+	<li>Wellenstart am linken Rand (Auswahl): «0» beginnt am linken Rand an der Kante, «Maximale Höhe» am tiefsten Punkt der Welle. Zwei aufeinanderfolgende Elemente mit unterschiedlichem Start wirken gegenläufig.</li>
 </ul>
-<h3>Text&amp;Aktion (Inhalts-Element)</h3>
+<h3>Text&amp;Aktion (veraltet) (Inhalts-Element)</h3>
 <ul>
 	<li>Label (Text)</li>
 	<li>Textausrichtung (Auswahl): Optionen: Links, Mitte, Rechts</li>
@@ -1958,6 +2262,11 @@
 	<li>Text &amp; Rahmen wenn Maus drüber (Farbe)</li>
 	<li>Schaltfläche Hintergrundfarbe (Farbe)</li>
 	<li>Hintergrund wenn Maus drüber (Farbe)</li>
+	<li>Untere Kante als Welle (Ein/Aus): Ersetzt die gerade Kante zum nächsten Inhalts-Element durch eine Welle. Die Welle hat die Hintergrundfarbe dieses Elements und ragt in das nächste hinein. Sichtbar nur, wenn sich die Hintergrundfarben der beiden Elemente unterscheiden.</li>
+	<li>Wellenhöhe (px) (Zahl): Höhe der Welle in Pixeln, von 8 bis 160. Leer = 32. Die Welle ragt so weit in das nächste Element hinein; bei hohen Werten dort genug Abstand oben einplanen.</li>
+	<li>Anzahl Wellen (Zahl): Wie viele Wellen über die ganze Breite laufen, von 1 bis 8. Leer = 1.</li>
+	<li>Wellenstart am linken Rand (Auswahl): «0» beginnt am linken Rand an der Kante, «Maximale Höhe» am tiefsten Punkt der Welle. Zwei aufeinanderfolgende Elemente mit unterschiedlichem Start wirken gegenläufig.</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 </ul>
 <h3>TextMitBild (Inhalts-Element)</h3>
@@ -2009,6 +2318,7 @@
 	<li>Textfarbe (Farbe)</li>
 	<li>Seitenfarben umkehren (Ein/Aus)</li>
 	<li>Linienfarbe (Farbe)</li>
+	<li>Innerer Abstand oben / unten gleich (Ein/Aus)</li>
 	<li>Vertikaler innerer Abstand (Auswahl): Optionen: kein Abstand, wenig, mittel, gross</li>
 	<li>Einblend-Animation (Ein/Aus)</li>
 	<li>Datum / Jahr (Text)</li>
@@ -2150,6 +2460,7 @@
 	<li>p Schriftgrösse Offset Mobile (px) (Zahl)</li>
 	<li>p Schriftgrösse Offset Desktop (px) (Zahl)</li>
 	<li>Container-Breite (Auswahl): Optionen: Schmal, Normal, Standard, Weit, Sehr weit</li>
+	<li>Seitenrand (Auswahl): Optionen: Klein, Mittel, Gross</li>
 	<li>Linkfarbe (Farbe)</li>
 	<li>Linkfarbe wenn Maus darüber (Farbe)</li>
 	<li>Schaltflächen-Schriftfarbe (Farbe)</li>
@@ -2176,13 +2487,13 @@
 	<li>Link Schriftgrösse (Zahl)</li>
 	<li>Link Schriftart (Link)</li>
 	<li>Untere Kante Kurvig (Ein/Aus)</li>
-	<li>Kurvenfarbe (Farbe)</li>
 	<li>Kurvenhöhe (px) (Zahl)</li>
 	<li>Kurvenamplitude (px) (Zahl)</li>
 	<li>Anzahl Kurven (Zahl)</li>
 	<li>Kurvenstart am linken Rand (Auswahl): Optionen: 0, Maximale Höhe</li>
 	<li>Kopfzeile fixiert (Sticky) (Ein/Aus)</li>
 	<li>Animiertes Menü-Symbol (Mobile) (Ein/Aus): Menü-Symbol in der Kopfzeile auf dem Smartphone: «Ja» = zwei Striche, die sich beim Öffnen des Menüs zu einem X drehen (animiert). «Nein» = das bisherige Symbol mit drei Strichen, das beim Öffnen durch ein X ersetzt wird.</li>
+	<li>Hintergrund unscharf bei offenem Menü (Ein/Aus)</li>
 	<li>Obere Kante Kurvig (Ein/Aus)</li>
 	<li>Kurvenfarbe (Farbe)</li>
 	<li>Kurvenhöhe (px) (Zahl)</li>
@@ -2221,8 +2532,8 @@
 	<li>Seiten-Passwort (Text)</li>
 	<li>Kundenkonto aktivieren (Ein/Aus)</li>
 	<li>Mehrere Sprachen verwenden (Ein/Aus)</li>
-	<li>Startseite umleiten (Ein/Aus): Leitet Besucher der Startseite auf eine andere Seite um, z.B. solange die Website im Aufbau ist. Das Ziel bestimmt «Umleitungs-Seite»; ist sie leer, erscheint die Standardseite «Website im Aufbau» (mit Kontakt-E-Mail aus «Verantwortliche E-Mail»). Nur die Startseite wird umgeleitet, alle anderen Seiten bleiben erreichbar.</li>
-	<li>Umleitungs-Seite (Link): Seite, auf die die Startseite umleitet, wenn «Startseite umleiten» eingeschaltet ist. Leer = Standardseite «Website im Aufbau» mit Standardtext.</li>
+	<li>Platzhalter statt Startseite (Ein/Aus): Zeigt auf der Startseite einen Platzhalter statt der echten Startseite, z.B. solange die Website im Aufbau ist. Die Adresse bleibt gleich (keine Weiterleitung). Der Platzhalter ist die «Platzhalter-Seite»; ist sie leer, erscheint die Standardseite «Website im Aufbau» (mit Kontakt-E-Mail aus «Verantwortliche E-Mail»). Nur die Startseite ist betroffen, alle anderen Seiten bleiben erreichbar. Zum Start der Website ausschalten und veröffentlichen.</li>
+	<li>Platzhalter-Seite (Link): Seite, deren Inhalt auf der Startseite erscheint, wenn «Platzhalter statt Startseite» eingeschaltet ist. Gibt es die Seite in der Sprache des Besuchers, erscheint die Übersetzung. Leer = Standardseite «Website im Aufbau» mit Standardtext.</li>
 	<li>Website Domain (Text)</li>
 	<li>Ganze Website nicht indexieren (Ein/Aus): Verhindert, dass Suchmaschinen die Website aufnehmen, z.B. solange sie im Aufbau ist oder nur zum Testen dient. Gilt für alle Seiten und Sprachen; die Sitemap ist dann leer. Bereits aufgenommene Seiten verschwinden erst nach dem nächsten Besuch der Suchmaschine. Vor dem Start der Website wieder ausschalten.</li>
 	<li>Website Name (SEO) (Text)</li>
@@ -2248,6 +2559,7 @@
 	<li>Automatisch mahnen (Ein/Aus): Schickt offene Rechnungen nach Ablauf der Zahlungsfrist automatisch als Mahnung an den Kunden (höchstens 2 Mahnungen) und setzt den Zahlungsstatus auf «gemahnt». Du erhältst zu jeder Mahnung eine kurze Info-Mail. Barzahlungen und stornierte Rechnungen werden nie gemahnt.</li>
 	<li>Mahnung nach Ablauf der Zahlungsfrist (Tage) (Zahl): Wie viele Tage nach Ablauf der Zahlungsfrist die Mahnung verschickt wird. Gilt auch für die 2. Mahnung nach Ablauf der neuen Frist. Leer = 10 Tage. Beispiel: Rechnung vom 1.10., Zahlungsfrist 30 Tage, hier 10 → 1. Mahnung am 10.11.</li>
 	<li>Neue Zahlungsfrist in der Mahnung (Tage) (Zahl): Neue Zahlungsfrist, die in der Mahnung genannt wird, ab dem Tag der Mahnung. Leer = 10 Tage.</li>
+	<li>Rabatt-Codes (Liste)</li>
 	<li>Kunden-E-Mail: Betreff (Text)</li>
 	<li>Kunden-E-Mail: Text (formatierter Text)</li>
 	<li>Buchungsbestätigung: Titel (Text)</li>
@@ -2255,15 +2567,21 @@
 	<li>Rechnungsstellung (Angebote mit Preis) (Ein/Aus): Schaltet die Rechnungen der Terminbuchung ein. Wenn eingeschaltet, erhält jede Buchung eines Angebots mit «Preis» nach dem Termin automatisch eine Rechnung mit QR-Zahlteil per E-Mail (spätestens etwa eine Stunde nach Terminende), und für eine Stornogebühr gibt es ebenfalls eine Rechnung. Die Rechnungen erscheinen im Admin unter «Rechnungen» mit der Quelle «Terminbuchung». Ausgeschaltet: keine Rechnungen. Eine Stornogebühr gilt trotzdem; die Bestätigung der Stornierung nennt sie, aber ohne Rechnung.</li>
 	<li>Kostenlos stornierbar bis (Std. vor Termin) (Zahl): Standard für alle Angebote ohne eigene Angabe. Bis wie viele Stunden vor Terminbeginn eine Buchung kostenlos storniert werden kann, z.B. 24 (Termin Montag 09:00 → kostenlos bis Sonntag 09:00). Die Frist steht in der Bestätigungs-Mail (Platzhalter {{Stornofrist}}) und auf der Stornierungs-Seite. Leer = jederzeit kostenlos stornierbar (bis Terminbeginn).</li>
 	<li>Stornogebühr nach Ablauf (% vom Preis) (Zahl): Standard für alle Angebote ohne eigene Angabe. Gebühr in Prozent vom «Preis» des Angebots, wenn nach Ablauf der kostenlosen Frist storniert wird, z.B. 80 (Preis CHF 120 → Gebühr CHF 96). Die Kundin oder der Kunde bestätigt die Gebühr auf der Stornierungs-Seite und erhält eine Rechnung mit QR-Zahlteil. Leer = nach Ablauf der Frist keine Online-Stornierung (Hinweis, dich direkt zu kontaktieren). Ohne «Rechnungsstellung» (Einstellungen › Terminbuchung) wird die Gebühr nur in der E-Mail genannt, ohne Rechnung.</li>
+	<li>Zusätzliche Bestätigung (Zusammenfassung) (Text)</li>
 	<li>Weitere Währungen (Käufer-Auswahl) (Liste)</li>
 	<li>Globale Anzahlung (%) (Zahl)</li>
-	<li>Rabatt-Codes (Liste)</li>
 	<li>Zahlung: Gegen Rechnung (Ein/Aus)</li>
 	<li>Zahlung: Gegen Bar (Ein/Aus)</li>
+	<li>Einzelne Leistungen nur mit Paket (Ein/Aus)</li>
+	<li>Rechnung erst bei erledigter Bestellung (Ein/Aus)</li>
 	<li>Rechnung E-Mail: Betreff (Text)</li>
 	<li>Rechnung E-Mail: Text (formatierter Text)</li>
 	<li>Bar E-Mail: Betreff (Text)</li>
 	<li>Bar E-Mail: Text (formatierter Text)</li>
+	<li>Bestellbestätigung E-Mail: Betreff (Text)</li>
+	<li>Bestellbestätigung E-Mail: Text (formatierter Text)</li>
+	<li>Abschluss E-Mail: Betreff (Text)</li>
+	<li>Abschluss E-Mail: Text (formatierter Text)</li>
 	<li>Bestätigungstext: Gegen Rechnung (formatierter Text)</li>
 	<li>Bestätigungstext: Gegen Bar (formatierter Text)</li>
 	<li>Beauftragungsseite Titel (Text)</li>
