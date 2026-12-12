@@ -35,6 +35,10 @@ export type ConfirmationInput = {
 	convertedTime?: string;
 	icsLink: string;
 	stornoLink: string;
+	/** Video appointment: kMeet room of the booking (meeting.ts); empty = on site */
+	meetingUrl?: string;
+	/** Consent to recording given in the summary (offer «Einwilligung zur Aufzeichnung abfragen») */
+	recordingConsent?: boolean;
 	/** Page colours of the active theme (loadMailTheme); null = neutral */
 	theme?: MailTheme | null;
 	/** Form of address + greeting */
@@ -72,7 +76,8 @@ function appointmentMail(c: ConfirmationInput, kind: 'confirmation' | 'reminder'
 		Wegbeschreibung: c.ortWegbeschreibung,
 		'Ort-Telefon': c.ortTelefon,
 		'Ort-Karte': c.ortKarte,
-		Stornofrist: c.stornoFrist
+		Stornofrist: c.stornoFrist,
+		'Meeting-Link': c.meetingUrl ?? ''
 	};
 
 	const subject = c.customSubject
@@ -85,8 +90,23 @@ function appointmentMail(c: ConfirmationInput, kind: 'confirmation' | 'reminder'
 		? `\nDer Termin in ${duSie(c.style?.du, 'Ihrer', 'deiner')} Zeitzone (${c.customerTimezone}): ${c.convertedTime}`
 		: '';
 
+	const meetingLine = c.meetingUrl ? `Video-Termin (kMeet): ${c.meetingUrl}` : '';
+	const consentLine = c.recordingConsent
+		? duSie(
+				c.style?.du,
+				'Sie haben eingewilligt, dass das Gespräch aufgezeichnet werden darf. Sie können die Einwilligung jederzeit widerrufen, auch zu Beginn des Gesprächs.',
+				'Du hast eingewilligt, dass das Gespräch aufgezeichnet werden darf. Du kannst die Einwilligung jederzeit widerrufen, auch zu Beginn des Gesprächs.'
+			)
+		: '';
+	const customText = richTextToMail(c.customBody, tokens);
+	// Own text: meeting link (without {{Meeting-Link}}) and consent note are appended,
+	// so the customer always gets them
+	const customExtras = [
+		meetingLine && !customText.includes(c.meetingUrl!) ? meetingLine : '',
+		consentLine
+	].filter(Boolean);
 	const bodyText =
-		richTextToMail(c.customBody, tokens) ||
+		(customText && customExtras.length ? [customText, ...customExtras].join('\n\n') : customText) ||
 		[
 			greetingLine(c.style, c.name),
 			``,
@@ -97,6 +117,17 @@ function appointmentMail(c: ConfirmationInput, kind: 'confirmation' | 'reminder'
 			``,
 			`Angebot: ${c.titel}`,
 			`Datum: ${dateLabel}`,
+			...(meetingLine
+				? [
+						``,
+						meetingLine,
+						duSie(
+							c.style?.du,
+							'Öffnen Sie den Link zur Terminzeit im Browser, eine Installation ist nicht nötig.',
+							'Öffne den Link zur Terminzeit im Browser, eine Installation ist nicht nötig.'
+						)
+					]
+				: []),
 			// Location of the offer (if linked and active)
 			...(c.ortName || c.ortAdresse
 				? [``, `Ort: ${[c.ortName, c.ortAdresse].filter(Boolean).join(', ')}`]
@@ -105,6 +136,7 @@ function appointmentMail(c: ConfirmationInput, kind: 'confirmation' | 'reminder'
 			...(c.ortTelefon ? [`Telefon: ${c.ortTelefon}`] : []),
 			...(c.ortKarte ? [`Karte: ${c.ortKarte}`] : []),
 			``,
+			...(consentLine ? [consentLine, ``] : []),
 			...(c.stornoFrist
 				? [
 						c.cancelFeePercent && c.offerPrice
@@ -123,6 +155,8 @@ function appointmentMail(c: ConfirmationInput, kind: 'confirmation' | 'reminder'
 	const html = wrapMail(
 		textToMailHtml(bodyText + (customerTzLine ? `\n${customerTzLine}` : ''), c.theme) +
 			`<p style="margin:20px 0 0;">${
+				c.meetingUrl ? mailButton(c.meetingUrl, 'Video-Termin öffnen', c.theme) : ''
+			}${
 				calendarLine ? mailButton(c.icsLink, 'Zum Kalender hinzufügen', c.theme) : ''
 			}${c.stornoLink ? mailButton(c.stornoLink, 'Buchung stornieren', c.theme) : ''}</p>`,
 		c.theme,
@@ -168,6 +202,10 @@ export type ProviderBookingInput = {
 	ortAdresse: string;
 	name?: string;
 	email?: string;
+	/** Video appointment: kMeet room of the booking */
+	meetingUrl?: string;
+	/** Answer to «Aufzeichnung» in the summary; undefined = not asked */
+	recordingConsent?: boolean;
 	/** Further form fields «Label: Wert» */
 	extraLines: string[];
 	/** Discount code used (price after / before the discount) */
@@ -187,6 +225,14 @@ export function providerBookingMail(p: ProviderBookingInput): Mail {
 			`Dauer: ${p.sessionLaenge ? p.sessionLaenge + ' Minuten' : '–'}`,
 			...(p.ortName ? [`Ort: ${p.ortName}`] : []),
 			...(p.ortAdresse ? [`Adresse: ${p.ortAdresse}`] : []),
+			...(p.meetingUrl ? [`Video-Termin (kMeet): ${p.meetingUrl}`] : []),
+			...(p.recordingConsent === undefined
+				? []
+				: [
+						p.recordingConsent
+							? `Aufzeichnung: Einwilligung erteilt (jederzeit widerrufbar)`
+							: `Aufzeichnung: keine Einwilligung – bitte nicht aufzeichnen`
+					]),
 			``,
 			`Name: ${p.name || 'Kunde/Kundin'}`,
 			...(p.email ? [`E-Mail: ${p.email}`] : []),

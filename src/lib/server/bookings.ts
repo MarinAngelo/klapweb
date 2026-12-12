@@ -44,6 +44,13 @@ export interface BookingRecord {
 	cancelFreeUntil?: string;
 	/** Fee after cancelFreeUntil in % of price; missing = no online cancellation after the deadline */
 	cancelFeePercent?: number;
+	/** Video appointment (offer «Video-Termin (kMeet)»): room link of this booking (meeting.ts) */
+	meetingUrl?: string;
+	/** Offer «Einwilligung zur Aufzeichnung abfragen»: customer's answer in the summary
+	 *  (voluntary); missing = not asked (offer without the setting, booking in the admin) */
+	recordingConsent?: boolean;
+	/** Time the customer gave the consent (proof) */
+	recordingConsentAt?: string;
 	/** Secret of the cancellation link; older bookings without it accept the id alone */
 	cancelToken?: string;
 	zeitzone?: string;

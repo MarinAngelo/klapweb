@@ -719,6 +719,8 @@
 	<li><strong>Vorlaufzeit (Minuten)</strong></li>
 	<li><strong>Preis (optional)</strong></li>
 	<li><strong>Ort</strong></li>
+	<li><strong>Video-Termin (kMeet)</strong></li>
+	<li><strong>Einwilligung zur Aufzeichnung abfragen</strong></li>
 	<li><strong>Kostenlos stornierbar bis (Std. vor Termin)</strong></li>
 	<li><strong>Stornogebühr nach Ablauf (% vom Preis)</strong></li>
 	<li><strong>Bild (für Kacheln)</strong></li>
@@ -813,8 +815,9 @@
 	<li>{{Wegbeschreibung}}</li>
 	<li>{{Ort-Telefon}}</li>
 	<li>{{Ort-Karte}}: Link «Auf der Karte anzeigen» zum Kartenpunkt des Orts; ohne Kartenpunkt sucht der Link nach Name und Adresse</li>
+	<li>{{Meeting-Link}}: Link zum Video-Raum, nur bei Angeboten mit <strong>Video-Termin (kMeet)</strong></li>
 </ul>
-<p>Die letzten vier kommen vom Ort, der beim Buchbaren Angebot verknüpft und aktiv ist.</p>
+<p>{{Ort}}, {{Wegbeschreibung}}, {{Ort-Telefon}} und {{Ort-Karte}} kommen vom Ort, der beim Buchbaren Angebot verknüpft und aktiv ist.</p>
 <p>Die Bestätigung enthält zusätzlich eine Kalenderdatei (.ics) mit Titel, Datum, Uhrzeit und Dauer des Termins und einen Link «Zum Kalender hinzufügen». Sie funktioniert mit allen Kalendern (Apple, Outlook, Google, Thunderbird).</p>
 
 <h4>9. Veröffentlichen</h4>
@@ -2442,6 +2445,8 @@
 	<li>Kostenlos stornierbar bis (Std. vor Termin) (Zahl): Bis wie viele Stunden vor Terminbeginn eine Buchung kostenlos storniert werden kann, z.B. 24 (Termin Montag 09:00 → kostenlos bis Sonntag 09:00). Die Frist steht in der Bestätigungs-Mail (Platzhalter {{Stornofrist}}) und auf der Stornierungs-Seite. Leer = Standard aus den Einstellungen (Tab «Terminbuchung»).</li>
 	<li>Stornogebühr nach Ablauf (% vom Preis) (Zahl): Gebühr in Prozent vom «Preis» des Angebots, wenn nach Ablauf der kostenlosen Frist storniert wird, z.B. 80 (Preis CHF 120 → Gebühr CHF 96). Die Kundin oder der Kunde bestätigt die Gebühr auf der Stornierungs-Seite und erhält eine Rechnung mit QR-Zahlteil. Leer = Standard aus den Einstellungen. Ohne Gebühr (und bei Angeboten ohne Preis) ist nach Ablauf keine Online-Stornierung mehr möglich; die Seite bittet dann, dich direkt zu kontaktieren. Ohne «Rechnungsstellung» (Einstellungen › Terminbuchung) wird die Gebühr nur in der E-Mail genannt, ohne Rechnung.</li>
 	<li>Ort (Link): Wo das Angebot stattfindet. Verknüpfe hier ein Dokument vom Inhalts-Typ «Ort» (zuerst unter «Ort» anlegen, z. B. «Praxis Zürich City» mit Adresse). Name, Adresse, Wegbeschreibung und Telefon des Orts erscheinen in der Terminbestätigung (in einem eigenen Mailtext über die Platzhalter {{Ort}}, {{Wegbeschreibung}} und {{Ort-Telefon}}); Name und Adresse auch in deiner Benachrichtigung und auf der Bestätigungsseite. Ist beim Ort «Aktiv» ausgeschaltet oder das Feld leer, werden keine Ortsangaben gezeigt – die Buchung funktioniert trotzdem.</li>
+	<li>Video-Termin (kMeet) (Ein/Aus): Schalte «Ja» für Termine, die online stattfinden. Jede Buchung bekommt dann einen eigenen Video-Raum bei Infomaniak kMeet (Schweiz): Der Link steht in der Terminbestätigung, in der Erinnerung, in deiner Benachrichtigung, in der Kalenderdatei und in der Terminverwaltung («Video-Termin öffnen»). In einem eigenen Mailtext setzt du ihn mit {{Meeting-Link}}; fehlt der Platzhalter, wird der Link unten angehängt. Ein verknüpfter Ort wird bei Video-Terminen nicht angezeigt. Kein Konto und keine Installation nötig, weder für dich noch für deine Kundinnen und Kunden.</li>
+	<li>Einwilligung zur Aufzeichnung abfragen (Ein/Aus): Schalte «Ja», wenn du Gespräche zu diesem Angebot aufzeichnen möchtest (z. B. Video-Termin mit Aufnahme auf deinem Rechner). In der Zusammenfassung der Buchung erscheint dann der freiwillige Haken «Ich bin einverstanden, dass das Gespräch aufgezeichnet wird.» Die Antwort siehst du in deiner Benachrichtigung und in der Terminverwaltung («Aufzeichnung: ja / nein»); wer einwilligt, erhält in Bestätigung und Erinnerung einen Hinweis, dass die Einwilligung jederzeit widerrufen werden kann. Ohne Einwilligung bitte nicht aufzeichnen – auch bei Einwilligung zu Beginn des Gesprächs kurz nachfragen. Bei Buchungen im Admin wird nicht gefragt.</li>
 	<li>Bild (für Kacheln) (Bild): Optionales Bild, das oben in der Kachel des Angebots erscheint (Inhalts-Element «Kacheln», Variante «Buchbare Angebote»). Querformat empfohlen, z.B. 2200 × 1200 Pixel.</li>
 	<li>Seite mit mehr Infos (Link): Seite mit ausführlichen Infos zu diesem Angebot. Im Inhalts-Element «Kacheln» (Variante «Buchbare Angebote») führt «Mehr erfahren» auf diese Seite. Leer = «Mehr erfahren» öffnet ein Fenster mit Beschreibung, Dauer, Preis und Ort.</li>
 	<li>Reihenfolge (Kacheln) (Zahl): Bestimmt die Reihenfolge der Angebote im Inhalts-Element «Kacheln» (Variante «Buchbare Angebote»): kleinere Zahl = weiter vorne, z.B. 1, 2, 3. Angebote ohne Zahl erscheinen am Schluss, alphabetisch nach «Bezeichnung».</li>

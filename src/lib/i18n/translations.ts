@@ -2612,6 +2612,42 @@ export const translations: Record<string, Record<string, string>> = {
 		'en-us': 'OpenStreetMap Foundation'
 	},
 	'Keine Tracking-Cookies': { 'de-ch': 'Keine Tracking-Cookies', 'en-us': 'No tracking cookies' },
+	'Video-Termin': { 'de-ch': 'Video-Termin', 'en-us': 'Video appointment' },
+	'Ich bin einverstanden, dass das Gespräch aufgezeichnet wird.': {
+		'de-ch': 'Ich bin einverstanden, dass das Gespräch aufgezeichnet wird.',
+		'en-us': 'I agree that the conversation may be recorded.'
+	},
+	'Freiwillig: Ohne Einwilligung findet der Termin ohne Aufzeichnung statt. Die Einwilligung kann jederzeit widerrufen werden.':
+		{
+			'de-ch':
+				'Freiwillig: Ohne Einwilligung findet der Termin ohne Aufzeichnung statt. Die Einwilligung kann jederzeit widerrufen werden.',
+			'en-us':
+				'Voluntary: without consent, the appointment takes place without recording. Consent can be withdrawn at any time.'
+		},
+	'Video-Raum öffnen': { 'de-ch': 'Video-Raum öffnen', 'en-us': 'Open video room' },
+	'Den Link finden Sie auch in der Bestätigungs-Mail.': {
+		'de-ch': 'Den Link finden Sie auch in der Bestätigungs-Mail.',
+		'en-us': 'You will also find the link in the confirmation e-mail.'
+	},
+	'Infomaniak kMeet': { 'de-ch': 'Infomaniak kMeet', 'en-us': 'Infomaniak kMeet' },
+	'Infomaniak Network SA (Schweiz)': {
+		'de-ch': 'Infomaniak Network SA (Schweiz)',
+		'en-us': 'Infomaniak Network SA (Switzerland)'
+	},
+	'Video-Termine: Der Link in der Terminbestätigung öffnet den Video-Raum bei Infomaniak.': {
+		'de-ch':
+			'Video-Termine: Der Link in der Terminbestätigung öffnet den Video-Raum bei Infomaniak.',
+		'en-us':
+			'Video appointments: the link in the booking confirmation opens the video room at Infomaniak.'
+	},
+	'Nicht auf dieser Website eingebettet': {
+		'de-ch': 'Nicht auf dieser Website eingebettet',
+		'en-us': 'Not embedded on this website'
+	},
+	'Übertragung der IP-Adresse an Infomaniak beim Öffnen des Video-Raums': {
+		'de-ch': 'Übertragung der IP-Adresse an Infomaniak beim Öffnen des Video-Raums',
+		'en-us': 'Transmission of your IP address to Infomaniak when opening the video room'
+	},
 	'Übertragung der IP-Adresse an die OpenStreetMap Foundation': {
 		'de-ch': 'Übertragung der IP-Adresse an die OpenStreetMap Foundation',
 		'en-us': 'Transmission of your IP address to the OpenStreetMap Foundation'
@@ -4628,6 +4664,8 @@ export const translations: Record<string, Record<string, string>> = {
  * in Sie form → add the Du form here too.
  */
 export const duForms: Record<string, string> = {
+	'Den Link finden Sie auch in der Bestätigungs-Mail.':
+		'Den Link findest du auch in der Bestätigungs-Mail.',
 	'Vielen Dank! Ihre Angaben wurden gesendet und werden geprüft.':
 		'Vielen Dank! Deine Angaben wurden gesendet und werden geprüft.',
 	'{domain} ist bereits vergeben. Bitte wählen Sie einen anderen Namen.':

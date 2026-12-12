@@ -4,6 +4,7 @@
 	import Bounded from '$lib/components/Bounded.svelte';
 	import Heading from '$lib/components/Heading.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import { KMEET_BASE } from '$lib/meeting';
 
 	export let data: { successTitle: string };
 
@@ -23,6 +24,8 @@
 	$: karte = (q.get('karte') ?? '').startsWith('https://www.openstreetmap.org/')
 		? q.get('karte')
 		: '';
+	// Video appointment: kMeet room of the booking — only kMeet links are accepted (URL parameter)
+	$: meeting = (q.get('meeting') ?? '').startsWith(`${KMEET_BASE}/`) ? q.get('meeting') : '';
 </script>
 
 <svelte:head><title>{$_('Termin gebucht')}</title></svelte:head>
@@ -44,6 +47,15 @@
 							>{$_('Auf der Karte anzeigen')}</a
 						>
 					{/if}
+				</p>
+			{/if}
+			{#if meeting}
+				<p>
+					<strong>{$_('Video-Termin')}:</strong>
+					<a href={meeting} target="_blank" rel="noopener noreferrer">{$_('Video-Raum öffnen')}</a>
+					<br /><span class="text-muted text-sm"
+						>{$_('Den Link finden Sie auch in der Bestätigungs-Mail.')}</span
+					>
 				</p>
 			{/if}
 			{#if datum}

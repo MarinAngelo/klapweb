@@ -246,7 +246,31 @@
 							<tr>
 								<td class="nowrap">{fmtDate(b.datum, b.uhrzeit, b.endzeit)}</td>
 								<td>{b.titel || b.terminId}</td>
-								<td class="admin-muted">{getOrtName(b)}</td>
+								<td class="admin-muted">
+									{#if b.meetingUrl}
+										<a
+											href={b.meetingUrl}
+											target="_blank"
+											rel="noopener noreferrer"
+											class="admin-link nowrap"
+											title="kMeet-Raum dieser Buchung in einem neuen Tab öffnen"
+											>Video-Termin öffnen</a
+										>
+									{:else}
+										{getOrtName(b)}
+									{/if}
+									{#if b.recordingConsent !== undefined}
+										<br /><span
+											class="admin-badge {b.recordingConsent
+												? 'admin-badge-green'
+												: 'admin-badge-red'} text-xs"
+											title={b.recordingConsent
+												? `Einwilligung zur Aufzeichnung erteilt${b.recordingConsentAt ? ' am ' + new Date(b.recordingConsentAt).toLocaleString('de-CH') : ''} (jederzeit widerrufbar)`
+												: 'Keine Einwilligung zur Aufzeichnung – bitte nicht aufzeichnen'}
+											>{b.recordingConsent ? 'Aufzeichnung: ja' : 'Aufzeichnung: nein'}</span
+										>
+									{/if}
+								</td>
 								<td>
 									{b.name ?? '–'}
 									{#if b.telefon}<br /><span class="admin-muted text-xs">{b.telefon}</span>{/if}
