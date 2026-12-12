@@ -22,6 +22,8 @@
 	<li data-field="angebot.vorlaufzeit"></li>
 	<li data-field="angebot.preis"></li>
 	<li data-field="angebot.ort"></li>
+	<li data-field="angebot.video_meeting"></li>
+	<li data-field="angebot.recording_consent"></li>
 	<li data-field="angebot.cancel_free_hours"></li>
 	<li data-field="angebot.cancel_fee_percent"></li>
 	<li data-field="angebot.bild"></li>
@@ -116,8 +118,9 @@
 	<li>{{Wegbeschreibung}}</li>
 	<li>{{Ort-Telefon}}</li>
 	<li>{{Ort-Karte}}: Link «Auf der Karte anzeigen» zum Kartenpunkt des Orts; ohne Kartenpunkt sucht der Link nach Name und Adresse</li>
+	<li>{{Meeting-Link}}: Link zum Video-Raum, nur bei Angeboten mit <span data-field="angebot.video_meeting"></span></li>
 </ul>
-<p>Die letzten vier kommen vom Ort, der beim Buchbaren Angebot verknüpft und aktiv ist.</p>
+<p>{{Ort}}, {{Wegbeschreibung}}, {{Ort-Telefon}} und {{Ort-Karte}} kommen vom Ort, der beim Buchbaren Angebot verknüpft und aktiv ist.</p>
 <p>Die Bestätigung enthält zusätzlich eine Kalenderdatei (.ics) mit Titel, Datum, Uhrzeit und Dauer des Termins und einen Link «Zum Kalender hinzufügen». Sie funktioniert mit allen Kalendern (Apple, Outlook, Google, Thunderbird).</p>
 
 <h4>9. Veröffentlichen</h4>

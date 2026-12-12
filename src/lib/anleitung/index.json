@@ -125,7 +125,7 @@
 		"id": "terminbuchung",
 		"title": "Terminbuchung einrichten",
 		"feature": "terminbuchung",
-		"stand": "2026-12-06",
+		"stand": "2026-12-12",
 		"sources": [
 			"customtypes/_features/terminbuchung",
 			"src/lib/server/bookings.ts",

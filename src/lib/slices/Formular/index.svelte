@@ -303,6 +303,8 @@
 		sessionLaenge: number | null;
 		/** Offer «Preis» (CHF) */
 		preis?: number;
+		/** Offer «Einwilligung zur Aufzeichnung abfragen» */
+		recordingConsent?: boolean;
 	};
 	let reviewing = false;
 	// «Rabatt-Code» (shared input); the booking server checks it again and sets the price
@@ -325,6 +327,8 @@
 			''
 	).trim();
 	let extraAccepted = false;
+	// Consent to recording: voluntary, never required for the booking
+	let recordingAccepted = false;
 	$: confirmationsOk = agbAccepted && (!extraConfirmText || extraAccepted);
 	$: agbHref = getLegalHref(lang, $page.data.mainLang, 'agb', 'terms-and-conditions');
 	$: privacyHref = getLegalHref(
@@ -355,6 +359,7 @@
 		reviewTerminId = terminId;
 		agbAccepted = false;
 		extraAccepted = false;
+		recordingAccepted = false;
 		discountCode = '';
 		discountPercent = 0;
 		reviewing = true;
@@ -427,6 +432,7 @@
 					terminId,
 					agbAccepted: true,
 					extraConfirmation: extraConfirmText || undefined,
+					recordingConsent: reviewSlot?.recordingConsent ? recordingAccepted : undefined,
 					discountCode: reviewSlot?.preis && discountCode ? discountCode : undefined,
 					name: nameField2 ? String(formData.get(effectiveKey(nameField2)) ?? '') : undefined,
 					email: emailField ? String(formData.get('email') ?? '') : undefined,
@@ -466,6 +472,7 @@
 				ics: result.ics ?? '',
 				ort: result.ort ?? '',
 				karte: result.karte ?? '',
+				meeting: result.meeting ?? '',
 				returnTo: window.location.pathname + window.location.search
 			});
 			goto(`/termin-gebucht?${params.toString()}`);
@@ -809,6 +816,23 @@
 							>
 								<Checkbox id="extra-accepted-{index ?? 0}" bind:checked={extraAccepted} />
 								<span>{extraConfirmText}</span>
+							</label>
+						{/if}
+
+						{#if reviewSlot?.recordingConsent}
+							<label
+								for="recording-accepted-{index ?? 0}"
+								class="mt-3 flex cursor-pointer items-start gap-3"
+							>
+								<Checkbox id="recording-accepted-{index ?? 0}" bind:checked={recordingAccepted} />
+								<span>
+									{$_('Ich bin einverstanden, dass das Gespräch aufgezeichnet wird.')}
+									<span class="text-muted block text-sm">
+										{$_(
+											'Freiwillig: Ohne Einwilligung findet der Termin ohne Aufzeichnung statt. Die Einwilligung kann jederzeit widerrufen werden.'
+										)}
+									</span>
+								</span>
 							</label>
 						{/if}
 

@@ -9,7 +9,7 @@
 import { env } from '$env/dynamic/private';
 import { listBookings, updateBooking, type BookingRecord } from '$lib/server/bookings';
 import { cancelLink, formatDeadline } from '$lib/server/bookingCancel';
-import { loadOfferLocation, type OfferLocation } from '$lib/server/bookingLocation';
+import { loadOfferLocation, NO_LOCATION, type OfferLocation } from '$lib/server/bookingLocation';
 import { reminderMail, reminderSentProviderMail } from '$lib/server/bookingMails';
 import { getMailFrom, getNotifyTo } from '$lib/server/mailFrom';
 import { textStyleFrom } from '$lib/addressForm';
@@ -93,12 +93,15 @@ export async function sendDueBookingReminders(origin: string, now = Date.now()):
 				sessionLaenge: duration(booking),
 				name: booking.name,
 				companyName,
-				...(await locationOf(booking.angebotId)),
+				// Video appointment: no physical location
+				...(booking.meetingUrl ? NO_LOCATION : await locationOf(booking.angebotId)),
 				stornoFrist: freeUntil ? formatDeadline(freeUntil, zone) : '',
 				cancelFeePercent: booking.cancelFeePercent ?? null,
 				offerPrice: booking.price ?? null,
 				icsLink: `${origin}/api/termin-ics?id=${encodeURIComponent(booking.terminId)}`,
 				stornoLink: cancelLink(origin, booking),
+				meetingUrl: booking.meetingUrl,
+				recordingConsent: booking.recordingConsent,
 				theme,
 				style
 			});
