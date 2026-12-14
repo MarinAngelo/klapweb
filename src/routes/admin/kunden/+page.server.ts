@@ -2,7 +2,7 @@ import type { PageServerLoad, Actions } from './$types';
 import { error, fail } from '@sveltejs/kit';
 import { listCustomers, deleteCustomer, saveCustomer, updateCustomer } from '$lib/server/customers';
 import { createClient } from '$lib/prismicio';
-import { FEATURE_KUNDENVERWALTUNG } from '$lib/server/features';
+import { FEATURE_ECOMMERCE, FEATURE_KUNDENVERWALTUNG } from '$lib/server/features';
 
 type Language = { id: string; name: string };
 
@@ -33,7 +33,13 @@ export const load: PageServerLoad = async ({ fetch }) => {
 		blobError = e instanceof Error ? e.message : String(e);
 		console.error('listCustomers fehlgeschlagen:', e);
 	}
-	return { customers, blobError, languages: await languagesPromise };
+	// Column «Hat ein Paket» only with online shop (setting «Einzelne Leistungen nur mit Paket»)
+	return {
+		customers,
+		blobError,
+		languages: await languagesPromise,
+		showPackage: FEATURE_ECOMMERCE
+	};
 };
 
 export const actions: Actions = {
@@ -90,6 +96,80 @@ export const actions: Actions = {
 		return { success: true };
 	},
 
+	// Edit contact and address of a customer (e-mail must stay unique)
+	update: async ({ request }) => {
+		if (!FEATURE_KUNDENVERWALTUNG) throw error(404, 'Nicht gefunden');
+		const form = await request.formData();
+		const id = String(form.get('id') ?? '');
+		const value = (name: string) =>
+			String(form.get(name) ?? '')
+				.trim()
+				.slice(0, 300) || undefined;
+		const email = value('email');
+		if (!id || !value('vorname') || !value('nachname')) {
+			return fail(400, { error: 'Vorname und Nachname angeben' });
+		}
+		if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+			return fail(400, { error: 'Bitte gültige E-Mail eingeben' });
+		}
+		const all = await listCustomers();
+		if (email && all.some((c) => c.id !== id && c.email?.toLowerCase() === email.toLowerCase())) {
+			return fail(400, { error: 'Diese E-Mail gehört bereits zu einem anderen Kunden' });
+		}
+		try {
+			await updateCustomer(id, {
+				vorname: value('vorname'),
+				nachname: value('nachname'),
+				firma: value('firma'),
+				email,
+				tel: value('tel'),
+				adresse: value('adresse'),
+				plz: value('plz'),
+				ort: value('ort'),
+				land: value('land')
+			});
+		} catch (e) {
+			console.error('Kunde speichern fehlgeschlagen:', e);
+			return fail(500, { error: 'Konnte nicht gespeichert werden' });
+		}
+		return { success: true };
+	},
+
+	// CMS access of the customer's website (completion mail of a first package order); never a password
+	setCms: async ({ request }) => {
+		if (!FEATURE_KUNDENVERWALTUNG) throw error(404, 'Nicht gefunden');
+		const form = await request.formData();
+		const id = String(form.get('id') ?? '');
+		if (!id) return fail(400, { error: 'Kunde fehlt' });
+		const value = (name: string) =>
+			String(form.get(name) ?? '')
+				.trim()
+				.slice(0, 300) || undefined;
+		try {
+			await updateCustomer(id, { cmsUrl: value('cmsUrl'), cmsUsername: value('cmsUsername') });
+		} catch (e) {
+			console.error('CMS-Zugang speichern fehlgeschlagen:', e);
+			return fail(500, { error: 'Konnte nicht gespeichert werden' });
+		}
+		return { success: true };
+	},
+
+	// «Hat ein Paket»: customers who bought a package before the shop (src/lib/server/packageCheck.ts)
+	setPackage: async ({ request }) => {
+		if (!FEATURE_KUNDENVERWALTUNG) throw error(404, 'Nicht gefunden');
+
+		const form = await request.formData();
+		const id = String(form.get('id') ?? '');
+		if (!id) return fail(400, { error: 'Kunde fehlt' });
+		try {
+			await updateCustomer(id, { hasPackage: form.get('hasPackage') === 'on' });
+		} catch (e) {
+			console.error('Paket speichern fehlgeschlagen:', e);
+			return fail(500, { error: 'Konnte nicht gespeichert werden' });
+		}
+		return { success: true };
+	},
+
 	delete: async ({ request }) => {
 		if (!FEATURE_KUNDENVERWALTUNG) throw error(404, 'Nicht gefunden');
 
@@ -98,12 +178,5 @@ export const actions: Actions = {
 		if (typeof id === 'string' && id) {
 			await deleteCustomer(id);
 		}
-	},
-
-	deleteAll: async () => {
-		if (!FEATURE_KUNDENVERWALTUNG) throw error(404, 'Nicht gefunden');
-		const all = await listCustomers();
-		await Promise.all(all.map((c) => deleteCustomer(c.id)));
-		return { ok: true };
 	}
 };

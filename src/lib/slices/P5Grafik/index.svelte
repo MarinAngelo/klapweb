@@ -15,7 +15,7 @@
 	import PrismicRichText from '$lib/components/PrismicRichText.svelte';
 	import P5Canvas from '$lib/components/P5Canvas.svelte';
 	import { mapAnimation } from '$lib/utils/animationMapper';
-	import { getSketch } from '$lib/sketches';
+	import { getSketch, HUE_SKETCHES, DRIFT_SKETCHES } from '$lib/sketches';
 	import { presetFontNames, presetFontUrls } from '$lib/utils/presetFonts';
 
 	export let slice: any;
@@ -58,6 +58,15 @@
 
 	const sketch = getSketch(p.sketch_name, sketchParams);
 
+	// «Text in Farben der Animation»: only sketches that publish their hue (--flow-hue-*)
+	const flowText = isTitelbereich && p.text_flow_colors === true && HUE_SKETCHES.has(p.sketch_name);
+	// «Text schwebt mit der Animation»: the sketch shifts the marked elements (data-flow-drift)
+	const flowDrift =
+		isTitelbereich && p.text_flow_drift === true && DRIFT_SKETCHES.has(p.sketch_name);
+	// Button text + frame: hue in the middle of the screen (the button is centred)
+	const flowButtonColor =
+		'hsl(calc((var(--flow-hue-start, 0) + var(--flow-hue-end, 64)) / 2) 84% 69%)';
+
 	// ---------------------------------------------------------------------------
 	// Titelbereich-Variation
 	// ---------------------------------------------------------------------------
@@ -68,6 +77,10 @@
 
 	const color = p.color || 'var(--text-color)';
 	const bannerTop = p.banner_overlap ?? false;
+	// Banner under the header → centre the content in the visible part below the header,
+	// unless «Inhalt in der ganzen Höhe zentrieren» is set
+	$: contentOffset =
+		bannerTop && !p.center_full_height && $headerHeight ? `${$headerHeight}px` : undefined;
 
 	$: if (isTitelbereich)
 		theme.update((t) => ({
@@ -107,12 +120,13 @@
 			: paddingMap['mittel'];
 
 	$: textOverlayPaddingMobileVal = p.text_overlay_padding_mobile as string | null | undefined;
-	$: isFullScreenMobile = $isMobile && textOverlayPaddingMobileVal === 'Ganzer Bildschirm';
-	$: effectiveContentPadding = $isMobile
-		? textOverlayPaddingMobileVal && textOverlayPaddingMobileVal !== 'Ganzer Bildschirm'
+	// Mobile differences only via CSS media queries (.p5-hero-*, ≤ 640 px): set in the prerendered
+	// HTML already — switching them after hydration ($isMobile) shifted the whole content (CLS)
+	$: fullScreenMobile = textOverlayPaddingMobileVal === 'Ganzer Bildschirm';
+	$: mobileContentPadding =
+		textOverlayPaddingMobileVal && !fullScreenMobile
 			? (paddingMap[textOverlayPaddingMobileVal] ?? '0')
-			: '0'
-		: textOverlayPadding;
+			: '0';
 
 	const mobileTextScaleMap: Record<string, number> = {
 		Klein: 0.8,
@@ -131,11 +145,9 @@
 
 	const fadeIn = { direction: 'up' as const, distance: '0px', duration: 2000, delay: 200 };
 
-	let mounted = false;
 	onMount(() => {
 		const check = () => isMobile.set(window.innerWidth <= 640);
 		check();
-		mounted = true;
 		window.addEventListener('resize', check);
 		return () => window.removeEventListener('resize', check);
 	});
@@ -172,18 +184,22 @@
 		<!-- Farb-Overlay über Canvas -->
 		{#if overlayOpacity > 0}
 			<div
-				class="absolute inset-0 pointer-events-none"
+				class="p5-hero-overlay absolute inset-0 pointer-events-none"
 				style:background-color={overlayColor}
-				style:opacity={$isMobile ? textOverlayOpacity : overlayOpacity}
+				style:--overlay-opacity={overlayOpacity}
+				style:--overlay-opacity-mobile={textOverlayOpacity}
 			></div>
 		{/if}
 
 		<!-- Titelbereich-Inhalt — wie im Titelbereich: absolute inset-0 statt margin-top -->
-		<div class="absolute inset-0 z-10 flex items-center justify-center">
+		<div
+			class="absolute inset-0 z-10 flex items-center justify-center"
+			style:padding-top={contentOffset}
+		>
 			<!-- Ganzer Bildschirm Mobile: Overlay füllt den gesamten Bereich -->
-			{#if mounted && isFullScreenMobile && !switchOffTextOverlay}
+			{#if fullScreenMobile && !switchOffTextOverlay}
 				<div
-					class="absolute inset-0 pointer-events-none"
+					class="p5-hero-mobile-only absolute inset-0 pointer-events-none"
 					style:background-color={textOverlayColor}
 					style:opacity={textOverlayOpacity}
 					aria-hidden="true"
@@ -191,36 +207,41 @@
 			{/if}
 			<Bounded tag="div" yPadding="none" class="w-full">
 				<div class="relative w-full flex items-center justify-center">
-					<!-- Box-Overlay (nicht Ganzer Bildschirm) -->
-					{#if mounted && !isFullScreenMobile && (!$isMobile || !switchOffTextOverlay)}
-						<div
-							class="absolute inset-0 pointer-events-none [border-radius:3rem]"
-							style:background-color={textOverlayColor}
-							style:opacity={textOverlayOpacity}
-							aria-hidden="true"
-						></div>
-					{/if}
+					<!-- Box overlay: on mobile not with «Ganzer Bildschirm» or switched off -->
+					<div
+						class="absolute inset-0 pointer-events-none [border-radius:3rem]"
+						class:p5-hero-desktop-only={fullScreenMobile || switchOffTextOverlay}
+						style:background-color={textOverlayColor}
+						style:opacity={textOverlayOpacity}
+						aria-hidden="true"
+					></div>
 					<div
 						use:reveal={fadeIn}
-						class="relative z-10 text-center"
-						style:padding={effectiveContentPadding}
+						class="p5-hero-content relative z-10 text-center"
+						style:--pad={textOverlayPadding}
+						style:--pad-mobile={mobileContentPadding}
 					>
 						<div
-							class="leading-loose tracking-wider-all"
-							style:zoom={$isMobile && mobileFontScale !== 1.0 ? mobileFontScale : undefined}
+							class="p5-hero-zoom leading-loose tracking-wider-all"
+							style:--mobile-zoom={mobileFontScale}
 						>
 							{#if p.text}
-								<div style:--page-color={color} style:color>
+								<div
+									class:flow-text={flowText}
+									data-flow-drift={flowDrift || undefined}
+									style:--page-color={color}
+									style:color
+								>
 									<PrismicRichText field={p.text} />
 								</div>
 							{/if}
 						</div>
 						{#if isFilled.link(p.button_link)}
-							<div class="mt-10">
+							<div class="mt-14" data-flow-drift-item={flowDrift || undefined}>
 								<Button
 									link={p.button_link}
 									text={p.button_text || $_('Mehr erfahren')}
-									color={buttonColor || get(theme).pageButtonColor}
+									color={flowText ? flowButtonColor : buttonColor || get(theme).pageButtonColor}
 									bgColor={buttonBgColor || get(theme).pageButtonBgColor}
 									hoverColor={buttonHoverColor || get(theme).pageButtonHoverColor}
 									hoverBgColor={buttonHoverBgColor || get(theme).pageButtonHoverBgColor}
@@ -243,3 +264,51 @@
 		<P5Canvas {sketch} width="100%" height="100%" />
 	</section>
 {/if}
+
+<style>
+	.p5-hero-overlay {
+		opacity: var(--overlay-opacity);
+	}
+	.p5-hero-content {
+		padding: var(--pad);
+	}
+	.p5-hero-mobile-only {
+		display: none;
+	}
+	@media (max-width: 640px) {
+		.p5-hero-overlay {
+			opacity: var(--overlay-opacity-mobile);
+		}
+		.p5-hero-content {
+			padding: var(--pad-mobile);
+		}
+		.p5-hero-zoom {
+			zoom: var(--mobile-zoom);
+		}
+		.p5-hero-mobile-only {
+			display: block;
+		}
+		.p5-hero-desktop-only {
+			display: none;
+		}
+	}
+
+	/* «Text in Farben der Animation»: gradient with the particle colours (HSB 55/95 =
+	   HSL 84 %/69 %), fixed to the viewport like the canvas → each letter has the colour of the
+	   particles below it. Fallback = first frame (before p5 has loaded) */
+	.flow-text :global(:is(h1, h2, h3, h4, p, li)) {
+		--flow-start: var(--flow-hue-start, 0);
+		--flow-end: var(--flow-hue-end, 64);
+		background-image: linear-gradient(
+			90deg,
+			hsl(var(--flow-start) 84% 69%),
+			hsl(calc((var(--flow-start) + var(--flow-end)) / 2) 84% 69%),
+			hsl(var(--flow-end) 84% 69%)
+		);
+		background-attachment: fixed;
+		-webkit-background-clip: text;
+		background-clip: text;
+		-webkit-text-fill-color: transparent;
+		color: transparent;
+	}
+</style>

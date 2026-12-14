@@ -6,6 +6,7 @@ export const prerender = false;
 export const load = ({ cookies }) => ({ authenticated: isAgencyAuthenticated(cookies) });
 
 export const actions = {
-	login: ({ request, cookies }) => agencyLogin(request, cookies, '/agency'),
+	login: ({ request, cookies, getClientAddress }) =>
+		agencyLogin(request, cookies, '/agency', getClientAddress()),
 	logout: ({ cookies }) => agencyLogout(cookies, '/agency')
 };

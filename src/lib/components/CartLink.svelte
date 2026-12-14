@@ -12,8 +12,8 @@
 	$: label = `${$_('Warenkorb')} (${$cartCount})`;
 </script>
 
-<!-- Only shown once something is in the cart (state lives in the browser) -->
-{#if $cartCount > 0}
+<!-- Only with feature ecommerce and once something is in the cart (state lives in the browser) -->
+{#if $page.data.cartActive && $cartCount > 0}
 	<a
 		{href}
 		on:click={() => isMenuOpen.set(false)}

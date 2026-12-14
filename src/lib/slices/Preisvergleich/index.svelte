@@ -100,7 +100,11 @@
 		animate={anim.animate}
 		animationOptions={anim.options}
 	>
-		<div class={mobileVollbreite ? '-mx-6 md:mx-0 px-6 md:px-0' : ''}>
+		<div
+			class={mobileVollbreite
+				? '-mx-[var(--page-gutter)] md:mx-0 px-[var(--page-gutter)] md:px-0'
+				: ''}
+		>
 			{#if titel}
 				<h2 class="font-bold mb-8">{titel}</h2>
 			{/if}

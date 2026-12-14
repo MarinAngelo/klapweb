@@ -8,8 +8,12 @@ import { agencyLogin, agencyLogout, isAgencyAuthenticated } from '$lib/server/ag
 import {
 	configUncommitted,
 	legacyOverridesMissing,
+	branchFeatureDefs,
+	effectiveGating,
 	overridesFromConfig,
+	planIncludesFeature,
 	readOverrides,
+	writeBranchFeatures,
 	writeOverrides
 } from '$lib/gatingOverrides.js';
 // Bundled at build time: on Netlify only slicemachine.config.json is on disk (netlify.toml
@@ -38,13 +42,15 @@ export const load = ({ cookies, url }) => {
 
 	// Nur wenn authentifiziert: Daten laden — lokal frisch von der Festplatte (nach dem Speichern
 	// aktuell), in Production der beim Build eingebundene Stand
-	const gating: any = dev ? read(GATING_PATH) : bundledGating;
+	const coreGating: any = dev ? read(GATING_PATH) : bundledGating;
 	const smConfig: any = dev ? read(SM_CONFIG_PATH) : bundledConfig;
+	// + branch features of this branch (slicemachine.config.json «branchFeatures»)
+	const gating: any = effectiveGating(coreGating, smConfig);
 	const overrides = dev ? readOverrides(ROOT) : overridesFromConfig(bundledConfig);
 
 	const currentPlan = smConfig.plan || 'basis';
 	const activePlanChain = getActivePlanChain(currentPlan, gating.plans);
-	const basePlanFeatures = getActiveFeatures(activePlanChain, gating.features);
+	const basePlanFeatures = getActiveFeatures(activePlanChain, gating);
 
 	// Appliziere Overrides: entferne disabled, addiere enabled
 	const enabledFeatures = (overrides.enabled ?? []).filter((f: string) => gating.features?.[f]);
@@ -86,9 +92,43 @@ export const load = ({ cookies, url }) => {
 		justSaved: url.searchParams.has('gespeichert'),
 		configUncommitted: dev && configUncommitted(ROOT),
 		legacyMissing: dev ? legacyOverridesMissing(ROOT) : [],
-		gatingItems: collectGatingItems(gating)
+		gatingItems: collectGatingItems(gating),
+		exclusiveBranches: dev ? exclusiveFeatureBranches(coreGating) : {},
+		branchFeatures: branchFeatureDefs(smConfig)
 	};
 };
+
+/**
+ * Exclusive features (gating.json without plan): local branches that switch them on in their
+ * slicemachine.config.json ("features"). Read via git, so other branches need no checkout.
+ */
+function exclusiveFeatureBranches(gating: any): Record<string, string[]> {
+	const exclusive = Object.entries<any>(gating.features ?? {})
+		.filter(([, def]) => !(def.plans ?? []).length)
+		.map(([id]) => id);
+	const result: Record<string, string[]> = Object.fromEntries(exclusive.map((id) => [id, []]));
+	if (!exclusive.length) return result;
+	try {
+		const git = (args: string) =>
+			execSync(`git ${args}`, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString();
+		const branches = git("for-each-ref --format='%(refname:short)' refs/heads")
+			.split('\n')
+			.map((b) => b.trim())
+			.filter(Boolean);
+		for (const branch of branches) {
+			let config: any;
+			try {
+				config = JSON.parse(git(`show ${branch}:slicemachine.config.json`));
+			} catch {
+				continue;
+			}
+			for (const id of overridesFromConfig(config).enabled) result[id]?.push(branch);
+		}
+	} catch {
+		// git not available → no list
+	}
+	return result;
+}
 
 type Gate = { feature?: string; plan?: string };
 type GatingItem = {
@@ -185,7 +225,8 @@ function collectGatingItems(gating: any): GatingItem[] {
 }
 
 export const actions = {
-	login: ({ request, cookies }) => agencyLogin(request, cookies, '/agency/gating'),
+	login: ({ request, cookies, getClientAddress }) =>
+		agencyLogin(request, cookies, '/agency/gating', getClientAddress()),
 
 	logout: ({ cookies }) => agencyLogout(cookies, '/agency/gating'),
 
@@ -199,11 +240,10 @@ export const actions = {
 		const selectedOverrides = JSON.parse(data.get('overrides') as string);
 		const sectionsDisabled = JSON.parse((data.get('admin_sections_disabled') as string) || '[]');
 
-		// Load gating.json
-		const gating = read(GATING_PATH);
-
 		// 1. Update plan in slicemachine.config.json (nur bei Änderung)
 		const smConfig = read(SM_CONFIG_PATH);
+		// gating.json + branch features of this branch
+		const gating = effectiveGating(read(GATING_PATH), smConfig);
 		const planChanged = smConfig.plan !== plan;
 		if (planChanged) {
 			smConfig.plan = plan;
@@ -212,7 +252,7 @@ export const actions = {
 
 		// 2. Schalter des Branches in slicemachine.config.json (features / featuresDisabled / adminSectionsDisabled)
 		const planChain = getActivePlanChain(plan, gating.plans);
-		const planFeatures = getActiveFeatures(planChain, gating.features);
+		const planFeatures = getActiveFeatures(planChain, gating);
 		const enabled = selectedOverrides.filter((f: string) => !planFeatures.includes(f));
 		const disabled = planFeatures.filter((f: string) => !selectedOverrides.includes(f));
 
@@ -242,6 +282,55 @@ export const actions = {
 		throw redirect(303, '/agency/gating?gespeichert');
 	},
 
+	// Branch feature (code only on this branch): add or change in slicemachine.config.json
+	async saveBranchFeature({ request, cookies }) {
+		if (!isAgencyAuthenticated(cookies)) throw error(403, 'Nicht authentifiziert');
+		if (!dev) throw error(403, 'Nur auf dem lokalen Dev-Server möglich');
+
+		const data = await request.formData();
+		const id = String(data.get('id') ?? '').trim();
+		const label = String(data.get('label') ?? '').trim();
+		const envVars = String(data.get('env') ?? '')
+			.split(/[\s,]+/)
+			.map((v) => v.trim())
+			.filter(Boolean);
+		if (!/^[a-z][a-z0-9_]*$/.test(id) || !label) {
+			return fail(400, { branchError: 'ID (klein, a–z, 0–9, _) und Label angeben.' });
+		}
+		if (read(GATING_PATH).features?.[id]) {
+			return fail(400, {
+				branchError: 'Diese ID gibt es bereits als Kern-Feature in gating.json.'
+			});
+		}
+
+		const defs = { ...branchFeatureDefs(read(SM_CONFIG_PATH)) };
+		defs[id] = { label, ...(envVars.length && { env: envVars }) };
+		writeBranchFeatures(defs, ROOT);
+		throw redirect(303, '/agency/gating?gespeichert');
+	},
+
+	// Branch feature: remove definition and switch
+	async removeBranchFeature({ request, cookies }) {
+		if (!isAgencyAuthenticated(cookies)) throw error(403, 'Nicht authentifiziert');
+		if (!dev) throw error(403, 'Nur auf dem lokalen Dev-Server möglich');
+
+		const id = String((await request.formData()).get('id') ?? '');
+		const defs = { ...branchFeatureDefs(read(SM_CONFIG_PATH)) };
+		if (!defs[id]) throw redirect(303, '/agency/gating');
+		delete defs[id];
+		writeBranchFeatures(defs, ROOT);
+		const overrides = readOverrides(ROOT);
+		writeOverrides(
+			{
+				...overrides,
+				enabled: overrides.enabled.filter((f) => f !== id),
+				disabled: overrides.disabled.filter((f) => f !== id)
+			},
+			ROOT
+		);
+		throw redirect(303, '/agency/gating?gespeichert');
+	},
+
 	// Global plan definition: minimum plan per feature in gating.json (affects all branches)
 	async savePlanDefinition({ request, cookies }) {
 		if (!isAgencyAuthenticated(cookies)) {
@@ -258,10 +347,12 @@ export const actions = {
 		let changed = false;
 		for (const [featureId, planKey] of Object.entries(featurePlans)) {
 			const feature = gating.features?.[featureId];
-			if (!feature || !gating.plans?.[planKey]) continue;
+			// '' = exclusive: in no plan, only on branches that switch it on ("features")
+			if (!feature || (planKey !== '' && !gating.plans?.[planKey])) continue;
 			const current: string[] = feature.plans ?? [];
-			if (current.length === 1 && current[0] === planKey) continue;
-			feature.plans = [planKey];
+			const next = planKey ? [planKey] : [];
+			if (JSON.stringify(current) === JSON.stringify(next)) continue;
+			feature.plans = next;
 			changed = true;
 		}
 
@@ -288,11 +379,8 @@ function getActivePlanChain(
 	return [planKey, ...(parent ? getActivePlanChain(parent, plans) : [])];
 }
 
-function getActiveFeatures(
-	planChain: string[],
-	features: Record<string, { plans?: string[] }>
-): string[] {
-	return Object.entries(features ?? {})
-		.filter(([, def]) => (def.plans ?? []).some((p) => planChain.includes(p)))
-		.map(([id]) => id);
+function getActiveFeatures(planChain: string[], gating: any): string[] {
+	return Object.keys(gating.features ?? {}).filter((id) =>
+		planIncludesFeature(gating, planChain, id)
+	);
 }

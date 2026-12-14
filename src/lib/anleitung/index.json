@@ -2,7 +2,7 @@
 	{
 		"id": "grundbegriffe",
 		"title": "Prismic: Grundbegriffe",
-		"stand": "2026-11-11",
+		"stand": "2026-12-06",
 		"sources": ["customtypes/page/base.json"]
 	},
 	{
@@ -23,7 +23,7 @@
 	{
 		"id": "neue-seite",
 		"title": "Neue Seite erstellen",
-		"stand": "2026-11-11",
+		"stand": "2026-12-06",
 		"sources": ["customtypes/page/base.json"]
 	},
 	{
@@ -58,31 +58,31 @@
 	{
 		"id": "seo",
 		"title": "SEO (Google und Social Media)",
-		"stand": "2026-11-11"
+		"stand": "2026-11-16"
 	},
 	{
 		"id": "einstellungen",
 		"title": "Einstellungen (Settings)",
-		"stand": "2026-11-15",
+		"stand": "2026-12-09",
 		"sources": ["customtypes/settings/base.json"]
 	},
 	{
 		"id": "design",
 		"title": "Design anpassen (Design-Vorlage)",
-		"stand": "2026-11-11",
+		"stand": "2026-12-06",
 		"sources": ["customtypes/theme"]
 	},
 	{
 		"id": "inhalts-elemente",
 		"title": "Inhalts-Elemente im Überblick",
-		"stand": "2026-11-11",
+		"stand": "2026-12-06",
 		"sources": ["customtypes/page/base.json"]
 	},
 	{
 		"id": "seitensuche",
 		"title": "Suche auf einer Seite",
 		"feature": "suche",
-		"stand": "2026-11-11",
+		"stand": "2026-11-16",
 		"sources": ["src/lib/utils/pageSearch.ts", "src/lib/components/SearchDialog.svelte"]
 	},
 	{
@@ -112,20 +112,20 @@
 	{
 		"id": "admin-bereich",
 		"title": "Der Admin-Bereich deiner Website",
-		"stand": "2026-11-11",
+		"stand": "2026-12-06",
 		"sources": ["src/routes/admin/dashboard"]
 	},
 	{
 		"id": "inhalte-pruefen",
 		"title": "Inhalte prüfen",
-		"stand": "2026-11-11",
+		"stand": "2026-12-06",
 		"sources": ["src/lib/contentCheck.js"]
 	},
 	{
 		"id": "terminbuchung",
 		"title": "Terminbuchung einrichten",
 		"feature": "terminbuchung",
-		"stand": "2026-11-11",
+		"stand": "2026-12-12",
 		"sources": [
 			"customtypes/_features/terminbuchung",
 			"src/lib/server/bookings.ts",
@@ -134,15 +134,20 @@
 			"src/routes/api/buche-termin",
 			"src/lib/server/bookingCancel.ts",
 			"src/lib/server/bookingInvoices.ts",
+			"src/lib/server/bookingMails.ts",
+			"src/lib/server/bookingReminders.ts",
+			"src/lib/server/adminSlots.ts",
 			"src/routes/termin-stornieren",
-			"src/lib/slices/Kacheln/AngebotKacheln.svelte"
+			"src/lib/slices/Kacheln/AngebotKacheln.svelte",
+			"src/lib/server/discountCodes.ts",
+			"src/lib/components/DiscountCodeInput.svelte"
 		]
 	},
 	{
 		"id": "globale-events",
-		"title": "Globale Events (Veranstaltungen)",
+		"title": "Eventmanagement (Veranstaltungen)",
 		"feature": "global_events",
-		"stand": "2026-11-11",
+		"stand": "2026-12-06",
 		"sources": [
 			"customtypes/_features/global_events",
 			"src/lib/slices/GlobaleEvents",
@@ -154,7 +159,7 @@
 		"id": "newsletter",
 		"title": "Newsletter / Info-Mails",
 		"feature": "newsletter",
-		"stand": "2026-11-11",
+		"stand": "2026-12-06",
 		"sources": [
 			"customtypes/_features/newsletter",
 			"src/lib/server/newsletter.ts",
@@ -163,10 +168,17 @@
 		]
 	},
 	{
+		"id": "buchhaltung",
+		"title": "Buchhaltung",
+		"feature": "buchhaltung",
+		"stand": "2026-12-06",
+		"sources": ["src/lib/server/buchhaltung.ts", "src/routes/admin/buchhaltung"]
+	},
+	{
 		"id": "stundenabrechnung",
 		"title": "Stundenabrechnung",
 		"feature": "stundenabrechnung",
-		"stand": "2026-11-11",
+		"stand": "2026-12-06",
 		"sources": [
 			"src/lib/server/stunden.ts",
 			"src/routes/admin/stunden",
@@ -174,52 +186,77 @@
 		]
 	},
 	{
+		"id": "assistenz",
+		"title": "Assistenz",
+		"feature": "assistenz",
+		"stand": "2026-12-06",
+		"sources": [
+			"src/lib/assistenz.ts",
+			"src/lib/server/assistenz.ts",
+			"src/lib/server/assistenzImport.ts",
+			"src/lib/assistenzVertrag.ts",
+			"src/lib/server/assistenzVertrag.ts",
+			"src/lib/assistenzLohn.ts",
+			"src/lib/server/assistenzLohn.ts",
+			"src/routes/admin/assistenz",
+			"src/routes/assistenz"
+		]
+	},
+	{
 		"id": "kundenverwaltung",
 		"title": "Kundenverwaltung",
 		"feature": "kundenverwaltung",
-		"stand": "2026-11-11",
+		"stand": "2026-12-06",
 		"sources": ["src/routes/admin/kunden"]
 	},
 	{
 		"id": "kundenkonto",
 		"title": "Kundenkonto",
 		"feature": "kundenkonto",
-		"stand": "2026-11-11",
+		"stand": "2026-12-06",
 		"sources": ["src/routes/konto"]
 	},
 	{
 		"id": "online-handel",
 		"title": "Online-Handel (Produkte und Dienstleistungen verkaufen)",
 		"feature": "ecommerce",
-		"stand": "2026-11-11",
+		"stand": "2026-12-06",
 		"sources": [
 			"customtypes/_features/ecommerce",
 			"src/lib/server/cartLines.ts",
 			"src/routes/api/invoice",
 			"src/routes/[[lang=lang]]/warenkorb",
-			"src/lib/stores/cart.ts"
+			"src/lib/stores/cart.ts",
+			"src/lib/server/discountCodes.ts",
+			"src/lib/components/DiscountCodeInput.svelte"
 		]
 	},
 	{
 		"id": "manuelle-rechnungen",
-		"title": "Manuelle Rechnungen",
+		"title": "Rechnungsstellung",
 		"feature": "manuelle_rechnungen",
-		"stand": "2026-11-11",
+		"stand": "2026-12-06",
 		"sources": [
 			"src/routes/admin/rechnungen",
 			"src/lib/server/invoices.ts",
+			"src/lib/server/recurringInvoices.ts",
+			"src/lib/server/dunning.ts",
+			"src/lib/server/invoiceMails.ts",
+			"src/lib/server/paymentMatching.ts",
 			"src/lib/server/invoicing",
 			"src/lib/qrBill.js"
 		]
 	},
 	{
 		"id": "ressourcen-buchung",
-		"title": "Ressourcen-Buchung (Ferienwohnung, Zimmer, Räume)",
+		"title": "Ressourcenverwaltung (Ferienwohnung, Zimmer, Räume)",
 		"feature": "ressourcenbuchung",
-		"stand": "2026-11-11",
+		"stand": "2026-12-06",
 		"sources": [
 			"customtypes/_features/ressourcenbuchung",
 			"src/lib/server/ressourceBuchungen.ts",
+			"src/lib/server/ressourceMail.ts",
+			"src/lib/server/aufgabenMails.ts",
 			"src/lib/slices/RessourceBuchung",
 			"src/routes/admin/ressource-buchungen"
 		]
@@ -228,14 +265,14 @@
 		"id": "pwa",
 		"title": "Progressive Web App (PWA)",
 		"feature": "pwa",
-		"stand": "2026-11-11",
+		"stand": "2026-11-19",
 		"sources": ["src/service-worker.ts", "src/routes/manifest.webmanifest"]
 	},
 	{
 		"id": "chat-bot",
 		"title": "Chat-Bot",
 		"feature": "chatbot",
-		"stand": "2026-11-11",
+		"stand": "2026-11-15",
 		"sources": [
 			"src/routes/api/chat",
 			"src/routes/admin/chatbot",
@@ -244,17 +281,34 @@
 	},
 	{
 		"id": "erweiterte-gestaltung",
-		"title": "Design Panel und erweiterte Gestaltung",
+		"title": "Design Studio und erweiterte Gestaltung",
 		"feature": "erweiterte_gestaltung",
-		"covers": ["klapstudio", "variablen"],
-		"stand": "2026-11-12",
-		"sources": ["customtypes/_features/erweiterte_gestaltung", "customtypes/_features/variablen"]
+		"covers": ["variablen"],
+		"stand": "2026-12-03",
+		"sources": [
+			"customtypes/_features/erweiterte_gestaltung",
+			"customtypes/_features/variablen",
+			"customtypes/theme/base.json",
+			"src/lib/components/KlapStudio.svelte",
+			"src/lib/components/KlapStudioSliceFields.svelte"
+		]
 	},
 	{
 		"id": "p5-grafik",
 		"title": "P5.js Grafik (animierte Grafiken)",
 		"feature": "p5js",
-		"stand": "2026-11-11",
+		"stand": "2026-12-14",
 		"sources": ["src/lib/slices/P5Grafik/base.json", "src/lib/sketches/index.ts"]
+	},
+	{
+		"id": "rezensionen",
+		"title": "Rezensionen (Google und weitere)",
+		"feature": "rezensionen",
+		"stand": "2026-12-06",
+		"sources": [
+			"src/lib/slices/Rezensionen",
+			"src/lib/server/googleReviews.ts",
+			"src/routes/api/rezensionen"
+		]
 	}
 ]

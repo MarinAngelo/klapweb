@@ -9,6 +9,7 @@
 	import Bounded from '$lib/components/Bounded.svelte';
 	import PrismicRichText from '$lib/components/PrismicRichText.svelte';
 	import { getBeauftragunHref } from '$lib/utils/beauftragungHref';
+	import WaveEdge from '$lib/components/WaveEdge.svelte';
 
 	export let slice: any;
 	export let slices: any;
@@ -46,6 +47,11 @@
 	$: textZoomDesktop = (p.text_zoom_desktop ?? 100) / 100;
 	$: textZoomMobile = (p.text_zoom_mobile ?? 100) / 100;
 
+	// «Untere Kante als Welle»: wave in this slice's background, reaching into the next slice
+	$: waveBottom = p.wave_bottom === true;
+	$: waveHeight = Math.min(160, Math.max(8, Number(p.wave_height) || 32));
+	$: waveCount = Math.min(8, Math.max(1, Number(p.wave_count) || 1));
+
 	$: buttonColor = p.button_color || textColor || get(theme).pageButtonColor;
 	$: buttonBgColor = p.button_bg_color || get(theme).pageButtonBgColor;
 	$: buttonHoverColor = p.button_hover_color || bgColor || get(theme).pageButtonHoverColor;
@@ -69,7 +75,7 @@
 	style:background-color={bgColor || undefined}
 	style:color={textColor || undefined}
 	style:--page-color={textColor || undefined}
-	class="flex flex-col justify-center"
+	class="relative flex flex-col justify-center"
 	class:min-h-screen={fullscreenHeight}
 	class:snap-start={scrollSnap}
 >
@@ -114,6 +120,15 @@
 			{/if}
 		</div>
 	</Bounded>
+	{#if waveBottom}
+		<WaveEdge
+			edge="bottom"
+			color={bgColor || 'var(--page-bg-color)'}
+			height={waveHeight}
+			waves={waveCount}
+			startAtMax={p.wave_start === 'Maximale Höhe'}
+		/>
+	{/if}
 </section>
 
 <style>

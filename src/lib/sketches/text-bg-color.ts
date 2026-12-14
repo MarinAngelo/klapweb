@@ -26,7 +26,7 @@ function contrast(p5: p5Type, a: any, b: any): number {
 
 /**
  * Sketch: mouse X → background hue, mouse Y → text hue.
- * Colors are only applied to the page when the mouse is inside the canvas AND not frozen.
+ * Colors are only passed to onUpdate (page, header/footer or a content element) when the mouse is inside the canvas AND not frozen.
  * Double-click inside the canvas to toggle freeze.
  */
 export function textBgColorSketch(
@@ -68,8 +68,6 @@ export function textBgColorSketch(
 			if (valid && mouseInCanvas && !frozen) {
 				const bgHex = toHex(p5, bgCol);
 				const textHex = toHex(p5, textCol);
-				document.documentElement.style.setProperty('--page-bg-color', bgHex);
-				document.documentElement.style.setProperty('--page-color', textHex);
 				onUpdate(bgHex, textHex);
 			}
 

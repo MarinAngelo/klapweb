@@ -15,7 +15,7 @@ import { addStunden, parseStundenInput } from '$lib/server/stunden';
 
 export const prerender = false;
 
-export async function POST({ request, cookies, fetch }) {
+export async function POST({ request, cookies, fetch, locals }) {
 	if (!FEATURE_STUNDENABRECHNUNG) return json({ error: 'unavailable' }, { status: 404 });
 
 	if (!isAdmin(cookies)) {
@@ -37,7 +37,8 @@ export async function POST({ request, cookies, fetch }) {
 
 	let id = '';
 	try {
-		id = (await addStunden(input)).id;
+		// Logged in with a customer account → entry appears in «Mein Konto»
+		id = (await addStunden(input, locals.user?.email)).id;
 	} catch (e) {
 		console.error('[stunden] Eintrag konnte nicht gespeichert werden:', e);
 		return json({ error: 'Der Eintrag konnte nicht gespeichert werden.' }, { status: 500 });
