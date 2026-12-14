@@ -36,14 +36,24 @@ Nur bei **movingtouch, christin, zfdy** (Designs abgenommen) — bei menashealer
 ## 3. Mergen (ohne Commit)
 
 ```sh
+cp slicemachine.config.json <scratchpad>/smc-backup.json
 git merge --no-ff --no-commit main
 ```
 
-So bleibt das Committen beim User. Konflikte lösen nach diesen Regeln:
+So bleibt das Committen beim User.
+
+**Sofort danach `slicemachine.config.json` prüfen** — Arbeitsverzeichnis **und** Index, beide müssen leer sein:
+
+```sh
+git diff --no-index <scratchpad>/smc-backup.json slicemachine.config.json
+git diff --cached HEAD -- slicemachine.config.json
+```
+
+`merge=ours` greift nur, wenn beide Seiten die Datei seit der Merge-Base geändert haben. Hat der Kunden-Branch sie nie geändert, übernimmt Git die Fassung von `main` (Repo klapweb, anderer Plan) — bei `--no-commit` läuft auch der post-merge-Hook nicht. Abweichung → `cp <scratchpad>/smc-backup.json slicemachine.config.json && git add slicemachine.config.json`, dem User im Bericht melden. Auch im Probemerge (Pixelvergleich, Worktree `b`) vor dem Starten des Dev-Servers so prüfen. Konflikte lösen nach diesen Regeln:
 
 | Datei                                                                                         | Regel                                                                                                    |
 | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `slicemachine.config.json`                                                                    | **immer Kunden-Version** (Plan, Repo). Der post-merge-Hook stellt sie wieder her; trotzdem prüfen.       |
+| `slicemachine.config.json`                                                                    | **immer Kunden-Version** (Plan, Repo) — Prüfung direkt nach dem Merge-Befehl (siehe oben).               |
 | `gating.json`                                                                                 | Kern-Struktur von main übernehmen, kundenspezifische Einträge (z.B. Plan in `features.*.plans`) behalten |
 | `translations.ts`, `customtypes/page/base.json`, `.gitignore`                                 | beide Seiten vereinen (Union), keine Einträge verlieren                                                  |
 | generierte Dateien (`model.json`, `customtypes/*/index.json`, `prismic-field-reference.json`) | nicht von Hand lösen: Version von main nehmen bzw. löschen, danach neu erzeugen (Schritt 4)              |
