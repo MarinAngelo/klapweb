@@ -1,8 +1,8 @@
 {
-	"repositoryName": "klapweb",
+	"repositoryName": "ubs-fitnessclub-neu",
 	"adapter": "@slicemachine/adapter-sveltekit",
 	"libraries": ["./src/lib/slices"],
 	"localSliceSimulatorURL": "http://localhost:5173/slice-simulator",
 	"home_redirect_disabled": true,
-	"plan": "klap-web-ch"
+	"plan": "basis"
 }
