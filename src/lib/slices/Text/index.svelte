@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { pageColors } from '$lib/stores/pageColors';
+	const pageColorsStore = pageColors();
 	import type { Content } from '@prismicio/client';
 	import clsx from 'clsx';
 	import { theme } from '$lib/stores/theme';
@@ -7,15 +9,19 @@
 	import Bounded from '$lib/components/Bounded.svelte';
 	import PrismicRichText from '$lib/components/PrismicRichText.svelte';
 	import { mapAnimationFromPrimary } from '$lib/utils/animationMapper';
+	// Variation «Text und Aktion» = former slice «Text&Aktion» (text_and_cta, kept for old content)
+	import TextAndCta from '../TextAndCta/index.svelte';
 
 	export let slice: Content.TextSlice;
 	export let slices: any[] | undefined = undefined;
 	export let context: unknown = undefined;
 	export let index: number | undefined = undefined;
 
+	// Not yet in the generated types (prismicio-types.d.ts)
+	$: withAction = (slice.variation as string) === 'textUndAktion';
 	$: anim = mapAnimationFromPrimary(slice.primary);
-	$: bgColor = (slice.primary as any).bg_color || $theme.pageBgColor;
-	$: textColor = (slice.primary as any).color || $theme.pageColor;
+	$: bgColor = (slice.primary as any).bg_color || $pageColorsStore.pageBgColor;
+	$: textColor = (slice.primary as any).color || $pageColorsStore.pageColor;
 	$: innerApply = ((slice.primary as any).inner_apply as boolean | undefined) ?? false;
 	$: visible = isVisibleForPlan((slice.primary as any).feature_gate, $planFilter);
 	$: centered =
@@ -27,7 +33,9 @@
 	$: marginTopSize = (slice.primary as any).margin_top as string | undefined;
 </script>
 
-{#if visible}
+{#if withAction}
+	<TextAndCta {slice} {slices} {context} {index} />
+{:else if visible}
 	<Bounded
 		as="section"
 		class="color-scope leading-relaxed font-[var(--page-font)]"
@@ -36,7 +44,7 @@
 		{marginTopSize}
 		innerBackgroundColor={innerApply ? bgColor : undefined}
 		style="--page-color: {textColor}; --page-bg-color: {bgColor}; --scope-color: {textColor}; --scope-bg: {innerApply
-			? $theme.pageBgColor
+			? $pageColorsStore.pageBgColor
 			: bgColor};"
 		data-slice-type={slice.slice_type}
 		data-slice-variation={slice.variation}

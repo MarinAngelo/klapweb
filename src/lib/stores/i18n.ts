@@ -1,6 +1,6 @@
 import { derived } from 'svelte/store';
 import { page } from '$app/stores';
-import { t } from '$lib/i18n/translations';
+import { t } from '$lib/i18n/t';
 import { uiLang } from '$lib/stores/preferredLang';
 
 /**
@@ -12,5 +12,9 @@ import { uiLang } from '$lib/stores/preferredLang';
  */
 export const _ = derived([page, uiLang], ([$page, $uiLang]) => {
 	const lang = $uiLang || $page.data.lang || 'de-ch';
-	return (key: string) => t(key, lang);
+	// Settings «Anrede in Standardtexten» = Du → Du form of the German texts (duForms)
+	const du = $page.data.addressDu === true;
+	// «Absender in Standardtexten» = Ich → Ich form (ichForms / duIchForms)
+	const ich = $page.data.senderIch === true;
+	return (key: string) => t(key, lang, du, ich);
 });

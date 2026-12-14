@@ -381,7 +381,7 @@
 				"type": "Number",
 				"config": {
 					"label": "Transparenz",
-					"placeholder": "Zahl zwischen 0 und 80 %"
+					"placeholder": "100 = Karte voll sichtbar · 0 = Karte unsichtbar"
 				}
 			},
 			"mobile_full_width": {

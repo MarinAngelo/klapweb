@@ -1,5 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { CONFIG_OVERRIDES, getGatedAdminSections } from '$lib/server/features';
+import { countNewOrders } from '$lib/server/orders';
 
 export const prerender = false;
 
@@ -12,5 +13,8 @@ export const load: PageServerLoad = async () => {
 		...new Set([...(overrides.admin_sections_disabled ?? []), ...getGatedAdminSections(overrides)])
 	];
 
-	return { disabledSections };
+	// Tile «Bestellungen»: number of new orders
+	const newOrders = disabledSections.includes('bestellungen') ? 0 : await countNewOrders();
+
+	return { disabledSections, newOrders };
 };

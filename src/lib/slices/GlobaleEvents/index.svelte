@@ -301,7 +301,9 @@
 		{#if isFilled.image(parentEvent.image)}
 			<!-- overflow-x-hidden hier statt am Bounded-Parent, damit native selects korrekt positioniert werden -->
 			<div class="overflow-x-hidden">
-				<div class="aspect-[16/7] overflow-hidden -mx-6 w-[calc(100%+3rem)]">
+				<div
+					class="aspect-[16/7] overflow-hidden -mx-[var(--page-gutter)] w-[calc(100%+2*var(--page-gutter))]"
+				>
 					<PrismicImage field={parentEvent.image} class="w-full h-full object-cover" />
 				</div>
 			</div>
@@ -535,7 +537,7 @@
 					</details>
 				{/if}
 				{#if parentEvent.location_map_url}
-					<div class="-mx-6">
+					<div class="-mx-[var(--page-gutter)]">
 						<GoogleMap
 							mapUrl={parentEvent.location_map_url}
 							mapHeight={parentEvent.map_height || 250}
@@ -754,11 +756,11 @@
 		</div>
 	{:else if !isFilled.contentRelationship(p.events) && $page.url.hostname === 'localhost'}
 		<div class="p-4 border border-dashed border-gray-300 text-center opacity-40">
-			[Globale Events: Kein Serien-Dokument verknüpft]
+			[Eventmanagement: Kein Serien-Dokument verknüpft]
 		</div>
 	{:else if isFilled.contentRelationship(p.events) && $page.url.hostname === 'localhost'}
 		<div class="p-4 border border-dashed border-gray-300 text-center opacity-40">
-			[Globale Events: Keine kommenden Termine gefunden]
+			[Eventmanagement: Keine kommenden Termine gefunden]
 		</div>
 	{/if}
 

@@ -1,69 +1,94 @@
 <script lang="ts">
-	export let data: { token: string };
-	export let form: { step?: string; error?: string; sent?: boolean; success?: boolean } | null =
-		null;
+	import { _ } from '$lib/stores/i18n';
+	import LoginCard from '$lib/components/auth/LoginCard.svelte';
+	import CancelLogin from '$lib/components/auth/CancelLogin.svelte';
 
-	$: isResetStep = !!data.token;
+	export let data: { token: string; changed?: boolean };
+	export let form: {
+		step?: string;
+		error?: string;
+		sent?: boolean;
+		success?: boolean;
+		token?: string;
+	} | null = null;
+
+	// After a failed attempt the URL has no ?token= any more → token from the action result
+	$: resetToken = data.token || form?.token || '';
+	$: isResetStep = !!resetToken;
 </script>
 
-<svelte:head><title>Passwort zurücksetzen</title></svelte:head>
+<svelte:head><title>{$_('Passwort zurücksetzen')}</title></svelte:head>
 
-<div class="admin-container-narrow flex min-h-[70vh] items-center justify-center">
-	<div class="admin-card mb-0 flex w-full max-w-sm flex-col gap-4">
-		{#if form?.success}
-			<h1>Passwort geändert</h1>
-			<p class="admin-muted text-sm">Du kannst dich jetzt mit deinem neuen Passwort anmelden.</p>
-			<a href="/konto/anmelden" class="admin-btn admin-btn-dark py-2">Zur Anmeldung</a>
-		{:else if form?.sent}
-			<h1>E-Mail gesendet</h1>
-			<p class="admin-muted text-sm">
-				Falls ein Konto mit dieser E-Mail existiert, erhältst du einen Link zum Zurücksetzen.
-			</p>
-		{:else if isResetStep}
-			<h1>Neues Passwort</h1>
-			<form method="POST" action="?/reset" class="flex flex-col gap-3">
-				<input type="hidden" name="token" value={data.token} />
-				<div>
-					<label for="password" class="admin-label">Neues Passwort</label>
-					<input
-						id="password"
-						name="password"
-						type="password"
-						minlength="8"
-						required
-						class="admin-input"
-					/>
-				</div>
-				<div>
-					<label for="password_confirm" class="admin-label">Bestätigen</label>
-					<input
-						id="password_confirm"
-						name="password_confirm"
-						type="password"
-						required
-						class="admin-input"
-					/>
-				</div>
-				{#if form?.error}
-					<p class="admin-error-text">{form.error}</p>
-				{/if}
-				<button type="submit" class="admin-btn admin-btn-dark mt-1 py-2">
-					Passwort speichern
-				</button>
-			</form>
-		{:else}
-			<h1>Passwort vergessen?</h1>
-			<form method="POST" action="?/request" class="flex flex-col gap-3">
-				<div>
-					<label for="email" class="admin-label">E-Mail</label>
-					<input id="email" name="email" type="email" required class="admin-input" />
-				</div>
-				{#if form?.error}
-					<p class="admin-error-text">{form.error}</p>
-				{/if}
-				<button type="submit" class="admin-btn admin-btn-dark mt-1 py-2"> Link senden </button>
-			</form>
-			<a href="/konto/anmelden" class="admin-link text-sm font-normal">Zurück zur Anmeldung</a>
+<!-- Password reset in the look of the site (same as the login /konto/anmelden) -->
+{#if data.changed || form?.success}
+	<LoginCard title={$_('Passwort geändert')}>
+		<p class="m-0">{$_('Sie können sich jetzt mit Ihrem neuen Passwort anmelden.')}</p>
+		<a href="/konto/anmelden" class="btn-solid rounded px-6 py-2 text-center text-sm font-medium"
+			>{$_('Zur Anmeldung')}</a
+		>
+	</LoginCard>
+{:else if form?.sent}
+	<LoginCard title={$_('E-Mail gesendet')}>
+		<p class="m-0">
+			{$_('Falls ein Konto mit dieser E-Mail existiert, erhalten Sie einen Link zum Zurücksetzen.')}
+		</p>
+		<a href="/konto/anmelden" class="text-sm">{$_('Zurück zur Anmeldung')}</a>
+	</LoginCard>
+{:else if isResetStep}
+	<LoginCard title={$_('Neues Passwort')} action="?/reset">
+		<input type="hidden" name="token" value={resetToken} />
+		<div>
+			<label for="password" class="block text-sm">{$_('Neues Passwort')}</label>
+			<input
+				id="password"
+				name="password"
+				type="password"
+				autocomplete="new-password"
+				minlength="8"
+				required
+				class="form-input"
+			/>
+		</div>
+		<div>
+			<label for="password_confirm" class="block text-sm">{$_('Passwort bestätigen')}</label>
+			<input
+				id="password_confirm"
+				name="password_confirm"
+				type="password"
+				autocomplete="new-password"
+				required
+				class="form-input"
+			/>
+		</div>
+		{#if form?.error}
+			<p role="alert" class="m-0 text-sm text-red-600">{$_(form.error)}</p>
 		{/if}
-	</div>
-</div>
+		<button type="submit" class="btn-solid rounded px-6 py-2 text-sm font-medium">
+			{$_('Passwort speichern')}
+		</button>
+	</LoginCard>
+{:else}
+	<LoginCard title={$_('Passwort vergessen?')} action="?/request">
+		<div>
+			<label for="email" class="block text-sm">{$_('E-Mail')}</label>
+			<input
+				id="email"
+				name="email"
+				type="email"
+				autocomplete="email"
+				required
+				class="form-input"
+			/>
+		</div>
+		{#if form?.error}
+			<p role="alert" class="m-0 text-sm text-red-600">{$_(form.error)}</p>
+		{/if}
+		<button type="submit" class="btn-solid rounded px-6 py-2 text-sm font-medium">
+			{$_('Link senden')}
+		</button>
+		<CancelLogin />
+		<div class="scope-border flex flex-col gap-2 border-t pt-4 text-sm">
+			<a href="/konto/anmelden">{$_('Zurück zur Anmeldung')}</a>
+		</div>
+	</LoginCard>
+{/if}

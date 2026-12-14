@@ -46,7 +46,9 @@
 		class={mobileVollbreite ? 'overflow-x-clip' : ''}
 	>
 		<div
-			class="prose max-w-3xl {mobileVollbreite ? '-mx-6 md:mx-0 px-6 md:px-0' : ''}"
+			class="prose max-w-3xl {mobileVollbreite
+				? '-mx-[var(--page-gutter)] md:mx-0 px-[var(--page-gutter)] md:px-0'
+				: ''}"
 			data-slice-type={slice.slice_type}
 			data-slice-variation={slice.variation}
 		>

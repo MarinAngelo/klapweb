@@ -35,6 +35,8 @@ export function detectServicesInContent(documents: unknown[]): string[] {
 			const record = value as Record<string, unknown>;
 			// Settings: chat bot switched on ("Chat-Bot aktivieren")
 			if (record.chat_active === true) found.add('ai_chat');
+			// Offer «Video-Termin (kMeet)»: booking mails link to a kMeet room
+			if (record.video_meeting === true) found.add('kmeet');
 			// oEmbed (embed field or rich-text embed node)
 			if (typeof record.embed_url === 'string' && typeof record.html === 'string') {
 				found.add(serviceIdFor((record.provider_name as string) || record.embed_url));

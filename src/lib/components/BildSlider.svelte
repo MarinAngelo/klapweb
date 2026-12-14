@@ -157,7 +157,8 @@
 		transition: opacity 0.15s;
 	}
 
-	.lb-close:hover {
+	.lb-close:hover,
+	.lb-close:focus-visible {
 		opacity: 1;
 	}
 

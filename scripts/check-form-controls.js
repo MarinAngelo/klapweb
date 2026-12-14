@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 
 const allowedFiles = new Set([
 	'src/lib/components/InputField.svelte',
@@ -8,27 +9,40 @@ const allowedFiles = new Set([
 const controlPattern = /<\s*(input|select|textarea)\b/i;
 const technicalPattern = /type\s*=\s*["'](?:hidden|color)["']/i;
 
-let diff;
-try {
-	diff = execFileSync('git', ['diff', '--cached', '--unified=0', '--', '*.svelte'], {
-		encoding: 'utf8'
-	});
-} catch (error) {
-	console.error('Formularfeld-Check konnte git diff nicht lesen.');
-	process.exit(error.status || 1);
+/** Form controls on added lines of the staged diff against `base` («file: line») */
+function addedControls(base) {
+	let diff;
+	try {
+		diff = execFileSync('git', ['diff', '--cached', '--unified=0', base, '--', '*.svelte'], {
+			encoding: 'utf8',
+			maxBuffer: 64 * 1024 * 1024
+		});
+	} catch (error) {
+		console.error('Formularfeld-Check konnte git diff nicht lesen.');
+		process.exit(error.status || 1);
+	}
+	let currentFile = '';
+	const found = [];
+	for (const line of diff.split('\n')) {
+		const fileMatch = line.match(/^\+\+\+ b\/(.+)$/);
+		if (fileMatch) {
+			currentFile = fileMatch[1];
+			continue;
+		}
+		if (!line.startsWith('+') || line.startsWith('+++') || !controlPattern.test(line)) continue;
+		if (allowedFiles.has(currentFile) || technicalPattern.test(line)) continue;
+		found.push(`${currentFile}: ${line.slice(1).trim()}`);
+	}
+	return found;
 }
 
-let currentFile = '';
-const violations = [];
-for (const line of diff.split('\n')) {
-	const fileMatch = line.match(/^\+\+\+ b\/(.+)$/);
-	if (fileMatch) {
-		currentFile = fileMatch[1];
-		continue;
-	}
-	if (!line.startsWith('+') || line.startsWith('+++') || !controlPattern.test(line)) continue;
-	if (allowedFiles.has(currentFile) || technicalPattern.test(line)) continue;
-	violations.push(`${currentFile}: ${line.slice(1).trim()}`);
+let violations = addedControls('HEAD');
+// During a merge every line of the merged branch counts as added against HEAD. Only report
+// lines that are new against both parents (written while resolving), not code already in main.
+const gitDir = execFileSync('git', ['rev-parse', '--git-dir'], { encoding: 'utf8' }).trim();
+if (violations.length > 0 && existsSync(`${gitDir}/MERGE_HEAD`)) {
+	const newAgainstMerged = new Set(addedControls('MERGE_HEAD'));
+	violations = violations.filter((v) => newAgainstMerged.has(v));
 }
 
 if (violations.length > 0) {
