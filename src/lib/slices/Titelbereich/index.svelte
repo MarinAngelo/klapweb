@@ -228,9 +228,12 @@
 			: primaryText;
 
 	const bannerHeight = createBannerHeight(theme, headerHeight, sliceStore);
-	// Banner under the header → centre the content in the visible part below the header
+	// Banner under the header → centre the content in the visible part below the header,
+	// unless «Inhalt in der ganzen Höhe zentrieren» is set
 	$: contentOffset =
-		((slice.primary as any).banner_overlap ?? $theme.bannerTop) && $headerHeight
+		((slice.primary as any).banner_overlap ?? $theme.bannerTop) &&
+		!(slice.primary as any).center_full_height &&
+		$headerHeight
 			? `${$headerHeight}px`
 			: undefined;
 
