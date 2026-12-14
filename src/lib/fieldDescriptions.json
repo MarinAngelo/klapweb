@@ -199,6 +199,14 @@
 		"de-ch": "Legt eine eindeutige Kennung fest, die für die Zuordnung und Verlinkung verwendet wird.",
 		"en-us": "Creates a unique name used to connect and link this item."
 	},
+	"P5Grafik.center_full_height": {
+		"de-ch": "Nur zusammen mit «Überlappend mit Kopfzeile»: «Nein» zentriert Titel und Text im sichtbaren Teil unterhalb der Kopfzeile, «Ja» in der ganzen Höhe des Bereichs (die Kopfzeile wird mitgerechnet, der Inhalt steht genau in der Bildschirmmitte).",
+		"en-us": "Only together with «Overlapping the header»: «No» centres title and text in the visible part below the header, «Yes» over the full height of the section (the header is included, the content sits exactly in the middle of the screen)."
+	},
+	"Titelbereich.center_full_height": {
+		"de-ch": "Nur zusammen mit «Überlappend mit Kopfzeile»: «Nein» zentriert Titel und Text im sichtbaren Teil unterhalb der Kopfzeile, «Ja» in der ganzen Höhe des Bereichs (die Kopfzeile wird mitgerechnet, der Inhalt steht genau in der Bildschirmmitte).",
+		"en-us": "Only together with «Overlapping the header»: «No» centres title and text in the visible part below the header, «Yes» over the full height of the section (the header is included, the content sits exactly in the middle of the screen)."
+	},
 	"P5Grafik.text_flow_drift": {
 		"de-ch": "Überschriften, Absätze und die Schaltfläche bewegen sich um wenige Pixel mit der Strömung der Partikel, wie ein leichtes Schweben. Wirkt nur mit dem Sketch «Particle Flow»; bei «Bewegung reduzieren» im Betriebssystem bleibt der Text still.",
 		"en-us": "Headings, paragraphs and the button move a few pixels with the flow of the particles, like a gentle drift. Only works with the «Particle Flow» sketch; with «reduce motion» in the operating system the text stays still."

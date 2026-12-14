@@ -297,7 +297,7 @@
 		"id": "p5-grafik",
 		"title": "P5.js Grafik (animierte Grafiken)",
 		"feature": "p5js",
-		"stand": "2026-12-06",
+		"stand": "2026-12-14",
 		"sources": ["src/lib/slices/P5Grafik/base.json", "src/lib/sketches/index.ts"]
 	},
 	{
