@@ -116,7 +116,7 @@
 					: 'vollbreite-bild-text'
 				: p.sektion_rahmen
 					? '-mx-[1.3rem] md:mx-0'
-					: '-mx-6 md:mx-0'
+					: '-mx-[var(--page-gutter)] md:mx-0'
 			: ''} {p.bg_color && !noRoundedCorners
 			? p.mobile_full_width
 				? 'md:rounded-lg'

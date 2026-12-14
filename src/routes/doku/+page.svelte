@@ -2736,7 +2736,7 @@
 		<section id="arch-klapstudio">
 			<h2>Klap Studio <code class="slice-tag">KlapStudio.svelte</code></h2>
 			<p>
-				Visuelles Design-Panel für Live-Colour-Picking direkt auf der gerenderten Seite. Ändert
+				Visuelles Design Studio für Live-Colour-Picking direkt auf der gerenderten Seite. Ändert
 				Farben, Schriftarten und Gradienten nur im DOM — keine Werte werden gespeichert.
 				Kopier-Buttons liefern Hex-Codes, die man dann in Prismic eintragen kann.
 			</p>

@@ -83,7 +83,8 @@
 		color: var(--page-link-color, currentColor);
 		text-decoration: underline;
 	}
-	.tip :global(a:hover) {
+	.tip :global(a:hover),
+	.tip :global(a:focus-visible) {
 		color: var(--page-link-hover-color, currentColor);
 	}
 	.tip :global(p) {

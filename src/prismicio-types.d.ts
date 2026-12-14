@@ -589,7 +589,7 @@ interface SettingsDocumentData {
 	page_password: prismic.KeyTextField;
 
 	/**
-	 * User-Backend aktivieren field in *Einstellungen*
+	 * Kundenkonto aktivieren field in *Einstellungen*
 	 *
 	 * - **Field Type**: Boolean
 	 * - **Placeholder**: *None*

@@ -92,7 +92,8 @@
 			transform 160ms ease;
 	}
 
-	.page-up-button:hover {
+	.page-up-button:hover,
+	.page-up-button:focus-visible {
 		background-color: var(--header-color);
 		color: var(--header-bg-color);
 		transform: translate(-50%, -2px);

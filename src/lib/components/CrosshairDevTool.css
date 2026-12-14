@@ -1,10 +1,8 @@
 /* Dev-Overlay: Fadenkreuz für Bildschirmmitte */
 .crosshair-def-tool {
 	position: fixed;
-	top: 0;
-	left: 0;
-	width: 100vw;
-	height: 100vh;
+	/* inset instead of 100vw: 100vw includes the scrollbar → vertical line off-centre */
+	inset: 0;
 	pointer-events: none;
 	z-index: 999999;
 }

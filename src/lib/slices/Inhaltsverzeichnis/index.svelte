@@ -456,7 +456,8 @@
 		overflow-wrap: anywhere;
 		word-break: break-word;
 	}
-	.toc-link:hover {
+	.toc-link:hover,
+	.toc-link:focus-visible {
 		color: var(--toc-link-hover-color, var(--toc-link-color, inherit)) !important;
 	}
 	.toc-link.toc-active {
@@ -496,7 +497,8 @@
 			#000
 		);
 	}
-	.toc-toggle:hover {
+	.toc-toggle:hover,
+	.toc-toggle:focus-visible {
 		background-color: color-mix(
 			in srgb,
 			var(--toc-bg, var(--scope-bg, var(--page-bg-color))) 80%,

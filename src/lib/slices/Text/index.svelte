@@ -9,12 +9,16 @@
 	import Bounded from '$lib/components/Bounded.svelte';
 	import PrismicRichText from '$lib/components/PrismicRichText.svelte';
 	import { mapAnimationFromPrimary } from '$lib/utils/animationMapper';
+	// Variation «Text und Aktion» = former slice «Text&Aktion» (text_and_cta, kept for old content)
+	import TextAndCta from '../TextAndCta/index.svelte';
 
 	export let slice: Content.TextSlice;
 	export let slices: any[] | undefined = undefined;
 	export let context: unknown = undefined;
 	export let index: number | undefined = undefined;
 
+	// Not yet in the generated types (prismicio-types.d.ts)
+	$: withAction = (slice.variation as string) === 'textUndAktion';
 	$: anim = mapAnimationFromPrimary(slice.primary);
 	$: bgColor = (slice.primary as any).bg_color || $pageColorsStore.pageBgColor;
 	$: textColor = (slice.primary as any).color || $pageColorsStore.pageColor;
@@ -29,7 +33,9 @@
 	$: marginTopSize = (slice.primary as any).margin_top as string | undefined;
 </script>
 
-{#if visible}
+{#if withAction}
+	<TextAndCta {slice} {slices} {context} {index} />
+{:else if visible}
 	<Bounded
 		as="section"
 		class="color-scope leading-relaxed font-[var(--page-font)]"

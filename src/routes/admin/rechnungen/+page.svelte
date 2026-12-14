@@ -3,6 +3,7 @@
 	import type { PageData, SubmitFunction } from './$types';
 	import { formatDateShort } from '$lib/utils/formatDate';
 	import AdminHeader from '$lib/components/admin/AdminHeader.svelte';
+	import { _ } from '$lib/stores/i18n';
 	import AdminBulkActions from '$lib/components/admin/AdminBulkActions.svelte';
 
 	export let data: PageData;
@@ -504,7 +505,9 @@
 <svelte:head><title>Rechnungen</title></svelte:head>
 
 <div class="admin-container">
-	<AdminHeader title="Rechnungen" count={data.invoices.length}></AdminHeader>
+	<AdminHeader title="Rechnungen" count={data.invoices.length}>
+		<a href="/admin/rechnungen/e-mails" class="admin-btn">{$_('E-Mail-Vorschau')}</a>
+	</AdminHeader>
 
 	<!-- Übersicht Rechnungen -->
 	<section class="admin-card">
@@ -555,7 +558,14 @@
 										value={inv.id}
 									/>
 								</td>
-								<td class="admin-mono nowrap">{inv.invoiceNumber}</td>
+								<td class="admin-mono nowrap">
+									{inv.invoiceNumber}
+									{#if inv.orderNumber}
+										<a href="/admin/bestellungen" class="admin-muted block text-xs"
+											>{$_('Bestellung')} {inv.orderNumber}</a
+										>
+									{/if}
+								</td>
 								<td>{formatDateShort(inv.date?.slice(0, 10))}</td>
 								<td>{inv.vorname} {inv.nachname}</td>
 								<td class="admin-muted">{inv.email || '—'}</td>
@@ -734,7 +744,9 @@
 						{#if selectedCustomerId}
 							{@const customer = getSelectedCustomer()}
 							{#if customer}
-								<div class="rounded-md border border-gray-200 bg-white p-3 text-sm">
+								<div
+									class="rounded-md border border-gray-200 bg-[var(--admin-surface)] p-3 text-sm"
+								>
 									<strong>{customer.vorname} {customer.nachname}</strong>
 									{#if customer.firma}
 										<div>{customer.firma}</div>
@@ -1008,7 +1020,7 @@
 						<div class="space-y-4">
 							<fieldset class="admin-fieldset">
 								<legend>Kundenangaben</legend>
-								<div class="grid grid-cols-2 gap-4 mt-4">
+								<div class="mt-4 grid gap-4 sm:grid-cols-2">
 									<input
 										type="text"
 										placeholder="Vorname"
@@ -1205,7 +1217,7 @@
 					{:else if editModalTab === 'view'}
 						<!-- View Mode -->
 						<div class="space-y-4 text-sm">
-							<div class="grid grid-cols-2 gap-4">
+							<div class="grid gap-4 sm:grid-cols-2">
 								<div>
 									<strong>Kunde:</strong>
 									{editingInvoice.vorname}

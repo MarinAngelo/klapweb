@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { _ } from '$lib/stores/i18n';
-	import { t } from '$lib/i18n/translations';
+	import { t } from '$lib/i18n/t';
 	import { page } from '$app/stores';
 
 	export let responsible_person_company: string;

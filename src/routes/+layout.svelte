@@ -30,7 +30,6 @@
 
 	import { updateTheme, updateContrastColors } from '$lib/utils/themeUpdater';
 	import { theme } from '$lib/stores/theme';
-	import { headerHeight } from '$lib/stores/headerHeight';
 	import { variables, richVariables } from '$lib/stores/variables';
 	import { currencySelection } from '$lib/stores/currency';
 	import { addonRows } from '$lib/stores/addonRows';
@@ -78,19 +77,22 @@
 			? $_('Seite nicht gefunden')
 			: $_('Ein Fehler ist aufgetreten')
 		: '';
-	$: pageTitle =
-		errorTitle ||
-		$page.data?.meta_title ||
-		$page.data?.title ||
-		settings?.data?.meta_title ||
-		siteName;
-	$: finalTitle = pageTitle === siteName ? siteName : `${pageTitle} | ${siteName}`;
-	$: finalDesc = $page.data?.meta_description || asText(settings?.data?.meta_description) || '';
-	$: finalImage =
-		$page.data?.meta_image ||
-		$page.data?.page?.data?.meta_image?.url ||
-		settings?.data?.meta_image?.url ||
+	// Page with «Keine Indexierung» (no_index, page-level): only its own SEO values — no title suffix,
+	// description or share image from the settings (site-wide «Ganze Website nicht indexieren» excluded)
+	$: pageNoIndex = $page.data?.no_index === true || $page.data?.page?.data?.no_index === true;
+	$: ownTitle = errorTitle || $page.data?.meta_title || $page.data?.title || '';
+	$: pageTitle = pageNoIndex
+		? ownTitle || siteName
+		: ownTitle || settings?.data?.meta_title || siteName;
+	$: finalTitle = pageNoIndex || pageTitle === siteName ? pageTitle : `${pageTitle} | ${siteName}`;
+	$: finalDesc =
+		$page.data?.meta_description ||
+		(pageNoIndex ? '' : asText(settings?.data?.meta_description)) ||
 		'';
+	$: ownImage = $page.data?.meta_image || $page.data?.page?.data?.meta_image?.url || '';
+	$: finalImage = pageNoIndex
+		? ownImage
+		: ownImage || settings?.data?.meta_image?.url || $page.data?.mainShareImage || '';
 	$: faviconUrl = settings?.data?.favicon?.url || '/favicon.png';
 	$: appleTouchIconUrl =
 		settings?.data?.app_icon?.['180']?.url || settings?.data?.app_icon?.url || null;
@@ -448,7 +450,8 @@
 			s.primary?.banner_overlap === true
 	);
 	// Default page «Website im Aufbau» (home redirect) is always a landing page
-	$: isUnderConstruction = $page.route.id === '/[[lang=lang]]/im-aufbau';
+	$: isUnderConstruction =
+		$page.route.id === '/[[lang=lang]]/im-aufbau' || $page.data?.underConstruction === true;
 	$: isLandingPage =
 		$page.data?.page?.data?.landing_page === true ||
 		$errorPageLanding ||
@@ -474,6 +477,10 @@
 		$page.url.pathname.startsWith('/admin/') ||
 		// Agency editor: login keeps the site look, the editor itself is neutral
 		(/^\/agency(\/|$)/.test($page.url.pathname) && $page.data?.authenticated === true);
+	// System pages for individual recipients (e.g. payslip confirmation /assistenz/lohn/<token>):
+	// landing-page principle without any bar — no header, footer, legal bar or chat
+	const SYSTEM_PAGE_PREFIXES = ['/assistenz/'];
+	$: isSystemPage = SYSTEM_PAGE_PREFIXES.some((prefix) => $page.url.pathname.startsWith(prefix));
 	// Legal page opened from a landing page (legal bar links with ?landing): landing style too.
 	// Only in the browser — prerendered pages cannot read query parameters on the server;
 	// legalLandingScript (head) hides the navigation before hydration.
@@ -483,7 +490,13 @@
 		$page.url.searchParams.has('landing');
 	$: if (browser) document.documentElement.classList.toggle('legal-landing', isLegalLanding);
 	$: hideChrome =
-		isLandingPage || isLegalLanding || isSlicePreview || isDokuPage || isNoChrome || isAdminPage;
+		isLandingPage ||
+		isLegalLanding ||
+		isSlicePreview ||
+		isDokuPage ||
+		isNoChrome ||
+		isAdminPage ||
+		isSystemPage;
 	// Landing pages hide header and footer — except the legal links (unless switched off per page)
 	$: hideLegalBar = $page.data?.page?.data?.hide_legal_bar === true;
 	$: showLegalBarOnly =
@@ -492,8 +505,13 @@
 		!isSlicePreview &&
 		!isDokuPage &&
 		!isNoChrome &&
-		!isAdminPage;
+		!isAdminPage &&
+		!isSystemPage;
 	$: stickyHeader = !hideChrome && (prismicTheme?.data?.sticky_header ?? false);
+	// Pages built in code (not from Prismic slices) end without spacing → gap to the footer here.
+	// Prismic pages control it per slice (y_padding); routes rendering only a SliceZone are excluded
+	const SLICE_ROUTES = ['/[[lang=lang]]', '/[[lang=lang]]/[uid]'];
+	$: codePageSpacing = !hideChrome && !SLICE_ROUTES.includes($page.route.id ?? '');
 
 	let studioOpen = false;
 
@@ -569,15 +587,17 @@
 
 	<meta property="og:title" content={finalTitle} />
 	<meta property="og:description" content={finalDesc} />
-	<meta property="og:image" content={finalImage} />
-	<meta property="og:image:width" content="1200" />
-	<meta property="og:image:height" content="630" />
+	{#if finalImage}
+		<meta property="og:image" content={finalImage} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+	{/if}
 	<meta property="og:url" content={currentUrl} />
 	<meta property="og:type" content="website" />
-	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:card" content={finalImage ? 'summary_large_image' : 'summary'} />
 	<meta name="twitter:title" content={finalTitle} />
 	<meta name="twitter:description" content={finalDesc} />
-	<meta name="twitter:image" content={finalImage} />
+	{#if finalImage}<meta name="twitter:image" content={finalImage} />{/if}
 
 	{#each localFontUrls as href}<link rel="stylesheet" {href} />{/each}
 </svelte:head>
@@ -605,8 +625,7 @@
 	<main
 		id="main-content"
 		data-pagefind-body={searchIndexed ? '' : undefined}
-		style:padding-top={stickyHeader && !hasBannerOverlap ? `${$headerHeight}px` : undefined}
-		class={`${isLandingPage && !isFullscreenP5LandingPage && !isFullscreenTextWithImageLandingPage ? 'pb-24' : ''} ${stickyHeader ? 'header-is-sticky' : ''}`}
+		class={`${isUnderConstruction ? 'flex flex-col' : isLandingPage && !isFullscreenP5LandingPage && !isFullscreenTextWithImageLandingPage ? 'pb-24' : ''} ${codePageSpacing ? 'pb-20 md:pb-28' : ''} ${stickyHeader ? 'header-is-sticky' : ''}`}
 	>
 		{#if $page.data?.title && !hasBannerOverlap && !isDokuPage}
 			<Bounded class="bg-page-bg text-page" as="section">
@@ -658,7 +677,7 @@
 {#if klapstudioActive}
 	<KlapStudio bind:open={studioOpen} />
 {/if}
-{#if chatActive && !isAdminPage}
+{#if chatActive && !isAdminPage && !isSystemPage}
 	<ChatWidget botName={chatBotName} greeting={chatGreeting} lang={chromeLang} />
 {/if}
 

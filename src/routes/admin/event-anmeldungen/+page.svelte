@@ -97,17 +97,7 @@
 <svelte:head><title>Event Anmeldungen – Admin</title></svelte:head>
 
 <div class="admin-container">
-	<AdminHeader title="Event Anmeldungen" count={data.registrations.length}>
-		<form
-			method="POST"
-			action="?/deleteAll"
-			on:submit={(e) => {
-				if (!confirm('Alle Anmeldungen löschen?')) e.preventDefault();
-			}}
-		>
-			<button type="submit" class="admin-btn admin-btn-danger-outline">Alle löschen</button>
-		</form>
-	</AdminHeader>
+	<AdminHeader title="Event Anmeldungen" count={data.registrations.length}></AdminHeader>
 
 	{#if data.registrations.length === 0}
 		<p class="admin-empty">Noch keine Anmeldungen vorhanden.</p>

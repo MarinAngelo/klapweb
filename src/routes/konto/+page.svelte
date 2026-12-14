@@ -1,88 +1,66 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import { formatDateWithWeekday } from '$lib/utils/formatDate';
+	import { _ } from '$lib/stores/i18n';
+	import KontoPage from '$lib/components/konto/KontoPage.svelte';
+	import KontoKachel from '$lib/components/konto/KontoKachel.svelte';
+	import { fmtDuration, fmtTermin } from '$lib/kontoFormat';
 	export let data: PageData;
 
-	const formatDate = (datum: string, uhrzeit: string) =>
-		formatDateWithWeekday(datum, uhrzeit || null) + (uhrzeit ? ' Uhr' : '');
-
-	type BookingWithOrt = (typeof data.bookings)[number] & {
-		ort?: { name: string; adresse: string } | null;
-	};
-	const formatOrt = (booking: BookingWithOrt): string | null => {
-		const adresse = booking.ort?.adresse?.trim();
-		return adresse || null;
-	};
-
-	const today = new Date().toISOString().slice(0, 10);
-	$: upcoming = data.bookings.filter((b) => b.datum >= today);
-	$: past = data.bookings.filter((b) => b.datum < today);
+	// One tile per available area (order = order on the dashboard)
+	$: kacheln = [
+		...(data.termine
+			? [
+					{
+						href: '/konto/termine',
+						title: $_('Termine'),
+						value: String(data.termine.upcoming),
+						label:
+							data.termine.upcoming === 1
+								? $_('bevorstehender Termin')
+								: $_('bevorstehende Termine'),
+						detail: data.termine.next
+							? `${$_('Nächster')}: ${fmtTermin(data.termine.next.datum, data.termine.next.uhrzeit, $_)}`
+							: ''
+					}
+				]
+			: []),
+		...(data.stunden
+			? [
+					{
+						href: '/konto/stunden',
+						title: $_('Stunden'),
+						value: fmtDuration(data.stunden.offenMinuten, $_),
+						label: $_('offen (noch nicht abgerechnet)'),
+						detail: `${data.stunden.eintraege} ${data.stunden.eintraege === 1 ? $_('Eintrag') : $_('Einträge')}`
+					}
+				]
+			: [])
+	];
 </script>
 
-<svelte:head><title>Mein Konto</title></svelte:head>
+<KontoPage title={$_('Mein Konto')}>
+	<p slot="subtitle" class="text-muted m-0 mt-1">{data.user.name} · {data.user.email}</p>
 
-<div class="admin-container-narrow flex flex-col gap-6">
-	<!-- E-Mail-Verifikations-Banner -->
+	<!-- E-mail verification notice -->
 	{#if !data.user.verified}
-		<div class="admin-notice admin-notice-warn mb-0 flex items-start gap-3">
-			<span class="text-lg leading-snug">⚠️</span>
-			<div>
-				<p class="text-sm font-semibold">E-Mail-Adresse noch nicht bestätigt</p>
-				<p class="mt-1 text-sm">
-					Bitte prüfe dein Postfach ({data.user.email}) und klicke auf den Bestätigungslink.
-				</p>
-			</div>
+		<div role="status" class="panel-tinted rounded-lg border-l-4 p-5">
+			<p class="m-0 font-bold">{$_('E-Mail-Adresse noch nicht bestätigt')}</p>
+			<p class="m-0 mt-1">
+				{$_(
+					'Bitte prüfen Sie Ihr Postfach ({email}) und klicken Sie auf den Bestätigungslink.'
+				).replace('{email}', data.user.email)}
+			</p>
 		</div>
 	{/if}
 
-	<!-- Header -->
-	<div class="admin-header mb-0">
-		<div>
-			<h1>Mein Konto</h1>
-			<p class="admin-muted mt-1 text-sm">{data.user.name} · {data.user.email}</p>
-		</div>
-		<form method="POST" action="/konto/abmelden" class="admin-header-actions">
-			<button type="submit" class="admin-btn">Abmelden</button>
-		</form>
-	</div>
-
-	<!-- Bevorstehende Termine -->
-	<section class="admin-card mb-0 overflow-hidden p-0 md:p-0">
-		<h2 class="border-b border-gray-100 px-5 py-4">Bevorstehende Termine</h2>
-		{#if upcoming.length === 0}
-			<p class="admin-muted px-5 py-5 text-sm">Keine bevorstehenden Termine.</p>
-		{:else}
-			<ul class="m-0 list-none p-0">
-				{#each upcoming as booking}
-					<li class="flex flex-col gap-1 border-b border-gray-100 px-5 py-4 last:border-b-0">
-						<span class="font-medium">{booking.titel}</span>
-						<span class="admin-muted text-sm">{formatDate(booking.datum, booking.uhrzeit)}</span>
-						{#if formatOrt(booking)}
-							<span class="admin-muted text-sm">📍 {formatOrt(booking)}</span>
-						{/if}
-					</li>
-				{/each}
-			</ul>
-		{/if}
-	</section>
-
-	<!-- Vergangene Termine -->
-	{#if past.length > 0}
-		<section class="admin-card mb-0 overflow-hidden p-0 md:p-0">
-			<h2 class="admin-muted border-b border-gray-100 px-5 py-4">Vergangene Termine</h2>
-			<ul class="m-0 list-none p-0">
-				{#each past as booking}
-					<li
-						class="flex flex-col gap-1 border-b border-gray-100 px-5 py-4 last:border-b-0 text-gray-500"
-					>
-						<span class="font-medium">{booking.titel}</span>
-						<span class="admin-muted text-sm">{formatDate(booking.datum, booking.uhrzeit)}</span>
-						{#if formatOrt(booking)}
-							<span class="admin-muted text-sm">📍 {formatOrt(booking)}</span>
-						{/if}
-					</li>
-				{/each}
-			</ul>
-		</section>
+	<!-- Overview: one tile per area -->
+	{#if kacheln.length}
+		<ul class="m-0 grid list-none grid-cols-1 gap-8 p-0 md:grid-cols-2">
+			{#each kacheln as kachel (kachel.href)}
+				<KontoKachel {...kachel} />
+			{/each}
+		</ul>
+	{:else}
+		<p class="text-muted m-0">{$_('Für Ihr Konto sind noch keine Bereiche verfügbar.')}</p>
 	{/if}
-</div>
+</KontoPage>

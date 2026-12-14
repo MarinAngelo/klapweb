@@ -15,6 +15,7 @@ import HtmlCode from './HtmlCode/index.svelte';
 import Bild from './Bild/index.svelte';
 import Kacheln from './Kacheln/index.svelte';
 import Inhaltsverzeichnis from './Inhaltsverzeichnis/index.svelte';
+import Lighthouse from './Lighthouse/index.svelte';
 import Kontakt from './Kontakt/index.svelte';
 import P5Grafik from './P5Grafik/index.svelte';
 import PlanFilter from './PlanFilter/index.svelte';
@@ -23,6 +24,7 @@ import Preisvergleich from './Preisvergleich/index.svelte';
 import Zitat from './Zitat/index.svelte';
 import LinkListe from './LinkListe/index.svelte';
 import RessourceBuchung from './RessourceBuchung/index.svelte';
+import Rezensionen from './Rezensionen/index.svelte';
 import Stimmen from './Stimmen/index.svelte';
 import Text from './Text/index.svelte';
 import TextAktion from './TextAndCta/index.svelte';
@@ -53,6 +55,8 @@ export const components = {
 	preisvergleich: Preisvergleich,
 	quote: Zitat,
 	ressource_buchung: RessourceBuchung,
+	rezensionen: Rezensionen,
+	lighthouse: Lighthouse,
 	stimmen: Stimmen,
 	text: Text,
 	text_and_cta: TextAktion,
