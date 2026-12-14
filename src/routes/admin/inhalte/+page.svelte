@@ -73,6 +73,15 @@
 											'In den Einstellungen ergänzen (Tab «Rechnungen» bzw. «Main») oder «QR-Zahlteil auf Rechnungen» ausschalten'
 										)}</td
 									>
+								{:else if p.kind === 'form_options'}
+									<td>
+										{$_('Formularfeld ohne Optionen')}: <span class="admin-mono">{p.token}</span>
+									</td>
+									<td
+										>{$_(
+											'Im Feld «Optionen bei Auswahlfeldern» die Möglichkeiten mit Komma getrennt eintragen'
+										)}</td
+									>
 								{:else if p.kind === 'empty_slice'}
 									<td>
 										{$_('Inhalts-Element ohne Inhalt')}: <span class="admin-mono">{p.token}</span>
