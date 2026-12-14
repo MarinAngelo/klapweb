@@ -1,8 +1,10 @@
 <script lang="ts">
+	import { _ } from '$lib/stores/i18n';
 	import { page } from '$app/stores';
 	import Bounded from '$lib/components/Bounded.svelte';
 	import Heading from '$lib/components/Heading.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import { KMEET_BASE } from '$lib/meeting';
 
 	export let data: { successTitle: string };
 
@@ -15,13 +17,18 @@
 	$: name = q.get('name') ?? '';
 	$: email = q.get('email') ?? '';
 	$: stornoLink = q.get('storno') ?? '';
-	$: gcalLink = q.get('gcal') ?? '';
 	$: icsLink = q.get('ics') ?? '';
 	$: returnTo = q.get('returnTo') ?? '/';
 	$: ort = q.get('ort') ?? '';
+	// Map link from the booking API — only OpenStreetMap links are accepted (URL parameter)
+	$: karte = (q.get('karte') ?? '').startsWith('https://www.openstreetmap.org/')
+		? q.get('karte')
+		: '';
+	// Video appointment: kMeet room of the booking — only kMeet links are accepted (URL parameter)
+	$: meeting = (q.get('meeting') ?? '').startsWith(`${KMEET_BASE}/`) ? q.get('meeting') : '';
 </script>
 
-<svelte:head><title>Termin gebucht</title></svelte:head>
+<svelte:head><title>{$_('Termin gebucht')}</title></svelte:head>
 
 <Bounded as="section" yPadding="lg">
 	<div class="max-w-prose mx-auto text-center">
@@ -29,39 +36,56 @@
 
 		<div class="text-left inline-block">
 			{#if titel}
-				<p><strong>Angebot:</strong> {titel}</p>
+				<p><strong>{$_('Angebot')}:</strong> {titel}</p>
 			{/if}
 			{#if ort}
-				<p><strong>Ort:</strong> {ort}</p>
+				<p>
+					<strong>{$_('Ort')}:</strong>
+					{ort}
+					{#if karte}
+						· <a href={karte} target="_blank" rel="noopener noreferrer"
+							>{$_('Auf der Karte anzeigen')}</a
+						>
+					{/if}
+				</p>
+			{/if}
+			{#if meeting}
+				<p>
+					<strong>{$_('Video-Termin')}:</strong>
+					<a href={meeting} target="_blank" rel="noopener noreferrer">{$_('Video-Raum öffnen')}</a>
+					<br /><span class="text-muted text-sm"
+						>{$_(
+							'Öffnen Sie den Link zur Terminzeit und wählen Sie «Aus dem Browser», eine Installation ist nicht nötig.'
+						)}
+						{$_('Den Link finden Sie auch in der Bestätigungs-Mail.')}</span
+					>
+				</p>
 			{/if}
 			{#if datum}
-				<p><strong>Datum:</strong> {datum}</p>
+				<p><strong>{$_('Datum')}:</strong> {datum}</p>
 			{/if}
 			{#if uhrzeit}
-				<p><strong>Zeit:</strong> {uhrzeit}{endzeit ? ' – ' + endzeit : ''} Uhr</p>
+				<p><strong>{$_('Zeit')}:</strong> {uhrzeit}{endzeit ? ' – ' + endzeit : ''} {$_('Uhr')}</p>
 			{/if}
 			{#if dauer}
-				<p><strong>Dauer:</strong> {dauer} Minuten</p>
+				<p><strong>{$_('Dauer')}:</strong> {dauer} {$_('Minuten')}</p>
 			{/if}
 		</div>
 
 		<div class="mt-8 flex flex-wrap justify-center gap-4">
-			{#if gcalLink}
-				<Button href={gcalLink} text="Zum Kalender hinzufügen" />
-			{/if}
 			{#if icsLink}
-				<Button href={icsLink} text=".ics herunterladen" />
+				<Button href={icsLink} text={$_('Zum Kalender hinzufügen')} />
 			{/if}
 		</div>
 
 		<div class="mt-8 flex flex-wrap justify-center gap-4">
-			<Button href="/" text="Zurück zur Homepage" />
-			<Button href={returnTo} text="Weitere Termine buchen" />
+			<Button href="/" text={$_('Zurück zur Homepage')} />
+			<Button href={returnTo} text={$_('Weitere Termine buchen')} />
 		</div>
 
 		{#if stornoLink}
 			<div class="mt-6">
-				<Button href={stornoLink} text="Buchung stornieren" color="#dc2626" />
+				<Button href={stornoLink} text={$_('Buchung stornieren')} color="#dc2626" />
 			</div>
 		{/if}
 	</div>

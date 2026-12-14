@@ -1,13 +1,14 @@
 <script lang="ts">
-	import { PrismicLink, PrismicText } from '@prismicio/svelte';
+	import { PrismicText } from '@prismicio/svelte';
+	import PrismicLink from '$lib/components/PrismicLink.svelte';
 	import { theme } from '$lib/stores/theme';
+	import { designPreview } from '$lib/stores/designPreview';
 	import type { Content } from '@prismicio/client';
 	import { page } from '$app/stores';
 	import { _ } from '$lib/stores/i18n';
-	import { getLegalHref } from '$lib/utils/legalHref';
-	import { consentSettingsOpen } from '$lib/stores/consent';
 
 	import Bounded from './Bounded.svelte';
+	import FooterLegalLinks from './FooterLegalLinks.svelte';
 
 	export let settings: Content.SettingsDocument;
 	export let navigation: Content.NavigationDocument;
@@ -23,23 +24,28 @@
 		return l?.link_type === 'Web' && l?.url ? { url: l.url, target: l.target } : null;
 	}
 
-	// REAKTIVE LINK-GENERIERUNG
-	// Diese Logik prüft jetzt: "Welche Sprache bin ich?" statt "Bin ich Master?"
-	$: getStaticHref = (deSlug: string, enSlug: string) =>
-		getLegalHref(lang, mainLang, deSlug, enSlug);
-
-	$: ({ footerColor } = $theme);
-	$: footerMarginTop = $theme.noMarginTop ? '0' : '10rem';
-	$: footerCurveEnabled = $theme.footerTopCurve;
+	// Design Studio preview ($designPreview) wins over the saved theme values
+	$: preview = $designPreview;
+	$: footerCurveEnabled = preview.footerCurve ?? $theme.footerTopCurve;
 	$: footerCurveColor =
-		$theme.footerTopCurveColor || $theme.footerBgColor || 'var(--footer-bg-color)';
-	$: footerCurveHeight = Math.max(0, Number($theme.footerTopCurveHeight ?? 32));
+		preview.footerBgColor ||
+		$theme.footerTopCurveColor ||
+		$theme.footerBgColor ||
+		'var(--footer-bg-color)';
+	$: footerCurveHeight = Math.max(
+		0,
+		Number(preview.footerCurveHeight ?? $theme.footerTopCurveHeight ?? 32)
+	);
 	$: footerCurveAmplitude = Math.min(
 		footerCurveHeight,
-		Math.max(0, Number($theme.footerTopCurveAmplitude ?? 16))
+		Math.max(0, Number(preview.footerCurveAmplitude ?? $theme.footerTopCurveAmplitude ?? 16))
 	);
-	$: footerCurveWaves = Math.min(8, Math.max(1, Number($theme.footerTopCurveWaves ?? 1)));
-	$: footerCurveStartAtMax = $theme.footerTopCurveStart === 'Maximale Höhe';
+	$: footerCurveWaves = Math.min(
+		8,
+		Math.max(1, Number(preview.footerCurveWaves ?? $theme.footerTopCurveWaves ?? 1))
+	);
+	$: footerCurveStartAtMax =
+		(preview.footerCurveStart ?? $theme.footerTopCurveStart) === 'Maximale Höhe';
 	$: footerCurvePath = (() => {
 		const points = 32;
 		const values = Array.from({ length: points + 1 }, (_, index) => {
@@ -59,23 +65,26 @@
 </script>
 
 {#if settings && navigation}
-	<div class="footer-shell" style="margin-top: {footerMarginTop};">
+	<footer
+		class="footer-shell"
+		data-design-element="footer"
+		style:--footer-bg-color={preview.footerBgColor}
+		style:--footer-color={preview.footerColor}
+		style:--footer-link-color={preview.footerLinkColor}
+		style:--footer-link-hover-color={preview.footerLinkHoverColor}
+	>
 		{#if footerCurveEnabled && footerCurveHeight > 0}
 			<svg
 				class="footer-top-curve"
 				aria-hidden="true"
 				viewBox={`0 0 100 ${footerCurveHeight}`}
 				preserveAspectRatio="none"
-				style={`height: ${footerCurveHeight}px;`}
+				style:height="{footerCurveHeight}px"
 			>
 				<path d={footerCurvePath} fill={footerCurveColor} />
 			</svg>
 		{/if}
-		<Bounded
-			tag="footer"
-			yPadding="none"
-			style="background-color: var(--footer-bg-color); color: var(--footer-color) !important; font-family: var(--page-font); margin-top: 0; padding-top: 3rem; padding-bottom: 1rem; overflow: visible;"
-		>
+		<Bounded tag="div" yPadding="none" class="footer-body">
 			<div class="w-full h-full">
 				<div class="flex flex-col sm:flex-row sm:justify-center items-center lg:gap-4">
 					<ul class="flex flex-col items-center gap-0 mb-10">
@@ -88,16 +97,14 @@
 											href={webUrl.url}
 											target={webUrl.target || '_self'}
 											rel="noopener noreferrer"
-											class="footer-nav-link hover:underline text-sm leading-tight text-center"
-											style="color: var(--footer-link-color); font-size: var(--footer-font-size-top-bar-rem);"
+											class="footer-nav-link footer-text-top hover:underline leading-tight text-center"
 										>
 											<PrismicText field={link.label} />
 										</a>
 									{:else}
 										<PrismicLink
 											field={link.link}
-											class="footer-nav-link hover:underline text-sm leading-tight text-center"
-											style="color: var(--footer-link-color); font-size: var(--footer-font-size-top-bar-rem);"
+											class="footer-nav-link footer-text-top hover:underline leading-tight text-center"
 										>
 											<PrismicText field={link.label} />
 										</PrismicLink>
@@ -110,12 +117,11 @@
 
 				{#if email}
 					<div class="flex justify-center items-center h-full mb-9">
-						<p style="color: var(--footer-color); font-size: var(--footer-font-size-top-bar-rem);">
+						<p class="footer-text-top">
 							{$_('Kontakt')}:
 							<a
 								href={`mailto:${email}`}
-								class="footer-link text-center hover:underline"
-								style="font-size: var(--footer-font-size-top-bar-rem); color: var(--footer-link-color);"
+								class="footer-link footer-text-top text-center hover:underline"
 							>
 								{email}
 							</a>
@@ -126,114 +132,53 @@
 				<hr class="border-current opacity-20 mb-6" />
 
 				<div class="mt-4 text-center">
-					<p
-						class=" footer-buttonbar-p"
-						style="font-size: var(--footer-font-size-button-bar-rem); color: var(--footer-color);"
-					>
-						<a
-							href={getStaticHref('datenschutzerklaerung', 'privacy-policy')}
-							class="footer-link hover:underline"
-							style="color: var(--footer-link-color);"
-						>
-							{$_('Datenschutz')}
-						</a>
+					<FooterLegalLinks {settings} {lang} {mainLang} />
 
-						&nbsp;|&nbsp;
-
-						<a
-							href={getStaticHref('impressum', 'legal-notice')}
-							class="footer-link hover:underline"
-							style="color: var(--footer-link-color);"
-						>
-							{$_('Impressum')}
-						</a>
-
-						{#if settingsData.agb && settingsData.agb.length > 0}
-							&nbsp;|&nbsp;
-							<a
-								href={getStaticHref('agb', 'terms-and-conditions')}
-								class="footer-link hover:underline"
-								style="color: var(--footer-link-color);"
-							>
-								{$_('AGB')}
-							</a>
-						{/if}
-						{#if settingsData.haftungsausschluss && settingsData.haftungsausschluss.length > 0}
-							&nbsp;|&nbsp;
-							<a
-								href={getStaticHref('haftungsausschluss', 'disclaimer')}
-								class="footer-link hover:underline"
-								style="color: var(--footer-link-color);"
-							>
-								{$_('Haftungsausschluss')}
-							</a>
-						{/if}
-
-						&nbsp;|&nbsp;
-						<button
-							type="button"
-							class="footer-link footer-consent-link hover:underline"
-							style="color: var(--footer-link-color);"
-							on:click={() => consentSettingsOpen.set(true)}
-						>
-							{$_('Cookie-Einstellungen')}
-						</button>
-					</p>
-
-					<p
-						class=" footer-buttonbar-p"
-						style="font-size: var(--footer-font-size-button-bar-rem); color: var(--footer-color);"
-					>
-						{$_('Website erstellt mit')}
-						<a
-							href="https://svelte.dev"
-							target="_blank"
-							rel="noopener noreferrer nofollow"
-							class="footer-link hover:underline"
-							style="color: var(--footer-link-color);">Svelte</a
-						>
-						&nbsp;|&nbsp;
-						<a
-							href="https://prismic.io"
-							target="_blank"
-							rel="noopener noreferrer nofollow"
-							class="footer-link hover:underline"
-							style="color: var(--footer-link-color);">Prismic</a
-						>
-					</p>
-					<p
-						class=" footer-buttonbar-p"
-						style="font-size: var(--footer-font-size-button-bar-rem); color: var(--footer-color);"
-					>
-						{$_('Gehostet auf')}
-						<a
-							href="https://www.netlify.com/"
-							target="_blank"
-							rel="noopener noreferrer nofollow"
-							class="footer-link hover:underline"
-							style="color: var(--footer-link-color);">Netlify</a
-						>
-						&nbsp;|&nbsp;
-						<a
-							href="https://resend.com/"
-							target="_blank"
-							rel="noopener noreferrer nofollow"
-							class="footer-link hover:underline"
-							style="color: var(--footer-link-color);">Resend</a
-						>
-					</p>
-
-					<p
-						class=" footer-buttonbar-p"
-						style="font-size: var(--footer-font-size-button-bar-rem); color: var(--footer-color);"
-					>
+					<p class="footer-buttonbar-p">
 						&copy; {currentYear}
 						{responsiblePersonCompany}. {$_('Alle Rechte vorbehalten.')}
 					</p>
 				</div>
 			</div>
 		</Bounded>
-	</div>
+		<!-- Credits: own band (tinted footer colour), full width -->
+		<Bounded tag="div" yPadding="none" class="footer-credits-bar">
+			<div class="footer-credits">
+				<p class="footer-buttonbar-p">
+					{$_('Website erstellt mit')}
+					<a
+						href="https://svelte.dev"
+						target="_blank"
+						rel="noopener noreferrer nofollow"
+						class="footer-link hover:underline">Svelte</a
+					>
+					&nbsp;|&nbsp;
+					<a
+						href="https://prismic.io"
+						target="_blank"
+						rel="noopener noreferrer nofollow"
+						class="footer-link hover:underline">Prismic</a
+					>
+				</p>
+				<p class="footer-buttonbar-p">
+					{$_('Gehostet auf')}
+					<a
+						href="https://www.netlify.com/"
+						target="_blank"
+						rel="noopener noreferrer nofollow"
+						class="footer-link hover:underline">Netlify</a
+					>
+					&nbsp;|&nbsp;
+					<a
+						href="https://resend.com/"
+						target="_blank"
+						rel="noopener noreferrer nofollow"
+						class="footer-link hover:underline">Resend</a
+					>
+				</p>
+			</div>
+		</Bounded>
+	</footer>
 {/if}
 
 <style>
@@ -249,18 +194,11 @@
 		position: absolute;
 		left: 0;
 		width: 100%;
-		top: 0;
+		/* overlap the (always opaque) footer by 1px → no hairline on fractional device pixel ratios */
+		top: 1px;
 		transform: translateY(-100%);
 		pointer-events: none;
 		z-index: 1;
 		display: block;
-	}
-
-	.footer-consent-link {
-		background: none;
-		border: none;
-		padding: 0;
-		font: inherit;
-		cursor: pointer;
 	}
 </style>

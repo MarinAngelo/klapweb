@@ -8,10 +8,10 @@
  *   NETLIFY_SITE_ID  — Site Settings → General → Site ID
  *   NETLIFY_TOKEN    — User Settings → Applications → Personal access tokens (expiry: never)
  *
- * Admin view: /admin/rechnungen?secret=<ADMIN_SECRET>
+ * Admin view: /admin/rechnungen (Login unter /admin)
  *
- * Called from:
- *   - src/routes/admin/rechnungen/+page.server.ts (Create, Preview, Email)
+ * Create invoices only via src/lib/server/invoicing (createInvoice: PDF incl. QR bill + storage);
+ * this file is the storage layer.
  */
 import { getStore } from '@netlify/blobs';
 import { env } from '$env/dynamic/private';
@@ -19,7 +19,27 @@ import { env } from '$env/dynamic/private';
 export interface InvoiceLineItem {
 	description: string;
 	quantity: number;
+	/** Negative = discount line */
 	unitPrice: number;
+	/** «Einmalig» / «Jährlich» / «Monatlich» (separate totals without VAT) */
+	billingType?: string | null;
+}
+
+/** Feature that issued the invoice; missing = older invoice (checkout or admin) */
+export type InvoiceSource =
+	| 'checkout'
+	| 'admin'
+	| 'terminbuchung'
+	| 'event'
+	| 'bar'
+	| 'wiederkehrend';
+
+/** Recurring invoice (template): a copy is created and mailed on nextDate (src/lib/server/recurringInvoices.ts) */
+export interface InvoiceRecurrence {
+	interval: 'jaehrlich';
+	/** YYYY-MM-DD (Swiss time) */
+	nextDate: string;
+	active: boolean;
 }
 
 export interface ManualInvoiceRecord {
@@ -27,8 +47,19 @@ export interface ManualInvoiceRecord {
 	invoiceNumber: string;
 	date: string;
 	status: 'gespeichert' | 'gesendet';
-	paymentStatus: 'offen' | 'bezahlt';
+	/** 'storniert' = no longer payable (e.g. booking cancelled) */
+	/** 'gemahnt' = still unpaid, at least one reminder sent (dunning) */
+	paymentStatus: 'offen' | 'gemahnt' | 'bezahlt' | 'storniert';
 	paymentMethod?: 'rechnung' | 'bar';
+	source?: InvoiceSource;
+	/** Id in the source feature, e.g. booking terminId */
+	relatedId?: string;
+	/** Shop order of this invoice (order intake, «B-…»): shown on the PDF and in the list */
+	orderNumber?: string;
+	/** Checkout: ordered items as cart refs ("page:<uid>", "leistung:<uid>"), see packageCheck.ts */
+	orderRefs?: string[];
+	/** Payment reference of the QR bill (RF… or 27-digit QR reference) */
+	reference?: string;
 	// Billing address / contact
 	vorname: string;
 	nachname: string;
@@ -38,13 +69,24 @@ export interface ManualInvoiceRecord {
 	plz?: string;
 	ort?: string;
 	land?: string;
+	/** Additional lines below the address (e.g. «Projektname: …»), so the PDF can be rebuilt */
+	extraLines?: string[];
 	// Line items
 	items: InvoiceLineItem[];
 	// Optional notes
 	notes?: string;
 	// Delivery metadata
-	emailSentAt?: string;
+	emailSentAt?: string | null;
 	currency?: string;
+	recurrence?: InvoiceRecurrence;
+	/** Total incl. VAT at creation (older records: recalculated, see buchhaltung.ts) */
+	total?: number;
+	/** Reminders sent (src/lib/server/dunning.ts): level 1/2, when, new due date (YYYY-MM-DD), mailed */
+	dunning?: { level: number; at: string; dueDate: string; sent: boolean }[];
+	/** Operator notified that the invoice is still unpaid after the last reminder */
+	dunningDone?: boolean;
+	/** When the invoice was paid (set when paymentStatus becomes 'bezahlt'); income date in «Buchhaltung» */
+	paidAt?: string;
 }
 
 function getInvoiceStore() {
@@ -58,9 +100,7 @@ function getInvoiceStore() {
 	return getStore({ name: 'manuelle_rechnungen', siteID, token });
 }
 
-export async function saveManualInvoice(
-	record: Omit<ManualInvoiceRecord, 'id'>
-): Promise<string> {
+export async function saveManualInvoice(record: Omit<ManualInvoiceRecord, 'id'>): Promise<string> {
 	const store = getInvoiceStore();
 	const id = `${Date.now()}_${crypto.randomUUID()}`;
 	await store.setJSON(id, { id, ...record });
@@ -95,5 +135,9 @@ export async function updateManualInvoice(
 	const store = getInvoiceStore();
 	const existing = await getManualInvoice(id);
 	if (!existing) throw new Error('Rechnung nicht gefunden');
-	await store.setJSON(id, { ...existing, ...record });
+	const next = { ...existing, ...record };
+	// Payment date for «Buchhaltung»: set when it becomes paid, removed when it is no longer paid
+	if (next.paymentStatus === 'bezahlt' && !next.paidAt) next.paidAt = new Date().toISOString();
+	if (next.paymentStatus !== 'bezahlt') delete next.paidAt;
+	await store.setJSON(id, next);
 }

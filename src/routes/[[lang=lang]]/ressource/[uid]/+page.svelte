@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { SliceZone } from '@prismicio/svelte';
-	import { PrismicRichText } from '@prismicio/svelte';
+	import { renderableSlices } from '$lib/utils/renderableSlices';
+	// Own wrapper: replaces {{Variables}}, theme headings/links
+	import PrismicRichText from '$lib/components/PrismicRichText.svelte';
+	import SliceZone from '$lib/components/SliceZone.svelte';
 	import RichTextEmbed from '$lib/components/PrismicRichText/Embed.svelte';
 	import Bounded from '$lib/components/Bounded.svelte';
-	import { components } from '$lib/slices';
 
 	export let data: {
 		doc: any;
@@ -24,20 +25,21 @@
 				bild: { url: string; alt: string } | null;
 			}>;
 		};
+		components: Record<string, import('svelte').ComponentType>;
 	};
 
-	const safeComponents = components as any;
 	$: beschreibung = data.doc.data.beschreibung as any;
 </script>
 
 {#if beschreibung?.length}
-	<Bounded yPadding="sm">
+	<!-- No bottom padding: the booking slice below brings its own top spacing -->
+	<Bounded yPadding="sm-top">
 		<PrismicRichText field={beschreibung} components={{ embed: RichTextEmbed }} />
 	</Bounded>
 {/if}
 
 <SliceZone
-	slices={data.doc.data.slices ?? []}
-	components={safeComponents}
+	slices={renderableSlices(data.doc.data.slices)}
+	components={data.components}
 	context={{ ressource: data.ressource }}
 />

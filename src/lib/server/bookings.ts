@@ -14,6 +14,8 @@ export interface BookingRecord {
 	datum: string;
 	uhrzeit: string;
 	endzeit?: string;
+	/** End incl. buffer (Puffer danach); missing in older bookings → endzeit */
+	blockedUntil?: string;
 	titel: string;
 	bookedAt: string;
 	name?: string;
@@ -21,6 +23,41 @@ export interface BookingRecord {
 	arbeitstagId?: string;
 	angebotId?: string;
 	reminderSent?: boolean;
+	/** Online booking: time the customer accepted AGB + privacy policy (summary step) */
+	agbAcceptedAt?: string;
+	/** Text of the additional confirmation (settings «Zusätzliche Bestätigung») the customer ticked */
+	extraConfirmation?: string;
+	telefon?: string;
+	/** Who booked: visitor online or operator in the admin («Für Kunde buchen»); missing = online */
+	source?: 'online' | 'admin';
+	/** Invoice of the booking (offers with «Preis», setting «Rechnung bei Buchung senden») */
+	invoiceNumber?: string;
+	/** Snapshot at booking time (offer «Preis», cancellation terms) — later changes don't apply.
+	 *  With a discount code: price after the discount (invoice, cancellation fee) */
+	price?: number;
+	/** Discount code used for the booking («Rabatt-Codes», discountCodes.ts) */
+	discountCode?: string;
+	discountPercent?: number;
+	/** Offer price before the discount code */
+	priceBeforeDiscount?: number;
+	/** ISO time until which cancelling is free; missing = always free */
+	cancelFreeUntil?: string;
+	/** Fee after cancelFreeUntil in % of price; missing = no online cancellation after the deadline */
+	cancelFeePercent?: number;
+	/** Video appointment (offer «Video-Termin (kMeet)»): room link of this booking (meeting.ts) */
+	meetingUrl?: string;
+	/** Offer «Einwilligung zur Aufzeichnung abfragen»: customer's answer in the summary
+	 *  (voluntary); missing = not asked (offer without the setting, booking in the admin) */
+	recordingConsent?: boolean;
+	/** Time the customer gave the consent (proof) */
+	recordingConsentAt?: string;
+	/** Secret of the cancellation link; older bookings without it accept the id alone */
+	cancelToken?: string;
+	zeitzone?: string;
+	/** Invoice due after the appointment (setting «Rechnungsstellung», offer with price) */
+	invoicePending?: boolean;
+	/** Billing address from the booking form (for the invoice / QR bill) */
+	invoiceAddress?: { adresse?: string; plz?: string; ort?: string; land?: string };
 }
 
 function toMinutes(value: string): number | null {
@@ -68,21 +105,38 @@ export async function updateBooking(
 	await store.setJSON(terminId, { ...existing, ...patch });
 }
 
+/**
+ * Time range overlaps a booking on the same day. Both sides include their buffer:
+ * `endzeit` = end incl. buffer of the new appointment, existing bookings use blockedUntil.
+ */
 export async function hasOverlappingBooking(
 	datum: string,
 	startzeit: string,
 	endzeit: string,
 	excludeId?: string
 ): Promise<boolean> {
+	return overlapsBooking(await listBookings(), datum, startzeit, endzeit, excludeId);
+}
+
+/**
+ * Same check against already loaded bookings — for many slots at once (admin «Terminverwaltung»):
+ * one Blob listing instead of one per slot.
+ */
+export function overlapsBooking(
+	bookings: BookingRecord[],
+	datum: string,
+	startzeit: string,
+	endzeit: string,
+	excludeId?: string
+): boolean {
 	const start = toMinutes(startzeit);
 	const end = toMinutes(endzeit);
 	if (start === null || end === null || end <= start) return false;
 
-	const bookings = await listBookings();
 	return bookings.some((booking) => {
 		if (booking.terminId === excludeId || booking.datum !== datum) return false;
 		const existingStart = toMinutes(booking.uhrzeit);
-		const existingEnd = toMinutes(booking.endzeit ?? booking.uhrzeit);
+		const existingEnd = toMinutes(booking.blockedUntil ?? booking.endzeit ?? booking.uhrzeit);
 		if (existingStart === null || existingEnd === null || existingEnd <= existingStart)
 			return false;
 		return start < existingEnd && end > existingStart;

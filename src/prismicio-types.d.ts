@@ -82,7 +82,7 @@ interface FontDocumentData {
 	 * - **Tab**: Main
 	 * - **Documentation**: https://prismic.io/docs/fields/select
 	 */
-	provider: prismic.SelectField<'Google' | 'Adobe' | 'Lokal', 'filled'>;
+	provider: prismic.SelectField<'Google' | 'Lokal', 'filled'>;
 
 	/**
 	 * Varianten (Google) field in *Schrift*
@@ -589,7 +589,7 @@ interface SettingsDocumentData {
 	page_password: prismic.KeyTextField;
 
 	/**
-	 * User-Backend aktivieren field in *Einstellungen*
+	 * Kundenkonto aktivieren field in *Einstellungen*
 	 *
 	 * - **Field Type**: Boolean
 	 * - **Placeholder**: *None*
@@ -732,17 +732,6 @@ interface SettingsDocumentData {
 	 * - **Documentation**: https://prismic.io/docs/fields/image
 	 */
 	meta_image: prismic.ImageField<never>;
-
-	/**
-	 * Adobe Project ID field in *Einstellungen*
-	 *
-	 * - **Field Type**: Text
-	 * - **Placeholder**: Die ID aus Adobe Fonts (Typekit), z.B. lal6jiy
-	 * - **API ID Path**: settings.adobe_font_id
-	 * - **Tab**: SEO
-	 * - **Documentation**: https://prismic.io/docs/fields/text
-	 */
-	adobe_font_id: prismic.KeyTextField;
 
 	/**
 	 * Favicon (64 × 64 px, quadratisch) field in *Einstellungen*
@@ -1220,7 +1209,7 @@ interface ThemeDocumentData {
 	 * - **Documentation**: https://prismic.io/docs/fields/content-relationship
 	 */
 	site_title_font: ContentRelationshipFieldWithData<
-		[{ id: 'font'; fields: ['name', 'provider', 'variants', 'adobeFontId'] }]
+		[{ id: 'font'; fields: ['name', 'provider', 'variants'] }]
 	>;
 
 	/**
@@ -2768,11 +2757,11 @@ type EventSliceVariation = EventSliceDefault;
 export type EventSlice = prismic.SharedSlice<'event', EventSliceVariation>;
 
 /**
- * Item in *Formular → Standard → Primary → Formular Felder*
+ * Item in *Formulare → Standard → Primary → Formular Felder*
  */
 export interface FormSliceDefaultPrimaryFormFieldsItem {
 	/**
-	 * Formularfeld Label field in *Formular → Standard → Primary → Formular Felder*
+	 * Formularfeld Label field in *Formulare → Standard → Primary → Formular Felder*
 	 *
 	 * - **Field Type**: Text
 	 * - **Placeholder**: *None*
@@ -2782,7 +2771,7 @@ export interface FormSliceDefaultPrimaryFormFieldsItem {
 	field_name: prismic.KeyTextField;
 
 	/**
-	 * Feld Typ field in *Formular → Standard → Primary → Formular Felder*
+	 * Feld Typ field in *Formulare → Standard → Primary → Formular Felder*
 	 *
 	 * - **Field Type**: Select
 	 * - **Placeholder**: *None*
@@ -2802,7 +2791,7 @@ export interface FormSliceDefaultPrimaryFormFieldsItem {
 	>;
 
 	/**
-	 * Obligatorisch field in *Formular → Standard → Primary → Formular Felder*
+	 * Obligatorisch field in *Formulare → Standard → Primary → Formular Felder*
 	 *
 	 * - **Field Type**: Boolean
 	 * - **Placeholder**: *None*
@@ -2813,7 +2802,7 @@ export interface FormSliceDefaultPrimaryFormFieldsItem {
 	required: prismic.BooleanField;
 
 	/**
-	 * Fehlermeldung field in *Formular → Standard → Primary → Formular Felder*
+	 * Fehlermeldung field in *Formulare → Standard → Primary → Formular Felder*
 	 *
 	 * - **Field Type**: Text
 	 * - **Placeholder**: Bitte ausfüllen
@@ -2823,7 +2812,7 @@ export interface FormSliceDefaultPrimaryFormFieldsItem {
 	invalid_feedback_text: prismic.KeyTextField;
 
 	/**
-	 * Optionen bei Auswahlfeldern field in *Formular → Standard → Primary → Formular Felder*
+	 * Optionen bei Auswahlfeldern field in *Formulare → Standard → Primary → Formular Felder*
 	 *
 	 * - **Field Type**: Text
 	 * - **Placeholder**: mit Komma getrennt
@@ -2833,7 +2822,7 @@ export interface FormSliceDefaultPrimaryFormFieldsItem {
 	options: prismic.KeyTextField;
 
 	/**
-	 * Platzhalter field in *Formular → Standard → Primary → Formular Felder*
+	 * Platzhalter field in *Formulare → Standard → Primary → Formular Felder*
 	 *
 	 * - **Field Type**: Text
 	 * - **Placeholder**: *None*
@@ -2844,11 +2833,11 @@ export interface FormSliceDefaultPrimaryFormFieldsItem {
 }
 
 /**
- * Primary content in *Formular → Standard → Primary*
+ * Primary content in *Formulare → Standard → Primary*
  */
 export interface FormSliceDefaultPrimary {
 	/**
-	 * Formular Titel field in *Formular → Standard → Primary*
+	 * Formular Titel field in *Formulare → Standard → Primary*
 	 *
 	 * - **Field Type**: Text
 	 * - **Placeholder**: *None*
@@ -2858,7 +2847,7 @@ export interface FormSliceDefaultPrimary {
 	form_title: prismic.KeyTextField;
 
 	/**
-	 * Formular Instruktionen field in *Formular → Standard → Primary*
+	 * Formular Instruktionen field in *Formulare → Standard → Primary*
 	 *
 	 * - **Field Type**: Rich Text
 	 * - **Placeholder**: *None*
@@ -2868,7 +2857,7 @@ export interface FormSliceDefaultPrimary {
 	form_instructions: prismic.RichTextField;
 
 	/**
-	 * Senden-Schaltflächen-Text field in *Formular → Standard → Primary*
+	 * Senden-Schaltflächen-Text field in *Formulare → Standard → Primary*
 	 *
 	 * - **Field Type**: Text
 	 * - **Placeholder**: *None*
@@ -2878,7 +2867,7 @@ export interface FormSliceDefaultPrimary {
 	submitt_button_text: prismic.KeyTextField;
 
 	/**
-	 * 2 Spalten field in *Formular → Standard → Primary*
+	 * 2 Spalten field in *Formulare → Standard → Primary*
 	 *
 	 * - **Field Type**: Boolean
 	 * - **Placeholder**: *None*
@@ -2889,7 +2878,7 @@ export interface FormSliceDefaultPrimary {
 	zwei_spalten: prismic.BooleanField;
 
 	/**
-	 * Gesendet Titel field in *Formular → Standard → Primary*
+	 * Gesendet Titel field in *Formulare → Standard → Primary*
 	 *
 	 * - **Field Type**: Text
 	 * - **Placeholder**: *None*
@@ -2899,7 +2888,7 @@ export interface FormSliceDefaultPrimary {
 	submitted_title: prismic.KeyTextField;
 
 	/**
-	 * Gesendet Text field in *Formular → Standard → Primary*
+	 * Gesendet Text field in *Formulare → Standard → Primary*
 	 *
 	 * - **Field Type**: Rich Text
 	 * - **Placeholder**: *None*
@@ -2909,7 +2898,7 @@ export interface FormSliceDefaultPrimary {
 	submitted_text: prismic.RichTextField;
 
 	/**
-	 * Vollbreite auf Mobile field in *Formular → Standard → Primary*
+	 * Vollbreite auf Mobile field in *Formulare → Standard → Primary*
 	 *
 	 * - **Field Type**: Boolean
 	 * - **Placeholder**: *None*
@@ -2920,7 +2909,7 @@ export interface FormSliceDefaultPrimary {
 	mobile_full_width: prismic.BooleanField;
 
 	/**
-	 * Animation aktivieren field in *Formular → Standard → Primary*
+	 * Animation aktivieren field in *Formulare → Standard → Primary*
 	 *
 	 * - **Field Type**: Boolean
 	 * - **Placeholder**: *None*
@@ -2931,7 +2920,7 @@ export interface FormSliceDefaultPrimary {
 	animate: prismic.BooleanField;
 
 	/**
-	 * Animations-Richtung field in *Formular → Standard → Primary*
+	 * Animations-Richtung field in *Formulare → Standard → Primary*
 	 *
 	 * - **Field Type**: Select
 	 * - **Placeholder**: *None*
@@ -2942,7 +2931,7 @@ export interface FormSliceDefaultPrimary {
 	anim_direction: prismic.SelectField<'Oben' | 'Unten' | 'Links' | 'Rechts' | 'Keine', 'filled'>;
 
 	/**
-	 * Verzögerung (ms) field in *Formular → Standard → Primary*
+	 * Verzögerung (ms) field in *Formulare → Standard → Primary*
 	 *
 	 * - **Field Type**: Number
 	 * - **Placeholder**: 500
@@ -2952,7 +2941,7 @@ export interface FormSliceDefaultPrimary {
 	anim_delay: prismic.NumberField;
 
 	/**
-	 * Animationsdauer (ms) field in *Formular → Standard → Primary*
+	 * Animationsdauer (ms) field in *Formulare → Standard → Primary*
 	 *
 	 * - **Field Type**: Number
 	 * - **Placeholder**: 2000
@@ -2962,7 +2951,7 @@ export interface FormSliceDefaultPrimary {
 	anim_duration: prismic.NumberField;
 
 	/**
-	 * Formular Felder field in *Formular → Standard → Primary*
+	 * Formular Felder field in *Formulare → Standard → Primary*
 	 *
 	 * - **Field Type**: Group
 	 * - **Placeholder**: *None*
@@ -2973,7 +2962,7 @@ export interface FormSliceDefaultPrimary {
 }
 
 /**
- * Standard variation for Formular Slice
+ * Standard variation for Formulare Slice
  *
  * - **API ID**: `default`
  * - **Description**: Default
@@ -2986,12 +2975,12 @@ export type FormSliceDefault = prismic.SharedSliceVariation<
 >;
 
 /**
- * Slice variation for *Formular*
+ * Slice variation for *Formulare*
  */
 type FormSliceVariation = FormSliceDefault;
 
 /**
- * Formular Shared Slice
+ * Formulare Shared Slice
  *
  * - **API ID**: `form`
  * - **Description**: Formular
@@ -3174,11 +3163,11 @@ type GalerieSliceVariation = GalerieSliceDefault;
 export type GalerieSlice = prismic.SharedSlice<'galerie', GalerieSliceVariation>;
 
 /**
- * Primary content in *Globale Events → Standard → Primary*
+ * Primary content in *Eventmanagement → Standard → Primary*
  */
 export interface GlobaleEventsSliceDefaultPrimary {
 	/**
-	 * Serie / Eltern-Event field in *Globale Events → Standard → Primary*
+	 * Serie / Eltern-Event field in *Eventmanagement → Standard → Primary*
 	 *
 	 * - **Field Type**: Content Relationship
 	 * - **Placeholder**: Serien-Dokument auswählen
@@ -3188,7 +3177,7 @@ export interface GlobaleEventsSliceDefaultPrimary {
 	events: prismic.ContentRelationshipField<'event'>;
 
 	/**
-	 * Animation aktivieren field in *Globale Events → Standard → Primary*
+	 * Animation aktivieren field in *Eventmanagement → Standard → Primary*
 	 *
 	 * - **Field Type**: Boolean
 	 * - **Placeholder**: *None*
@@ -3199,7 +3188,7 @@ export interface GlobaleEventsSliceDefaultPrimary {
 	animate: prismic.BooleanField;
 
 	/**
-	 * Animations-Richtung field in *Globale Events → Standard → Primary*
+	 * Animations-Richtung field in *Eventmanagement → Standard → Primary*
 	 *
 	 * - **Field Type**: Select
 	 * - **Placeholder**: *None*
@@ -3210,7 +3199,7 @@ export interface GlobaleEventsSliceDefaultPrimary {
 	anim_direction: prismic.SelectField<'Oben' | 'Unten' | 'Links' | 'Rechts' | 'Keine', 'filled'>;
 
 	/**
-	 * Verzögerung (ms) field in *Globale Events → Standard → Primary*
+	 * Verzögerung (ms) field in *Eventmanagement → Standard → Primary*
 	 *
 	 * - **Field Type**: Number
 	 * - **Placeholder**: 500
@@ -3220,7 +3209,7 @@ export interface GlobaleEventsSliceDefaultPrimary {
 	anim_delay: prismic.NumberField;
 
 	/**
-	 * Animationsdauer (ms) field in *Globale Events → Standard → Primary*
+	 * Animationsdauer (ms) field in *Eventmanagement → Standard → Primary*
 	 *
 	 * - **Field Type**: Number
 	 * - **Placeholder**: 2000
@@ -3231,7 +3220,7 @@ export interface GlobaleEventsSliceDefaultPrimary {
 }
 
 /**
- * Standard variation for Globale Events Slice
+ * Standard variation for Eventmanagement Slice
  *
  * - **API ID**: `default`
  * - **Description**: Standard
@@ -3244,12 +3233,12 @@ export type GlobaleEventsSliceDefault = prismic.SharedSliceVariation<
 >;
 
 /**
- * Slice variation for *Globale Events*
+ * Slice variation for *Eventmanagement*
  */
 type GlobaleEventsSliceVariation = GlobaleEventsSliceDefault;
 
 /**
- * Globale Events Shared Slice
+ * Eventmanagement Shared Slice
  *
  * - **API ID**: `globale_events`
  * - **Description**: Zeigt Inhalte eines verknüpften Event-Dokuments an.
@@ -3379,7 +3368,7 @@ export interface HeroSliceDefaultPrimary {
 	 * - **Documentation**: https://prismic.io/docs/fields/content-relationship
 	 */
 	font: ContentRelationshipFieldWithData<
-		[{ id: 'font'; fields: ['name', 'provider', 'variants', 'adobeFontId'] }]
+		[{ id: 'font'; fields: ['name', 'provider', 'variants'] }]
 	>;
 
 	/**
@@ -3667,7 +3656,7 @@ export interface HeroSliceFarbverlaufPrimary {
 	 * - **Documentation**: https://prismic.io/docs/fields/content-relationship
 	 */
 	font: ContentRelationshipFieldWithData<
-		[{ id: 'font'; fields: ['name', 'provider', 'variants', 'adobeFontId'] }]
+		[{ id: 'font'; fields: ['name', 'provider', 'variants'] }]
 	>;
 
 	/**
@@ -4040,7 +4029,7 @@ export interface HeroSliceMitBildKarusellPrimary {
 	 * - **Documentation**: https://prismic.io/docs/fields/content-relationship
 	 */
 	font: ContentRelationshipFieldWithData<
-		[{ id: 'font'; fields: ['name', 'provider', 'variants', 'adobeFontId'] }]
+		[{ id: 'font'; fields: ['name', 'provider', 'variants'] }]
 	>;
 
 	/**
@@ -5768,7 +5757,7 @@ export interface P5GrafikSliceMitTitelbereichPrimary {
 	 * - **Documentation**: https://prismic.io/docs/fields/content-relationship
 	 */
 	font: ContentRelationshipFieldWithData<
-		[{ id: 'font'; fields: ['name', 'provider', 'variants', 'adobeFontId'] }]
+		[{ id: 'font'; fields: ['name', 'provider', 'variants'] }]
 	>;
 
 	/**

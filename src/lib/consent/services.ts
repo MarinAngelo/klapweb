@@ -10,7 +10,24 @@
  * `purpose` ist ein i18n-Key (translations.ts).
  */
 
-export type ConsentCategory = 'functional' | 'external_media' | 'statistics' | 'marketing';
+export type ConsentCategory =
+	| 'functional'
+	| 'external_media'
+	| 'ai_chat'
+	| 'statistics'
+	| 'marketing';
+
+/**
+ * Condition for listing a service: only when this function is in use on the website
+ * (layout data `consentInUse`, +layout.server.ts). Without `requires` the service is always listed.
+ */
+export type ConsentRequirement =
+	| 'user_backend'
+	| 'page_password'
+	| 'cart'
+	| 'multilang'
+	| 'aufgaben'
+	| 'ai_chat';
 
 export type ConsentService = {
 	label: string;
@@ -20,7 +37,12 @@ export type ConsentService = {
 	/** Cookie-/Speicher-Namen bzw. Art der Datenübertragung */
 	storage: string[];
 	privacyUrl?: string;
+	requires?: ConsentRequirement;
 };
+
+/** false = the function behind the service is not used on this website → not listed */
+export const isServiceInUse = (service: ConsentService, inUse: readonly string[] | undefined) =>
+	!service.requires || (inUse ?? []).includes(service.requires);
 
 /** Order = display order in the settings dialog. Labels/descriptions are i18n keys. */
 export const consentCategories: Record<ConsentCategory, { label: string; description: string }> = {
@@ -33,6 +55,11 @@ export const consentCategories: Record<ConsentCategory, { label: string; descrip
 		label: 'Externe Inhalte',
 		description:
 			'Karten, Videos und andere eingebettete Inhalte von Drittanbietern. Diese können Cookies setzen und erhalten Ihre IP-Adresse.'
+	},
+	ai_chat: {
+		label: 'KI-Chat',
+		description:
+			'Chat-Assistent, der Ihre Fragen mit künstlicher Intelligenz beantwortet. Ihre Nachrichten werden dafür an einen externen Anbieter übertragen.'
 	},
 	statistics: {
 		label: 'Statistik',
@@ -51,14 +78,40 @@ export const consentServices: Record<string, ConsentService> = {
 		provider: 'Website-Betreiber',
 		category: 'functional',
 		purpose: 'Hält Sie nach der Anmeldung in Ihrem Benutzerkonto angemeldet.',
-		storage: ['klap_user_session (Cookie)']
+		storage: ['klap_user_session (Cookie)'],
+		requires: 'user_backend'
 	},
 	page_password: {
 		label: 'Passwortgeschützte Seiten',
 		provider: 'Website-Betreiber',
 		category: 'functional',
 		purpose: 'Merkt sich die Freigabe passwortgeschützter Seiten.',
-		storage: ['klap_auth (Cookie)']
+		storage: ['klap_auth (Cookie)'],
+		requires: 'page_password'
+	},
+	cart: {
+		label: 'Warenkorb',
+		provider: 'Website-Betreiber',
+		category: 'functional',
+		purpose: 'Merkt sich die Leistungen in Ihrem Warenkorb bis zur Bestellung.',
+		storage: ['klap_cart (Local Storage)'],
+		requires: 'cart'
+	},
+	language: {
+		label: 'Sprache',
+		provider: 'Website-Betreiber',
+		category: 'functional',
+		purpose: 'Merkt sich die gewählte Sprache der Website.',
+		storage: ['klap_lang (Local Storage)'],
+		requires: 'multilang'
+	},
+	aufgaben_login: {
+		label: 'Aufgabenliste',
+		provider: 'Website-Betreiber',
+		category: 'functional',
+		purpose: 'Merkt sich Ihre Buchungs-Referenz für die Aufgabenliste (max. 14 Tage).',
+		storage: ['klap_aufgaben_login (Local Storage)'],
+		requires: 'aufgaben'
 	},
 	consent_choice: {
 		label: 'Cookie-Auswahl',
@@ -134,12 +187,39 @@ export const consentServices: Record<string, ConsentService> = {
 		storage: ['Spotify-Cookies (z.B. sp_t)', 'Übertragung der IP-Adresse an Spotify'],
 		privacyUrl: 'https://www.spotify.com/ch-de/legal/privacy-policy/'
 	},
+	kmeet: {
+		label: 'Infomaniak kMeet',
+		provider: 'Infomaniak Network SA (Schweiz)',
+		category: 'external_media',
+		purpose:
+			'Video-Termine: Der Link in der Terminbestätigung öffnet den Video-Raum bei Infomaniak.',
+		storage: [
+			'Nicht auf dieser Website eingebettet',
+			'Übertragung der IP-Adresse an Infomaniak beim Öffnen des Video-Raums'
+		],
+		privacyUrl: 'https://www.infomaniak.com/en/legal/confidentiality-policy'
+	},
 	external_embed: {
 		label: 'Eingebetteter Inhalt',
 		provider: 'Drittanbieter',
 		category: 'external_media',
 		purpose: 'Anzeige von Inhalten, die von einer externen Website geladen werden.',
 		storage: ['Cookies des Anbieters möglich', 'Übertragung der IP-Adresse an den Anbieter']
+	},
+
+	// ── KI-Chat ──────────────────────────────────────────────────────────────
+	ai_chat: {
+		label: 'Chat-Assistent (Claude)',
+		provider: 'Anthropic PBC (USA)',
+		category: 'ai_chat',
+		purpose: 'Beantwortet Fragen im Chat-Fenster mit künstlicher Intelligenz.',
+		storage: [
+			'Keine Cookies',
+			'Übertragung Ihrer Chat-Nachrichten über unseren Server an Anthropic (nur beim Senden)',
+			'Speicherung von Frage und Antwort ohne IP-Adresse beim Website-Betreiber, Löschung nach 90 Tagen'
+		],
+		privacyUrl: 'https://www.anthropic.com/legal/privacy',
+		requires: 'ai_chat'
 	}
 };
 

@@ -2,12 +2,14 @@ import { fail, redirect, error } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { createUser } from '$lib/server/users';
 import { env } from '$env/dynamic/private';
-import { FEATURE_TERMINBUCHUNG } from '$lib/server/features';
+import { FEATURE_KUNDENKONTO } from '$lib/server/features';
+import { getMailFrom, getTextStyle } from '$lib/server/mailFrom';
+import { verifyEmailMail } from '$lib/server/kontoMails';
 
 export const prerender = false;
 
 export const load: PageServerLoad = async ({ locals }) => {
-	if (!FEATURE_TERMINBUCHUNG) throw error(404, 'Funktion nicht verfügbar');
+	if (!FEATURE_KUNDENKONTO) throw error(404, 'Funktion nicht verfügbar');
 	if (locals.user) throw redirect(303, '/konto');
 };
 
@@ -43,7 +45,7 @@ export const actions: Actions = {
 
 		// Verifikations-E-Mail via Resend senden
 		const resendKey = env.RESEND_API_KEY;
-		const fromEmail = env.EMAIL_FROM_ADDRESS;
+		const fromEmail = await getMailFrom();
 		if (resendKey && fromEmail) {
 			try {
 				const { Resend } = await import('resend');
@@ -52,13 +54,7 @@ export const actions: Actions = {
 				await resend.emails.send({
 					from: fromEmail,
 					to: email,
-					subject: 'E-Mail-Adresse bestätigen',
-					html: `
-						<p>Hallo ${name},</p>
-						<p>Bitte bestätige deine E-Mail-Adresse:</p>
-						<p><a href="${verifyUrl}">${verifyUrl}</a></p>
-						<p>Der Link ist 24 Stunden gültig.</p>
-					`
+					...verifyEmailMail({ name, link: verifyUrl, style: await getTextStyle() })
 				});
 			} catch {
 				// E-Mail-Fehler nicht blockend — User wurde trotzdem erstellt

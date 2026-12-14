@@ -3,16 +3,29 @@ import { env } from '$env/dynamic/private';
 import { dev } from '$app/environment';
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'fs';
 import { execSync } from 'child_process';
-import { createHmac, timingSafeEqual } from 'crypto';
 import { join } from 'path';
+import { agencyLogin, agencyLogout, isAgencyAuthenticated } from '$lib/server/agencyAuth';
+import {
+	configUncommitted,
+	legacyOverridesMissing,
+	branchFeatureDefs,
+	effectiveGating,
+	overridesFromConfig,
+	planIncludesFeature,
+	readOverrides,
+	writeBranchFeatures,
+	writeOverrides
+} from '$lib/gatingOverrides.js';
+// Bundled at build time: on Netlify only slicemachine.config.json is on disk (netlify.toml
+// included_files), reading gating.json at runtime failed with status 500
+import bundledGating from '../../../../gating.json';
+import bundledConfig from '../../../../slicemachine.config.json';
 
 export const prerender = false;
 
 const ROOT = process.cwd();
 const GATING_PATH = join(ROOT, 'gating.json');
 const SM_CONFIG_PATH = join(ROOT, 'slicemachine.config.json');
-const OVERRIDES_PATH = join(ROOT, 'gating.overrides.json');
-const AUTH_COOKIE = 'agency_auth';
 
 function read(path: string) {
 	return JSON.parse(readFileSync(path, 'utf-8'));
@@ -22,42 +35,22 @@ function write(path: string, data: unknown) {
 	writeFileSync(path, JSON.stringify(data, null, '\t') + '\n');
 }
 
-const AUTH_MAX_AGE_SECONDS = 60 * 60;
-
-// Cookie format: "<exp>.<hmac-sha256(exp, AGENCY_SECRET)>" — unforgeable without the secret
-function sign(value: string, secret: string): string {
-	return createHmac('sha256', secret).update(value).digest('base64url');
-}
-
-function createAuthCookie(secret: string): string {
-	const exp = String(Date.now() + AUTH_MAX_AGE_SECONDS * 1000);
-	return `${exp}.${sign(exp, secret)}`;
-}
-
-function isAuthenticated(cookie: string | undefined): boolean {
-	const secret = env.AGENCY_SECRET;
-	if (!cookie || !secret) return false;
-	const [exp, signature] = cookie.split('.');
-	if (!exp || !signature) return false;
-	const expected = Buffer.from(sign(exp, secret));
-	const actual = Buffer.from(signature);
-	if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) return false;
-	return Number(exp) > Date.now();
-}
-
-export const load = ({ cookies }) => {
-	if (!isAuthenticated(cookies.get(AUTH_COOKIE))) {
+export const load = ({ cookies, url }) => {
+	if (!isAgencyAuthenticated(cookies)) {
 		return { authenticated: false };
 	}
 
-	// Nur wenn authentifiziert: Daten laden
-	const gating = read(GATING_PATH);
-	const smConfig = read(SM_CONFIG_PATH);
-	const overrides = existsSync(OVERRIDES_PATH) ? read(OVERRIDES_PATH) : { features: [] };
+	// Nur wenn authentifiziert: Daten laden — lokal frisch von der Festplatte (nach dem Speichern
+	// aktuell), in Production der beim Build eingebundene Stand
+	const coreGating: any = dev ? read(GATING_PATH) : bundledGating;
+	const smConfig: any = dev ? read(SM_CONFIG_PATH) : bundledConfig;
+	// + branch features of this branch (slicemachine.config.json «branchFeatures»)
+	const gating: any = effectiveGating(coreGating, smConfig);
+	const overrides = dev ? readOverrides(ROOT) : overridesFromConfig(bundledConfig);
 
 	const currentPlan = smConfig.plan || 'basis';
 	const activePlanChain = getActivePlanChain(currentPlan, gating.plans);
-	const basePlanFeatures = getActiveFeatures(activePlanChain, gating.features);
+	const basePlanFeatures = getActiveFeatures(activePlanChain, gating);
 
 	// Appliziere Overrides: entferne disabled, addiere enabled
 	const enabledFeatures = (overrides.enabled ?? []).filter((f: string) => gating.features?.[f]);
@@ -95,9 +88,47 @@ export const load = ({ cookies }) => {
 		missingEnv,
 		// gating.json is committed → only editable on the local dev server
 		canEditDefinition: dev,
-		gatingItems: collectGatingItems(gating)
+		// Reminders: switches only apply in production after commit + deploy
+		justSaved: url.searchParams.has('gespeichert'),
+		configUncommitted: dev && configUncommitted(ROOT),
+		legacyMissing: dev ? legacyOverridesMissing(ROOT) : [],
+		gatingItems: collectGatingItems(gating),
+		exclusiveBranches: dev ? exclusiveFeatureBranches(coreGating) : {},
+		branchFeatures: branchFeatureDefs(smConfig)
 	};
 };
+
+/**
+ * Exclusive features (gating.json without plan): local branches that switch them on in their
+ * slicemachine.config.json ("features"). Read via git, so other branches need no checkout.
+ */
+function exclusiveFeatureBranches(gating: any): Record<string, string[]> {
+	const exclusive = Object.entries<any>(gating.features ?? {})
+		.filter(([, def]) => !(def.plans ?? []).length)
+		.map(([id]) => id);
+	const result: Record<string, string[]> = Object.fromEntries(exclusive.map((id) => [id, []]));
+	if (!exclusive.length) return result;
+	try {
+		const git = (args: string) =>
+			execSync(`git ${args}`, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString();
+		const branches = git("for-each-ref --format='%(refname:short)' refs/heads")
+			.split('\n')
+			.map((b) => b.trim())
+			.filter(Boolean);
+		for (const branch of branches) {
+			let config: any;
+			try {
+				config = JSON.parse(git(`show ${branch}:slicemachine.config.json`));
+			} catch {
+				continue;
+			}
+			for (const id of overridesFromConfig(config).enabled) result[id]?.push(branch);
+		}
+	} catch {
+		// git not available → no list
+	}
+	return result;
+}
 
 type Gate = { feature?: string; plan?: string };
 type GatingItem = {
@@ -127,6 +158,10 @@ function collectGatingItems(gating: any): GatingItem[] {
 			const fieldGate = gateOf(fieldDef);
 			if (fieldGate)
 				items.push({ kind: 'customTypeField', target: typeId, detail: field, gate: fieldGate });
+			// OR gate (e.g. invoice fields): listed under each feature
+			for (const feature of (fieldDef.features ?? []) as string[]) {
+				items.push({ kind: 'customTypeField', target: typeId, detail: field, gate: { feature } });
+			}
 		}
 	}
 
@@ -190,69 +225,38 @@ function collectGatingItems(gating: any): GatingItem[] {
 }
 
 export const actions = {
-	async login({ request, cookies }) {
-		const data = await request.formData();
-		const secret = data.get('secret') as string;
+	login: ({ request, cookies, getClientAddress }) =>
+		agencyLogin(request, cookies, '/agency/gating', getClientAddress()),
 
-		const expectedSecret = env.AGENCY_SECRET;
-		// Compare fixed-length hashes in constant time
-		const matches =
-			!!expectedSecret &&
-			timingSafeEqual(
-				createHmac('sha256', 'agency-login')
-					.update(secret ?? '')
-					.digest(),
-				createHmac('sha256', 'agency-login').update(expectedSecret).digest()
-			);
-		if (!matches) {
-			return fail(401, { error: 'Falsches Passwort' });
-		}
-
-		// Signiertes Auth-Cookie (gültig für 1 Stunde)
-		cookies.set(AUTH_COOKIE, createAuthCookie(expectedSecret), {
-			httpOnly: true,
-			secure: !dev, // Lokal http://localhost erlauben
-			sameSite: 'strict',
-			maxAge: AUTH_MAX_AGE_SECONDS,
-			path: '/'
-		});
-
-		throw redirect(303, '/agency/gating');
-	},
-
-	async logout({ cookies }) {
-		cookies.delete(AUTH_COOKIE, { path: '/' });
-		throw redirect(303, '/agency/gating');
-	},
+	logout: ({ cookies }) => agencyLogout(cookies, '/agency/gating'),
 
 	async save({ request, cookies }) {
-		if (!isAuthenticated(cookies.get(AUTH_COOKIE))) throw error(403, 'Nicht authentifiziert');
+		if (!isAgencyAuthenticated(cookies)) throw error(403, 'Nicht authentifiziert');
+		// Writes the committed slicemachine.config.json → only on the local dev server
+		if (!dev) throw error(403, 'Nur auf dem lokalen Dev-Server möglich');
 
 		const data = await request.formData();
 		const plan = data.get('plan') as string;
 		const selectedOverrides = JSON.parse(data.get('overrides') as string);
 		const sectionsDisabled = JSON.parse((data.get('admin_sections_disabled') as string) || '[]');
 
-		// Load gating.json
-		const gating = read(GATING_PATH);
-
 		// 1. Update plan in slicemachine.config.json (nur bei Änderung)
 		const smConfig = read(SM_CONFIG_PATH);
+		// gating.json + branch features of this branch
+		const gating = effectiveGating(read(GATING_PATH), smConfig);
 		const planChanged = smConfig.plan !== plan;
 		if (planChanged) {
 			smConfig.plan = plan;
 			write(SM_CONFIG_PATH, smConfig);
 		}
 
-		// 2. Write gating.overrides.json mit enabled + disabled
+		// 2. Schalter des Branches in slicemachine.config.json (features / featuresDisabled / adminSectionsDisabled)
 		const planChain = getActivePlanChain(plan, gating.plans);
-		const planFeatures = getActiveFeatures(planChain, gating.features);
+		const planFeatures = getActiveFeatures(planChain, gating);
 		const enabled = selectedOverrides.filter((f: string) => !planFeatures.includes(f));
 		const disabled = planFeatures.filter((f: string) => !selectedOverrides.includes(f));
 
-		const existingOverrides = existsSync(OVERRIDES_PATH)
-			? read(OVERRIDES_PATH)
-			: { enabled: [], disabled: [], admin_sections_disabled: [] };
+		const existingOverrides = readOverrides(ROOT);
 		const overridesChanged =
 			JSON.stringify([...(existingOverrides.enabled ?? [])].sort()) !==
 				JSON.stringify([...enabled].sort()) ||
@@ -261,11 +265,12 @@ export const actions = {
 			JSON.stringify([...(existingOverrides.admin_sections_disabled ?? [])].sort()) !==
 				JSON.stringify([...sectionsDisabled].sort());
 
-		write(OVERRIDES_PATH, { enabled, disabled, admin_sections_disabled: sectionsDisabled });
+		// Committed with the branch → also valid in production (src/lib/gatingOverrides.js)
+		writeOverrides({ enabled, disabled, admin_sections_disabled: sectionsDisabled }, ROOT);
 
 		// 3. Run build-customtypes.js nur wenn sich etwas verändert hat
 		if (!planChanged && !overridesChanged) {
-			throw redirect(303, '/agency/gating');
+			throw redirect(303, '/agency/gating?gespeichert');
 		}
 		try {
 			execSync('node scripts/build-customtypes.js', { stdio: 'inherit', cwd: ROOT });
@@ -274,12 +279,61 @@ export const actions = {
 			throw error(500, 'Fehler beim Generieren der Modelle');
 		}
 
-		throw redirect(303, '/agency/gating');
+		throw redirect(303, '/agency/gating?gespeichert');
+	},
+
+	// Branch feature (code only on this branch): add or change in slicemachine.config.json
+	async saveBranchFeature({ request, cookies }) {
+		if (!isAgencyAuthenticated(cookies)) throw error(403, 'Nicht authentifiziert');
+		if (!dev) throw error(403, 'Nur auf dem lokalen Dev-Server möglich');
+
+		const data = await request.formData();
+		const id = String(data.get('id') ?? '').trim();
+		const label = String(data.get('label') ?? '').trim();
+		const envVars = String(data.get('env') ?? '')
+			.split(/[\s,]+/)
+			.map((v) => v.trim())
+			.filter(Boolean);
+		if (!/^[a-z][a-z0-9_]*$/.test(id) || !label) {
+			return fail(400, { branchError: 'ID (klein, a–z, 0–9, _) und Label angeben.' });
+		}
+		if (read(GATING_PATH).features?.[id]) {
+			return fail(400, {
+				branchError: 'Diese ID gibt es bereits als Kern-Feature in gating.json.'
+			});
+		}
+
+		const defs = { ...branchFeatureDefs(read(SM_CONFIG_PATH)) };
+		defs[id] = { label, ...(envVars.length && { env: envVars }) };
+		writeBranchFeatures(defs, ROOT);
+		throw redirect(303, '/agency/gating?gespeichert');
+	},
+
+	// Branch feature: remove definition and switch
+	async removeBranchFeature({ request, cookies }) {
+		if (!isAgencyAuthenticated(cookies)) throw error(403, 'Nicht authentifiziert');
+		if (!dev) throw error(403, 'Nur auf dem lokalen Dev-Server möglich');
+
+		const id = String((await request.formData()).get('id') ?? '');
+		const defs = { ...branchFeatureDefs(read(SM_CONFIG_PATH)) };
+		if (!defs[id]) throw redirect(303, '/agency/gating');
+		delete defs[id];
+		writeBranchFeatures(defs, ROOT);
+		const overrides = readOverrides(ROOT);
+		writeOverrides(
+			{
+				...overrides,
+				enabled: overrides.enabled.filter((f) => f !== id),
+				disabled: overrides.disabled.filter((f) => f !== id)
+			},
+			ROOT
+		);
+		throw redirect(303, '/agency/gating?gespeichert');
 	},
 
 	// Global plan definition: minimum plan per feature in gating.json (affects all branches)
 	async savePlanDefinition({ request, cookies }) {
-		if (!isAuthenticated(cookies.get(AUTH_COOKIE))) {
+		if (!isAgencyAuthenticated(cookies)) {
 			throw error(403, 'Nicht authentifiziert');
 		}
 		if (!dev) throw error(403, 'Nur auf dem lokalen Dev-Server möglich');
@@ -293,10 +347,12 @@ export const actions = {
 		let changed = false;
 		for (const [featureId, planKey] of Object.entries(featurePlans)) {
 			const feature = gating.features?.[featureId];
-			if (!feature || !gating.plans?.[planKey]) continue;
+			// '' = exclusive: in no plan, only on branches that switch it on ("features")
+			if (!feature || (planKey !== '' && !gating.plans?.[planKey])) continue;
 			const current: string[] = feature.plans ?? [];
-			if (current.length === 1 && current[0] === planKey) continue;
-			feature.plans = [planKey];
+			const next = planKey ? [planKey] : [];
+			if (JSON.stringify(current) === JSON.stringify(next)) continue;
+			feature.plans = next;
 			changed = true;
 		}
 
@@ -323,11 +379,8 @@ function getActivePlanChain(
 	return [planKey, ...(parent ? getActivePlanChain(parent, plans) : [])];
 }
 
-function getActiveFeatures(
-	planChain: string[],
-	features: Record<string, { plans?: string[] }>
-): string[] {
-	return Object.entries(features ?? {})
-		.filter(([, def]) => (def.plans ?? []).some((p) => planChain.includes(p)))
-		.map(([id]) => id);
+function getActiveFeatures(planChain: string[], gating: any): string[] {
+	return Object.keys(gating.features ?? {}).filter((id) =>
+		planIncludesFeature(gating, planChain, id)
+	);
 }

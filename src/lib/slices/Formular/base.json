@@ -1,7 +1,7 @@
 {
 	"id": "form",
 	"type": "SharedSlice",
-	"name": "Formular",
+	"name": "Formulare",
 	"description": "Formular",
 	"variations": [
 		{
@@ -65,7 +65,8 @@
 							"subtitle",
 							"subtitle-bold",
 							"kicker",
-							"overline"
+							"overline",
+							"copy"
 						]
 					}
 				},
@@ -145,7 +146,8 @@
 							"subtitle",
 							"subtitle-bold",
 							"kicker",
-							"overline"
+							"overline",
+							"copy"
 						]
 					}
 				},

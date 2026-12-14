@@ -20,9 +20,16 @@
  *   500  { error: string }
  */
 import type { RequestHandler } from '@sveltejs/kit';
-import { bucheRessource, getRelatedRessourceUids } from '$lib/server/ressourceBuchungen';
+import { parseBookingLang, requestProviderMail } from '$lib/server/ressourceMail';
+import {
+	bucheRessource,
+	getRelatedRessourceUids,
+	loadRoomNames
+} from '$lib/server/ressourceBuchungen';
 import { createClient } from '$lib/prismicio';
 import { env } from '$env/dynamic/private';
+import { adminActionToken } from '$lib/server/adminAuth';
+import { getMailFrom, getNotifyTo } from '$lib/server/mailFrom';
 
 function naechte(von: string, bis: string): number {
 	return Math.round((new Date(bis).getTime() - new Date(von).getTime()) / (1000 * 60 * 60 * 24));
@@ -62,11 +69,16 @@ export const POST: RequestHandler = async ({ request, fetch, url }) => {
 		von?: string;
 		bis?: string;
 		personen?: number;
-		zimmerauswahl?: Array<{ zimmer_name: string; bett_typ: string; anzahl_betten: number }>;
+		zimmerauswahl?: Array<{
+			zimmer_name: string;
+			bett_typ: string;
+			anzahl_betten: number;
+		}>;
 		name?: string;
 		email?: string;
 		telefon?: string;
 		nachricht?: string;
+		lang?: string;
 	};
 
 	try {
@@ -94,7 +106,6 @@ export const POST: RequestHandler = async ({ request, fetch, url }) => {
 	let saisonpreise: Array<{ von: string; bis: string; preis_pro_nacht: number }> = [];
 	let ressourceName = ressourceUid;
 	let companyEmail = '';
-	let fromEmail = '';
 
 	try {
 		const client = createClient({ fetch });
@@ -119,7 +130,6 @@ export const POST: RequestHandler = async ({ request, fetch, url }) => {
 		if (settings) {
 			const s = settings.data as any;
 			companyEmail = (s.responsible_email as string) ?? (s.e_mail as string) ?? '';
-			fromEmail = (s.booking_from_email as string) ?? '';
 		}
 	} catch {
 		return new Response(JSON.stringify({ error: 'Ressource nicht gefunden' }), { status: 404 });
@@ -140,6 +150,17 @@ export const POST: RequestHandler = async ({ request, fetch, url }) => {
 		});
 	}
 
+	// Rooms are stored with their main language name (identity), the booking language name as label
+	const rooms = (zimmerauswahl ?? []).length ? await loadRoomNames(ressourceUid) : null;
+	const zimmerHauptsprache = (zimmerauswahl ?? []).map((z) => {
+		const label = z.zimmer_name || z.bett_typ;
+		const main = rooms?.toMain.get(label);
+		return main && main !== label ? { ...z, zimmer_name: main, zimmer_label: label } : z;
+	});
+	if (rooms && zimmerHauptsprache.some((z) => !rooms.toMain.has(z.zimmer_name || z.bett_typ))) {
+		return new Response(JSON.stringify({ error: 'Unbekanntes Zimmer' }), { status: 400 });
+	}
+
 	const preisCHF = berechneTotalpreis(von, bis, saisonpreise, basispreis);
 
 	// Save booking (includes overlap check across parent/child resources)
@@ -153,14 +174,15 @@ export const POST: RequestHandler = async ({ request, fetch, url }) => {
 				von,
 				bis,
 				personen,
-				zimmerauswahl: zimmerauswahl ?? [],
+				zimmerauswahl: zimmerHauptsprache,
 				preisCHF,
 				bookedAt: new Date().toISOString(),
 				status: 'pending',
 				name,
 				email,
 				telefon,
-				nachricht
+				nachricht,
+				...(parseBookingLang(body.lang) ? { lang: parseBookingLang(body.lang)! } : {})
 			},
 			conflictUids
 		);
@@ -178,35 +200,12 @@ export const POST: RequestHandler = async ({ request, fetch, url }) => {
 
 	// Vermieter-Benachrichtigung mit Bestätigungslink
 	const resendKey = env.RESEND_API_KEY;
-	const toEmail = env.INVOICE_TO_EMAIL || companyEmail;
-	const emailFrom = fromEmail || env.EMAIL_FROM_ADDRESS;
-	const adminSecret = env.ADMIN_SECRET;
-
-	if (resendKey && emailFrom && toEmail && adminSecret) {
+	const toEmail = (await getNotifyTo(fetch)) || companyEmail;
+	const emailFrom = await getMailFrom();
+	if (resendKey && emailFrom && toEmail && env.ADMIN_SECRET) {
 		const origin = url.origin;
-		const bestaetigungsLink = `${origin}/api/bestaetige-buchung?id=${encodeURIComponent(buchung.id)}&secret=${adminSecret}`;
-
-		const [vonY, vonM, vonD] = von.split('-');
-		const [bisY, bisM, bisD] = bis.split('-');
-		const vonFormatted = `${vonD}.${vonM}.${vonY}`;
-		const bisFormatted = `${bisD}.${bisM}.${bisY}`;
-		const preisFormatted = new Intl.NumberFormat('de-CH', {
-			style: 'currency',
-			currency: 'CHF'
-		}).format(preisCHF);
-
-		const zimmerZeilen = (zimmerauswahl ?? []).map(
-			(z) => `           · ${z.zimmer_name || z.bett_typ} (${z.anzahl_betten}× ${z.bett_typ})`
-		);
-		const buchungsDetails = [
-			`Ressource: ${ressourceName} (${ressourceUid})`,
-			`Anreise:   ${vonFormatted}`,
-			`Abreise:   ${bisFormatted}`,
-			`Nächte:    ${anzahlNaechte}`,
-			`Personen:  ${personen}`,
-			...(zimmerZeilen.length ? [`Zimmer:`, ...zimmerZeilen] : [`Zimmer:    Ganze Wohnung`]),
-			`Total:     ${preisFormatted}`
-		].join('\n');
+		// Token only authorises this confirmation — the admin password is never sent by mail
+		const bestaetigungsLink = `${origin}/api/bestaetige-buchung?id=${encodeURIComponent(buchung.id)}&token=${adminActionToken('bestaetige-buchung', buchung.id)}`;
 
 		try {
 			const { Resend } = await import('resend');
@@ -214,22 +213,20 @@ export const POST: RequestHandler = async ({ request, fetch, url }) => {
 			const { error: mailError } = await resend.emails.send({
 				from: emailFrom,
 				to: toEmail,
-				subject: `Neue Buchungsanfrage: ${ressourceName}`,
-				text: [
-					`Neue Buchungsanfrage eingegangen.`,
-					``,
-					buchungsDetails,
-					``,
-					`Kontakt:`,
-					`Name:     ${name}`,
-					`E-Mail:   ${email}`,
-					...(telefon ? [`Telefon:  ${telefon}`] : []),
-					...(nachricht ? [``, `Nachricht:`, nachricht] : []),
-					``,
-					`─────────────────────────────────────`,
-					`Anfrage bestätigen (Mieter erhält dann die Bestätigungsmail):`,
+				...requestProviderMail({
+					ressourceUid,
+					ressourceName,
+					von,
+					bis,
+					personen,
+					zimmerauswahl,
+					preisCHF,
+					name,
+					email,
+					telefon,
+					nachricht,
 					bestaetigungsLink
-				].join('\n')
+				})
 			});
 			if (mailError) console.error('Buchung Anbieter-E-Mail fehlgeschlagen:', mailError);
 		} catch (e) {

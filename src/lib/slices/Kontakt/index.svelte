@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { pageColors } from '$lib/stores/pageColors';
+	const pageColorsStore = pageColors();
 	import { theme } from '$lib/stores/theme';
 	import Bounded from '$lib/components/Bounded.svelte';
 	import { mapAnimationFromPrimary } from '$lib/utils/animationMapper';
@@ -10,7 +12,7 @@
 
 	$: anim = mapAnimationFromPrimary(slice.primary as any);
 	$: primary = slice.primary as any;
-	$: bgColor = primary.bg_color || $theme.pageBgColor;
+	$: bgColor = primary.bg_color || $pageColorsStore.pageBgColor;
 	$: layout = primary.layout || 'Horizontal';
 	$: buttonSize = primary.button_size || 'Mittel';
 	$: align = primary.align || 'Mitte';
@@ -37,7 +39,11 @@
 		},
 		Telegram: {
 			color: '#229ED9',
-			buildHref: (v) => `https://t.me/${v.replace(/^@/, '')}`
+			// Phone number → t.me/+<digits> (no spaces), otherwise username (without @)
+			buildHref: (v) =>
+				/^[+\d][\d\s()/-]*$/.test(v.trim())
+					? `https://t.me/+${v.replace(/[^\d]/g, '')}`
+					: `https://t.me/${v.replace(/^@/, '')}`
 		},
 		Signal: {
 			color: '#3a76f0',
@@ -71,8 +77,9 @@
 </script>
 
 <Bounded
+	class="color-scope"
 	as="section"
-	style="background-color: {bgColor};"
+	style="--scope-bg: {bgColor};"
 	data-slice-type={slice.slice_type}
 	data-slice-variation={slice.variation}
 	marginTopSize={primary.margin_top}
@@ -85,11 +92,8 @@
 
 	<div
 		class="flex flex-wrap {layout === 'Vertikal'
-			? 'flex-col items-start'
+			? `flex-col ${align === 'Rechts' ? 'items-end' : align === 'Mitte' ? 'items-center' : 'items-start'}`
 			: (alignClass[align] ?? 'justify-center')} gap-3"
-		style={layout === 'Vertikal'
-			? `align-items: ${align === 'Rechts' ? 'flex-end' : align === 'Mitte' ? 'center' : 'flex-start'}`
-			: ''}
 	>
 		{#each slice.items as item}
 			{@const label = item.label || item.app}
@@ -104,8 +108,8 @@
 				rel="noopener noreferrer"
 				class="kontakt-btn inline-flex items-center rounded-full font-semibold transition-opacity hover:opacity-85 {sizeClass[
 					buttonSize
-				] ?? sizeClass['Mittel']}"
-				style="background-color: {color}; color: #fff; text-decoration: none;"
+				] ?? sizeClass['Mittel']} [color:#fff] no-underline"
+				style:background-color={color}
 			>
 				{#if item.app === 'WhatsApp'}
 					<svg width={sz} height={sz} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

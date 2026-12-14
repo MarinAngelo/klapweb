@@ -1,0 +1,217 @@
+<h3>Einrichtung Schritt für Schritt</h3>
+<h4>1. Orte anlegen (optional)</h4>
+<p>Klicke auf <strong>Create a new page</strong> und wähle <strong>Ort / Standort</strong>.</p>
+<ul>
+	<li data-field="ort.uid"></li>
+	<li data-field="ort.name"></li>
+	<li data-field="ort.adresse"></li>
+	<li data-field="ort.geo_koordinaten"></li>
+	<li><span data-field="ort.telefon"></span>, <span data-field="ort.email"></span>, <span data-field="ort.oeffnungszeiten"></span>, <span data-field="ort.wegbeschreibung"></span>, <span data-field="ort.bild"></span>: optional</li>
+	<li data-field="ort.aktiv">einschalten</li>
+</ul>
+<p>Veröffentliche den Ort.</p>
+
+<h4>2. Buchbare Angebote anlegen</h4>
+<p>Klicke auf <strong>Create a new page</strong> und wähle <strong>Buchbares Angebot</strong>.</p>
+<ul>
+	<li data-field="angebot.uid">z. B. massage-60</li>
+	<li data-field="angebot.titel"></li>
+	<li data-field="angebot.beschreibung"></li>
+	<li data-field="angebot.dauer"></li>
+	<li data-field="angebot.puffer_danach"></li>
+	<li data-field="angebot.vorlaufzeit"></li>
+	<li data-field="angebot.preis"></li>
+	<li data-field="angebot.ort"></li>
+	<li data-field="angebot.video_meeting"></li>
+	<li data-field="angebot.recording_consent"></li>
+	<li data-field="angebot.cancel_free_hours"></li>
+	<li data-field="angebot.cancel_fee_percent"></li>
+	<li data-field="angebot.bild"></li>
+	<li data-field="angebot.info_page"></li>
+	<li data-field="angebot.sort_order"></li>
+	<li data-field="angebot.aktiv">einschalten</li>
+</ul>
+<p>Veröffentliche das Angebot.</p>
+
+<h4>3. Arbeitstage anlegen</h4>
+<p>Klicke auf <strong>Create a new page</strong> und wähle <strong>Arbeitstag</strong>.</p>
+<ul>
+	<li data-field="arbeitstag.bezeichnung"></li>
+	<li data-field="arbeitstag.datum">Datum des ersten Tages.</li>
+	<li data-field="arbeitstag.startzeit"></li>
+	<li data-field="arbeitstag.endzeit"></li>
+	<li data-field="arbeitstag.zeitzone"></li>
+	<li><span data-field="arbeitstag.pause_von"></span> und <span data-field="arbeitstag.pause_bis"></span>: optionale Pause</li>
+	<li data-field="arbeitstag.buchungsintervall"></li>
+	<li data-field="arbeitstag.angebote"></li>
+	<li data-field="arbeitstag.wiederholung"></li>
+	<li data-field="arbeitstag.wiederholung_bis"></li>
+	<li data-field="arbeitstag.wiederholung_anzahl"></li>
+</ul>
+<p>Veröffentliche den Arbeitstag. Wiederholte Tage werden automatisch erzeugt.</p>
+<p>Für einzelne Termine geht es einfacher im Admin, siehe «Einzelnen Termin hinzufügen».</p>
+
+<h4>4. Ergebnis kontrollieren</h4>
+<p>Öffne im Admin-Bereich die <strong>Terminverwaltung</strong>.</p>
+<p>Prüfe unter <strong>Freie Termine</strong>, ob Datum, Uhrzeiten, Pausen, Puffer und Angebote stimmen.</p>
+<p>Einzelne Termine kannst du dort sperren.</p>
+<p>Erscheinen keine freien Termine, zeigt die Terminverwaltung die Gründe an, z. B.:</p>
+<ul>
+	<li>«Kein «Buchbares Angebot» verknüpft»</li>
+	<li>«Angebot … ist nicht aktiv»</li>
+	<li>«Die Serie ist abgelaufen»</li>
+</ul>
+
+<h4>5. Buchungsformular einfügen</h4>
+<p>Öffne die Seite oder erstelle eine neue.</p>
+<p>Füge das Element <strong>Formulare</strong> in der Variante <strong>Mit Termin</strong> ein.</p>
+<p>Die Terminauswahl ist in dieser Variante fest eingebaut und steht an erster Stelle. Ein eigenes Feld vom Typ «Termin» brauchst du nur, wenn es an einer anderen Stelle stehen soll.</p>
+<p>Lege diese Felder an:</p>
+<ul>
+	<li><strong>Name:</strong> Textfeld</li>
+	<li><strong>E-Mail:</strong> E-Mail</li>
+</ul>
+<p>Schreibe die Feldnamen <strong>Name</strong> und <strong>E-Mail</strong> genau so.</p>
+<p>Weitere Felder sind möglich, z. B. Telefon oder Nachricht. Eine eigene AGB-Checkbox brauchst du nicht.</p>
+<p>Der Knopf am Formular heisst <strong>Weiter</strong>. Danach sieht der Kunde eine <strong>Zusammenfassung</strong> (Angebot, Termin, Dauer, seine Angaben). Erst wenn er die AGB und die Datenschutzerklärung bestätigt, kann er <strong>Kostenpflichtig buchen</strong>. Mit <strong>Zurück</strong> ändert er seine Angaben. Der Zeitpunkt der Bestätigung wird mit der Buchung gespeichert.</p>
+<p>Eine weitere Checkbox, die der Kunde ebenfalls bestätigen muss, erfasst du in den Einstellungen, Tab «Terminbuchung»:</p>
+<ul>
+	<li data-field="settings.booking_confirmation_text">z. B. «Ich bezahle nach der Behandlung bar oder mit TWINT». Leer = keine zusätzliche Checkbox. Der bestätigte Text wird mit der Buchung gespeichert.</li>
+</ul>
+<p>Hat das Angebot einen Preis, zeigt die Zusammenfassung ihn an. Darunter gibt der Kunde einen <strong>Rabatt-Code</strong> ein, sobald du in den Einstellungen, Tab «Rechnungen», mindestens einen Code erfasst hast:</p>
+<ul>
+	<li data-field="settings.discount_codes"></li>
+</ul>
+<p>Ein gültiger Code senkt den Preis um den angegebenen Prozentsatz. Die Buchung speichert den reduzierten Preis; die Rechnung nach dem Termin zeigt den vollen Preis und darunter den Rabatt, eine Stornogebühr rechnet mit dem reduzierten Preis. In der Benachrichtigung an dich steht der verwendete Code. Abgelaufene Codes werden abgelehnt. Es sind dieselben Codes wie im Online-Handel.</p>
+<p>Mit Feldern, die genau <strong>Adresse</strong>, <strong>PLZ</strong> und <strong>Ort</strong> heissen, steht die Adresse des Kunden später auf der Rechnung.</p>
+
+<h4>6. Angebote als Kacheln zeigen (optional)</h4>
+<p>Füge das Element <strong>Kacheln</strong> in der Variante <strong>Buchbare Angebote</strong> ein.</p>
+<p>Es zeigt automatisch alle aktiven Angebote mit den Schaltflächen «Mehr erfahren» und «Buchen».</p>
+<ul>
+	<li data-field="Kacheln.show_price"></li>
+	<li data-field="Kacheln.booking_page"></li>
+	<li><strong>Mehr erfahren:</strong> führt auf die «Seite mit mehr Infos» des Angebots, sonst öffnet sich ein Fenster mit Beschreibung, Dauer, Preis und Ort</li>
+</ul>
+
+<h4>7. Texte des Formulars ausfüllen</h4>
+<ul>
+	<li data-field="Formular.form_title"></li>
+	<li data-field="Formular.form_instructions"></li>
+	<li data-field="Formular.submitt_button_text"></li>
+	<li>Titel und Text nach erfolgreicher Buchung</li>
+</ul>
+
+<h4>8. E-Mail-Texte</h4>
+<p>Öffne die <strong>Einstellungen</strong> und den Tab <strong>Terminbuchung</strong>.</p>
+<ul>
+	<li data-field="settings.booking_customer_email_subject"></li>
+	<li data-field="settings.booking_customer_email_body"></li>
+	<li data-field="settings.booking_reminder_hours"></li>
+</ul>
+<p>Die <strong>Erinnerung</strong> enthält denselben Text wie die Standard-Bestätigung (Angebot, Datum, Ort, Stornierungsbedingungen, Kalender- und Storno-Link), mit dem Betreff «Erinnerung: …». Ein eigener Bestätigungstext gilt nur für die Bestätigung. Wer kurzfristig bucht (weniger Stunden vor dem Termin als eingestellt), erhält keine Erinnerung, nur die Bestätigung.</p>
+<p><strong>Platzhalter:</strong></p>
+<ul>
+	<li>{{Titel}}, {{Datum}}, {{Uhrzeit}}, {{Dauer}}, {{Name}}, {{Firma}}</li>
+	<li>{{Stornofrist}}: bis wann kostenlos storniert werden kann</li>
+	<li>{{Ort}}: Adresse, sonst Name des Orts</li>
+	<li>{{Wegbeschreibung}}</li>
+	<li>{{Ort-Telefon}}</li>
+	<li>{{Ort-Karte}}: Link «Auf der Karte anzeigen» zum Kartenpunkt des Orts; ohne Kartenpunkt sucht der Link nach Name und Adresse</li>
+	<li>{{Meeting-Link}}: Link zum Video-Raum, nur bei Angeboten mit <span data-field="angebot.video_meeting"></span></li>
+</ul>
+<p>{{Ort}}, {{Wegbeschreibung}}, {{Ort-Telefon}} und {{Ort-Karte}} kommen vom Ort, der beim Buchbaren Angebot verknüpft und aktiv ist.</p>
+<p>Die Bestätigung enthält zusätzlich eine Kalenderdatei (.ics) mit Titel, Datum, Uhrzeit und Dauer des Termins und einen Link «Zum Kalender hinzufügen». Sie funktioniert mit allen Kalendern (Apple, Outlook, Google, Thunderbird).</p>
+
+<h4>9. Veröffentlichen</h4>
+<p>Veröffentliche in dieser Reihenfolge:</p>
+<ol>
+	<li>Angebote</li>
+	<li>Arbeitstage</li>
+	<li>die Seite mit dem Formular</li>
+</ol>
+<p>Mache danach eine Testbuchung.</p>
+
+<h3>Buchungen verwalten</h3>
+<p>Öffne im Admin-Bereich die <strong>Terminverwaltung</strong>. Dort siehst du gebuchte, freie und gesperrte Termine. Unter «Gebuchte Termine» stehen nur anstehende und laufende Termine, der nächste zuoberst.</p>
+<p>Jede Buchung hat zwei Links:</p>
+<ul>
+	<li><strong>Absagen:</strong> Du sagst den Termin ab. Der Kunde erhält eine E-Mail, auf Wunsch mit deiner Nachricht (z. B. dem Grund). Eine offene Rechnung wird storniert; ist sie schon bezahlt, erhältst du den Hinweis, die Rückerstattung zu prüfen. Der Termin bleibt gesperrt und ist nicht wieder buchbar. Freigeben kannst du ihn bei den gesperrten Terminen.</li>
+	<li><strong>Löschen:</strong> Entfernt die Buchung still, ohne E-Mail und ohne Änderung an Rechnungen. Der Termin wird wieder frei buchbar. Gedacht für Test- oder Fehlbuchungen.</li>
+</ul>
+
+<h3>Freie Termine sperren und freigeben</h3>
+<p>Unter <strong>Freie Termine</strong> stehen alle buchbaren Termine. Ein gesperrter Termin ist auf der Website nicht mehr buchbar, z. B. bei Ferien, Krankheit oder einem privaten Termin.</p>
+<ul>
+	<li><strong>Einen Termin sperren:</strong> Link <strong>Sperren</strong> in der Zeile des Termins.</li>
+	<li><strong>Mehrere Termine sperren:</strong> Kästchen der Termine anhaken, dann <strong>Ausgewählte sperren</strong>.</li>
+	<li><strong>Ganzen Bereich auswählen (Maus):</strong> Kästchen des ersten Termins anklicken, Shift-Taste gedrückt halten und das Kästchen des letzten Termins anklicken. Alle Termine dazwischen werden mit ausgewählt. Mit der Tastatur: Shift + Leertaste auf dem letzten Termin.</li>
+	<li><strong>Ganzen Bereich auswählen (Handy, Tablet):</strong> <strong>Bereich auswählen</strong> antippen, dann den ersten und den letzten Termin antippen.</li>
+	<li><strong>Alle auswählen:</strong> Kästchen im Tabellenkopf. Es wählt alle Termine, die gerade angezeigt werden.</li>
+	<li><strong>Filter:</strong> Über den Spalten «Datum» und «Titel» zeigst du nur die Termine eines Tages bzw. eines Angebots. Zusammen mit «Alle auswählen» sperrst du so z. B. einen ganzen Tag auf einmal. <strong>Filter zurücksetzen</strong> zeigt wieder alle.</li>
+</ul>
+<p>Gesperrte Termine stehen unter <strong>Gesperrte Termine</strong>. Mit <strong>Freigeben</strong> sind sie wieder buchbar. Termine, die schon vorbei sind, stehen unter <strong>Vergangene Termine</strong>.</p>
+<p>Gibt es keine freien Termine, nennt die Terminverwaltung mögliche Ursachen in Prismic (z. B. Arbeitstag ohne Angebot oder Angebot ohne Dauer).</p>
+
+<h3>Einzelnen Termin hinzufügen</h3>
+<p>Ohne Arbeitstag in Prismic: Wähle in der Terminverwaltung bei den freien Terminen <strong>Termin hinzufügen</strong>.</p>
+<ul>
+	<li><strong>Datum</strong></li>
+	<li><strong>Startzeit</strong></li>
+	<li><strong>Angebote:</strong> pro gewähltem Angebot entsteht ein buchbarer Termin zur Startzeit; die Dauer kommt aus dem Angebot</li>
+</ul>
+<p>Der Termin ist sofort auf der Website buchbar. Solange er nicht gebucht ist, kannst du ihn mit <strong>Entfernen</strong> wieder löschen.</p>
+
+<h3>Für einen Kunden buchen</h3>
+<p>Z. B. bei einer telefonischen Anfrage: Wähle in der Terminverwaltung beim freien Termin <strong>Für Kunde buchen</strong>.</p>
+<ul>
+	<li><strong>Name</strong></li>
+	<li><strong>E-Mail:</strong> optional; mit E-Mail erhält der Kunde Bestätigung und Erinnerung, ohne E-Mail werden keine E-Mails verschickt</li>
+	<li><strong>Telefon:</strong> optional</li>
+</ul>
+
+<h3>Stornierung durch den Kunden</h3>
+<p>Die Bestätigungs-Mail enthält einen Link zum Stornieren. Die Seite zeigt zuerst die Bedingungen; storniert wird erst mit dem Knopf.</p>
+<p>In den <strong>Einstellungen</strong> im Tab <strong>Terminbuchung</strong> gelten für alle Angebote ohne eigene Angabe:</p>
+<ul>
+	<li data-field="settings.booking_cancel_free_hours"></li>
+	<li data-field="settings.booking_cancel_fee_percent"></li>
+</ul>
+<ul>
+	<li><strong>Innerhalb der Frist (oder ohne Frist):</strong> kostenlos. Der Termin wird wieder frei.</li>
+	<li><strong>Nach der Frist mit Stornogebühr:</strong> Der Kunde bestätigt die Gebühr und erhält dafür eine Rechnung mit QR-Zahlteil. Ist die «Rechnungsstellung» ausgeschaltet, nennt die E-Mail nur die Gebühr, ohne Rechnung, mit dem Satz «Ich melde mich für die Bezahlung bei dir».</li>
+	<li><strong>Nach der Frist ohne Stornogebühr oder ohne Preis:</strong> Online stornieren ist nicht mehr möglich; die Seite verweist auf den direkten Kontakt.</li>
+</ul>
+<p>Es gelten die Bedingungen vom Zeitpunkt der Buchung. Du und der Kunde erhalten eine E-Mail.</p>
+<p>Eine offene Rechnung zur Buchung wird als storniert markiert. War sie schon bezahlt, erhältst du den Hinweis, eine Rückerstattung zu prüfen.</p>
+
+<h3>Rechnungsstellung</h3>
+<p>Schalte in den <strong>Einstellungen</strong> im Tab <strong>Terminbuchung</strong> dieses Feld ein:</p>
+<ul>
+	<li data-field="settings.booking_invoice"></li>
+</ul>
+<p>Ausgeschaltet verschickt die Terminbuchung keine Rechnungen. Eine Stornogebühr gilt trotzdem; sie wird dem Kunden nur in der E-Mail genannt.</p>
+<p>Bankangaben: Einstellungen → Tab «Rechnungen».</p>
+
+<h3>E-Mails ansehen</h3>
+<p>Wähle in der Terminverwaltung <strong>E-Mail-Vorschau</strong>.</p>
+<p>Du siehst alle E-Mails, die die Terminbuchung verschickt: Terminbestätigung, Benachrichtigung an dich, Stornierungen und Rechnung nach dem Termin.</p>
+<p>Die Vorschau verwendet deine aktuellen Einstellungen und den nächsten freien Termin als Beispiel.</p>
+<p>E-Mails, die mit deinen Einstellungen nicht verschickt werden, sind entsprechend markiert.</p>
+<p>Ob die E-Mails und die Meldungen auf der Website (z. B. nach einer Stornierung) «Sie» oder «Du» verwenden, ob sie mit «Wir» oder «Ich» sprechen mit welcher Begrüssung die E-Mails beginnen (Standard «Guten Tag», z. B. «Hallo») und mit welcher Verabschiedung sie enden (Standard «Freundliche Grüsse», z. B. «Liebe Grüsse»), legst du in den <strong>Einstellungen</strong> im Tab <strong>Main</strong> fest:</p>
+<ul>
+	<li data-field="settings.address_form"></li>
+	<li data-field="settings.sender_form"></li>
+	<li data-field="settings.mail_greeting"></li>
+	<li data-field="settings.mail_closing"></li>
+</ul>
+<p>Eigene Texte (z. B. der Text der Terminbestätigung in den Einstellungen) bleiben, wie du sie geschrieben hast.</p>
+
+<h3>Häufige Probleme</h3>
+<ul>
+	<li><strong>Kein Termin sichtbar:</strong> Arbeitstag nicht veröffentlicht, kein Angebot verknüpft oder Angebot nicht aktiv.</li>
+	<li><strong>Formular sendet nicht:</strong> Pflichtfelder fehlen oder es ist kein Termin gewählt.</li>
+	<li><strong>Keine Bestätigungs-Mail:</strong> E-Mail-Versand nicht eingerichtet oder Absender-E-Mail fehlt.</li>
+	<li><strong>Typen «Buchbares Angebot» oder «Arbeitstag» fehlen in Prismic:</strong> Die Terminbuchung ist nicht in deinem Paket. Sie ist ab Paket Professionell enthalten oder kann hinzugebucht werden.</li>
+	<li><strong>Arbeitstag geändert:</strong> Bereits gebuchte Termine bleiben gespeichert. Serien deshalb möglichst nicht kurzfristig ändern.</li>
+</ul>

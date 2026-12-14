@@ -21,6 +21,10 @@
  *                  variations: { id  → { plan?, feature? } }   // Variations-Ebene
  *                })
  *
+ * Link-Ziele (gating.json features.<feature>.linkTargets): aktive Features ergänzen ihre
+ *   Custom Types in den Link-Feldern der Navigation (neben "page"), z.B. ressource, leistung.
+ *   URL ohne Route Resolver: src/lib/utils/documentLinks.ts
+ *
  * Feature-Dateien in customtypes/_features/<feature>/:
  *   page.json / settings.json  → Tab-Overlays für Custom Types (Inhalt bleibt dort)
  *   customtypes/<type>/index.json → Feature-eigene Custom Types
@@ -43,6 +47,13 @@ import {
 	rmSync,
 	statSync
 } from 'fs';
+import {
+	configUncommitted,
+	effectiveGating,
+	planIncludesFeature,
+	readOverrides
+} from '../src/lib/gatingOverrides.js';
+import { ALL_CHAPTERS, readChapterIndex } from '../src/lib/anleitung/load.js';
 import { join, dirname } from 'path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -96,11 +107,10 @@ function copyCustomType(srcPath, typeId, label) {
 }
 
 const config = read('slicemachine.config.json');
-const gating = read('gating.json');
-const overridesPath = join(ROOT, 'gating.overrides.json');
-const overrides = existsSync(overridesPath)
-	? read('gating.overrides.json')
-	: { enabled: [], disabled: [] };
+// gating.json + branch features of this branch (slicemachine.config.json «branchFeatures»)
+const gating = effectiveGating(read('gating.json'), config);
+// Feature-Schalter des Agency-Editors für diesen Branch (slicemachine.config.json, src/lib/gatingOverrides.js)
+const overrides = readOverrides(ROOT);
 
 // ── Plan-Chain auflösen ──────────────────────────────────────────────────────────
 
@@ -110,16 +120,24 @@ function resolvePlanChain(planKey) {
 	return [planKey, ...(parent ? resolvePlanChain(parent) : [])];
 }
 
-const activePlanChain = config.plan ? resolvePlanChain(config.plan) : [];
+// Plan/Feature-Schalter geändert, aber nicht committet → gelten nicht in Production
+if (configUncommitted(ROOT)) {
+	console.warn(
+		'⚠ slicemachine.config.json hat nicht committete Änderungen (Plan / features / featuresDisabled) — erst nach Commit und Deploy gelten sie in Production.'
+	);
+}
+
+// Ohne Plan gilt «basis» — gleich wie src/lib/server/features.ts (Website/API)
+if (!config.plan) console.warn('⚠ slicemachine.config.json: kein "plan" — es gilt «basis»');
+const activePlanChain = resolvePlanChain(config.plan || 'basis');
 
 // ── Aktive Features aus Plan + gating.features ───────────────────────────────────
 
-const features = Object.entries(gating.features ?? {})
-	.filter(([, def]) => (def.plans ?? []).some((p) => activePlanChain.includes(p)))
-	.map(([id]) => id);
+const features = Object.keys(gating.features ?? {}).filter((id) =>
+	planIncludesFeature(gating, activePlanChain, id)
+);
 
-// Zusätzliche Features aus gating.overrides.json (Branch-spezifisch)
-// Format: { enabled: [...], disabled: [...] }
+// Zusatz-Features / abgeschaltete Features dieses Branches (slicemachine.config.json)
 const enabledFeatures = (overrides.enabled ?? []).filter((f) => gating.features?.[f]);
 const disabledFeatures = overrides.disabled ?? [];
 const allFeatures = [
@@ -127,7 +145,7 @@ const allFeatures = [
 ];
 
 console.log(
-	`Plan: ${config.plan} (${gating.plans[config.plan]?.label ?? '?'}) → features: [${allFeatures.join(', ') || 'none'}]`
+	`Plan: ${config.plan || 'basis'} (${gating.plans[config.plan || 'basis']?.label ?? '?'}) → features: [${allFeatures.join(', ') || 'none'}]`
 );
 
 // ── Gating-Hilfsfunktionen ───────────────────────────────────────────────────────
@@ -141,6 +159,8 @@ function isActive(gate) {
 	if (!gate) return true;
 	if (gate.plan && activePlanChain.length > 0 && !activePlanChain.includes(gate.plan)) return false;
 	if (gate.feature && !allFeatures.includes(gate.feature)) return false;
+	// OR gate: active when at least one of the features is (e.g. invoice fields)
+	if (gate.features && !gate.features.some((f) => allFeatures.includes(f))) return false;
 	return true;
 }
 
@@ -168,15 +188,98 @@ function filterPrimary(primary, fieldGating) {
  * - Felder:      gefiltert nach gating.slices[name].fields
  * - _meta:       aus Variationen und Feldern entfernt
  */
-function applyFilters(model, sliceGating) {
+function applyFilters(model, sliceGating, sliceName) {
 	const varGating = sliceGating?.variations ?? {};
 	const fieldGating = sliceGating?.fields ?? {};
 	return {
 		...model,
 		variations: (model.variations ?? [])
 			.filter(({ id, _meta }) => isActive(varGating[id] ?? _meta)) // gating.json hat Vorrang, _meta als Fallback
-			.map(({ _meta: _, ...v }) => ({ ...v, primary: filterPrimary(v.primary, fieldGating) }))
+			.map(({ _meta: _, ...v }) => ({
+				...v,
+				primary: withCommonSliceFields(filterPrimary(v.primary, fieldGating), sliceName)
+			}))
 	};
+}
+
+/**
+ * Fields every slice gets (not in base.json, so new slices have them too). Rendered by
+ * $lib/components/SliceZone.svelte. A slice that already has the field keeps its own.
+ * place 'afterColors': directly after the slice's text/background color fields (else like 'tail');
+ * place 'tail': before the first group / animation field. exclude: slice folders without it.
+ */
+const COMMON_SLICE_FIELDS = {
+	invert_colors: {
+		place: 'afterColors',
+		field: {
+			type: 'Boolean',
+			config: {
+				label: 'Seitenfarben umkehren',
+				placeholder_false: 'Nein',
+				placeholder_true: 'Ja',
+				default_value: false
+			}
+		}
+	},
+	// Inner spacing top and bottom instead of top only (Bounded); fullscreen slices have none
+	y_padding_same: {
+		place: 'tail',
+		before: 'y_padding', // directly before an existing y_padding of the slice
+		exclude: ['P5Grafik', 'Titelbereich'],
+		field: {
+			type: 'Boolean',
+			config: {
+				label: 'Innerer Abstand oben / unten gleich',
+				placeholder_false: 'Nein',
+				placeholder_true: 'Ja',
+				default_value: false
+			}
+		}
+	},
+	// Replaces the slice's inner spacing (Bounded); fullscreen slices have none
+	y_padding: {
+		place: 'tail',
+		exclude: ['P5Grafik', 'Titelbereich'],
+		field: {
+			type: 'Select',
+			config: {
+				label: 'Vertikaler innerer Abstand',
+				options: ['kein Abstand', 'wenig', 'mittel', 'gross']
+			}
+		}
+	}
+};
+const SLICE_COLOR_FIELDS = [
+	'color',
+	'text_color',
+	'body_color',
+	'bg_color',
+	'hintergrundfarbe',
+	'body_bg_color'
+];
+
+function withCommonSliceFields(primary, sliceName) {
+	let entries = Object.entries(primary ?? {});
+	for (const [key, { place, before, exclude, field }] of Object.entries(COMMON_SLICE_FIELDS)) {
+		if (exclude?.includes(sliceName) || entries.some(([k]) => k === key)) continue;
+		const lastColor = entries.reduce(
+			(last, [k], i) => (SLICE_COLOR_FIELDS.includes(k) ? i : last),
+			-1
+		);
+		const tailStart = entries.findIndex(
+			([k, f]) => f?.type === 'Group' || animationFields.includes(k)
+		);
+		const tail = tailStart === -1 ? entries.length : tailStart;
+		const beforeIndex = before ? entries.findIndex(([k]) => k === before) : -1;
+		const at =
+			beforeIndex !== -1
+				? beforeIndex
+				: place === 'afterColors' && lastColor !== -1
+					? lastColor + 1
+					: tail;
+		entries = [...entries.slice(0, at), [key, field], ...entries.slice(at)];
+	}
+	return Object.fromEntries(entries);
 }
 
 /**
@@ -197,6 +300,15 @@ const customTypeLabelOverrides = {
 	page: 'Seiten',
 	settings: 'Einstellungen'
 };
+
+/** Group field: labels of its sub-fields (key → label), e.g. for «Inhalte prüfen» */
+function subfieldLabels(fieldConfig) {
+	const fields = fieldConfig?.type === 'Group' ? fieldConfig.config?.fields : null;
+	if (!fields) return undefined;
+	return Object.fromEntries(
+		Object.entries(fields).map(([key, f]) => [key, f?.config?.label || key])
+	);
+}
 
 function describeField(fieldConfig, label, elementType) {
 	const config = fieldConfig?.config ?? {};
@@ -231,6 +343,11 @@ function describeField(fieldConfig, label, elementType) {
 	if (config.placeholder) return `Erfasst ${subject}; Beispiel: ${config.placeholder}.`;
 	return `Legt den Wert für ${subject} fest.`;
 }
+
+// Eigene Beschreibungen (scripts/field-descriptions.json) überschreiben die automatisch erzeugten
+const fieldDescriptionOverrides = existsSync(join(ROOT, 'scripts/field-descriptions.json'))
+	? read('scripts/field-descriptions.json')
+	: {};
 
 function collectFieldReference() {
 	const fieldMap = [];
@@ -271,7 +388,8 @@ function collectFieldReference() {
 						fieldConfig?.config?.label || fieldName,
 						'Custom Type'
 					),
-					type: fieldConfig?.type || 'unknown'
+					type: fieldConfig?.type || 'unknown',
+					subfields: subfieldLabels(fieldConfig)
 				});
 			}
 		}
@@ -296,6 +414,8 @@ function collectFieldReference() {
 							name: model.name || entry.name,
 							elementType: 'Slice',
 							customType: entry.name,
+							// slice_type in the Prismic data (e.g. text_with_image) → «Inhalte prüfen» names the field
+							sliceType: model.id,
 							customTypeLabel: model.name || entry.name,
 							tab: variation.name || variation.id,
 							field: fieldName,
@@ -306,7 +426,8 @@ function collectFieldReference() {
 								fieldConfig?.config?.label || fieldName,
 								'Slice'
 							),
-							type: fieldConfig?.type || 'unknown'
+							type: fieldConfig?.type || 'unknown',
+							subfields: subfieldLabels(fieldConfig)
 						});
 					}
 				}
@@ -327,6 +448,17 @@ function collectFieldReference() {
 		if (!groupTabs.has(field.tab)) groupTabs.set(field.tab, groupTabs.size);
 	}
 
+	for (const entry of fieldMap) {
+		const override = fieldDescriptionOverrides[entry.path];
+		if (typeof override === 'string' && override) entry.description = override;
+	}
+	const unknown = Object.keys(fieldDescriptionOverrides).filter(
+		(path) => !path.startsWith('_') && !fieldMap.some((entry) => entry.path === path)
+	);
+	if (unknown.length) {
+		console.warn(`⚠ scripts/field-descriptions.json: unbekannte Feldpfade: ${unknown.join(', ')}`);
+	}
+
 	return fieldMap.sort((a, b) => {
 		const byName = a.name.localeCompare(b.name, 'de');
 		if (byName !== 0) return byName;
@@ -338,9 +470,28 @@ function collectFieldReference() {
 	});
 }
 
+// ── Link-Ziele aktiver Features ──────────────────────────────────────────────────
+// Nur in der Navigation: dort löst documentLinks.ts die URL auf (Route Resolver darf
+// gated Typen nicht kennen — Repos ohne den Typ lehnen sonst jede Abfrage ab).
+
+const linkTargetTypes = ['navigation'];
+const activeLinkTargets = [
+	...new Set(allFeatures.flatMap((f) => gating.features?.[f]?.linkTargets ?? []))
+];
+
+function addLinkTargets(node) {
+	if (!node || typeof node !== 'object') return;
+	if (node.type === 'Link' && node.config?.customtypes?.includes('page')) {
+		for (const target of activeLinkTargets) {
+			if (!node.config.customtypes.includes(target)) node.config.customtypes.push(target);
+		}
+	}
+	for (const value of Object.values(node)) addLinkTargets(value);
+}
+
 // ── 1. Custom Types ──────────────────────────────────────────────────────────────
 
-const managedTypes = ['page', 'settings'];
+const managedTypes = ['page', 'settings', 'navigation', 'theme'];
 
 // ── Warnung: Slice-Choices in index.json aber nicht in base.json ─────────────────
 // Passiert wenn man in der Slice Machine UI einen Slice zur Page hinzufügt,
@@ -424,7 +575,13 @@ for (const type of managedTypes) {
 	const ctFieldGating = gating.customTypes?.[type]?.fields ?? {};
 	if (Object.keys(ctFieldGating).length > 0) {
 		for (const [tabName, tabContent] of Object.entries(doc.json)) {
-			doc.json[tabName] = filterTabFields(tabContent, ctFieldGating);
+			const filtered = filterTabFields(tabContent, ctFieldGating);
+			// Tab with only gated fields (e.g. «Chat-Bot» without the feature) → remove the whole tab
+			if (Object.keys(filtered).length === 0 && Object.keys(tabContent).length > 0) {
+				delete doc.json[tabName];
+			} else {
+				doc.json[tabName] = filtered;
+			}
 		}
 	}
 
@@ -443,6 +600,8 @@ for (const type of managedTypes) {
 			}
 		}
 	}
+
+	if (linkTargetTypes.includes(type)) addLinkTargets(doc.json);
 
 	write(`customtypes/${type}/index.json`, doc);
 	console.log(`✓ customtypes/${type}/index.json`);
@@ -504,6 +663,15 @@ for (const sliceName of allSlices) {
 
 	const { _meta: _baseMeta, ...base } = read(basePath);
 	validateAnimationFieldOrder(base, basePath);
+
+	// «Anleitung»: the chapters from the code (src/lib/anleitung) are the options of
+	// «Kapitel aus der Anleitung» — a new chapter appears in the dropdown after the next start
+	if (sliceName === 'Anleitung') {
+		const options = [ALL_CHAPTERS, ...readChapterIndex(ROOT).map((c) => c.title)];
+		for (const variation of base.variations ?? []) {
+			if (variation.primary?.chapter) variation.primary.chapter.config.options = options;
+		}
+	}
 	const sliceGating = sliceGatingMap[sliceName];
 
 	// Slice-level gate (gating.json hat Vorrang, _meta als Fallback)
@@ -536,7 +704,7 @@ for (const sliceName of allSlices) {
 
 	let model;
 	if (activeExtraIds.size === 0) {
-		model = applyFilters(base, sliceGating);
+		model = applyFilters(base, sliceGating, sliceName);
 		console.log(`✓ slices/${sliceName}/model.json (base only)`);
 	} else {
 		if (!fullExists) {
@@ -546,7 +714,7 @@ for (const sliceName of allSlices) {
 		const full = read(fullPath);
 		const variationsToAdd = full.variations.filter((v) => activeExtraIds.has(v.id));
 		const merged = { ...base, variations: [...base.variations, ...variationsToAdd] };
-		model = applyFilters(merged, sliceGating);
+		model = applyFilters(merged, sliceGating, sliceName);
 		console.log(`✓ slices/${sliceName}/model.json (+${[...activeExtraIds].join(', ')})`);
 	}
 

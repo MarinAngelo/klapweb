@@ -7,12 +7,16 @@
  * Runs daily at 20:00 UTC:
  *   → Abreiseerinnerung   (12h vor Abreise,    bis = morgen)
  *
- * After each guest email, a confirmation is sent to the operator (EMAIL_FROM_ADDRESS).
+ * After each guest email, a confirmation is sent to the operator («Benachrichtigungen an»).
+ *
+ * Reminders of appointment bookings (Terminbuchung): netlify/functions/termin-erinnerungen.ts
+ *
+ * Sender address: Prismic Settings → «Absender-E-Mail» (email_from_address); transition:
+ * EMAIL_FROM_ADDRESS if the field is empty.
  *
  * Required env vars:
  *   NETLIFY_SITE_ID, NETLIFY_TOKEN   – Blobs access
  *   RESEND_API_KEY                   – Email sending
- *   EMAIL_FROM_ADDRESS               – Sender + operator notification recipient
  *   PRISMIC_REPOSITORY_NAME          – Prismic repo (default: from slicemachine.config.json)
  *
  * Optional:
@@ -20,10 +24,18 @@
  *   DOOR_CODE_<UID>                  – Per-resource code (UID uppercased, hyphens → underscores)
  *
  * Tokens supported in email text:
- *   {{Türcode}}, {{Name}}, {{Anreise}}, {{Abreise}}, {{Buchungsreferenz}}
+ *   {{Türcode}}, {{Name}}, {{Anreise}}, {{Abreise}}, {{Buchungsreferenz}}, {{Messenger-Apps}}
  */
 
 import type { Config } from '@netlify/functions';
+import { loadMailTheme, wrapMail, type MailTheme } from '../../src/lib/mailLayout.js';
+import {
+	loadVariablesData,
+	mailVariables,
+	renderMailHtml,
+	renderMailText
+} from '../../src/lib/variables.js';
+import { messengerButtonsHtml } from '../../src/lib/messengerLinks.js';
 import { getStore } from '@netlify/blobs';
 import * as prismic from '@prismicio/client';
 import { Resend } from 'resend';
@@ -38,8 +50,20 @@ function formatDate(dateStr: string): string {
 	return `${d}.${m}.${y}`;
 }
 
-function replaceTokens(html: string, tokens: Record<string, string>): string {
-	return html.replace(/\{\{([^}]+)\}\}/g, (_, key) => tokens[key] ?? '');
+// Fallback subjects only (translations.ts needs SvelteKit and is not available here)
+function isEnglish(buchung: any): boolean {
+	return typeof buchung.lang === 'string' && buchung.lang.startsWith('en');
+}
+
+// Variablen (incl. multi-line text) first, then booking tokens — see src/lib/variables.js
+function replaceTokens(
+	field: any[],
+	tokens: Record<string, string>,
+	vars: ReturnType<typeof mailVariables>,
+	theme: MailTheme | null = null
+): string {
+	// Layout in the page colours (header with site name, page background/text)
+	return wrapMail(renderMailHtml(field, tokens, vars, theme), theme);
 }
 
 function dateInDays(days: number): string {
@@ -48,6 +72,13 @@ function dateInDays(days: number): string {
 	d.setUTCDate(d.getUTCDate() + days);
 	return d.toISOString().slice(0, 10);
 }
+
+/** Settings «Anrede in Standardtexten» (set in handler): «Ihre» / «Deine» in fallback subjects */
+let addressDu = false;
+const possessive = () => (addressDu ? 'Deine' : 'Ihre');
+
+/** «Benachrichtigungen an (intern)», else «Verantwortliche E-Mail» / «Korrespondenz E-Mail» (set in handler) */
+let operatorEmail = '';
 
 async function sendMail(
 	resend: Resend,
@@ -67,12 +98,16 @@ async function sendMail(
 	});
 	if (error) return error;
 
+	// Appointment bookings have no ressourceUid → omit it instead of printing "undefined"
+	const context = [buchung.ressourceUid, `${dateFieldLabel} ${dateLabel}`]
+		.filter(Boolean)
+		.join(', ');
 	await resend.emails.send({
 		from: fromEmail,
-		to: fromEmail,
+		to: operatorEmail || fromEmail,
 		subject: `✓ ${typeLabel} gesendet an ${buchung.email}`,
 		html: `<p>${typeLabel} für <strong>${buchung.name || buchung.email}</strong>
-		         (${buchung.ressourceUid}, ${dateFieldLabel} ${dateLabel})
+		         (${context})
 		         wurde erfolgreich an <a href="mailto:${buchung.email}">${buchung.email}</a> gesendet.</p>
 		         <p><strong>Betreff:</strong> ${betreff}</p>`
 	});
@@ -83,7 +118,6 @@ export default async function handler() {
 	const siteID = process.env.NETLIFY_SITE_ID;
 	const token = process.env.NETLIFY_TOKEN;
 	const resendKey = process.env.RESEND_API_KEY;
-	const fromEmail = process.env.EMAIL_FROM_ADDRESS;
 
 	let repoName = process.env.PRISMIC_REPOSITORY_NAME;
 	if (!repoName) {
@@ -97,7 +131,30 @@ export default async function handler() {
 		}
 	}
 
-	if (!siteID || !token || !resendKey || !fromEmail || !repoName) {
+	// Sender: Settings → «Absender-E-Mail» (main language). Transition: old env var as fallback
+	const client = repoName ? prismic.createClient(repoName) : null;
+	const settings = client ? await client.getSingle('settings').catch(() => null) : null;
+	const settingsFrom = String((settings?.data as any)?.email_from_address ?? '').trim();
+	const fromAddress = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settingsFrom)
+		? settingsFrom
+		: (process.env.EMAIL_FROM_ADDRESS ?? '');
+	// «Absender-Name», else website name / company (same as src/lib/server/mailFrom.ts)
+	const sd = (settings?.data ?? {}) as any;
+	const isEmail = (v: unknown) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v ?? '').trim());
+	addressDu = sd.address_form === 'Du';
+	operatorEmail =
+		[sd.notification_email, sd.responsible_email, sd.e_mail]
+			.map((v) => String(v ?? '').trim())
+			.find(isEmail) ?? '';
+	const fromName = [sd.email_from_name, sd.site_name, sd.responsible_person_company]
+		.map((v) => String(v ?? '').trim())
+		.find(Boolean);
+	const fromEmail =
+		fromAddress && fromName
+			? `${/^[\p{L}\p{N} .'-]+$/u.test(fromName) ? fromName : `"${fromName.replace(/["\\<>\r\n]/g, '')}"`} <${fromAddress}>`
+			: fromAddress;
+
+	if (!siteID || !token || !resendKey || !fromEmail || !repoName || !client) {
 		console.error('[send-reminders] Fehlende Env-Variablen/Konfiguration:', {
 			siteID: !!siteID,
 			token: !!token,
@@ -124,15 +181,18 @@ export default async function handler() {
 		)
 	).filter(Boolean) as any[];
 
-	const client = prismic.createClient(repoName);
 	const resend = new Resend(resendKey);
 
-	const settings = await client.getSingle('settings').catch(() => null);
 	const waTel = (settings?.data as any)?.whatsapp_tel as string | undefined;
-	function whatsAppLink(): string {
-		if (!waTel) return '';
-		const number = waTel.replace(/[^\d]/g, '');
-		return `<a href="https://wa.me/${number}" style="display:inline-block;background:#25d366;color:#fff;padding:8px 18px;border-radius:6px;text-decoration:none;font-weight:600;">💬 WhatsApp</a>`;
+	// {{Messenger-Apps}}: Signal, Telegram, WhatsApp; {{WhatsApp}} = old name, same buttons
+	const messengerHtml = messengerButtonsHtml(waTel);
+	const variablesData = await loadVariablesData(client);
+	// Page colours per mail language (cached)
+	const themes = new Map<string, MailTheme>();
+	async function themeFor(lang?: string): Promise<MailTheme> {
+		const key = lang ?? '';
+		if (!themes.has(key)) themes.set(key, await loadMailTheme(client, lang));
+		return themes.get(key)!;
 	}
 
 	function tokens(buchung: any, doorCode: string) {
@@ -142,8 +202,21 @@ export default async function handler() {
 			Anreise: formatDate(buchung.von),
 			Abreise: formatDate(buchung.bis),
 			Buchungsreferenz: buchung.referenz || buchung.id || '',
-			WhatsApp: whatsAppLink()
+			'Messenger-Apps': messengerHtml,
+			WhatsApp: messengerHtml
 		};
+	}
+
+	// Resource document in the booking language (buchung.lang), otherwise main language
+	async function getDoc(buchung: any) {
+		if (buchung.lang) {
+			try {
+				return await client.getByUID('ressource', buchung.ressourceUid, { lang: buchung.lang });
+			} catch {
+				// no translation
+			}
+		}
+		return client.getByUID('ressource', buchung.ressourceUid);
 	}
 
 	function doorCode(uid: string) {
@@ -161,7 +234,7 @@ export default async function handler() {
 
 		for (const buchung of upcoming) {
 			try {
-				const doc = await client.getByUID('ressource', buchung.ressourceUid);
+				const doc = await getDoc(buchung);
 				const d = doc.data as any;
 
 				const textField = d.abreise_text as any[] | undefined;
@@ -173,12 +246,19 @@ export default async function handler() {
 				}
 
 				const betreff =
-					(d.abreise_betreff as string)?.trim() ||
-					`Ihre Abreise morgen: ${d.name ?? buchung.ressourceUid}`;
+					renderMailText(
+						(d.abreise_betreff as string)?.trim() ?? '',
+						tokens(buchung, doorCode(buchung.ressourceUid)),
+						mailVariables(variablesData, buchung.lang)
+					) ||
+					`${isEnglish(buchung) ? 'Your departure tomorrow' : `${possessive()} Abreise morgen`}: ${d.name ?? buchung.ressourceUid}`;
 
+				const mailTheme = await themeFor(buchung.lang);
 				const html = replaceTokens(
-					prismic.asHTML(textField) ?? '',
-					tokens(buchung, doorCode(buchung.ressourceUid))
+					textField,
+					tokens(buchung, doorCode(buchung.ressourceUid)),
+					mailVariables(variablesData, buchung.lang),
+					mailTheme
 				);
 
 				const error = await sendMail(
@@ -217,7 +297,7 @@ export default async function handler() {
 
 		for (const buchung of ankunftUpcoming) {
 			try {
-				const doc = await client.getByUID('ressource', buchung.ressourceUid);
+				const doc = await getDoc(buchung);
 				const d = doc.data as any;
 
 				const textField = d.reminder_text as any[] | undefined;
@@ -229,12 +309,19 @@ export default async function handler() {
 				}
 
 				const betreff =
-					(d.reminder_betreff as string)?.trim() ||
-					`Ihre Anreise morgen: ${d.name ?? buchung.ressourceUid}`;
+					renderMailText(
+						(d.reminder_betreff as string)?.trim() ?? '',
+						tokens(buchung, doorCode(buchung.ressourceUid)),
+						mailVariables(variablesData, buchung.lang)
+					) ||
+					`${isEnglish(buchung) ? 'Your arrival tomorrow' : `${possessive()} Anreise morgen`}: ${d.name ?? buchung.ressourceUid}`;
 
+				const mailTheme = await themeFor(buchung.lang);
 				const html = replaceTokens(
-					prismic.asHTML(textField) ?? '',
-					tokens(buchung, doorCode(buchung.ressourceUid))
+					textField,
+					tokens(buchung, doorCode(buchung.ressourceUid)),
+					mailVariables(variablesData, buchung.lang),
+					mailTheme
 				);
 
 				const error = await sendMail(
@@ -273,7 +360,7 @@ export default async function handler() {
 
 		for (const buchung of nachAnkunftUpcoming) {
 			try {
-				const doc = await client.getByUID('ressource', buchung.ressourceUid);
+				const doc = await getDoc(buchung);
 				const d = doc.data as any;
 
 				const textField = d.nach_ankunft_text as any[] | undefined;
@@ -285,12 +372,18 @@ export default async function handler() {
 				}
 
 				const betreff =
-					(d.nach_ankunft_betreff as string)?.trim() ||
-					`Willkommen: ${d.name ?? buchung.ressourceUid}`;
+					renderMailText(
+						(d.nach_ankunft_betreff as string)?.trim() ?? '',
+						tokens(buchung, doorCode(buchung.ressourceUid)),
+						mailVariables(variablesData, buchung.lang)
+					) || `Willkommen: ${d.name ?? buchung.ressourceUid}`;
 
+				const mailTheme = await themeFor(buchung.lang);
 				const html = replaceTokens(
-					prismic.asHTML(textField) ?? '',
-					tokens(buchung, doorCode(buchung.ressourceUid))
+					textField,
+					tokens(buchung, doorCode(buchung.ressourceUid)),
+					mailVariables(variablesData, buchung.lang),
+					mailTheme
 				);
 
 				const error = await sendMail(
@@ -315,62 +408,6 @@ export default async function handler() {
 				console.log(`[send-reminders] Nach-Ankunft-Mail gesendet an ${buchung.email}`);
 			} catch (err) {
 				console.error(`[send-reminders] Fehler bei Buchung ${buchung.id}:`, err);
-			}
-		}
-	}
-
-	// ── Termin-Erinnerungen: X Stunden vor Termin (bei jedem Lauf) ──────────
-	const reminderHours = Number((settings?.data as any)?.booking_reminder_hours ?? 0);
-	if (reminderHours > 0) {
-		const terminStore = getStore({ name: 'buchungen', siteID, token });
-		const { blobs: terminBlobs } = await terminStore.list();
-		const termine = (
-			await Promise.all(
-				terminBlobs.map((b) => terminStore.get(b.key, { type: 'json' }).catch(() => null))
-			)
-		).filter(Boolean) as any[];
-
-		const now = Date.now();
-		const upcoming = termine.filter((b) => {
-			if (!b.email || b.reminderSent || !b.datum || !b.uhrzeit) return false;
-			const terminTime = new Date(`${b.datum}T${b.uhrzeit}:00`).getTime();
-			const diffHours = (terminTime - now) / 3600000;
-			return diffHours > 0 && diffHours <= reminderHours;
-		});
-		console.log(`[send-reminders] Termin-Erinnerungen (≤${reminderHours}h): ${upcoming.length}`);
-
-		for (const buchung of upcoming) {
-			try {
-				const betreff = `Erinnerung: ${buchung.titel}`;
-				const datumLabel = formatDate(buchung.datum);
-				const html = `<p>Guten Tag ${buchung.name || ''}</p>
-<p>Dies ist eine Erinnerung an Ihren Termin:</p>
-<p><strong>${buchung.titel}</strong><br>
-${datumLabel}, ${buchung.uhrzeit} Uhr</p>
-<p>Freundliche Grüsse</p>`;
-
-				const error = await sendMail(
-					resend,
-					fromEmail,
-					buchung,
-					betreff,
-					html,
-					'Termin-Erinnerungsmail',
-					datumLabel,
-					'Termin'
-				);
-				if (error) {
-					console.error(
-						`[send-reminders] Termin-Erinnerung fehlgeschlagen für ${buchung.email}:`,
-						error
-					);
-					continue;
-				}
-
-				await terminStore.setJSON(buchung.terminId, { ...buchung, reminderSent: true });
-				console.log(`[send-reminders] Termin-Erinnerung gesendet an ${buchung.email}`);
-			} catch (err) {
-				console.error(`[send-reminders] Fehler bei Termin ${buchung.terminId}:`, err);
 			}
 		}
 	}

@@ -1,6 +1,16 @@
-import type { Handle } from '@sveltejs/kit';
+import { redirect, type Handle } from '@sveltejs/kit';
+import { building, dev } from '$app/environment';
+import { env } from '$env/dynamic/private';
+import { installMailCapture, installMailRedirect } from '$lib/server/mailRedirect';
+import { isAdmin, isValidAdminPassword, startAdminSession } from '$lib/server/adminAuth';
 import { getSession } from '$lib/server/sessions';
 import { getUserByEmail } from '$lib/server/users';
+import { dropInvalidPreviewCookie } from '$lib/server/previewCookie';
+
+// Local tests: all e-mails to MAIL_TEST_TO instead of customers/operator (dev server only);
+// automated tests capture them as files instead (MAIL_CAPTURE_DIR, nothing is sent)
+if (dev && env.MAIL_CAPTURE_DIR) installMailCapture(env.MAIL_CAPTURE_DIR.trim());
+else if (dev && env.MAIL_TEST_TO) installMailRedirect(env.MAIL_TEST_TO.trim());
 
 // In-Memory-Cache für Session→User-Auflösung.
 // Ohne Cache kostet jeder Request mit Session-Cookie zwei serielle
@@ -32,6 +42,27 @@ function setCachedUser(token: string, user: CachedUser): void {
 }
 
 export const handle: Handle = async ({ event, resolve }) => {
+	// ── Admin-Panel: nur mit Session-Cookie (Login unter /admin) ─────────────────
+	// Never read event.url.searchParams/search outside this branch: SvelteKit throws on
+	// prerendered pages if the hook merely accesses them. /admin/* is never prerendered.
+	const { pathname } = event.url;
+	if (!building && pathname.startsWith('/admin/')) {
+		// Transition: old bookmarks with ?secret=… log in once, then the secret is removed from the URL
+		const legacySecret = event.url.searchParams.get('secret');
+		if (legacySecret !== null) {
+			if (isValidAdminPassword(legacySecret)) startAdminSession(event.cookies);
+			const clean = new URL(event.url);
+			clean.searchParams.delete('secret');
+			throw redirect(303, clean.pathname + clean.search);
+		}
+		if (!isAdmin(event.cookies)) {
+			throw redirect(303, `/admin?next=${encodeURIComponent(pathname + event.url.search)}`);
+		}
+	}
+
+	// Expired/invalid Prismic preview token would turn every page into the error page
+	if (!building) await dropInvalidPreviewCookie(event.cookies, globalThis.fetch);
+
 	const sessionToken = event.cookies.get('klap_user_session');
 	if (sessionToken) {
 		const cached = getCachedUser(sessionToken);
@@ -64,6 +95,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	return resolve(event, {
 		transformPageChunk: ({ html }) => {
+			const htmlLang = event.locals.htmlLang;
+			if (htmlLang && /^[a-z]{2}(-[a-z]{2})?$/i.test(htmlLang)) {
+				html = html.replace('<html lang="de"', `<html lang="${htmlLang}"`);
+			}
 			const css = event.locals.themeColorsCss;
 			if (!css) return html;
 			// Inline-Style auf <html>: schlägt immer alle Stylesheets,

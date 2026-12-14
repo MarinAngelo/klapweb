@@ -13,54 +13,45 @@
 		},
 		"klap-web-ch": {
 			"label": "Klap Web CH",
-			"extends": "individuell"
+			"extends": "individuell",
+			"allFeatures": true
 		}
 	},
 	"features": {
 		"terminbuchung": {
 			"label": "Terminbuchung",
 			"plans": ["professional"],
-			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "RESEND_API_KEY", "EMAIL_FROM_ADDRESS"]
+			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "RESEND_API_KEY", "ADMIN_SECRET"]
 		},
 		"manuelle_rechnungen": {
-			"label": "Manuelle Rechnungen",
-			"plans": ["individuell"],
-			"env": [
-				"NETLIFY_SITE_ID",
-				"NETLIFY_TOKEN",
-				"RESEND_API_KEY",
-				"EMAIL_FROM_ADDRESS",
-				"ADMIN_SECRET"
-			]
+			"label": "Rechnungsstellung",
+			"plans": ["professional"],
+			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "RESEND_API_KEY", "ADMIN_SECRET"]
 		},
 		"ecommerce": {
-			"label": "E-Commerce",
+			"label": "Onlinehandel",
 			"plans": ["individuell"],
-			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "RESEND_API_KEY", "EMAIL_FROM_ADDRESS"]
+			"linkTargets": ["leistung"],
+			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "RESEND_API_KEY"]
 		},
 		"p5js": {
 			"label": "P5.js",
-			"plans": ["individuell"]
+			"plans": []
 		},
 		"variablen": {
 			"label": "Variablen",
 			"plans": ["individuell"]
 		},
 		"ressourcenbuchung": {
-			"label": "Ressourcen-Buchung",
-			"plans": ["individuell"],
-			"env": [
-				"NETLIFY_SITE_ID",
-				"NETLIFY_TOKEN",
-				"RESEND_API_KEY",
-				"EMAIL_FROM_ADDRESS",
-				"ADMIN_SECRET"
-			]
+			"label": "Ressourcenverwaltung",
+			"plans": [],
+			"linkTargets": ["ressource"],
+			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "RESEND_API_KEY", "ADMIN_SECRET"]
 		},
 		"global_events": {
-			"label": "Globale Events",
+			"label": "Eventmanagement",
 			"plans": ["professional"],
-			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN"]
+			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "ADMIN_SECRET"]
 		},
 		"erweiterte_gestaltung": {
 			"label": "Erweiterte Gestaltung",
@@ -70,14 +61,49 @@
 			"label": "Progressive Web App",
 			"plans": ["individuell"]
 		},
-		"klapstudio": {
-			"label": "KlapStudio Design Panel",
-			"plans": ["individuell"]
+		"stundenabrechnung": {
+			"label": "Stundenabrechnung",
+			"plans": [],
+			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "ADMIN_SECRET"]
+		},
+		"buchhaltung": {
+			"label": "Buchhaltung",
+			"plans": ["professional"],
+			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "ADMIN_SECRET"]
+		},
+		"assistenz": {
+			"label": "Assistenz",
+			"plans": [],
+			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "ADMIN_SECRET", "ASSISTENZ_ENCRYPTION_KEY"]
+		},
+		"suche": {
+			"label": "Website-Suche",
+			"plans": ["professional"]
 		},
 		"chatbot": {
 			"label": "Chat-Bot",
-			"plans": ["klap-web-ch"],
+			"plans": ["individuell"],
 			"env": ["ANTHROPIC_API_KEY"]
+		},
+		"newsletter": {
+			"label": "Newsletter",
+			"plans": ["professional"],
+			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "RESEND_API_KEY", "ADMIN_SECRET"]
+		},
+		"kundenkonto": {
+			"label": "Kundenkonto",
+			"plans": ["professional"],
+			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "RESEND_API_KEY"]
+		},
+		"kundenverwaltung": {
+			"label": "Kundenverwaltung",
+			"plans": ["professional"],
+			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "ADMIN_SECRET"]
+		},
+		"rezensionen": {
+			"label": "Rezensionen",
+			"plans": ["professional"],
+			"env": ["GOOGLE_PLACES_API_KEY"]
 		}
 	},
 	"customTypes": {
@@ -116,22 +142,13 @@
 		},
 		"settings": {
 			"fields": {
-				"pwa_enabled": {
-					"feature": "pwa"
-				},
-				"pwa_name": {
-					"feature": "pwa"
-				},
-				"pwa_short_name": {
-					"feature": "pwa"
-				},
 				"pwa_theme_color": {
 					"feature": "pwa"
 				},
-				"pwa_icon": {
-					"feature": "pwa"
-				},
 				"chat_active": {
+					"feature": "chatbot"
+				},
+				"chat_notify_email": {
 					"feature": "chatbot"
 				},
 				"chat_bot_name": {
@@ -142,11 +159,70 @@
 				},
 				"chat_knowledge_base": {
 					"feature": "chatbot"
+				},
+				"chat_knowledge_extra": {
+					"feature": "chatbot"
+				},
+				"user_backend_active": {
+					"feature": "kundenkonto"
+				},
+				"invoice_currency": {
+					"features": ["manuelle_rechnungen", "ecommerce", "global_events", "terminbuchung"]
+				},
+				"invoice_iban": {
+					"features": ["manuelle_rechnungen", "ecommerce", "global_events", "terminbuchung"]
+				},
+				"invoice_bank": {
+					"features": ["manuelle_rechnungen", "ecommerce", "global_events", "terminbuchung"]
+				},
+				"invoice_bic": {
+					"features": ["manuelle_rechnungen", "ecommerce", "global_events", "terminbuchung"]
+				},
+				"invoice_payment_terms_days": {
+					"features": ["manuelle_rechnungen", "ecommerce", "global_events", "terminbuchung"]
+				},
+				"invoice_vat_rate": {
+					"features": ["manuelle_rechnungen", "ecommerce", "global_events", "terminbuchung"]
+				},
+				"invoice_qr_bill": {
+					"features": ["manuelle_rechnungen", "ecommerce", "global_events", "terminbuchung"]
+				},
+				"invoice_dunning_active": {
+					"features": ["manuelle_rechnungen", "ecommerce", "global_events", "terminbuchung"]
+				},
+				"invoice_dunning_days": {
+					"features": ["manuelle_rechnungen", "ecommerce", "global_events", "terminbuchung"]
+				},
+				"invoice_dunning_terms_days": {
+					"features": ["manuelle_rechnungen", "ecommerce", "global_events", "terminbuchung"]
+				},
+				"discount_codes": {
+					"features": ["ecommerce", "terminbuchung"]
 				}
 			}
+		},
+		"theme": {
+			"fields": {
+				"nav_dropdown_blur": {
+					"feature": "erweiterte_gestaltung"
+				}
+			}
+		},
+		"newsletter": {
+			"feature": "newsletter"
 		}
 	},
 	"slices": {
+		"Anleitung": {
+			"fields": {
+				"chapter_title": {
+					"plan": "klap-web-ch"
+				},
+				"chapter": {
+					"plan": "klap-web-ch"
+				}
+			}
+		},
 		"Akkordeon": {
 			"fields": {
 				"mit_suche": {
@@ -171,6 +247,9 @@
 			"variations": {
 				"kauf": {
 					"feature": "ecommerce"
+				},
+				"suche": {
+					"feature": "suche"
 				}
 			}
 		},
@@ -192,6 +271,15 @@
 				},
 				"ausChecken": {
 					"feature": "ressourcenbuchung"
+				},
+				"newsletterSignup": {
+					"feature": "newsletter"
+				},
+				"stunden": {
+					"feature": "stundenabrechnung"
+				},
+				"assistenzAntrag": {
+					"feature": "assistenz"
 				}
 			}
 		},
@@ -199,6 +287,9 @@
 			"variations": {
 				"plaene": {
 					"feature": "ecommerce"
+				},
+				"angebote": {
+					"feature": "terminbuchung"
 				}
 			}
 		},
@@ -245,16 +336,27 @@
 		},
 		"P5Grafik": {
 			"feature": "p5js"
+		},
+		"Rezensionen": {
+			"feature": "rezensionen"
+		},
+		"Lighthouse": {
+			"plan": "klap-web-ch",
+			"env": ["PAGESPEED_API_KEY", "NETLIFY_SITE_ID", "NETLIFY_TOKEN"]
 		}
 	},
 	"admin_sections": {
+		"bestellungen": {
+			"label": "Bestellungen",
+			"feature": "ecommerce"
+		},
 		"rechnungen": {
 			"label": "Rechnungen",
 			"features": ["manuelle_rechnungen", "ecommerce", "global_events", "terminbuchung"]
 		},
 		"kunden": {
 			"label": "Kunden",
-			"features": ["manuelle_rechnungen", "ecommerce", "global_events", "terminbuchung"]
+			"feature": "kundenverwaltung"
 		},
 		"buchungen": {
 			"label": "Terminverwaltung",
@@ -271,6 +373,26 @@
 		"event-anmeldungen": {
 			"label": "Event Anmeldungen",
 			"feature": "global_events"
+		},
+		"newsletter": {
+			"label": "Newsletter",
+			"feature": "newsletter"
+		},
+		"chatbot": {
+			"label": "Chat-Bot",
+			"feature": "chatbot"
+		},
+		"stunden": {
+			"label": "Stunden",
+			"feature": "stundenabrechnung"
+		},
+		"buchhaltung": {
+			"label": "Buchhaltung",
+			"feature": "buchhaltung"
+		},
+		"assistenz": {
+			"label": "Assistenz",
+			"feature": "assistenz"
 		}
 	}
 }

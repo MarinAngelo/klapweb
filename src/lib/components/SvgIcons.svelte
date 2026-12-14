@@ -26,15 +26,19 @@
 	<!-- SVG-Code kommt aus Prismic-CMS (admin-only → vertrauenswürdig) -->
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	<span
-		class="svgicon-cms inline-flex items-center justify-center flex-shrink-0"
-		style="width: {size}; height: {size}; color: {color}; vertical-align: middle;"
+		class="svgicon-cms inline-flex items-center justify-center flex-shrink-0 [vertical-align:middle]"
+		style:width={size}
+		style:height={size}
+		style:color
 		aria-hidden="true">{@html svgCode}</span
 	>
 {:else if cmsIcon?.image_url}
 	<img
+		class="[object-fit:contain] [vertical-align:middle]"
 		src={cmsIcon.image_url}
 		alt={cmsIcon.image_alt || ''}
-		style="width: {size}; height: {size}; object-fit: contain; vertical-align: middle;"
+		style:width={size}
+		style:height={size}
 		aria-hidden="true"
 	/>
 {:else if resolvedName === 'menu'}
@@ -127,6 +131,25 @@
 			stroke-linejoin="round"
 		/>
 	</svg>
+{:else if resolvedName === 'cart'}
+	<svg
+		width={size}
+		height={size}
+		viewBox="0 0 24 24"
+		fill="none"
+		xmlns="http://www.w3.org/2000/svg"
+		aria-hidden="true"
+	>
+		<path
+			d="M3 4h2l2.4 10.2a1.5 1.5 0 0 0 1.5 1.1h8.2a1.5 1.5 0 0 0 1.4-1l2-6.3H6.2"
+			stroke={color}
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+		/>
+		<circle cx="9.5" cy="19.5" r="1.5" fill={color} />
+		<circle cx="17" cy="19.5" r="1.5" fill={color} />
+	</svg>
 {:else if resolvedName === 'user'}
 	<svg
 		width={size}
@@ -187,6 +210,37 @@
 			stroke-linecap="round"
 			stroke-linejoin="round"
 		/>
+	</svg>
+{:else if resolvedName === 'back'}
+	<svg
+		width={size}
+		height={size}
+		viewBox="0 0 24 24"
+		fill="none"
+		xmlns="http://www.w3.org/2000/svg"
+		aria-hidden="true"
+	>
+		<path
+			d="M14.2893 5.70708C13.8988 5.31655 13.2657 5.31655 12.8751 5.70708L7.98768 10.5993C7.20729 11.3805 7.2076 12.6463 7.98837 13.427L12.8787 18.3174C13.2693 18.7079 13.9024 18.7079 14.293 18.3174C14.6835 17.9269 14.6835 17.2937 14.293 16.9032L10.1073 12.7175C9.71678 12.327 9.71678 11.6939 10.1073 11.3033L14.2893 7.12129C14.6799 6.73077 14.6799 6.0976 14.2893 5.70708Z"
+			fill={color}
+		/>
+	</svg>
+{:else if resolvedName === 'location'}
+	<svg
+		width={size}
+		height={size}
+		viewBox="0 0 24 24"
+		fill="none"
+		xmlns="http://www.w3.org/2000/svg"
+		aria-hidden="true"
+	>
+		<path
+			d="M12 21C12 21 19 15.2 19 9.5C19 5.63 15.87 2.5 12 2.5C8.13 2.5 5 5.63 5 9.5C5 15.2 12 21 12 21Z"
+			stroke={color}
+			stroke-width="1.5"
+			stroke-linejoin="round"
+		/>
+		<circle cx="12" cy="9.5" r="2.5" stroke={color} stroke-width="1.5" />
 	</svg>
 {:else if resolvedName === 'up-square'}
 	<svg

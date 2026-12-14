@@ -1,17 +1,133 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
-	import { page } from '$app/stores';
+	import { deserialize, enhance } from '$app/forms';
 	import type { PageData, SubmitFunction } from './$types';
-	import { onMount } from 'svelte';
 	import { formatDateShort } from '$lib/utils/formatDate';
-	import Button from '$lib/components/Button.svelte';
+	import AdminHeader from '$lib/components/admin/AdminHeader.svelte';
+	import { _ } from '$lib/stores/i18n';
+	import AdminBulkActions from '$lib/components/admin/AdminBulkActions.svelte';
 
 	export let data: PageData;
+
+	// Feature that issued the invoice (src/lib/server/invoicing)
+	/**
+	 * Calls a form action with fetch: the header makes SvelteKit answer with the action result
+	 * (otherwise it returns the HTML page), deserialize() unpacks its data (devalue string).
+	 */
+	async function postAction(url: string, body: FormData) {
+		const res = await fetch(url, {
+			method: 'POST',
+			body,
+			headers: { 'x-sveltekit-action': 'true' }
+		});
+		const result = deserialize(await res.text());
+		return { ok: res.ok && (result.type === 'success' || result.type === 'redirect'), result };
+	}
+
+	const SOURCE_LABELS: Record<string, string> = {
+		checkout: 'Bestellung',
+		event: 'Event',
+		terminbuchung: 'Terminbuchung',
+		admin: 'Manuell',
+		wiederkehrend: 'Wiederkehrend'
+	};
+	let recurring = false;
+	// Edit view «Wiederholung»
+	let editRecurring = false;
+	let editRecurringNext = '';
+	// «Bezahlt am» (date of payment, income date in «Buchhaltung»)
+	let editPaidDate = '';
+	let paidLoadedFor = '';
+	$: if (editingInvoice && editingInvoiceId && paidLoadedFor !== editingInvoiceId) {
+		paidLoadedFor = editingInvoiceId;
+		editPaidDate = editingInvoice.paidAt
+			? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Zurich' }).format(
+					new Date(editingInvoice.paidAt)
+				)
+			: '';
+	}
+	$: if (editingInvoice?.paymentStatus === 'bezahlt' && !editPaidDate) editPaidDate = todaySwiss();
+	let recurrenceLoadedFor = '';
+	$: if (editingInvoice && editingInvoiceId && recurrenceLoadedFor !== editingInvoiceId) {
+		recurrenceLoadedFor = editingInvoiceId;
+		editRecurring = !!editingInvoice.recurrence?.active;
+		editRecurringNext =
+			editingInvoice.recurrence?.nextDate ??
+			addYearIso(editingInvoice.date ?? new Date().toISOString());
+	}
+	function addYearIso(date: string) {
+		const [y, m, d] = date.slice(0, 10).split('-').map(Number);
+		const last = new Date(Date.UTC(y + 1, m, 0)).getUTCDate();
+		return `${y + 1}-${String(m).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`;
+	}
+
+	// Selection for bulk actions (AdminBulkActions); more actions: add here + in the bulk action
+	let selectedIds: string[] = [];
+	const BULK_ACTIONS = [
+		{ value: 'paid', label: 'Als bezahlt markieren' },
+		{ value: 'open', label: 'Als offen markieren' },
+		{
+			value: 'cancelled',
+			label: 'Als storniert markieren',
+			confirm: '{n} Rechnungen als storniert markieren?'
+		},
+		{ value: 'delete', label: 'Löschen', confirm: '{n} Rechnungen löschen?' }
+	];
+	$: selectedIds = selectedIds.filter((id) => data.invoices.some((inv) => inv.id === id));
+	$: allSelected = data.invoices.length > 0 && selectedIds.length === data.invoices.length;
+	$: someSelected = selectedIds.length > 0 && !allSelected;
+	function toggleAll(checked: boolean) {
+		selectedIds = checked ? data.invoices.map((inv) => inv.id) : [];
+	}
+
+	// Zahlungsabgleich (bank export CSV)
+	type MatchResult = {
+		reference: string;
+		status: 'bezahlt' | 'betrag' | 'schon-bezahlt' | 'unbekannt';
+		invoiceNumber?: string;
+		customer?: string;
+		expected?: number;
+		amounts: number[];
+		date?: string;
+		row: number;
+	};
+	let matchResults: MatchResult[] | null = null;
+	let matchDryRun = false;
+	let matchError = '';
+	let matching = false;
+	const MATCH_LABELS: Record<MatchResult['status'], string> = {
+		bezahlt: '✓ auf bezahlt gesetzt',
+		betrag: '⚠ Betrag stimmt nicht',
+		'schon-bezahlt': 'bereits bezahlt',
+		unbekannt: '? Referenz unbekannt'
+	};
+
+	const reconcileEnhance: SubmitFunction = () => {
+		matching = true;
+		matchError = '';
+		return async ({ result, update }) => {
+			matching = false;
+			if (result.type === 'success') {
+				const d = (result.data ?? {}) as { matchResults?: MatchResult[]; dryRun?: boolean };
+				matchResults = d.matchResults ?? [];
+				matchDryRun = !!d.dryRun;
+				await update({ reset: false });
+			} else if (result.type === 'failure') {
+				matchError = String(
+					(result.data as { reconcileError?: string })?.reconcileError ?? 'Abgleich fehlgeschlagen'
+				);
+			} else if (result.type === 'error') {
+				matchError = result.error?.message ?? 'Abgleich fehlgeschlagen';
+			}
+		};
+	};
 
 	let isFormOpen = false;
 	let selectedCustomerId = '';
 	let notes = '';
-	let adminSecret = '';
+	// «Rechnungsdatum»: default today (Swiss time), backdating possible, not in the future
+	const todaySwiss = () =>
+		new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Zurich' }).format(new Date());
+	let invoiceDate = todaySwiss();
 
 	let items: Array<{ description: string; quantity: number; unitPrice: number }> = [
 		{ description: '', quantity: 1, unitPrice: 0 }
@@ -26,8 +142,7 @@
 	let isEditModalOpen = false;
 	let editingInvoiceId = '';
 	let editingInvoice: any = null;
-	let editModalTab: 'view' | 'edit' | 'pdf' = 'view';
-	let editPdfBase64 = '';
+	let editModalTab: 'view' | 'edit' = 'view';
 	let editPdfLoading = false;
 
 	// Neuer Kunde Modal
@@ -44,16 +159,33 @@
 	};
 	let newCustomerLoading = false;
 
-	onMount(() => {
-		adminSecret = new URLSearchParams(window.location.search).get('secret') || '';
-	});
-
 	function getSelectedCustomer() {
 		return data.customers.find((c) => c.id === selectedCustomerId);
 	}
 
 	function addItem() {
 		items = [...items, { description: '', quantity: 1, unitPrice: 0 }];
+	}
+
+	// «Leistung wählen»: fills description and price of a line item (stays editable)
+	function serviceByUid(uid: string) {
+		return data.services.find((s) => s.uid === uid);
+	}
+	function pickService(idx: number, select: HTMLSelectElement) {
+		const service = serviceByUid(select.value);
+		select.value = '';
+		if (!service) return;
+		items[idx].description = service.label;
+		if (service.price !== null) items[idx].unitPrice = service.price;
+		items = items;
+	}
+	function pickEditService(idx: number, select: HTMLSelectElement) {
+		const service = serviceByUid(select.value);
+		select.value = '';
+		if (!service || !editingInvoice) return;
+		editingInvoice.items[idx].description = service.label;
+		if (service.price !== null) editingInvoice.items[idx].unitPrice = service.price;
+		editingInvoice = editingInvoice;
 	}
 
 	function removeItem(idx: number) {
@@ -82,9 +214,15 @@
 			return;
 		}
 
+		if (!invoiceDate || invoiceDate > todaySwiss()) {
+			alert('Das Rechnungsdatum darf nicht in der Zukunft liegen');
+			return;
+		}
+
 		isLoading = true;
 		const itemsJson = JSON.stringify(items);
 		formData.set('items-json', itemsJson);
+		formData.set('invoice-date', invoiceDate);
 		formData.set('vorname', customer.vorname);
 		formData.set('nachname', customer.nachname);
 		formData.set('firma', customer.firma || '');
@@ -111,7 +249,9 @@
 		const itemsJson = JSON.stringify(items);
 		formData.set('items-json', itemsJson);
 		formData.set('invoice-number', currentInvoiceNumber);
+		formData.set('invoice-date', invoiceDate);
 		formData.set('send-email', String(sendEmail));
+		formData.set('recurring', String(recurring));
 
 		const customer = getSelectedCustomer();
 		if (!customer) {
@@ -166,30 +306,6 @@
 		link.click();
 	}
 
-	async function deleteInvoice(invoiceId: string, invoiceNumber: string) {
-		if (!confirm(`Wirklich löschen: ${invoiceNumber}?`)) return;
-
-		const formData = new FormData();
-		formData.set('secret', adminSecret);
-		formData.set('invoice-id', invoiceId);
-
-		try {
-			const res = await fetch('?/delete', {
-				method: 'POST',
-				body: formData
-			});
-
-			if (res.ok) {
-				alert('Rechnung gelöscht');
-				location.reload();
-			} else {
-				alert('Fehler beim Löschen');
-			}
-		} catch (e) {
-			alert('Fehler: ' + (e as Error).message);
-		}
-	}
-
 	function openEdit(invoiceId: string) {
 		const invoice = data.invoices.find((inv) => inv.id === invoiceId);
 
@@ -204,7 +320,6 @@
 		};
 		editingInvoiceId = invoiceId;
 		editModalTab = 'view';
-		editPdfBase64 = '';
 		isEditModalOpen = true;
 	}
 
@@ -212,9 +327,11 @@
 		if (!editingInvoice) return;
 
 		editPdfLoading = true;
+		// Open the tab right away (in the click) so popup blockers allow it, fill it when ready
+		const tab = window.open('', '_blank');
 		const formData = new FormData();
-		formData.set('secret', adminSecret);
 		formData.set('invoice-number', editingInvoice.invoiceNumber);
+		formData.set('invoice-id', editingInvoiceId);
 		formData.set('vorname', editingInvoice.vorname);
 		formData.set('nachname', editingInvoice.nachname);
 		formData.set('firma', editingInvoice.firma || '');
@@ -227,16 +344,16 @@
 		formData.set('items-json', JSON.stringify(editingInvoice.items));
 
 		try {
-			const res = await fetch('?/previewEditPdf', {
-				method: 'POST',
-				body: formData
-			});
+			const { ok, result } = await postAction('?/previewEditPdf', formData);
 
-			if (res.ok) {
-				const result = await res.json();
-				editPdfBase64 = result.data?.pdfBase64 || result.pdfBase64 || '';
-				editModalTab = 'pdf';
+			if (ok && result.type === 'success') {
+				const base64 = String(result.data?.pdfBase64 ?? '');
+				const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+				const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+				if (tab) tab.location.href = url;
+				else window.open(url, '_blank');
 			} else {
+				tab?.close();
 				alert('PDF konnte nicht generiert werden');
 			}
 		} catch (e) {
@@ -256,14 +373,10 @@
 
 		isLoading = true;
 		const formData = new FormData();
-		formData.set('secret', adminSecret);
 		formData.set('invoice-id', editingInvoiceId);
 
 		try {
-			const res = await fetch('?/sendInvoiceEmail', {
-				method: 'POST',
-				body: formData
-			});
+			const res = await postAction('?/sendInvoiceEmail', formData);
 
 			isLoading = false;
 
@@ -291,7 +404,6 @@
 		isLoading = true;
 
 		const formData = new FormData();
-		formData.set('secret', adminSecret);
 		formData.set('invoice-id', editingInvoiceId);
 		formData.set('vorname', editingInvoice.vorname);
 		formData.set('nachname', editingInvoice.nachname);
@@ -303,13 +415,13 @@
 		formData.set('land', editingInvoice.land || '');
 		formData.set('notes', editingInvoice.notes || '');
 		formData.set('payment-status', editingInvoice.paymentStatus || 'offen');
+		formData.set('paid-date', editPaidDate);
+		formData.set('recurring-active', String(editRecurring));
+		formData.set('recurring-next', editRecurringNext);
 		formData.set('items-json', JSON.stringify(editingInvoice.items));
 
 		try {
-			const res = await fetch('?/updateInvoice', {
-				method: 'POST',
-				body: formData
-			});
+			const res = await postAction('?/updateInvoice', formData);
 
 			isLoading = false;
 
@@ -355,7 +467,6 @@
 
 		newCustomerLoading = true;
 		const formData = new FormData();
-		formData.set('secret', adminSecret);
 		formData.set('vorname', newCustomerForm.vorname);
 		formData.set('nachname', newCustomerForm.nachname);
 		formData.set('firma', newCustomerForm.firma);
@@ -366,14 +477,11 @@
 		formData.set('land', newCustomerForm.land);
 
 		try {
-			const res = await fetch('/admin/kunden?/create&secret=' + adminSecret, {
-				method: 'POST',
-				body: formData
-			});
+			const res = await postAction('/admin/kunden?/create', formData);
 
 			if (res.ok) {
-				const result = await res.json();
-				if (result.type === 'success' || result.status === 'success') {
+				const result = res.result;
+				if (result.type === 'success') {
 					alert('Kunde erfasst');
 					// Neuen Kunden laden
 					location.reload();
@@ -381,7 +489,7 @@
 					alert('Fehler beim Erfassen');
 				}
 			} else {
-				alert('Fehler beim Erfassen: ' + res.statusText);
+				alert('Fehler beim Erfassen');
 			}
 		} catch (e) {
 			alert('Fehler: ' + (e as Error).message);
@@ -394,104 +502,118 @@
 	$: total = items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
 </script>
 
-<div class="container mx-auto p-6">
-	<div class="flex items-center gap-4 mb-6">
-		<h1 class="text-3xl font-bold">Rechnungen</h1>
-		<div class="ml-auto flex items-center gap-2">
-			<Button
-				href="/admin/dashboard?secret={adminSecret}"
-				text="Dashboard"
-				leadingIcon="left"
-				color="#374151"
-				bgColor="transparent"
-				hoverColor="#111827"
-				hoverBgColor="transparent"
-				size="sm"
-				mb={false}
-			/>
-			<form
-				method="POST"
-				action="?/deleteAll&secret={adminSecret}"
-				on:submit={(e) => {
-					if (!confirm('Alle Rechnungen löschen?')) e.preventDefault();
-				}}
-			>
-				<input type="hidden" name="secret" value={adminSecret} />
-				<Button
-					text="Alle löschen"
-					color="#dc2626"
-					bgColor="transparent"
-					hoverColor="#991b1b"
-					hoverBgColor="transparent"
-					size="sm"
-					mb={false}
-				/>
-			</form>
-		</div>
-	</div>
+<svelte:head><title>Rechnungen</title></svelte:head>
+
+<div class="admin-container">
+	<AdminHeader title="Rechnungen" count={data.invoices.length}>
+		<a href="/admin/rechnungen/e-mails" class="admin-btn">{$_('E-Mail-Vorschau')}</a>
+	</AdminHeader>
 
 	<!-- Übersicht Rechnungen -->
-	<div class="bg-white rounded-lg shadow p-6 mb-6">
-		<h2 class="text-xl font-bold mb-4">Gespeicherte Rechnungen ({data.invoices.length})</h2>
+	<section class="admin-card">
+		<h2 class="admin-card-title">Gespeicherte Rechnungen</h2>
 
 		{#if data.invoices.length === 0}
-			<p class="text-gray-500">Noch keine Rechnungen vorhanden.</p>
+			<p class="admin-empty">Noch keine Rechnungen vorhanden.</p>
 		{:else}
-			<div class="overflow-x-auto">
-				<table class="w-full text-sm">
+			<AdminBulkActions
+				{selectedIds}
+				actions={BULK_ACTIONS}
+				formAction="?/bulk"
+				on:done={() => (selectedIds = [])}
+			/>
+			<div class="admin-table-wrap">
+				<table class="admin-table">
 					<thead>
-						<tr class="border-b">
-							<th class="text-left py-2">Nummer</th>
-							<th class="text-left py-2">Datum</th>
-							<th class="text-left py-2">Kunde</th>
-							<th class="text-left py-2">E-Mail</th>
-							<th class="text-left py-2">Versand</th>
-							<th class="text-left py-2">Zahlung</th>
-							<th class="text-left py-2">Zahlungsart</th>
-							<th class="text-left py-2">Aktion</th>
+						<tr>
+							<th class="w-8">
+								<input
+									type="checkbox"
+									class="admin-checkbox"
+									aria-label="Alle auswählen"
+									checked={allSelected}
+									indeterminate={someSelected}
+									on:change={(e) => toggleAll(e.currentTarget.checked)}
+								/>
+							</th>
+							<th>Nummer</th>
+							<th>Datum</th>
+							<th>Kunde</th>
+							<th>E-Mail</th>
+							<th>Versand</th>
+							<th>Zahlung</th>
+							<th>Zahlungsart</th>
+							<th>Aktion</th>
 						</tr>
 					</thead>
 					<tbody>
 						{#each data.invoices as inv}
-							<tr class="border-b hover:bg-gray-50">
-								<td class="py-2 font-mono text-blue-600">{inv.invoiceNumber}</td>
-								<td class="py-2">{formatDateShort(inv.date?.slice(0, 10))}</td>
-								<td class="py-2">{inv.vorname} {inv.nachname}</td>
-								<td class="py-2 text-gray-600">{inv.email || '—'}</td>
-								<td class="py-2">
+							<tr>
+								<td>
+									<input
+										type="checkbox"
+										class="admin-checkbox"
+										aria-label="Rechnung {inv.invoiceNumber} auswählen"
+										bind:group={selectedIds}
+										value={inv.id}
+									/>
+								</td>
+								<td class="admin-mono nowrap">
+									{inv.invoiceNumber}
+									{#if inv.orderNumber}
+										<a href="/admin/bestellungen" class="admin-muted block text-xs"
+											>{$_('Bestellung')} {inv.orderNumber}</a
+										>
+									{/if}
+								</td>
+								<td>{formatDateShort(inv.date?.slice(0, 10))}</td>
+								<td>{inv.vorname} {inv.nachname}</td>
+								<td class="admin-muted">{inv.email || '—'}</td>
+								<td>
 									<span
-										class={`inline-block px-2 py-1 rounded text-xs font-medium ${
-											inv.status === 'gesendet'
-												? 'bg-green-100 text-green-800'
-												: 'bg-yellow-100 text-yellow-800'
-										}`}
+										class="admin-badge {inv.status === 'gesendet'
+											? 'admin-badge-green'
+											: 'admin-badge-yellow'}"
 									>
 										{inv.status === 'gesendet' ? '✓ gesendet' : '● gespeichert'}
 									</span>
 								</td>
-								<td class="py-2">
+								<td>
 									<span
-										class={`inline-block px-2 py-1 rounded text-xs font-medium ${inv.paymentStatus === 'bezahlt' ? 'bg-green-100 text-green-800' : 'bg-orange-100 text-orange-800'}`}
+										class="admin-badge {inv.paymentStatus === 'bezahlt'
+											? 'admin-badge-green'
+											: inv.paymentStatus === 'storniert'
+												? 'admin-badge-red'
+												: 'admin-badge-orange'}"
 									>
-										{inv.paymentStatus === 'bezahlt' ? '✓ bezahlt' : '⏱ offen'}
+										{inv.paymentStatus === 'bezahlt'
+											? '✓ bezahlt'
+											: inv.paymentStatus === 'storniert'
+												? '✕ storniert'
+												: inv.paymentStatus === 'gemahnt'
+													? `! ${inv.dunning?.length ?? 1}. Mahnung`
+													: '⏱ offen'}
 									</span>
 								</td>
-								<td class="py-2">
+								<td>
 									<span class="text-xs">{inv.paymentMethod === 'bar' ? 'Bar' : 'Rechnung'}</span>
+									{#if inv.source && SOURCE_LABELS[inv.source]}
+										<span class="admin-muted block text-xs">{SOURCE_LABELS[inv.source]}</span>
+									{/if}
+									{#if inv.recurrence?.active}
+										<span class="admin-muted block text-xs"
+											>↻ jährlich, nächste {formatDateShort(inv.recurrence.nextDate)}</span
+										>
+									{/if}
 								</td>
-								<td class="py-2 space-x-2">
-									<button
-										on:click={() => openEdit(inv.id)}
-										class="text-blue-600 hover:text-blue-800 font-medium"
+								<td class="nowrap">
+									<button on:click={() => openEdit(inv.id)} class="admin-link"> Bearbeiten </button>
+									<a
+										href="/admin/rechnungen/pdf/{inv.id}"
+										target="_blank"
+										rel="noopener"
+										class="admin-link ml-3">PDF</a
 									>
-										Bearbeiten
-									</button>
-									<button
-										on:click={() => deleteInvoice(inv.id, inv.invoiceNumber)}
-										class="text-red-600 hover:text-red-800 font-medium"
-									>
-										Löschen
-									</button>
 								</td>
 							</tr>
 						{/each}
@@ -499,33 +621,100 @@
 				</table>
 			</div>
 		{/if}
-	</div>
+	</section>
+
+	<!-- Zahlungsabgleich -->
+	<section class="admin-card">
+		<h2 class="admin-card-title">Zahlungsabgleich</h2>
+		<p class="admin-muted mb-3">
+			Bank-Export (CSV) hochladen: Offene und gemahnte Rechnungen, deren Referenz im Export steht
+			und deren Betrag in derselben Zeile stimmt, werden auf «bezahlt» gesetzt (Zahlungsdatum aus
+			der Zeile).
+		</p>
+		<form
+			method="POST"
+			action="?/reconcile"
+			enctype="multipart/form-data"
+			class="flex flex-wrap items-center gap-3"
+			use:enhance={reconcileEnhance}
+		>
+			<input type="file" name="csv" accept=".csv,text/csv" required class="admin-input w-auto" />
+			<label class="flex items-center gap-2">
+				<input type="checkbox" name="dry-run" class="admin-checkbox" />
+				<span>Nur prüfen (nichts verbuchen)</span>
+			</label>
+			<button type="submit" class="admin-btn admin-btn-primary" disabled={matching}>
+				{matching ? 'Wird abgeglichen …' : 'Abgleichen'}
+			</button>
+		</form>
+		{#if matchError}
+			<p class="admin-notice admin-notice-error mt-3">{matchError}</p>
+		{/if}
+		{#if matchResults}
+			{#if !matchResults.length}
+				<p class="admin-empty mt-3">Keine Referenzen von Rechnungen im Export gefunden.</p>
+			{:else}
+				<p class="admin-muted mt-3">
+					{matchResults.filter((r) => r.status === 'bezahlt').length}
+					{matchDryRun ? 'würden auf bezahlt gesetzt (nur geprüft)' : 'auf bezahlt gesetzt'}
+				</p>
+				<div class="admin-table-wrap mt-2">
+					<table class="admin-table">
+						<thead>
+							<tr>
+								<th>Zeile</th>
+								<th>Rechnung</th>
+								<th>Kunde</th>
+								<th class="text-right">Betrag Rechnung</th>
+								<th class="text-right">Betrag Export</th>
+								<th>Datum</th>
+								<th>Ergebnis</th>
+							</tr>
+						</thead>
+						<tbody>
+							{#each matchResults as r}
+								<tr>
+									<td>{r.row}</td>
+									<td class="admin-mono nowrap">{r.invoiceNumber ?? r.reference}</td>
+									<td>{r.customer ?? '—'}</td>
+									<td class="text-right">{r.expected?.toFixed(2) ?? '—'}</td>
+									<td class="text-right">{r.amounts.map((a) => a.toFixed(2)).join(' / ') || '—'}</td
+									>
+									<td class="nowrap">{r.date ? formatDateShort(r.date) : '—'}</td>
+									<td class="nowrap">
+										{r.status === 'bezahlt' && matchDryRun
+											? '✓ würde auf bezahlt gesetzt'
+											: MATCH_LABELS[r.status]}
+									</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+			{/if}
+		{/if}
+	</section>
 
 	<!-- Neue Rechnung erstellen -->
-	<div class="bg-white rounded-lg shadow p-6">
-		<Button
-			text={isFormOpen ? '✕ Formular schliessen' : '+ Neue Rechnung'}
-			color="#ffffff"
-			bgColor="#2563eb"
-			hoverColor="#ffffff"
-			hoverBgColor="#1d4ed8"
-			size="sm"
-			mb={false}
+	<section class="admin-card">
+		<button
+			type="button"
+			class="admin-btn admin-btn-primary"
 			on:click={() => (isFormOpen = !isFormOpen)}
-		/>
+		>
+			{isFormOpen ? '✕ Formular schliessen' : '+ Neue Rechnung'}
+		</button>
 
 		{#if isFormOpen}
-			<form method="POST" action="?/preview" use:enhance={handlePreview} class="space-y-4">
-				<input type="hidden" name="secret" value={adminSecret} />
-
+			<form method="POST" action="?/preview" use:enhance={handlePreview} class="mt-4 space-y-4">
 				<!-- Kunden Auswahl -->
-				<fieldset class="border rounded p-4 bg-gray-50">
-					<legend class="px-2 font-bold">Kunde wählen</legend>
+				<fieldset class="admin-fieldset">
+					<legend>Kunde wählen</legend>
 
 					<div class="mt-4 space-y-3">
 						<div>
-							<label class="block text-sm font-medium mb-2">Bestehender Kunde</label>
-							<select bind:value={selectedCustomerId} class="w-full border rounded px-3 py-2">
+							<label class="admin-label">Bestehender Kunde</label>
+							<select bind:value={selectedCustomerId} class="admin-input">
 								<option value="">-- Kunde auswählen --</option>
 								{#each data.customers as customer}
 									<option value={customer.id}>
@@ -546,7 +735,7 @@
 							<button
 								type="button"
 								on:click={() => (isNewCustomerModalOpen = true)}
-								class="text-blue-600 hover:text-blue-800 font-medium text-sm"
+								class="admin-link text-sm"
 							>
 								+ Neuer Kunde
 							</button>
@@ -555,7 +744,9 @@
 						{#if selectedCustomerId}
 							{@const customer = getSelectedCustomer()}
 							{#if customer}
-								<div class="bg-white rounded p-3 text-sm border">
+								<div
+									class="rounded-md border border-gray-200 bg-[var(--admin-surface)] p-3 text-sm"
+								>
 									<strong>{customer.vorname} {customer.nachname}</strong>
 									{#if customer.firma}
 										<div>{customer.firma}</div>
@@ -577,18 +768,34 @@
 				</fieldset>
 
 				<!-- Leistungsposten -->
-				<fieldset class="border rounded p-4 bg-gray-50">
-					<legend class="px-2 font-bold">Leistungsposten</legend>
+				<fieldset class="admin-fieldset">
+					<legend>Leistungsposten</legend>
 
 					<div class="space-y-3 mt-4">
 						{#each items as item, idx (idx)}
 							<div class="flex gap-2 items-end">
+								{#if data.services.length}
+									<select
+										class="admin-input admin-input-sm w-44"
+										aria-label="Leistung wählen"
+										on:change={(e) => pickService(idx, e.currentTarget)}
+									>
+										<option value="">Leistung wählen …</option>
+										{#each data.services as service}
+											<option value={service.uid}>
+												{service.label}{service.price !== null
+													? ` (${service.price.toFixed(2)})`
+													: ''}
+											</option>
+										{/each}
+									</select>
+								{/if}
 								<input
 									type="text"
 									placeholder="Beschreibung"
 									value={item.description}
 									on:input={(e) => updateItem(idx, 'description', e.currentTarget.value)}
-									class="flex-1 border rounded px-2 py-1"
+									class="admin-input admin-input-sm flex-1"
 									required
 								/>
 								<input
@@ -597,7 +804,7 @@
 									placeholder="Menge"
 									value={item.quantity}
 									on:input={(e) => updateItem(idx, 'quantity', e.currentTarget.value)}
-									class="w-16 border rounded px-2 py-1"
+									class="admin-input admin-input-sm w-16"
 									required
 								/>
 								<input
@@ -606,13 +813,13 @@
 									placeholder="Preis"
 									value={item.unitPrice}
 									on:input={(e) => updateItem(idx, 'unitPrice', e.currentTarget.value)}
-									class="w-20 border rounded px-2 py-1"
+									class="admin-input admin-input-sm w-20"
 									required
 								/>
 								<button
 									type="button"
 									on:click={() => removeItem(idx)}
-									class="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600"
+									class="admin-btn admin-btn-danger admin-btn-sm"
 								>
 									−
 								</button>
@@ -620,122 +827,131 @@
 						{/each}
 					</div>
 
-					<button
-						type="button"
-						on:click={addItem}
-						class="mt-3 bg-gray-400 text-white px-3 py-1 rounded hover:bg-gray-500 text-sm"
-					>
+					<button type="button" on:click={addItem} class="admin-btn admin-btn-sm mt-3">
 						+ Posten hinzufügen
 					</button>
 
-					<div class="mt-4 pt-4 border-t font-bold text-lg">
+					<div class="mt-4 border-t border-gray-200 pt-4 text-lg font-bold">
 						Total: {data.companyInfo.currency}
 						{total.toFixed(2)}
 					</div>
 				</fieldset>
 
+				<!-- Rechnungsdatum -->
+				<fieldset class="admin-fieldset">
+					<legend>Rechnungsdatum</legend>
+					<input
+						type="date"
+						bind:value={invoiceDate}
+						max={todaySwiss()}
+						required
+						class="admin-input mt-2 w-auto"
+					/>
+					<p class="admin-hint mt-1">Heute oder früher (rückdatieren möglich).</p>
+				</fieldset>
+
 				<!-- Notizen -->
-				<fieldset class="border rounded p-4 bg-gray-50">
-					<legend class="px-2 font-bold">Notizen (optional)</legend>
+				<fieldset class="admin-fieldset">
+					<legend>Notizen (optional)</legend>
 					<textarea
 						name="notes"
 						placeholder="Z.B. Zahlungsweiterleitung, Referenz, etc."
 						bind:value={notes}
-						class="w-full border rounded px-2 py-1 mt-2 h-20"
+						class="admin-input mt-2 h-20"
 					/>
 				</fieldset>
 
 				<button
 					type="submit"
 					disabled={isLoading || !selectedCustomerId}
-					class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
+					class="admin-btn admin-btn-primary"
 				>
 					{isLoading ? 'Wird generiert...' : '📄 PDF Vorschau'}
 				</button>
 			</form>
 		{/if}
-	</div>
+	</section>
 
 	<!-- Neuer Kunde Modal -->
 	{#if isNewCustomerModalOpen}
-		<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-			<div class="bg-white rounded-lg max-w-md w-full">
-				<div class="p-6">
-					<h2 class="text-xl font-bold mb-4">Neuer Kunde</h2>
+		<div class="admin-modal-backdrop">
+			<div class="admin-modal max-w-md">
+				<div>
+					<h2 class="mb-4">Neuer Kunde</h2>
 
 					<div class="space-y-3">
 						<div>
-							<label class="block text-sm font-medium mb-1">Vorname *</label>
+							<label class="admin-label">Vorname *</label>
 							<input
 								type="text"
 								bind:value={newCustomerForm.vorname}
-								class="w-full border rounded px-2 py-1"
+								class="admin-input admin-input-sm"
 								required
 							/>
 						</div>
 
 						<div>
-							<label class="block text-sm font-medium mb-1">Nachname *</label>
+							<label class="admin-label">Nachname *</label>
 							<input
 								type="text"
 								bind:value={newCustomerForm.nachname}
-								class="w-full border rounded px-2 py-1"
+								class="admin-input admin-input-sm"
 								required
 							/>
 						</div>
 
 						<div>
-							<label class="block text-sm font-medium mb-1">Firma</label>
+							<label class="admin-label">Firma</label>
 							<input
 								type="text"
 								bind:value={newCustomerForm.firma}
-								class="w-full border rounded px-2 py-1"
+								class="admin-input admin-input-sm"
 							/>
 						</div>
 
 						<div>
-							<label class="block text-sm font-medium mb-1">E-Mail</label>
+							<label class="admin-label">E-Mail</label>
 							<input
 								type="email"
 								bind:value={newCustomerForm.email}
-								class="w-full border rounded px-2 py-1"
+								class="admin-input admin-input-sm"
 							/>
 						</div>
 
 						<div>
-							<label class="block text-sm font-medium mb-1">Adresse</label>
+							<label class="admin-label">Adresse</label>
 							<input
 								type="text"
 								bind:value={newCustomerForm.adresse}
-								class="w-full border rounded px-2 py-1"
+								class="admin-input admin-input-sm"
 							/>
 						</div>
 
 						<div class="grid grid-cols-2 gap-2">
 							<div>
-								<label class="block text-sm font-medium mb-1">PLZ</label>
+								<label class="admin-label">PLZ</label>
 								<input
 									type="text"
 									bind:value={newCustomerForm.plz}
-									class="w-full border rounded px-2 py-1"
+									class="admin-input admin-input-sm"
 								/>
 							</div>
 							<div>
-								<label class="block text-sm font-medium mb-1">Ort</label>
+								<label class="admin-label">Ort</label>
 								<input
 									type="text"
 									bind:value={newCustomerForm.ort}
-									class="w-full border rounded px-2 py-1"
+									class="admin-input admin-input-sm"
 								/>
 							</div>
 						</div>
 
 						<div>
-							<label class="block text-sm font-medium mb-1">Land</label>
+							<label class="admin-label">Land</label>
 							<input
 								type="text"
 								bind:value={newCustomerForm.land}
-								class="w-full border rounded px-2 py-1"
+								class="admin-input admin-input-sm"
 							/>
 						</div>
 					</div>
@@ -744,7 +960,7 @@
 						<button
 							type="button"
 							on:click={() => (isNewCustomerModalOpen = false)}
-							class="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500"
+							class="admin-btn"
 						>
 							Abbrechen
 						</button>
@@ -752,7 +968,7 @@
 							type="button"
 							on:click={saveNewCustomer}
 							disabled={newCustomerLoading}
-							class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 disabled:opacity-50"
+							class="admin-btn admin-btn-success"
 						>
 							{newCustomerLoading ? 'Wird gespeichert...' : '✓ Speichern'}
 						</button>
@@ -764,34 +980,28 @@
 
 	<!-- Edit Modal (unverändert) -->
 	{#if isEditModalOpen && editingInvoice}
-		<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-			<div class="bg-white rounded-lg max-w-2xl w-full max-h-screen overflow-auto">
-				<div class="p-6">
+		<div class="admin-modal-backdrop">
+			<div class="admin-modal">
+				<div>
 					<div class="flex justify-between items-center mb-4">
-						<h2 class="text-xl font-bold">Rechnung {editingInvoice.invoiceNumber}</h2>
+						<h2>Rechnung {editingInvoice.invoiceNumber}</h2>
 					</div>
 
 					<!-- Tabs -->
-					<div class="flex gap-2 mb-4 border-b">
+					<div class="admin-tabs">
 						<button
 							type="button"
 							on:click={() => (editModalTab = 'view')}
-							class={`px-4 py-2 font-medium ${
-								editModalTab === 'view'
-									? 'border-b-2 border-blue-600 text-blue-600'
-									: 'text-gray-600 hover:text-gray-900'
-							}`}
+							class="admin-tab"
+							class:is-active={editModalTab === 'view'}
 						>
 							👁️ Anzeigen
 						</button>
 						<button
 							type="button"
 							on:click={() => (editModalTab = 'edit')}
-							class={`px-4 py-2 font-medium ${
-								editModalTab === 'edit'
-									? 'border-b-2 border-blue-600 text-blue-600'
-									: 'text-gray-600 hover:text-gray-900'
-							}`}
+							class="admin-tab"
+							class:is-active={editModalTab === 'edit'}
 						>
 							✎ Bearbeiten
 						</button>
@@ -799,11 +1009,7 @@
 							type="button"
 							on:click={generateEditPdf}
 							disabled={editPdfLoading}
-							class={`px-4 py-2 font-medium ${
-								editModalTab === 'pdf'
-									? 'border-b-2 border-blue-600 text-blue-600'
-									: 'text-gray-600 hover:text-gray-900'
-							} ${editPdfLoading ? 'opacity-50' : ''}`}
+							class="admin-tab"
 						>
 							📄 PDF {editPdfLoading ? '(wird geladen...)' : ''}
 						</button>
@@ -812,70 +1018,86 @@
 					{#if editModalTab === 'edit'}
 						<!-- Edit Form -->
 						<div class="space-y-4">
-							<fieldset class="border rounded p-4 bg-gray-50">
-								<legend class="px-2 font-bold">Kundenangaben</legend>
-								<div class="grid grid-cols-2 gap-4 mt-4">
+							<fieldset class="admin-fieldset">
+								<legend>Kundenangaben</legend>
+								<div class="mt-4 grid gap-4 sm:grid-cols-2">
 									<input
 										type="text"
 										placeholder="Vorname"
 										bind:value={editingInvoice.vorname}
-										class="border rounded px-2 py-1"
+										class="admin-input admin-input-sm"
 									/>
 									<input
 										type="text"
 										placeholder="Nachname"
 										bind:value={editingInvoice.nachname}
-										class="border rounded px-2 py-1"
+										class="admin-input admin-input-sm"
 									/>
 									<input
 										type="text"
 										placeholder="Firma"
 										bind:value={editingInvoice.firma}
-										class="border rounded px-2 py-1"
+										class="admin-input admin-input-sm"
 									/>
 									<input
 										type="email"
 										placeholder="E-Mail"
 										bind:value={editingInvoice.email}
-										class="border rounded px-2 py-1"
+										class="admin-input admin-input-sm"
 									/>
 									<input
 										type="text"
 										placeholder="Adresse"
 										bind:value={editingInvoice.adresse}
-										class="border rounded px-2 py-1 col-span-2"
+										class="admin-input admin-input-sm col-span-2"
 									/>
 									<input
 										type="text"
 										placeholder="PLZ"
 										bind:value={editingInvoice.plz}
-										class="border rounded px-2 py-1"
+										class="admin-input admin-input-sm"
 									/>
 									<input
 										type="text"
 										placeholder="Ort"
 										bind:value={editingInvoice.ort}
-										class="border rounded px-2 py-1"
+										class="admin-input admin-input-sm"
 									/>
 									<input
 										type="text"
 										placeholder="Land"
 										bind:value={editingInvoice.land}
-										class="border rounded px-2 py-1"
+										class="admin-input admin-input-sm"
 									/>
 								</div>
 							</fieldset>
 
-							<fieldset class="border rounded p-4 bg-gray-50">
-								<legend class="px-2 font-bold">Leistungsposten</legend>
+							<fieldset class="admin-fieldset">
+								<legend>Leistungsposten</legend>
 								<div class="space-y-3 mt-4">
 									{#each editingInvoice.items as item, idx (idx)}
 										<div class="flex gap-2 items-end">
+											{#if data.services.length}
+												<select
+													class="admin-input admin-input-sm w-44"
+													aria-label="Leistung wählen"
+													on:change={(e) => pickEditService(idx, e.currentTarget)}
+												>
+													<option value="">Leistung wählen …</option>
+													{#each data.services as service}
+														<option value={service.uid}>
+															{service.label}{service.price !== null
+																? ` (${service.price.toFixed(2)})`
+																: ''}
+														</option>
+													{/each}
+												</select>
+											{/if}
 											<input
 												type="text"
 												placeholder="Beschreibung"
 												bind:value={item.description}
-												class="flex-1 border rounded px-2 py-1"
+												class="admin-input admin-input-sm flex-1"
 											/>
 											<input
 												type="number"
@@ -883,7 +1105,7 @@
 												bind:value={item.quantity}
 												min="1"
 												step="1"
-												class="w-16 border rounded px-2 py-1"
+												class="admin-input admin-input-sm w-16"
 											/>
 											<input
 												type="number"
@@ -891,14 +1113,14 @@
 												bind:value={item.unitPrice}
 												min="0"
 												step="0.01"
-												class="w-20 border rounded px-2 py-1"
+												class="admin-input admin-input-sm w-20"
 											/>
 											<button
 												type="button"
 												on:click={() => {
 													editingInvoice.items = editingInvoice.items.filter((_, i) => i !== idx);
 												}}
-												class="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600"
+												class="admin-btn admin-btn-danger admin-btn-sm"
 											>
 												−
 											</button>
@@ -914,38 +1136,88 @@
 											{ description: '', quantity: 1, unitPrice: 0 }
 										];
 									}}
-									class="mt-3 bg-gray-400 text-white px-3 py-1 rounded hover:bg-gray-500 text-sm"
+									class="admin-btn admin-btn-sm mt-3"
 								>
 									+ Posten hinzufügen
 								</button>
 							</fieldset>
 
-							<fieldset class="border rounded p-4 bg-gray-50">
-								<legend class="px-2 font-bold">Notizen</legend>
+							<fieldset class="admin-fieldset">
+								<legend>Notizen</legend>
 								<textarea
 									placeholder="Notizen"
 									bind:value={editingInvoice.notes}
-									class="w-full border rounded px-2 py-1 mt-2 h-20"
+									class="admin-input mt-2 h-20"
 								/>
 							</fieldset>
 
-							<fieldset class="border rounded p-4 bg-gray-50">
-								<legend class="px-2 font-bold">Zahlungsstatus</legend>
+							<fieldset class="admin-fieldset">
+								<legend>Zahlungsstatus</legend>
 								<div class="mt-2">
 									<select
 										bind:value={editingInvoice.paymentStatus}
-										class="w-full border rounded px-2 py-1"
+										class="admin-input admin-input-sm"
 									>
 										<option value="offen">⏱ offen</option>
+										<option value="gemahnt">! gemahnt</option>
 										<option value="bezahlt">✓ bezahlt</option>
+										<option value="storniert">✕ storniert</option>
 									</select>
+									{#if editingInvoice.paymentStatus === 'bezahlt'}
+										<label class="admin-label mt-2" for="paid-date">Bezahlt am</label>
+										<input
+											id="paid-date"
+											type="date"
+											bind:value={editPaidDate}
+											max={todaySwiss()}
+											class="admin-input admin-input-sm w-auto"
+										/>
+									{/if}
 								</div>
+							</fieldset>
+
+							{#if editingInvoice.dunning?.length}
+								<fieldset class="admin-fieldset">
+									<legend>Mahnungen</legend>
+									<ul class="mt-2 space-y-1 text-sm">
+										{#each editingInvoice.dunning as d}
+											<li>
+												{d.level}. Mahnung am {formatDateShort(d.at.slice(0, 10))}, neue Frist {formatDateShort(
+													d.dueDate
+												)}
+												{d.sent ? '(gemailt)' : '(nicht gemailt)'}
+											</li>
+										{/each}
+									</ul>
+								</fieldset>
+							{/if}
+
+							<fieldset class="admin-fieldset">
+								<legend>Wiederholung</legend>
+								<label class="mt-2 flex items-center gap-2">
+									<input type="checkbox" bind:checked={editRecurring} class="admin-checkbox" />
+									<span>Jährlich wiederholen</span>
+								</label>
+								{#if editRecurring}
+									<label class="admin-label mt-2" for="recurring-next">Nächste Rechnung am</label>
+									<input
+										id="recurring-next"
+										type="date"
+										bind:value={editRecurringNext}
+										required
+										class="admin-input admin-input-sm w-auto"
+									/>
+									<p class="admin-hint mt-1">
+										An diesem Tag wird eine Kopie mit neuer Nummer erstellt und an den Kunden
+										gemailt, danach jedes Jahr.
+									</p>
+								{/if}
 							</fieldset>
 						</div>
 					{:else if editModalTab === 'view'}
 						<!-- View Mode -->
 						<div class="space-y-4 text-sm">
-							<div class="grid grid-cols-2 gap-4">
+							<div class="grid gap-4 sm:grid-cols-2">
 								<div>
 									<strong>Kunde:</strong>
 									{editingInvoice.vorname}
@@ -971,21 +1243,21 @@
 
 							<div>
 								<strong>Leistungsposten:</strong>
-								<table class="w-full text-xs mt-2 border">
+								<table class="admin-table admin-subtable mt-2">
 									<thead>
-										<tr class="bg-gray-100">
-											<th class="border px-2 py-1 text-left">Beschreibung</th>
-											<th class="border px-2 py-1 text-right w-16">Menge</th>
-											<th class="border px-2 py-1 text-right w-20">Preis</th>
-											<th class="border px-2 py-1 text-right w-20">Total</th>
+										<tr>
+											<th>Beschreibung</th>
+											<th class="w-16 text-right">Menge</th>
+											<th class="w-20 text-right">Preis</th>
+											<th class="w-20 text-right">Total</th>
 										</tr>
 									</thead>
 									<tbody>
 										{#each editingInvoice.items as item}
-											<tr class="border-b">
-												<td class="border px-2 py-1">{item.description}</td>
-												<td class="border px-2 py-1 text-right">{item.quantity}</td>
-												<td class="border px-2 py-1 text-right">{item.unitPrice.toFixed(2)}</td>
+											<tr>
+												<td>{item.description}</td>
+												<td class="text-right">{item.quantity}</td>
+												<td class="text-right">{item.unitPrice.toFixed(2)}</td>
 												<td class="border px-2 py-1 text-right"
 													>{(item.quantity * item.unitPrice).toFixed(2)}</td
 												>
@@ -998,18 +1270,9 @@
 							{#if editingInvoice.notes}
 								<div>
 									<strong>Notizen:</strong>
-									<p class="text-gray-600">{editingInvoice.notes}</p>
+									<p class="admin-muted">{editingInvoice.notes}</p>
 								</div>
 							{/if}
-						</div>
-					{:else if editModalTab === 'pdf' && editPdfBase64}
-						<!-- PDF View -->
-						<div class="border rounded p-4 bg-gray-50 h-96">
-							<iframe
-								title="PDF Preview"
-								src="data:application/pdf;base64,{editPdfBase64}"
-								class="w-full h-full border-0"
-							/>
 						</div>
 					{/if}
 
@@ -1019,12 +1282,12 @@
 								<button
 									on:click={sendInvoiceEmail}
 									disabled={isLoading}
-									class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
+									class="admin-btn admin-btn-primary"
 								>
 									{isLoading ? 'Wird versendet...' : '📧 Versenden'}
 								</button>
 							{:else if editingInvoice?.status === 'gesendet'}
-								<span class="text-green-600 font-medium">✓ Versendet</span>
+								<span class="admin-badge admin-badge-green">✓ Versendet</span>
 							{/if}
 						</div>
 						<div class="space-x-2">
@@ -1032,16 +1295,12 @@
 								<button
 									on:click={saveEdit}
 									disabled={isLoading}
-									class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 disabled:opacity-50"
+									class="admin-btn admin-btn-success"
 								>
 									{isLoading ? 'Wird gespeichert...' : '💾 Speichern'}
 								</button>
 							{/if}
-							<button
-								type="button"
-								on:click={() => (isEditModalOpen = false)}
-								class="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500"
-							>
+							<button type="button" on:click={() => (isEditModalOpen = false)} class="admin-btn">
 								Schließen
 							</button>
 						</div>
@@ -1053,12 +1312,12 @@
 
 	<!-- PDF Vorschau & Speichern -->
 	{#if isPreviewOpen && previewPdfBase64}
-		<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-			<div class="bg-white rounded-lg max-w-4xl w-full max-h-screen overflow-auto">
-				<div class="p-6">
-					<h2 class="text-xl font-bold mb-4">Rechnung {currentInvoiceNumber}</h2>
+		<div class="admin-modal-backdrop">
+			<div class="admin-modal max-w-4xl">
+				<div>
+					<h2 class="mb-4">Rechnung {currentInvoiceNumber}</h2>
 
-					<div class="mb-4 border rounded p-4 bg-gray-50 h-96">
+					<div class="mb-4 h-96 rounded-md border border-gray-200 bg-gray-50 p-4">
 						<iframe
 							title="PDF Preview"
 							src="data:application/pdf;base64,{previewPdfBase64}"
@@ -1067,11 +1326,18 @@
 					</div>
 
 					<form method="POST" action="?/save" use:enhance={handleSave} class="space-y-4">
-						<input type="hidden" name="secret" value={adminSecret} />
 						<input type="hidden" name="notes" value={notes} />
 						<label class="flex items-center gap-2">
-							<input type="checkbox" bind:checked={sendEmail} class="rounded" />
+							<input type="checkbox" bind:checked={sendEmail} class="admin-checkbox" />
 							<span>E-Mail an Kunde senden</span>
+						</label>
+						<label class="flex items-center gap-2">
+							<input type="checkbox" bind:checked={recurring} class="admin-checkbox" />
+							<span
+								>Jährlich wiederholen (nächste Rechnung am {invoiceDate
+									? formatDateShort(addYearIso(invoiceDate))
+									: '—'}, automatisch gemailt)</span
+							>
 						</label>
 
 						<div class="flex gap-2 justify-end">
@@ -1081,22 +1347,14 @@
 									isPreviewOpen = false;
 									downloadPdf();
 								}}
-								class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600"
+								class="admin-btn"
 							>
 								⬇ Speichern & Download
 							</button>
-							<button
-								type="submit"
-								disabled={isLoading}
-								class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 disabled:opacity-50"
-							>
+							<button type="submit" disabled={isLoading} class="admin-btn admin-btn-success">
 								{isLoading ? 'Wird gespeichert...' : '✓ Speichern'}
 							</button>
-							<button
-								type="button"
-								on:click={() => (isPreviewOpen = false)}
-								class="bg-gray-400 text-white px-4 py-2 rounded hover:bg-gray-500"
-							>
+							<button type="button" on:click={() => (isPreviewOpen = false)} class="admin-btn">
 								Abbrechen
 							</button>
 						</div>
@@ -1106,9 +1364,3 @@
 		</div>
 	{/if}
 </div>
-
-<style>
-	:global(body) {
-		@apply bg-gray-100;
-	}
-</style>

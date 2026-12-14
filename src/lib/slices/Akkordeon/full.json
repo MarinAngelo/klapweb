@@ -59,7 +59,8 @@
 							"subtitle",
 							"subtitle-bold",
 							"kicker",
-							"overline"
+							"overline",
+							"copy"
 						]
 					}
 				},
@@ -110,7 +111,8 @@
 							"subtitle",
 							"subtitle-bold",
 							"kicker",
-							"overline"
+							"overline",
+							"copy"
 						]
 					}
 				},
@@ -248,7 +250,8 @@
 										"subtitle",
 										"subtitle-bold",
 										"kicker",
-										"overline"
+										"overline",
+										"copy"
 									]
 								}
 							}
@@ -342,7 +345,8 @@
 							"subtitle",
 							"subtitle-bold",
 							"kicker",
-							"overline"
+							"overline",
+							"copy"
 						]
 					}
 				},
@@ -393,7 +397,8 @@
 							"subtitle",
 							"subtitle-bold",
 							"kicker",
-							"overline"
+							"overline",
+							"copy"
 						]
 					}
 				},
@@ -471,6 +476,37 @@
 						"default_value": false
 					}
 				},
+				"no_rounded_corners": {
+					"type": "Boolean",
+					"config": {
+						"label": "Runde Ecken ausschalten",
+						"placeholder_false": "Nein",
+						"placeholder_true": "Ja",
+						"default_value": false
+					}
+				},
+				"image_bg_color": {
+					"type": "Color",
+					"config": {
+						"label": "Bild-Hintergrundfarbe"
+					}
+				},
+				"image_overlay_transparency": {
+					"type": "Number",
+					"config": {
+						"label": "Overlay-Transparenz % (100 = kein Overlay, 0 = Bild unsichtbar)",
+						"placeholder": "100"
+					}
+				},
+				"title_level": {
+					"type": "Select",
+					"config": {
+						"label": "Titel-Ebene",
+						"placeholder": "Überschriften-Ebene der Akkordeon-Titel (H2 = Hauptabschnitt, H3–H6 = Unterpunkte)",
+						"options": ["H2", "H3", "H4", "H5", "H6"],
+						"default_value": "H2"
+					}
+				},
 				"accordion_items": {
 					"type": "Group",
 					"config": {
@@ -531,7 +567,8 @@
 										"subtitle",
 										"subtitle-bold",
 										"kicker",
-										"overline"
+										"overline",
+										"copy"
 									]
 								}
 							},
@@ -552,17 +589,13 @@
 									"default_value": false
 								}
 							},
-							"bild_hintergrund": {
-								"type": "Color",
+							"image_on_top": {
+								"type": "Boolean",
 								"config": {
-									"label": "Bild-Hintergrundfarbe"
-								}
-							},
-							"bild_overlay_transparenz": {
-								"type": "Number",
-								"config": {
-									"label": "Overlay-Transparenz % (100 = kein Overlay, 0 = Bild unsichtbar)",
-									"placeholder": "100"
+									"label": "Bild oben, Text unten",
+									"placeholder_false": "Nein",
+									"placeholder_true": "Ja",
+									"default_value": false
 								}
 							},
 							"bild_lupe": {
@@ -623,7 +656,7 @@
 						"label": "Überschrift",
 						"placeholder": "",
 						"allowTargetBlank": true,
-						"single": "paragraph,preformatted,strong,em,hyperlink,list-item,o-list-item,rtl"
+						"single": "paragraph,preformatted,heading2,heading3,heading4,heading5,heading6,strong,em,hyperlink,list-item,o-list-item,rtl"
 					}
 				},
 				"description": {
@@ -677,7 +710,8 @@
 							"subtitle-bold",
 							"kicker",
 							"overline",
-							"invisible"
+							"invisible",
+							"copy"
 						]
 					}
 				},

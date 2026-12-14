@@ -95,6 +95,12 @@
 						},
 						"link_liste": {
 							"type": "SharedSlice"
+						},
+						"rezensionen": {
+							"type": "SharedSlice"
+						},
+						"lighthouse": {
+							"type": "SharedSlice"
 						}
 					}
 				}
@@ -159,6 +165,15 @@
 				"type": "Boolean",
 				"config": {
 					"label": "Landing Page",
+					"placeholder_false": "Nein",
+					"placeholder_true": "Ja",
+					"default_value": false
+				}
+			},
+			"hide_legal_bar": {
+				"type": "Boolean",
+				"config": {
+					"label": "Landing Page ohne Rechtliches-Leiste",
 					"placeholder_false": "Nein",
 					"placeholder_true": "Ja",
 					"default_value": false

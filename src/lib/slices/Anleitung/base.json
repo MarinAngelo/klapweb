@@ -66,14 +66,24 @@
 							"subtitle",
 							"subtitle-bold",
 							"kicker",
-							"overline"
+							"overline",
+							"copy"
 						]
+					}
+				},
+				"video_file": {
+					"type": "Link",
+					"config": {
+						"label": "Video-Datei (MP4)",
+						"placeholder": "MP4 aus der Mediathek, max. 100 MB",
+						"select": "media",
+						"allowTargetBlank": false
 					}
 				},
 				"youtube_video": {
 					"type": "Embed",
 					"config": {
-						"label": "Video (YouTube, Vimeo …)",
+						"label": "Video von YouTube / Vimeo (alternativ)",
 						"placeholder": "https://youtu.be/… oder https://vimeo.com/…"
 					}
 				},
@@ -91,6 +101,21 @@
 						"placeholder_false": "Nein",
 						"placeholder_true": "Ja",
 						"default_value": false
+					}
+				},
+				"chapter_title": {
+					"type": "Text",
+					"config": {
+						"label": "Claude Anleitung Titel",
+						"placeholder": "Zwischentitel über dem Kapitel aus der Anleitung"
+					}
+				},
+				"chapter": {
+					"type": "Select",
+					"config": {
+						"label": "Kapitel aus der Anleitung",
+						"placeholder": "Leer = nur die Inhalte dieses Elements",
+						"options": []
 					}
 				},
 				"steps": {
@@ -153,14 +178,24 @@
 										"subtitle",
 										"subtitle-bold",
 										"kicker",
-										"overline"
+										"overline",
+										"copy"
 									]
+								}
+							},
+							"video_file": {
+								"type": "Link",
+								"config": {
+									"label": "Video-Datei (MP4)",
+									"placeholder": "MP4 aus der Mediathek, max. 100 MB",
+									"select": "media",
+									"allowTargetBlank": false
 								}
 							},
 							"youtube_video": {
 								"type": "Embed",
 								"config": {
-									"label": "Video (YouTube, Vimeo …)",
+									"label": "Video von YouTube / Vimeo (alternativ)",
 									"placeholder": "https://youtu.be/… oder https://vimeo.com/…"
 								}
 							},

@@ -1,12 +1,16 @@
 <script lang="ts">
+	import LoginCard from '$lib/components/auth/LoginCard.svelte';
+	import AdminHeader from '$lib/components/admin/AdminHeader.svelte';
+	import RememberMe from '$lib/components/auth/RememberMe.svelte';
+	import CancelLogin from '$lib/components/auth/CancelLogin.svelte';
 	import type { ActionData, PageData } from './$types';
 	import { _ } from '$lib/stores/i18n';
 
 	export let data: PageData;
 	export let form: ActionData;
 
-	type FeatureDef = { label: string; plans?: string[]; env?: string[] };
-	type PlanDef = { label: string; extends?: string };
+	type FeatureDef = { label: string; plans?: string[]; env?: string[]; branch?: boolean };
+	type PlanDef = { label: string; extends?: string; allFeatures?: boolean };
 	const featureDefs: Record<string, FeatureDef> = data.authenticated
 		? ((data.features ?? {}) as Record<string, FeatureDef>)
 		: {};
@@ -27,6 +31,24 @@
 	function getFeaturePlanList(featureId: string): string[] {
 		return featureDefs[featureId]?.plans ?? [];
 	}
+
+	// Branch feature: code only on this branch (slicemachine.config.json «branchFeatures»)
+	const isBranchFeature = (featureId: string) => !!featureDefs[featureId]?.branch;
+	// Exclusive feature: core, but in no plan (gating.json), only on branches that switch it on
+	const isExclusive = (featureId: string) =>
+		!isBranchFeature(featureId) && getFeaturePlanList(featureId).length === 0;
+	$: branchError = (form as { branchError?: string } | null)?.branchError ?? '';
+	const branchFeatureList = Object.entries(
+		(data.authenticated ? (data.branchFeatures ?? {}) : {}) as Record<
+			string,
+			{ label: string; env?: string[] }
+		>
+	).map(([id, def]) => ({ id, label: def.label, env: def.env ?? [] }));
+	const exclusiveBranches: Record<string, string[]> = data.authenticated
+		? ((data.exclusiveBranches ?? {}) as Record<string, string[]>)
+		: {};
+	$: exclusiveTitle = (featureId: string) =>
+		`${$_('Eingeschaltet auf')}: ${exclusiveBranches[featureId]?.join(', ') || $_('keinem Branch')}`;
 
 	// Overview of the whole gating.json
 	type ItemKind =
@@ -137,8 +159,11 @@
 
 	// Features included in the currently selected (not yet saved) plan
 	$: selectedPlanChain = getPlanChain(selectedPlan);
+	// Same rule as planIncludesFeature() (gatingOverrides.js, server only): plan with
+	// «allFeatures» (klap-web-ch) has every feature, also exclusive ones
+	$: planHasAll = selectedPlanChain.some((p) => planDefs[p]?.allFeatures);
 	$: planFeatures = Object.entries(featureDefs)
-		.filter(([, def]) => (def.plans ?? []).some((p) => selectedPlanChain.includes(p)))
+		.filter(([, def]) => planHasAll || (def.plans ?? []).some((p) => selectedPlanChain.includes(p)))
 		.map(([id]) => id);
 
 	$: allFeatures = Object.entries(featureDefs).map(([id, feature]) => ({
@@ -200,73 +225,113 @@
 	}
 </script>
 
-<div class="container">
-	{#if !data.authenticated}
-		<!-- Login Form -->
-		<div class="login-container">
-			<h1>{$_('Agency Gating Editor')}</h1>
-			<p class="intro">{$_('Bitte geben Sie das Agentur-Passwort ein:')}</p>
+<svelte:head><title>{$_('Agency Gating Editor')}</title></svelte:head>
 
-			<form method="POST" action="?/login" class="login-form">
-				<div class="form-group">
-					<label for="secret">{$_('Passwort')}</label>
-					<input
-						id="secret"
-						name="secret"
-						type="password"
-						bind:value={passwordInput}
-						placeholder={$_('Passwort eingeben')}
-						required
-					/>
-				</div>
-
-				{#if loginError}
-					<div class="error-message" role="alert">{$_(loginError)}</div>
-				{/if}
-
-				<button type="submit" class="btn btn-primary">{$_('Anmelden')}</button>
-			</form>
-		</div>
-	{:else}
-		<!-- Editor -->
-		<div class="editor-container">
-			<div class="header">
-				<h1>{$_('Agency Gating Editor')}</h1>
-				<form method="POST" action="?/logout" style="display: inline;">
-					<button type="submit" class="btn btn-secondary">{$_('Abmelden')}</button>
+{#if !data.authenticated}
+	<!-- Login in the look of the site (same as /admin) -->
+	<LoginCard title={$_('Agency Gating Editor')} action="?/login">
+		<p class="m-0 text-sm">{$_('Bitte geben Sie das Agentur-Passwort ein:')}</p>
+		<input
+			id="secret"
+			name="secret"
+			type="password"
+			bind:value={passwordInput}
+			aria-label={$_('Passwort')}
+			placeholder={$_('Passwort eingeben')}
+			autocomplete="current-password"
+			required
+			class="form-input"
+		/>
+		<RememberMe />
+		{#if loginError}
+			<p role="alert" class="m-0 text-sm text-red-600">{$_(loginError)}</p>
+		{/if}
+		<button type="submit" class="btn-solid rounded px-6 py-2 text-sm font-medium">
+			{$_('Anmelden')}
+		</button>
+		<CancelLogin />
+	</LoginCard>
+{:else}
+	<!-- Editor: neutral admin UI (app.css › Admin-UI), like /admin -->
+	<div class="admin">
+		<div class="admin-container">
+			<AdminHeader title={$_('Agency Gating Editor')} backHref="/agency">
+				<form method="POST" action="?/logout">
+					<button type="submit" class="admin-btn">{$_('Abmelden')}</button>
 				</form>
-			</div>
+			</AdminHeader>
 
-			<form method="POST" action="?/save" on:submit={handleSave} class="form">
-				<div class="form-group">
-					<label for="plan">{$_('Plan')}</label>
-					<select id="plan" name="plan" bind:value={selectedPlan}>
+			<!-- Reminders: plan and switches live in slicemachine.config.json of this branch -->
+			{#if data.justSaved && data.configUncommitted}
+				<p class="admin-notice admin-notice-ok">
+					✓ {$_('Gespeichert in slicemachine.config.json.')}
+					<strong>{$_('Jetzt committen und deployen')}</strong>
+					— {$_('sonst gelten Plan und Feature-Schalter nicht in Production.')}
+				</p>
+			{:else if data.configUncommitted}
+				<p class="admin-notice admin-notice-warn">
+					⚠ {$_('slicemachine.config.json hat nicht committete Änderungen')}
+					— {$_('sonst gelten Plan und Feature-Schalter nicht in Production.')}
+					<strong>{$_('Jetzt committen und deployen')}</strong>.
+				</p>
+			{/if}
+			{#if data.legacyMissing?.length}
+				<p class="admin-notice admin-notice-warn">
+					⚠ {$_(
+						'Diese Schalter stehen nur in der alten lokalen Datei gating.overrides.json und gelten nicht in Production'
+					)}:
+					<span class="admin-mono">{data.legacyMissing.join(', ')}</span>.
+					{$_('Unten anwählen und speichern, dann committen.')}
+				</p>
+			{/if}
+
+			{#if (data.missingEnv?.length ?? 0) > 0}
+				<button
+					type="button"
+					class="admin-notice admin-notice-warn w-full cursor-pointer text-left"
+					on:click={() => (showEnvWarning = true)}
+				>
+					⚠ {data.missingEnv?.length}
+					{data.missingEnv?.length === 1
+						? $_('aktives Feature mit fehlenden Umgebungsvariablen')
+						: $_('aktive Features mit fehlenden Umgebungsvariablen')}
+					— {$_('Details anzeigen')}
+				</button>
+			{/if}
+
+			<form method="POST" action="?/save" on:submit={handleSave} class="admin-card">
+				<div class="mb-4">
+					<label for="plan" class="admin-label">{$_('Plan')}</label>
+					<select id="plan" name="plan" bind:value={selectedPlan} class="admin-input">
 						{#each getPlans() as { id, label }}
-							<option value={id}>
-								{label}
-							</option>
+							<option value={id}>{label}</option>
 						{/each}
 					</select>
 				</div>
 
-				<div class="form-group">
-					<fieldset>
-						<legend>{$_('Features')}</legend>
+				<fieldset class="admin-fieldset">
+					<legend>{$_('Features')}</legend>
+					<div class="grid gap-2 sm:grid-cols-2">
 						{#each allFeatures as { id, label, inPlan }}
-							<label class="checkbox-label">
+							<label class="flex cursor-pointer items-center gap-2 text-sm">
 								<input
 									type="checkbox"
+									class="admin-checkbox"
 									checked={selectedFeatures.includes(id)}
 									on:change={() => toggleFeature(id)}
 								/>
 								<span>
 									{label}
 									{#if inPlan}
-										<span class="badge">{$_('im Plan')}</span>
+										<span class="admin-badge admin-badge-blue">{$_('im Plan')}</span>
+									{:else if isBranchFeature(id)}
+										<span class="admin-badge admin-badge-yellow">{$_('nur dieser Branch')}</span>
+									{:else if isExclusive(id)}
+										<span class="admin-badge" title={exclusiveTitle(id)}>{$_('exklusiv')}</span>
 									{/if}
 									{#if getMissingEnv(id).length > 0}
 										<span
-											class="badge badge-warning"
+											class="admin-badge admin-badge-yellow"
 											title="{$_('Fehlende Umgebungsvariablen')}: {getMissingEnv(id).join(', ')}"
 										>
 											⚠ Env
@@ -275,8 +340,8 @@
 								</span>
 							</label>
 						{/each}
-					</fieldset>
-				</div>
+					</div>
+				</fieldset>
 
 				<input type="hidden" name="overrides" value={JSON.stringify(selectedFeatures)} />
 				<input
@@ -285,13 +350,17 @@
 					value={JSON.stringify(disabledSections)}
 				/>
 
-				<div class="form-group">
-					<fieldset>
-						<legend>{$_('Admin-Bereiche')}</legend>
+				<fieldset class="admin-fieldset">
+					<legend>{$_('Admin-Bereiche')}</legend>
+					<div class="grid gap-2 sm:grid-cols-2">
 						{#each adminSectionList as section}
-							<label class="checkbox-label" class:gate-inactive={!section.gateActive}>
+							<label
+								class="flex cursor-pointer items-center gap-2 text-sm"
+								class:admin-muted={!section.gateActive}
+							>
 								<input
 									type="checkbox"
+									class="admin-checkbox"
 									checked={section.gateActive && !disabledSections.includes(section.id)}
 									disabled={!section.gateActive}
 									on:change={() => toggleSection(section.id)}
@@ -299,26 +368,39 @@
 								<span>
 									{section.label}
 									{#if section.gateLabel}
-										<span class="badge" title={$_('Gate in gating.json')}>{section.gateLabel}</span>
+										<span class="admin-badge" title={$_('Gate in gating.json')}
+											>{section.gateLabel}</span
+										>
 									{/if}
 								</span>
 							</label>
 						{/each}
-					</fieldset>
-				</div>
+					</div>
+				</fieldset>
 
-				<button type="submit" class="btn btn-primary">{$_('Speichern')}</button>
+				<p class="admin-hint mb-2">
+					{$_(
+						'Plan und Schalter werden in slicemachine.config.json dieses Branches gespeichert. Danach committen und deployen, damit sie auch in Production gelten.'
+					)}
+				</p>
+				<button
+					type="submit"
+					class="admin-btn admin-btn-primary"
+					disabled={!data.canEditDefinition}
+					title={data.canEditDefinition ? undefined : $_('Nur auf dem lokalen Dev-Server möglich')}
+					>{$_('Speichern')}</button
+				>
 			</form>
 
-			<div class="info">
-				<strong>{$_('Übersicht')}:</strong>
+			<div class="admin-notice">
+				<p><strong>{$_('Übersicht')}</strong></p>
 				<p>{$_('Plan')}: {getPlans().find((p) => p.id === selectedPlan)?.label}</p>
 				<p>{$_('Plan-Features')}: {planFeatures.join(', ') || $_('keine')}</p>
 				<p>
 					<strong>{$_('Ausgewählte Features')}:</strong>
 					{selectedFeatures.join(', ') || $_('keine')}
 				</p>
-				<p style="color: #666; font-size: 0.9rem;">
+				<p class="admin-muted text-sm">
 					{$_('Zusätzlich')}: {selectedFeatures
 						.filter((f) => !planFeatures.includes(f))
 						.join(', ') || $_('keine')} / {$_('Entfernt')}: {planFeatures
@@ -328,54 +410,121 @@
 			</div>
 
 			{#if data.canEditDefinition}
-				<form method="POST" action="?/savePlanDefinition" class="form definition">
+				<!-- Branch features: code only on this branch, defined in its slicemachine.config.json -->
+				<section class="admin-card">
+					<h2 class="admin-card-title">{$_('Features nur auf diesem Branch')}</h2>
+					<p class="admin-hint mb-3">
+						{$_(
+							'Für Code, der nur auf diesem Branch existiert: gespeichert in slicemachine.config.json («branchFeatures»), nie in main. Einschalten oben unter «Features», im Code abfragen mit branchFeatureActive(). klap-web-ch hat sie immer.'
+						)}
+					</p>
+					{#if branchFeatureList.length}
+						<ul class="mb-4 flex flex-col">
+							{#each branchFeatureList as feature}
+								<li
+									class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 py-2 text-sm"
+								>
+									<span>
+										{feature.label}
+										<code class="admin-mono admin-muted">{feature.id}</code>
+										{#if feature.env.length}
+											<span class="admin-muted text-xs">Env: {feature.env.join(', ')}</span>
+										{/if}
+									</span>
+									<form method="POST" action="?/removeBranchFeature">
+										<input type="hidden" name="id" value={feature.id} />
+										<button type="submit" class="admin-link-danger">{$_('Löschen')}</button>
+									</form>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+					<form method="POST" action="?/saveBranchFeature" class="grid gap-3 sm:grid-cols-3">
+						<label class="admin-label"
+							>ID
+							<input name="id" required pattern="[a-z][a-z0-9_]*" class="admin-input" />
+						</label>
+						<label class="admin-label"
+							>Label
+							<input name="label" required class="admin-input" />
+						</label>
+						<label class="admin-label"
+							>{$_('Env-Vars (optional)')}
+							<input name="env" class="admin-input" placeholder="API_KEY, …" />
+						</label>
+						{#if branchError}
+							<p role="alert" class="m-0 text-sm text-red-600 sm:col-span-3">{$_(branchError)}</p>
+						{/if}
+						<div class="sm:col-span-3">
+							<button type="submit" class="admin-btn admin-btn-primary"
+								>{$_('Branch-Feature speichern')}</button
+							>
+						</div>
+					</form>
+				</section>
+
+				<form method="POST" action="?/savePlanDefinition" class="admin-card">
 					<input type="hidden" name="feature_plans" value={JSON.stringify(changedFeaturePlans)} />
-					<fieldset>
-						<legend>{$_('Plan-Definition (global)')}</legend>
-						<p class="definition-warning">
-							⚠ {$_(
-								'Ändert gating.json – gilt nach Commit und Merge für alle Branches bzw. Kunden, nicht nur für dieses Projekt.'
-							)}
-						</p>
-						{#each allFeatures as { id, label }}
-							<div class="definition-row">
-								<label for="def-{id}">
+					<h2 class="admin-card-title">{$_('Plan-Definition (global)')}</h2>
+					<p class="admin-notice admin-notice-warn">
+						⚠ {$_(
+							'Ändert gating.json – gilt nach Commit und Merge für alle Branches bzw. Kunden, nicht nur für dieses Projekt.'
+						)}
+					</p>
+					<p class="admin-hint mb-2">
+						{$_(
+							'«Exklusiv»: Funktion ist im Kern, aber in keinem Plan — nur Branches, die sie oben unter «Features» einschalten, haben sie.'
+						)}
+					</p>
+					<div class="mb-4 flex flex-col">
+						{#each allFeatures.filter((f) => !isBranchFeature(f.id)) as { id, label }}
+							<div
+								class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 py-2"
+							>
+								<label for="def-{id}" class="text-sm">
 									{label}
 									{#if getFeaturePlanList(id).length > 1}
-										<span class="badge" title={getFeaturePlanList(id).join(', ')}
+										<span class="admin-badge" title={getFeaturePlanList(id).join(', ')}
 											>{$_('Mehrere Pläne')}</span
 										>
 									{/if}
 								</label>
-								<select id="def-{id}" bind:value={featurePlans[id]}>
+								<select
+									id="def-{id}"
+									bind:value={featurePlans[id]}
+									class="admin-input admin-input-sm w-auto"
+								>
+									<option value="">{$_('Exklusiv (kein Plan)')}</option>
 									{#each getPlans() as plan}
 										<option value={plan.id}>{$_('ab')} {plan.label}</option>
 									{/each}
 								</select>
 							</div>
 						{/each}
-					</fieldset>
-					<button type="submit" class="btn btn-primary" disabled={!definitionChanged}>
+					</div>
+					<button type="submit" class="admin-btn admin-btn-primary" disabled={!definitionChanged}>
 						{$_('Plan-Definition speichern')}
 					</button>
 				</form>
 			{/if}
 
-			<section class="overview">
-				<h2>{$_('Gating-Übersicht')}</h2>
-				<p class="overview-intro">
+			<section class="admin-card">
+				<h2 class="admin-card-title">{$_('Gating-Übersicht')}</h2>
+				<p class="admin-intro">
 					{$_(
 						'Alle Einträge aus gating.json: welche Custom Types, Slices, Variationen und Felder zu welchem Feature bzw. Plan gehören. Abgeblendet = mit der aktuellen Auswahl inaktiv.'
 					)}
 				</p>
 
 				{#if unknownGateItems.length > 0}
-					<div class="overview-warning">
+					<div class="admin-notice admin-notice-error">
 						<strong>⚠ {$_('Unbekannte Features oder Pläne referenziert')}:</strong>
-						<ul>
+						<ul class="mt-1 list-disc pl-5">
 							{#each unknownGateItems as item}
 								<li>
-									<code>{item.target}{item.detail ? ` → ${item.detail}` : ''}</code>
+									<code class="admin-mono"
+										>{item.target}{item.detail ? ` → ${item.detail}` : ''}</code
+									>
 									({item.gate.feature ?? item.gate.plan})
 								</li>
 							{/each}
@@ -383,26 +532,37 @@
 					</div>
 				{/if}
 
-				<h3>{$_('Nach Feature')}</h3>
+				<h3 class="mb-3 mt-4">{$_('Nach Feature')}</h3>
 				{#each featureOverview as feature}
-					<div class="overview-card" class:inactive={!selectedFeatures.includes(feature.id)}>
-						<div class="overview-card-head">
+					<div
+						class="mb-3 rounded-md border border-gray-200 p-3"
+						class:opacity-50={!selectedFeatures.includes(feature.id)}
+					>
+						<div class="mb-2 flex flex-wrap items-center gap-2">
 							<strong>{feature.label}</strong>
-							<code class="overview-id">{feature.id}</code>
+							<code class="admin-mono admin-muted">{feature.id}</code>
 							{#each feature.plans as plan}
-								<span class="badge">{$_('ab')} {plan}</span>
+								<span class="admin-badge">{$_('ab')} {plan}</span>
+							{:else}
+								{#if isBranchFeature(feature.id)}
+									<span class="admin-badge admin-badge-yellow">{$_('nur dieser Branch')}</span>
+								{:else}
+									<span class="admin-badge admin-badge-yellow">{$_('exklusiv')}</span>
+									<span class="admin-muted text-xs">{exclusiveTitle(feature.id)}</span>
+								{/if}
 							{/each}
 						</div>
 						{#if feature.env.length}
-							<div class="overview-env">Env: {feature.env.join(', ')}</div>
+							<div class="admin-muted mb-2 text-xs">Env: {feature.env.join(', ')}</div>
 						{/if}
 						{#if feature.groups.length}
 							{#each feature.groups as group}
-								<div class="overview-group">
-									<span class="overview-kind">{$_(kindLabels[group.kind])}</span>
-									<div class="overview-items">
+								<div class="mb-1 flex flex-wrap items-baseline gap-2 text-sm">
+									<span class="admin-muted w-28 shrink-0 text-xs">{$_(kindLabels[group.kind])}</span
+									>
+									<div class="flex flex-wrap gap-1">
 										{#each group.items as item}
-											<code class="overview-item"
+											<code class="admin-mono rounded bg-gray-100 px-1.5 py-0.5"
 												>{item.target}{item.detail ? ` → ${item.detail}` : ''}</code
 											>
 										{/each}
@@ -410,7 +570,7 @@
 								</div>
 							{/each}
 						{:else}
-							<div class="overview-empty">
+							<div class="admin-muted text-xs">
 								{$_('Keine Zuordnung in gating.json (nur im Code abgefragt)')}
 							</div>
 						{/if}
@@ -418,19 +578,23 @@
 				{/each}
 
 				{#if planOverview.length}
-					<h3>{$_('Nach Plan (ohne Feature)')}</h3>
+					<h3 class="mb-3 mt-6">{$_('Nach Plan (ohne Feature)')}</h3>
 					{#each planOverview as plan}
-						<div class="overview-card" class:inactive={!selectedPlanChain.includes(plan.id)}>
-							<div class="overview-card-head">
+						<div
+							class="mb-3 rounded-md border border-gray-200 p-3"
+							class:opacity-50={!selectedPlanChain.includes(plan.id)}
+						>
+							<div class="mb-2 flex flex-wrap items-center gap-2">
 								<strong>{$_('ab')} {plan.label}</strong>
-								<code class="overview-id">{plan.id}</code>
+								<code class="admin-mono admin-muted">{plan.id}</code>
 							</div>
 							{#each plan.groups as group}
-								<div class="overview-group">
-									<span class="overview-kind">{$_(kindLabels[group.kind])}</span>
-									<div class="overview-items">
+								<div class="mb-1 flex flex-wrap items-baseline gap-2 text-sm">
+									<span class="admin-muted w-28 shrink-0 text-xs">{$_(kindLabels[group.kind])}</span
+									>
+									<div class="flex flex-wrap gap-1">
 										{#each group.items as item}
-											<code class="overview-item"
+											<code class="admin-mono rounded bg-gray-100 px-1.5 py-0.5"
 												>{item.target}{item.detail ? ` → ${item.detail}` : ''}</code
 											>
 										{/each}
@@ -441,461 +605,47 @@
 					{/each}
 				{/if}
 			</section>
-
-			{#if (data.missingEnv?.length ?? 0) > 0}
-				<button type="button" class="env-warning-bar" on:click={() => (showEnvWarning = true)}>
-					⚠ {data.missingEnv?.length}
-					{data.missingEnv?.length === 1
-						? $_('aktives Feature mit fehlenden Umgebungsvariablen')
-						: $_('aktive Features mit fehlenden Umgebungsvariablen')}
-					— {$_('Details anzeigen')}
-				</button>
-			{/if}
 		</div>
-	{/if}
-</div>
+	</div>
+{/if}
 
 {#if showEnvWarning && data.authenticated}
 	<!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
-	<div class="modal-backdrop" on:click={() => (showEnvWarning = false)}>
-		<div class="modal" role="dialog" aria-modal="true" on:click|stopPropagation>
-			<h2>⚠ {$_('Fehlende Umgebungsvariablen')}</h2>
-			<p class="modal-intro">
+	<div class="admin admin-modal-backdrop min-h-0" on:click={() => (showEnvWarning = false)}>
+		<div class="admin-modal" role="dialog" aria-modal="true" on:click|stopPropagation>
+			<h2 class="mb-3">⚠ {$_('Fehlende Umgebungsvariablen')}</h2>
+			<p class="admin-intro">
 				{$_(
 					'Für folgende aktive Features sind benötigte Umgebungsvariablen nicht gesetzt. Die betroffenen Funktionen (z.B. E-Mail-Versand, Datenbankzugriff) werden nicht funktionieren.'
 				)}
 			</p>
 
 			{#each data.missingEnv ?? [] as entry}
-				<div class="modal-feature">
+				<div class="mb-3">
 					<strong>{entry.label}</strong>
-					<ul>
+					<ul class="mt-1 list-disc pl-5">
 						{#each entry.missing as name}
-							<li><code>{name}</code></li>
+							<li><code class="admin-mono">{name}</code></li>
 						{/each}
 					</ul>
 				</div>
 			{/each}
 
-			<p class="modal-hint">
+			<p class="admin-hint mb-4">
 				<strong>{$_('Setzen')}:</strong>
-				{$_('Lokal in der Datei')} <code>.env</code>, {$_('auf Netlify unter')}
+				{$_('Lokal in der Datei')} <code class="admin-mono">.env</code>, {$_('auf Netlify unter')}
 				<strong>Site Settings → Environment variables</strong>. {$_(
-					'Hinweis: Einzelne Variablen (z.B. EMAIL_FROM_ADDRESS) haben CMS-Fallbacks – ohne sie greifen die Fallbacks bzw. der Versand entfällt.'
+					'Hinweis: Die Absender-E-Mail ist keine Variable mehr, sie steht in Prismic unter Einstellungen → «Absender-E-Mail».'
 				)}
 			</p>
 
-			<button type="button" class="btn btn-primary" on:click={() => (showEnvWarning = false)}>
+			<button
+				type="button"
+				class="admin-btn admin-btn-primary"
+				on:click={() => (showEnvWarning = false)}
+			>
 				{$_('Verstanden')}
 			</button>
 		</div>
 	</div>
 {/if}
-
-<style>
-	.container {
-		max-width: 600px;
-		margin: 2rem auto;
-		padding: 2rem;
-	}
-
-	.login-container {
-		text-align: center;
-	}
-
-	.login-container h1 {
-		margin-bottom: 1rem;
-	}
-
-	.intro {
-		color: #666;
-		margin-bottom: 2rem;
-	}
-
-	.login-form {
-		background: #f9f9f9;
-		padding: 2rem;
-		border-radius: 8px;
-		border: 1px solid #e0e0e0;
-	}
-
-	.editor-container .header {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		margin-bottom: 2rem;
-		padding-bottom: 1rem;
-		border-bottom: 2px solid #e0e0e0;
-	}
-
-	.editor-container h1 {
-		margin: 0;
-	}
-
-	.form {
-		display: flex;
-		flex-direction: column;
-		gap: 2rem;
-		margin-bottom: 2rem;
-	}
-
-	.form-group {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-	}
-
-	label {
-		font-weight: 600;
-		font-size: 0.95rem;
-	}
-
-	input[type='password'],
-	select {
-		padding: 0.75rem;
-		border: 1px solid #ccc;
-		border-radius: 4px;
-		font-size: 1rem;
-		font-family: inherit;
-	}
-
-	input[type='password']:focus,
-	select:focus {
-		outline: none;
-		border-color: #333;
-		box-shadow: 0 0 0 2px rgba(51, 51, 51, 0.1);
-	}
-
-	fieldset {
-		border: 1px solid #e0e0e0;
-		border-radius: 4px;
-		padding: 1rem;
-		margin: 0;
-	}
-
-	legend {
-		padding: 0 0.5rem;
-		font-weight: 600;
-	}
-
-	.checkbox-label {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		margin: 0.5rem 0;
-		cursor: pointer;
-	}
-
-	.checkbox-label input[type='checkbox'] {
-		cursor: pointer;
-	}
-
-	.checkbox-label.gate-inactive {
-		opacity: 0.45;
-		cursor: not-allowed;
-	}
-
-	.text-muted {
-		color: #666;
-		font-style: italic;
-		margin: 0;
-	}
-
-	.error-message {
-		background: #fee;
-		color: #c33;
-		padding: 0.75rem;
-		border-radius: 4px;
-		margin-bottom: 1rem;
-		font-size: 0.95rem;
-	}
-
-	.btn {
-		padding: 0.75rem 1.5rem;
-		border: none;
-		border-radius: 4px;
-		cursor: pointer;
-		font-size: 1rem;
-		font-weight: 600;
-		transition: background-color 0.2s;
-		font-family: inherit;
-	}
-
-	.btn-primary {
-		background-color: #333;
-		color: white;
-	}
-
-	.btn-primary:hover {
-		background-color: #555;
-	}
-
-	.btn-secondary {
-		background-color: #999;
-		color: white;
-		padding: 0.5rem 1rem;
-		font-size: 0.9rem;
-	}
-
-	.btn-secondary:hover {
-		background-color: #777;
-	}
-
-	.info {
-		margin-top: 2rem;
-		padding: 1rem;
-		background-color: #f5f5f5;
-		border-radius: 4px;
-	}
-
-	.info p {
-		margin: 0.5rem 0;
-	}
-
-	.badge {
-		display: inline-block;
-		background-color: #ddd;
-		color: #333;
-		padding: 0.2rem 0.5rem;
-		border-radius: 3px;
-		font-size: 0.8rem;
-		margin-left: 0.5rem;
-		font-weight: normal;
-	}
-
-	.checkbox-label span {
-		display: flex;
-		align-items: center;
-	}
-
-	.badge-warning {
-		background: #fff3cd;
-		color: #856404;
-	}
-
-	.overview {
-		margin: 2rem 0;
-	}
-
-	.overview h2 {
-		margin: 0 0 0.5rem;
-		font-size: 1.25rem;
-	}
-
-	.overview h3 {
-		margin: 1.5rem 0 0.75rem;
-		font-size: 1rem;
-	}
-
-	.overview-intro {
-		color: #666;
-		font-size: 0.9rem;
-		margin: 0;
-	}
-
-	.overview-warning {
-		background: #fff3cd;
-		color: #856404;
-		border: 1px solid #ffeeba;
-		border-radius: 4px;
-		padding: 0.75rem 1rem;
-		margin-top: 1rem;
-		font-size: 0.9rem;
-	}
-
-	.overview-warning ul {
-		margin: 0.5rem 0 0;
-		padding-left: 1.25rem;
-	}
-
-	.overview-card {
-		border: 1px solid #e0e0e0;
-		border-radius: 4px;
-		padding: 0.75rem 1rem;
-		margin-bottom: 0.75rem;
-		transition: opacity 0.2s;
-	}
-
-	.overview-card.inactive {
-		opacity: 0.45;
-	}
-
-	.overview-card-head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem;
-	}
-
-	.overview-card-head .badge {
-		margin-left: 0;
-	}
-
-	.overview-id {
-		font-size: 0.8rem;
-		color: #666;
-	}
-
-	.overview-env {
-		font-size: 0.8rem;
-		color: #856404;
-		margin-top: 0.35rem;
-	}
-
-	.overview-group {
-		display: grid;
-		grid-template-columns: 9.5rem 1fr;
-		gap: 0.5rem;
-		margin-top: 0.5rem;
-		font-size: 0.85rem;
-	}
-
-	.overview-kind {
-		color: #666;
-	}
-
-	.overview-items {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.3rem;
-	}
-
-	.overview-item {
-		background: #f0f0f0;
-		padding: 0.1rem 0.4rem;
-		border-radius: 3px;
-		font-size: 0.8rem;
-		overflow-wrap: anywhere;
-	}
-
-	.overview-empty {
-		color: #999;
-		font-size: 0.85rem;
-		font-style: italic;
-		margin-top: 0.5rem;
-	}
-
-	@media (max-width: 480px) {
-		.overview-group {
-			grid-template-columns: 1fr;
-			gap: 0.25rem;
-		}
-	}
-
-	.definition {
-		margin-top: 2rem;
-		gap: 1rem;
-	}
-
-	.definition-warning {
-		background: #fff3cd;
-		color: #856404;
-		padding: 0.5rem 0.75rem;
-		border-radius: 4px;
-		font-size: 0.9rem;
-		margin: 0 0 1rem;
-	}
-
-	.definition-row {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 1rem;
-		margin: 0.5rem 0;
-	}
-
-	.definition-row label {
-		display: flex;
-		align-items: center;
-	}
-
-	.definition-row select {
-		padding: 0.4rem 0.5rem;
-		font-size: 0.9rem;
-	}
-
-	.btn:disabled {
-		opacity: 0.4;
-		cursor: not-allowed;
-	}
-
-	.env-warning-bar {
-		width: 100%;
-		padding: 0.75rem 1rem;
-		background: #fff3cd;
-		color: #856404;
-		border: 1px solid #ffeeba;
-		border-radius: 4px;
-		cursor: pointer;
-		font-size: 0.95rem;
-		font-family: inherit;
-		text-align: left;
-	}
-
-	.env-warning-bar:hover {
-		background: #ffeeba;
-	}
-
-	.modal-backdrop {
-		position: fixed;
-		inset: 0;
-		background: rgba(0, 0, 0, 0.5);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		z-index: 1000;
-		padding: 1rem;
-	}
-
-	.modal {
-		background: #fff;
-		border-radius: 8px;
-		padding: 2rem;
-		max-width: 500px;
-		width: 100%;
-		max-height: 80vh;
-		overflow-y: auto;
-		box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-	}
-
-	.modal h2 {
-		margin: 0 0 1rem;
-		font-size: 1.25rem;
-	}
-
-	.modal-intro {
-		color: #666;
-		margin-bottom: 1.5rem;
-	}
-
-	.modal-feature {
-		background: #fff3cd;
-		border: 1px solid #ffeeba;
-		border-radius: 4px;
-		padding: 0.75rem 1rem;
-		margin-bottom: 0.75rem;
-	}
-
-	.modal-feature ul {
-		margin: 0.5rem 0 0;
-		padding-left: 1.25rem;
-	}
-
-	.modal-feature code,
-	.modal-hint code {
-		background: rgba(0, 0, 0, 0.08);
-		padding: 0.1rem 0.35rem;
-		border-radius: 3px;
-		font-size: 0.85rem;
-	}
-
-	.modal-hint {
-		color: #666;
-		font-size: 0.9rem;
-		margin: 1.5rem 0;
-	}
-
-	.info p {
-		margin: 0.5rem 0;
-	}
-</style>

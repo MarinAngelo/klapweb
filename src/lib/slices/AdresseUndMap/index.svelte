@@ -1,7 +1,10 @@
 <script lang="ts">
+	import { pageColors } from '$lib/stores/pageColors';
+	const pageColorsStore = pageColors();
 	import { onMount } from 'svelte';
 	import { theme } from '$lib/stores/theme';
 	import ConsentGate from '$lib/components/ConsentGate.svelte';
+	import { whenShown } from '$lib/actions/whenShown';
 	import { getMapProvider, resolveMapUrl, type MapProvider } from '$lib/utils/mapUrl';
 	import Bounded from '$lib/components/Bounded.svelte';
 	import PrismicRichText from '$lib/components/PrismicRichText.svelte';
@@ -23,24 +26,22 @@
 	$: textCenterH = p.text_center_h ?? false;
 	$: textZoomDesktop = (p.text_zoom_desktop ?? 100) / 100;
 	$: textZoomMobile = (p.text_zoom_mobile ?? 100) / 100;
-	$: textColor = p.color || $theme.pageColor;
-	$: bgColor = p.bg_color || $theme.pageBgColor;
+	$: textColor = p.color || $pageColorsStore.pageColor;
+	$: bgColor = p.bg_color || $pageColorsStore.pageBgColor;
 	const mapOpacity = convertNumber(p.opacity ?? 100);
 
 	let embedUrl = '';
 	let directionsUrl = '';
-	let provider: MapProvider = 'google_maps';
-
-	$: mapTitle = provider === 'openstreetmap' ? 'OpenStreetMap' : 'Google Maps';
+	// Load the map only when visible (see whenShown: OSM tiles stall in invisible iframes)
+	let mapShown = false;
+	// «Kartenpunkt» (link or coordinates) → always OpenStreetMap
+	const provider: MapProvider = getMapProvider();
+	const mapTitle = 'OpenStreetMap';
 
 	onMount(async () => {
 		if (!p.map_url) return;
-		provider = getMapProvider(p.map_url);
-		// Google: sofort auf Client setzen, damit der iframe vor der Animation existiert
-		// (OSM-Links sind keine einbettbaren URLs → erst nach Umwandlung setzen)
-		if (provider === 'google_maps') embedUrl = p.map_url;
 		const resolved = await resolveMapUrl(p.map_url);
-		embedUrl = resolved.embedUrl || embedUrl;
+		embedUrl = resolved.embedUrl;
 		directionsUrl = resolved.directionsUrl;
 	});
 </script>
@@ -48,29 +49,34 @@
 <Bounded
 	as="section"
 	yPadding="base"
-	style="background-color: {bgColor}; color: {textColor}; --page-color: {textColor};"
+	class="color-scope {mobileVollbreite ? 'overflow-x-clip' : ''}"
+	style="--scope-color: {textColor}; --scope-bg: {bgColor}; --page-color: {textColor};"
 	data-slice-type={slice.slice_type}
 	data-slice-variation={slice.variation}
 	animate={anim.animate}
 	animationOptions={anim.options}
-	class={mobileVollbreite ? 'overflow-x-clip' : ''}
 >
 	<div
 		class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch {mobileVollbreite
-			? '-mx-6 md:mx-0'
+			? '-mx-[var(--page-gutter)] md:mx-0'
 			: ''}"
 	>
 		{#if mapLeft}
 			<!-- Karte links, Text rechts -->
 			<div class="flex flex-col gap-3">
-				<div class="relative md:h-full rounded-3xl overflow-hidden">
-					{#if embedUrl}
+				<div
+					class="relative md:h-full rounded-3xl overflow-hidden"
+					style:min-height="{mapHeight}px"
+					use:whenShown={() => (mapShown = true)}
+				>
+					{#if embedUrl && mapShown}
 						<ConsentGate service={provider} minHeight={mapHeight}>
 							<iframe
 								src={embedUrl}
 								width="100%"
 								height={mapHeight}
-								style="border: 0; display: block; min-height: {mapHeight}px; height: 100%;"
+								class="block h-full border-0"
+								style:min-height="{mapHeight}px"
 								allowfullscreen={true}
 								loading="lazy"
 								referrerpolicy="no-referrer-when-downgrade"
@@ -78,8 +84,9 @@
 							></iframe>
 							{#if mapOpacity > 0}
 								<div
-									class="absolute inset-0"
-									style="background-color: {bgColor}; opacity: {mapOpacity}; pointer-events: none;"
+									class="absolute inset-0 pointer-events-none"
+									style:background-color={bgColor}
+									style:opacity={mapOpacity}
 								></div>
 							{/if}
 						</ConsentGate>
@@ -90,8 +97,7 @@
 						href={directionsUrl}
 						target="_blank"
 						rel="noopener noreferrer"
-						class="inline-flex items-center gap-2 self-center md:self-start px-4 py-2 rounded-full border text-sm font-medium transition-opacity hover:opacity-70"
-						style="border-color: {textColor}; color: {textColor};"
+						class="inline-flex items-center gap-2 self-center md:self-start px-4 py-2 rounded-full border text-sm font-medium transition-opacity hover:opacity-70 scope-border-solid scope-text"
 					>
 						<svg
 							xmlns="http://www.w3.org/2000/svg"
@@ -110,7 +116,8 @@
 			</div>
 			<div
 				class="text-col flex flex-col justify-center {textCenterH ? 'text-center' : ''}"
-				style="--text-zoom-desktop: {textZoomDesktop}; --text-zoom-mobile: {textZoomMobile};"
+				style:--text-zoom-desktop={textZoomDesktop}
+				style:--text-zoom-mobile={textZoomMobile}
 			>
 				<PrismicRichText field={p.text} />
 			</div>
@@ -118,19 +125,25 @@
 			<!-- Text links, Karte rechts -->
 			<div
 				class="text-col flex flex-col justify-center {textCenterH ? 'text-center' : ''}"
-				style="--text-zoom-desktop: {textZoomDesktop}; --text-zoom-mobile: {textZoomMobile};"
+				style:--text-zoom-desktop={textZoomDesktop}
+				style:--text-zoom-mobile={textZoomMobile}
 			>
 				<PrismicRichText field={p.text} />
 			</div>
 			<div class="flex flex-col gap-3">
-				<div class="relative md:h-full rounded-3xl overflow-hidden">
-					{#if embedUrl}
+				<div
+					class="relative md:h-full rounded-3xl overflow-hidden"
+					style:min-height="{mapHeight}px"
+					use:whenShown={() => (mapShown = true)}
+				>
+					{#if embedUrl && mapShown}
 						<ConsentGate service={provider} minHeight={mapHeight}>
 							<iframe
 								src={embedUrl}
 								width="100%"
 								height={mapHeight}
-								style="border: 0; display: block; min-height: {mapHeight}px; height: 100%;"
+								class="block h-full border-0"
+								style:min-height="{mapHeight}px"
 								allowfullscreen={true}
 								loading="lazy"
 								referrerpolicy="no-referrer-when-downgrade"
@@ -138,8 +151,9 @@
 							></iframe>
 							{#if mapOpacity > 0}
 								<div
-									class="absolute inset-0"
-									style="background-color: {bgColor}; opacity: {mapOpacity}; pointer-events: none;"
+									class="absolute inset-0 pointer-events-none"
+									style:background-color={bgColor}
+									style:opacity={mapOpacity}
 								></div>
 							{/if}
 						</ConsentGate>
@@ -150,8 +164,7 @@
 						href={directionsUrl}
 						target="_blank"
 						rel="noopener noreferrer"
-						class="inline-flex items-center gap-2 self-center md:self-start px-4 py-2 rounded-full border text-sm font-medium transition-opacity hover:opacity-70"
-						style="border-color: {textColor}; color: {textColor};"
+						class="inline-flex items-center gap-2 self-center md:self-start px-4 py-2 rounded-full border text-sm font-medium transition-opacity hover:opacity-70 scope-border-solid scope-text"
 					>
 						<svg
 							xmlns="http://www.w3.org/2000/svg"

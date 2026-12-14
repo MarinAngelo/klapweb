@@ -70,7 +70,8 @@
 						"subtitle-bold",
 						"kicker",
 						"overline",
-						"invisible"
+						"invisible",
+						"copy"
 					]
 				}
 			},
@@ -238,7 +239,7 @@
 					"label": "Bestätigung – E-Mail Text",
 					"placeholder": "Tokens: {{Name}}, {{Ressource}}, {{RessourceUid}}, {{Anreise}}, {{Abreise}}, {{Nächte}}, {{Personen}}, {{Zimmer}}, {{Total}}, {{Buchungsreferenz}}",
 					"allowTargetBlank": true,
-					"multi": "paragraph,heading2,heading3,strong,em,hyperlink,list-item,o-list-item",
+					"multi": "paragraph,heading1,heading2,heading3,strong,em,hyperlink,list-item,o-list-item",
 					"labels": [
 						"highlight",
 						"note",
@@ -283,7 +284,8 @@
 						"subtitle-bold",
 						"kicker",
 						"overline",
-						"invisible"
+						"invisible",
+						"copy"
 					]
 				}
 			}
@@ -300,9 +302,9 @@
 				"type": "StructuredText",
 				"config": {
 					"label": "Vor Ankunft – E-Mail Text",
-					"placeholder": "Ersetzt Tokens: {{Türcode}}, {{Name}}, {{Anreise}}, {{Abreise}}, {{Buchungsreferenz}}, {{WhatsApp}}",
+					"placeholder": "Ersetzt Tokens: {{Türcode}}, {{Name}}, {{Anreise}}, {{Abreise}}, {{Buchungsreferenz}}, {{Messenger-Apps}}",
 					"allowTargetBlank": true,
-					"multi": "paragraph,heading2,heading3,strong,em,hyperlink,list-item,o-list-item",
+					"multi": "paragraph,heading1,heading2,heading3,strong,em,hyperlink,list-item,o-list-item",
 					"labels": [
 						"highlight",
 						"note",
@@ -347,7 +349,8 @@
 						"subtitle-bold",
 						"kicker",
 						"overline",
-						"invisible"
+						"invisible",
+						"copy"
 					]
 				}
 			},
@@ -362,9 +365,9 @@
 				"type": "StructuredText",
 				"config": {
 					"label": "Nach Ankunft – E-Mail Text",
-					"placeholder": "Ersetzt Tokens: {{Türcode}}, {{Name}}, {{Anreise}}, {{Abreise}}, {{Buchungsreferenz}}, {{WhatsApp}}",
+					"placeholder": "Ersetzt Tokens: {{Türcode}}, {{Name}}, {{Anreise}}, {{Abreise}}, {{Buchungsreferenz}}, {{Messenger-Apps}}",
 					"allowTargetBlank": true,
-					"multi": "paragraph,heading2,heading3,strong,em,hyperlink,list-item,o-list-item",
+					"multi": "paragraph,heading1,heading2,heading3,strong,em,hyperlink,list-item,o-list-item",
 					"labels": [
 						"highlight",
 						"note",
@@ -409,7 +412,8 @@
 						"subtitle-bold",
 						"kicker",
 						"overline",
-						"invisible"
+						"invisible",
+						"copy"
 					]
 				}
 			},
@@ -424,9 +428,9 @@
 				"type": "StructuredText",
 				"config": {
 					"label": "Vor Abreise – E-Mail Text",
-					"placeholder": "Ersetzt Tokens: {{Türcode}}, {{Name}}, {{Anreise}}, {{Abreise}}, {{Buchungsreferenz}}, {{WhatsApp}}",
+					"placeholder": "Ersetzt Tokens: {{Türcode}}, {{Name}}, {{Anreise}}, {{Abreise}}, {{Buchungsreferenz}}, {{Messenger-Apps}}",
 					"allowTargetBlank": true,
-					"multi": "paragraph,heading2,heading3,strong,em,hyperlink,list-item,o-list-item",
+					"multi": "paragraph,heading1,heading2,heading3,strong,em,hyperlink,list-item,o-list-item",
 					"labels": [
 						"highlight",
 						"note",
@@ -471,7 +475,8 @@
 						"subtitle-bold",
 						"kicker",
 						"overline",
-						"invisible"
+						"invisible",
+						"copy"
 					]
 				}
 			}

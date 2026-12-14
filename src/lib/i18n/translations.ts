@@ -2,8 +2,9 @@
  * Zentrale Übersetzungsdatei
  * Key: Immer der deutsche Text (de-ch)
  * Values: Objekt mit den jeweiligen Übersetzungen
+ * Nur Daten: Nachschlagen über t() aus $lib/i18n/t (Browser lädt nur die nötige Sprache,
+ * scripts/vite-plugin-i18n.js)
  */
-import { dev } from '$app/environment';
 export const translations: Record<string, Record<string, string>> = {
 	'Mehr erfahren': {
 		'de-ch': 'Mehr erfahren',
@@ -160,8 +161,8 @@ export const translations: Record<string, Record<string, string>> = {
 	Schaltfläche: { 'de-ch': 'Schaltfläche', 'en-us': 'Button' },
 	Event: { 'de-ch': 'Event', 'en-us': 'Event' },
 	Formular: { 'de-ch': 'Formular', 'en-us': 'Form' },
-	GlobaleEvents: { 'de-ch': 'Globale Events', 'en-us': 'Global Events' },
-	'Globale Events': { 'de-ch': 'Globale Events', 'en-us': 'Global Events' },
+	GlobaleEvents: { 'de-ch': 'Eventmanagement', 'en-us': 'Event management' },
+	Eventmanagement: { 'de-ch': 'Eventmanagement', 'en-us': 'Event management' },
 	MapEinbetten: { 'de-ch': 'MapEinbetten', 'en-us': 'Embed map' },
 	HtmlCode: { 'de-ch': 'HtmlCode', 'en-us': 'HTML Code' },
 	Inhaltsverzeichnis: { 'de-ch': 'Inhaltsverzeichnis', 'en-us': 'Table of Contents' },
@@ -273,6 +274,22 @@ export const translations: Record<string, Record<string, string>> = {
 	'Vertikaler Abstand': { 'de-ch': 'Vertikaler Abstand', 'en-us': 'Vertical spacing' },
 	'Verzögerung (ms)': { 'de-ch': 'Verzögerung (ms)', 'en-us': 'Delay (ms)' },
 	'Vollbreite auf Mobile': { 'de-ch': 'Vollbreite auf Mobile', 'en-us': 'Full width on mobile' },
+	'Ganze Kachel klickbar': { 'de-ch': 'Ganze Kachel klickbar', 'en-us': 'Whole tile clickable' },
+	'Untere Kante als Welle': { 'de-ch': 'Untere Kante als Welle', 'en-us': 'Wavy bottom edge' },
+	'Wellenhöhe (px)': { 'de-ch': 'Wellenhöhe (px)', 'en-us': 'Wave height (px)' },
+	'Anzahl Wellen': { 'de-ch': 'Anzahl Wellen', 'en-us': 'Number of waves' },
+	'Wellenstart am linken Rand': {
+		'de-ch': 'Wellenstart am linken Rand',
+		'en-us': 'Wave start at the left edge'
+	},
+	'Text in Farben der Animation': {
+		'de-ch': 'Text in Farben der Animation',
+		'en-us': 'Text in the animation colours'
+	},
+	'Text schwebt mit der Animation': {
+		'de-ch': 'Text schwebt mit der Animation',
+		'en-us': 'Text drifts with the animation'
+	},
 	'Überlappend mit Kopfzeile': {
 		'de-ch': 'Überlappend mit Kopfzeile',
 		'en-us': 'Overlapping with header'
@@ -296,6 +313,42 @@ export const translations: Record<string, Record<string, string>> = {
 	Unten: { 'de-ch': 'Unten', 'en-us': 'Bottom' },
 	'kein Abstand': { 'de-ch': 'kein Abstand', 'en-us': 'No spacing' },
 	wenig: { 'de-ch': 'wenig', 'en-us': 'Little' },
+	'Leider gibt es für diese Seite noch keine Übersetzung.': {
+		'de-ch': 'Leider gibt es für diese Seite noch keine Übersetzung.',
+		'en-us': 'Unfortunately, there is no translation for this page yet.'
+	},
+	'Weiterleitung zur Version auf {sprache} in {n} Sekunden …': {
+		'de-ch': 'Weiterleitung zur Version auf {sprache} in {n} Sekunden …',
+		'en-us': 'Redirecting to the {sprache} version in {n} seconds …'
+	},
+	'Jetzt wechseln': { 'de-ch': 'Jetzt wechseln', 'en-us': 'Switch now' },
+	'Etwas ist schiefgelaufen': {
+		'de-ch': 'Etwas ist schiefgelaufen',
+		'en-us': 'Something went wrong'
+	},
+	'Diese Seite gibt es nicht oder sie wurde verschoben.': {
+		'de-ch': 'Diese Seite gibt es nicht oder sie wurde verschoben.',
+		'en-us': 'This page does not exist or has been moved.'
+	},
+	'Bitte versuche es später noch einmal.': {
+		'de-ch': 'Bitte versuche es später noch einmal.',
+		'en-us': 'Please try again later.'
+	},
+	'Hier geht es zurück zur Startseite oder direkt zum Kontakt.': {
+		'de-ch': 'Hier geht es zurück zur Startseite oder direkt zum Kontakt.',
+		'en-us': 'Go back to the home page or get in touch directly.'
+	},
+	'Zur Startseite': { 'de-ch': 'Zur Startseite', 'en-us': 'Go to home page' },
+	'Kontakt aufnehmen': { 'de-ch': 'Kontakt aufnehmen', 'en-us': 'Get in touch' },
+	'Keine Verbindung': { 'de-ch': 'Keine Verbindung', 'en-us': 'No connection' },
+	'Diese Seite ist ohne Internet nicht verfügbar. Bereits besuchte Seiten kannst du weiterhin öffnen.':
+		{
+			'de-ch':
+				'Diese Seite ist ohne Internet nicht verfügbar. Bereits besuchte Seiten kannst du weiterhin öffnen.',
+			'en-us':
+				'This page is not available offline. Pages you have already visited can still be opened.'
+		},
+	'Erneut versuchen': { 'de-ch': 'Erneut versuchen', 'en-us': 'Try again' },
 	'Seite nicht gefunden': {
 		'de-ch': 'Seite nicht gefunden',
 		'en-us': 'Page not found'
@@ -374,9 +427,9 @@ export const translations: Record<string, Record<string, string>> = {
 	},
 	'Beim Besuch dieser Website werden Zugriffsdaten gespeichert...': {
 		'de-ch':
-			'Beim Besuch dieser Website werden Zugriffsdaten gespeichert, die für die Bereitstellung der Website notwendig sind. Diese Daten umfassen Informationen wie die IP-Adresse, den Browsertyp, die Uhrzeit des Zugriffs und die angeforderten Seiten. Diese Informationen werden ausschließlich für die technische Bereitstellung der Website verwendet und nicht an Dritte weitergegeben.',
+			'Beim Besuch dieser Website werden Zugriffsdaten gespeichert, die für die Bereitstellung der Website notwendig sind. Diese Daten umfassen Informationen wie die IP-Adresse, den Browsertyp, die Uhrzeit des Zugriffs und die angeforderten Seiten. Diese Informationen werden ausschliesslich für die technische Bereitstellung der Website verwendet.',
 		'en-us':
-			'When visiting this website, access data is stored that is necessary for the provision of the website. This data includes information such as the IP address, browser type, time of access, and requested pages. This information is used solely for the technical provision of the website and is not shared with third parties.'
+			'When visiting this website, access data is stored that is necessary for the provision of the website. This data includes information such as the IP address, browser type, time of access, and requested pages. This information is used solely for the technical provision of the website.'
 	},
 	'Diese Website verarbeitet personenbezogene Daten gemäß den gesetzlichen Bestimmungen.': {
 		'de-ch':
@@ -563,14 +616,6 @@ export const translations: Record<string, Record<string, string>> = {
 	Zahlungsart: {
 		'de-ch': 'Zahlungsart',
 		'en-us': 'Payment method'
-	},
-	'Kreditkarte / TWINT': {
-		'de-ch': 'Kreditkarte / TWINT',
-		'en-us': 'Credit card / TWINT'
-	},
-	'Sofortige, sichere Zahlung via Stripe.': {
-		'de-ch': 'Sofortige, sichere Zahlung via Stripe.',
-		'en-us': 'Immediate, secure payment via Stripe.'
 	},
 	'Gegen Rechnung': {
 		'de-ch': 'Gegen Rechnung',
@@ -771,11 +816,842 @@ export const translations: Record<string, Record<string, string>> = {
 	},
 	'Abgabe fehlgeschlagen': { 'de-ch': 'Abgabe fehlgeschlagen', 'en-us': 'Submission failed' },
 	Einloggen: { 'de-ch': 'Anmelden', 'en-us': 'Log in' },
+	Abbrechen: { 'de-ch': 'Abbrechen', 'en-us': 'Cancel' },
+	'Angemeldet bleiben ({tage} Tage)': {
+		'de-ch': 'Angemeldet bleiben ({tage} Tage)',
+		'en-us': 'Remember me ({tage} days)'
+	},
+	'Noch kein Konto? Registrieren': {
+		'de-ch': 'Noch kein Konto? Registrieren',
+		'en-us': 'No account yet? Sign up'
+	},
+	'Passwort vergessen?': { 'de-ch': 'Passwort vergessen?', 'en-us': 'Forgot password?' },
+	'E-Mail oder Passwort ungültig': {
+		'de-ch': 'E-Mail oder Passwort ungültig',
+		'en-us': 'Invalid email or password'
+	},
+	'E-Mail und Passwort erforderlich': {
+		'de-ch': 'E-Mail und Passwort erforderlich',
+		'en-us': 'Email and password required'
+	},
+	Inhalt: { 'de-ch': 'Inhalt', 'en-us': 'Contents' },
+	'Kartenpunkt nicht erkannt': {
+		'de-ch': 'Kartenpunkt nicht erkannt',
+		'en-us': 'Map point not recognised'
+	},
+	'OSM-Link oder Koordinaten eintragen, z.B. 47.3769, 8.5417': {
+		'de-ch': 'OSM-Link oder Koordinaten eintragen, z.B. 47.3769, 8.5417',
+		'en-us': 'Enter an OSM link or coordinates, e.g. 47.3769, 8.5417'
+	},
+	'Standort auf der Karte anzeigen': {
+		'de-ch': 'Standort auf der Karte anzeigen',
+		'en-us': 'Show location on the map'
+	},
+	'Auf der Karte anzeigen': { 'de-ch': 'Auf der Karte anzeigen', 'en-us': 'Show on map' },
+	Seite: { 'de-ch': 'Seite', 'en-us': 'Page' },
+	'Inhalts-Typ': { 'de-ch': 'Inhalts-Typ', 'en-us': 'Content type' },
+	'Inhalts-Element': { 'de-ch': 'Inhalts-Element', 'en-us': 'Content element' },
+	Element: { 'de-ch': 'Element', 'en-us': 'Element' },
+	'Agency Dashboard': { 'de-ch': 'Agency Dashboard', 'en-us': 'Agency dashboard' },
+	'Plan und Feature-Schalter dieser Website': {
+		'de-ch': 'Plan und Feature-Schalter dieser Website',
+		'en-us': 'Plan and feature switches of this website'
+	},
+	'Erklärungen zu den Prismic-Feldern für die Website-Betreiber pflegen': {
+		'de-ch': 'Erklärungen zu den Prismic-Feldern für die Website-Betreiber pflegen',
+		'en-us': 'Maintain explanations of the Prismic fields for website operators'
+	},
+	'So sehen die Website-Betreiber die Referenz': {
+		'de-ch': 'So sehen die Website-Betreiber die Referenz',
+		'en-us': 'How website operators see the reference'
+	},
+	'Chat-Bot Wissensbasis': { 'de-ch': 'Chat-Bot Wissensbasis', 'en-us': 'Chat bot knowledge base' },
+	'Generierte Wissensbasis zum Kopieren nach Prismic (Einstellungen → Chat-Bot)': {
+		'de-ch': 'Generierte Wissensbasis zum Kopieren nach Prismic (Einstellungen → Chat-Bot)',
+		'en-us': 'Generated knowledge base to copy into Prismic (Settings → Chat-Bot)'
+	},
+	'War die Antwort hilfreich?': {
+		'de-ch': 'War die Antwort hilfreich?',
+		'en-us': 'Was this answer helpful?'
+	},
+	Hilfreich: { 'de-ch': 'Hilfreich', 'en-us': 'Helpful' },
+	'Nicht hilfreich': { 'de-ch': 'Nicht hilfreich', 'en-us': 'Not helpful' },
+	'Was hat gefehlt? (optional)': {
+		'de-ch': 'Was hat gefehlt? (optional)',
+		'en-us': 'What was missing? (optional)'
+	},
+	Überspringen: { 'de-ch': 'Überspringen', 'en-us': 'Skip' },
+	'Danke für Ihre Bewertung!': {
+		'de-ch': 'Danke für Ihre Bewertung!',
+		'en-us': 'Thank you for your feedback!'
+	},
+	'Schade! Schreiben Sie uns, was gefehlt hat – mit E-Mail melden wir uns bei Ihnen.': {
+		'de-ch': 'Schade! Schreiben Sie uns, was gefehlt hat – mit E-Mail melden wir uns bei Ihnen.',
+		'en-us':
+			'Sorry about that! Tell us what was missing – leave your e-mail and we will get back to you.'
+	},
+	'Name (optional)': {
+		'de-ch': 'Name (optional)',
+		'en-us': 'Name (optional)'
+	},
+	'E-Mail (optional)': {
+		'de-ch': 'E-Mail (optional)',
+		'en-us': 'E-mail (optional)'
+	},
+	'Vielen Dank für das Feedback, ich melde mich so bald wie möglich bei dir.': {
+		'de-ch': 'Vielen Dank für das Feedback, ich melde mich so bald wie möglich bei dir.',
+		'en-us': 'Thank you for your feedback, I will get back to you as soon as possible.'
+	},
+	'Antworten der KI sind unverbindlich.': {
+		'de-ch': 'Antworten der KI sind unverbindlich.',
+		'en-us': 'AI answers are not binding.'
+	},
+	Suchen: { 'de-ch': 'Suchen', 'en-us': 'Search' },
+	'Website durchsuchen': { 'de-ch': 'Website durchsuchen', 'en-us': 'Search website' },
+	'Die Suche ist erst auf der veröffentlichten Website verfügbar.': {
+		'de-ch': 'Die Suche ist erst auf der veröffentlichten Website verfügbar.',
+		'en-us': 'Search is only available on the published website.'
+	},
+	'Keine Treffer für «{suche}».': {
+		'de-ch': 'Keine Treffer für «{suche}».',
+		'en-us': 'No results for «{suche}».'
+	},
+	'Diese Seite durchsuchen': { 'de-ch': 'Diese Seite durchsuchen', 'en-us': 'Search this page' },
+	'Der Entwickler-Modus ist nur nach der Anmeldung unter /agency verfügbar.': {
+		'de-ch': 'Der Entwickler-Modus ist nur nach der Anmeldung unter /agency verfügbar.',
+		'en-us': 'Developer mode is only available after logging in at /agency.'
+	},
+	'Entwickler-Modus beendet.': {
+		'de-ch': 'Entwickler-Modus beendet.',
+		'en-us': 'Developer mode ended.'
+	},
+	'Entwickler-Modus': { 'de-ch': 'Entwickler-Modus', 'en-us': 'Developer mode' },
+	'How-to-Guide (Entwickler-Dokumentation)': {
+		'de-ch': 'How-to-Guide (Entwickler-Dokumentation)',
+		'en-us': 'How-to guide (developer documentation)'
+	},
+	'Abläufe der Agentur: Prismic-Konto, Netlify, Mail, Katalog, Migration (passwortgeschützt)': {
+		'de-ch':
+			'Abläufe der Agentur: Prismic-Konto, Netlify, Mail, Katalog, Migration (passwortgeschützt)',
+		'en-us':
+			'Agency workflows: Prismic account, Netlify, mail, catalogue, migration (password-protected)'
+	},
+	Kopiert: { 'de-ch': 'Kopiert', 'en-us': 'Copied' },
+	'Hinweis: Die Absender-E-Mail ist keine Variable mehr, sie steht in Prismic unter Einstellungen → «Absender-E-Mail».':
+		{
+			'de-ch':
+				'Hinweis: Die Absender-E-Mail ist keine Variable mehr, sie steht in Prismic unter Einstellungen → «Absender-E-Mail».',
+			'en-us':
+				'Note: the sender e-mail is no longer a variable, it is set in Prismic under Settings → «Absender-E-Mail».'
+		},
+	'E-Mail-Versand nicht konfiguriert: RESEND_API_KEY oder «Absender-E-Mail» in den Einstellungen fehlt.':
+		{
+			'de-ch':
+				'E-Mail-Versand nicht konfiguriert: RESEND_API_KEY oder «Absender-E-Mail» in den Einstellungen fehlt.',
+			'en-us':
+				'Email sending not configured: RESEND_API_KEY or «Absender-E-Mail» in the settings is missing.'
+		},
+	'Absender-E-Mail fehlt': {
+		'de-ch': 'Absender-E-Mail fehlt',
+		'en-us': 'Sender e-mail missing'
+	},
+	'In den Einstellungen «Absender-E-Mail» eintragen (Domain in Resend verifiziert)': {
+		'de-ch': 'In den Einstellungen «Absender-E-Mail» eintragen (Domain in Resend verifiziert)',
+		'en-us': 'Enter «Absender-E-Mail» in the settings (domain verified in Resend)'
+	},
+	'Absender-Domain in Resend nicht verifiziert': {
+		'de-ch': 'Absender-Domain in Resend nicht verifiziert',
+		'en-us': 'Sender domain not verified in Resend'
+	},
+	'Domain in Resend unter «Domains» hinzufügen und die DNS-Einträge setzen': {
+		'de-ch': 'Domain in Resend unter «Domains» hinzufügen und die DNS-Einträge setzen',
+		'en-us': 'Add the domain in Resend under «Domains» and set the DNS records'
+	},
+	'Mögliche Ursachen in Prismic': {
+		'de-ch': 'Mögliche Ursachen in Prismic',
+		'en-us': 'Possible causes in Prismic'
+	},
+	'Kein «Arbeitstag» veröffentlicht': {
+		'de-ch': 'Kein «Arbeitstag» veröffentlicht',
+		'en-us': 'No «Arbeitstag» (working day) published'
+	},
+	'Datum fehlt': {
+		'de-ch': 'Datum fehlt',
+		'en-us': 'Date missing'
+	},
+	'«Startzeit» oder «Endzeit» fehlt oder ist nicht im Format HH:MM': {
+		'de-ch': '«Startzeit» oder «Endzeit» fehlt oder ist nicht im Format HH:MM',
+		'en-us': '«Startzeit» or «Endzeit» missing or not in HH:MM format'
+	},
+	'«Endzeit» liegt nicht nach der «Startzeit»': {
+		'de-ch': '«Endzeit» liegt nicht nach der «Startzeit»',
+		'en-us': '«Endzeit» is not after «Startzeit»'
+	},
+	'Kein «Buchbares Angebot» verknüpft': {
+		'de-ch': 'Kein «Buchbares Angebot» verknüpft',
+		'en-us': 'No «Buchbares Angebot» (bookable offer) linked'
+	},
+	'Angebot «{titel}» ist nicht veröffentlicht': {
+		'de-ch': 'Angebot «{titel}» ist nicht veröffentlicht',
+		'en-us': 'Offer «{titel}» is not published'
+	},
+	'Angebot «{titel}» ist nicht aktiv': {
+		'de-ch': 'Angebot «{titel}» ist nicht aktiv',
+		'en-us': 'Offer «{titel}» is not active'
+	},
+	'Angebot «{titel}»: «Dauer (Minuten)» fehlt': {
+		'de-ch': 'Angebot «{titel}»: «Dauer (Minuten)» fehlt',
+		'en-us': 'Offer «{titel}»: «Dauer (Minuten)» (duration) missing'
+	},
+	'Angebot «{titel}»: Dauer + Puffer ({minuten} Min.) passen nicht ins Zeitfenster': {
+		'de-ch': 'Angebot «{titel}»: Dauer + Puffer ({minuten} Min.) passen nicht ins Zeitfenster',
+		'en-us': 'Offer «{titel}»: duration + buffer ({minuten} min) do not fit into the time window'
+	},
+	'Die Serie ist abgelaufen (letzter Tag {datum})': {
+		'de-ch': 'Die Serie ist abgelaufen (letzter Tag {datum})',
+		'en-us': 'The series has ended (last day {datum})'
+	},
+	'Im Arbeitstag bzw. Buchbaren Angebot ergänzen, dann veröffentlichen': {
+		'de-ch': 'Im Arbeitstag bzw. Buchbaren Angebot ergänzen, dann veröffentlichen',
+		'en-us': 'Complete it in the working day or bookable offer, then publish'
+	},
+	'Formular «Stundenabrechnung» auf einer Seite ohne Passwortschutz': {
+		'de-ch': 'Formular «Stundenabrechnung» auf einer Seite ohne Passwortschutz',
+		'en-us': '«Stundenabrechnung» form on a page without password protection'
+	},
+	'In der Seite «Passwortgeschützt» einschalten, sonst kann niemand Stunden speichern': {
+		'de-ch': 'In der Seite «Passwortgeschützt» einschalten, sonst kann niemand Stunden speichern',
+		'en-us': 'Turn on «Passwortgeschützt» for the page, otherwise nobody can save hours'
+	},
+	Stunden: {
+		'de-ch': 'Stunden',
+		'en-us': 'Hours'
+	},
+	'Erfasste Arbeitszeiten und Spesen, Total und CSV-Export': {
+		'de-ch': 'Erfasste Arbeitszeiten und Spesen, Total und CSV-Export',
+		'en-us': 'Recorded working hours and expenses, totals and CSV export'
+	},
+	'Einträge aus dem Formular «Stundenabrechnung». Erfassen auf der passwortgeschützten Seite mit diesem Formular.':
+		{
+			'de-ch':
+				'Einträge aus dem Formular «Stundenabrechnung». Erfassen auf der passwortgeschützten Seite mit diesem Formular.',
+			'en-us':
+				'Entries from the «Stundenabrechnung» form. Record them on the password-protected page with this form.'
+		},
+	Von: {
+		'de-ch': 'Von',
+		'en-us': 'From'
+	},
+	Bis: {
+		'de-ch': 'Bis',
+		'en-us': 'To'
+	},
+	'Projekt / Kunde': {
+		'de-ch': 'Projekt / Kunde',
+		'en-us': 'Project / client'
+	},
+	Tätigkeit: {
+		'de-ch': 'Tätigkeit',
+		'en-us': 'Activity'
+	},
+	'Spesen (CHF)': {
+		'de-ch': 'Spesen (CHF)',
+		'en-us': 'Expenses (CHF)'
+	},
+	'Std.': {
+		'de-ch': 'Std.',
+		'en-us': 'h'
+	},
+	'CSV-Export': {
+		'de-ch': 'CSV-Export',
+		'en-us': 'CSV export'
+	},
+	Bearbeiten: {
+		'de-ch': 'Bearbeiten',
+		'en-us': 'Edit'
+	},
+	'Diesen Eintrag endgültig löschen?': {
+		'de-ch': 'Diesen Eintrag endgültig löschen?',
+		'en-us': 'Delete this entry permanently?'
+	},
+	'Der Eintrag wurde gespeichert.': {
+		'de-ch': 'Der Eintrag wurde gespeichert.',
+		'en-us': 'The entry has been saved.'
+	},
+	'Weiteren Eintrag erfassen': {
+		'de-ch': 'Weiteren Eintrag erfassen',
+		'en-us': 'Record another entry'
+	},
+	'Eintrag speichern': {
+		'de-ch': 'Eintrag speichern',
+		'en-us': 'Save entry'
+	},
+	'Der Eintrag konnte nicht gespeichert werden.': {
+		'de-ch': 'Der Eintrag konnte nicht gespeichert werden.',
+		'en-us': 'The entry could not be saved.'
+	},
+	'Bitte melde dich zuerst mit dem Seiten-Passwort an.': {
+		'de-ch': 'Bitte melde dich zuerst mit dem Seiten-Passwort an.',
+		'en-us': 'Please log in with the page password first.'
+	},
+	'Bitte «Von» und «Bis» mit Datum und Uhrzeit ausfüllen.': {
+		'de-ch': 'Bitte «Von» und «Bis» mit Datum und Uhrzeit ausfüllen.',
+		'en-us': 'Please fill in «From» and «To» with date and time.'
+	},
+	'«Bis» muss nach «Von» liegen.': {
+		'de-ch': '«Bis» muss nach «Von» liegen.',
+		'en-us': '«To» must be after «From».'
+	},
+	'Ein Eintrag darf höchstens 24 Stunden dauern.': {
+		'de-ch': 'Ein Eintrag darf höchstens 24 Stunden dauern.',
+		'en-us': 'An entry may last at most 24 hours.'
+	},
+	'Spesen: bitte einen Betrag wie 12.50 eingeben.': {
+		'de-ch': 'Spesen: bitte einen Betrag wie 12.50 eingeben.',
+		'en-us': 'Expenses: please enter an amount like 12.50.'
+	},
+	'Ungültiger Eintrag': {
+		'de-ch': 'Ungültiger Eintrag',
+		'en-us': 'Invalid entry'
+	},
+	'Eintrag nicht gefunden': {
+		'de-ch': 'Eintrag nicht gefunden',
+		'en-us': 'Entry not found'
+	},
+	'Spesen-Beschreibung': { 'de-ch': 'Spesen-Beschreibung', 'en-us': 'Expense description' },
+	'z.B. Zugbillett, Parkgebühr': {
+		'de-ch': 'z.B. Zugbillett, Parkgebühr',
+		'en-us': 'e.g. train ticket, parking fee'
+	},
+	'Bitte deinen Namen eintragen.': {
+		'de-ch': 'Bitte deinen Namen eintragen.',
+		'en-us': 'Please enter your name.'
+	},
+	'Plan und Schalter werden in slicemachine.config.json dieses Branches gespeichert. Danach committen und deployen, damit sie auch in Production gelten.':
+		{
+			'de-ch':
+				'Plan und Schalter werden in slicemachine.config.json dieses Branches gespeichert. Danach committen und deployen, damit sie auch in Production gelten.',
+			'en-us':
+				'Plan and switches are saved in slicemachine.config.json of this branch. Commit and deploy afterwards so they also apply in production.'
+		},
+	'Nur auf dem lokalen Dev-Server möglich': {
+		'de-ch': 'Nur auf dem lokalen Dev-Server möglich',
+		'en-us': 'Only possible on the local dev server'
+	},
+	'Inhalts-Element ohne Inhalt': {
+		'de-ch': 'Inhalts-Element ohne Inhalt',
+		'en-us': 'Content element without content'
+	},
+	'Variante existiert nicht mehr – Element in Prismic entfernen und neu anlegen': {
+		'de-ch': 'Variante existiert nicht mehr – Element in Prismic entfernen und neu anlegen',
+		'en-us': 'Variation no longer exists – remove the element in Prismic and add it again'
+	},
+	'Gespeichert in slicemachine.config.json.': {
+		'de-ch': 'Gespeichert in slicemachine.config.json.',
+		'en-us': 'Saved in slicemachine.config.json.'
+	},
+	'Jetzt committen und deployen': {
+		'de-ch': 'Jetzt committen und deployen',
+		'en-us': 'Now commit and deploy'
+	},
+	'sonst gelten Plan und Feature-Schalter nicht in Production.': {
+		'de-ch': 'sonst gelten Plan und Feature-Schalter nicht in Production.',
+		'en-us': 'otherwise plan and feature switches do not apply in production.'
+	},
+	'slicemachine.config.json hat nicht committete Änderungen': {
+		'de-ch': 'slicemachine.config.json hat nicht committete Änderungen',
+		'en-us': 'slicemachine.config.json has uncommitted changes'
+	},
+	'Diese Schalter stehen nur in der alten lokalen Datei gating.overrides.json und gelten nicht in Production':
+		{
+			'de-ch':
+				'Diese Schalter stehen nur in der alten lokalen Datei gating.overrides.json und gelten nicht in Production',
+			'en-us':
+				'These switches are only in the old local file gating.overrides.json and do not apply in production'
+		},
+	'Unten anwählen und speichern, dann committen.': {
+		'de-ch': 'Unten anwählen und speichern, dann committen.',
+		'en-us': 'Select them below and save, then commit.'
+	},
+	'Ohne Name': { 'de-ch': 'Ohne Name', 'en-us': 'Without name' },
+	Spesen: { 'de-ch': 'Spesen', 'en-us': 'Expenses' },
+	'Einträge aus dem Formular «Stundenabrechnung». Offene Stunden pro Person mit «Abrechnen» als abgerechnet markieren; sie erscheinen danach unter «Abgerechnet».':
+		{
+			'de-ch':
+				'Einträge aus dem Formular «Stundenabrechnung». Offene Stunden pro Person mit «Abrechnen» als abgerechnet markieren; sie erscheinen danach unter «Abgerechnet».',
+			'en-us':
+				'Entries from the «Stundenabrechnung» form. Mark open hours per person as billed with «Abrechnen»; they then appear under «Abgerechnet» (billed).'
+		},
+	'{anzahl} offene Einträge ({dauer}) von {name} jetzt abrechnen?': {
+		'de-ch': '{anzahl} offene Einträge ({dauer}) von {name} jetzt abrechnen?',
+		'en-us': 'Bill {anzahl} open entries ({dauer}) of {name} now?'
+	},
+	'{anzahl} Einträge abgerechnet.': {
+		'de-ch': '{anzahl} Einträge abgerechnet.',
+		'en-us': '{anzahl} entries billed.'
+	},
+	Offen: {
+		'de-ch': 'Offen',
+		'en-us': 'Open'
+	},
+	Abgerechnet: {
+		'de-ch': 'Abgerechnet',
+		'en-us': 'Billed'
+	},
+	'Offene Stunden abrechnen': {
+		'de-ch': 'Offene Stunden abrechnen',
+		'en-us': 'Bill open hours'
+	},
+	'Keine offenen Einträge.': {
+		'de-ch': 'Keine offenen Einträge.',
+		'en-us': 'No open entries.'
+	},
+	'Abrechnung vom': {
+		'de-ch': 'Abrechnung vom',
+		'en-us': 'Billing of'
+	},
+	Eintrag: {
+		'de-ch': 'Eintrag',
+		'en-us': 'entry'
+	},
+	Einträge: {
+		'de-ch': 'Einträge',
+		'en-us': 'entries'
+	},
+	'Abrechnung zurücksetzen? Die Einträge sind danach wieder offen.': {
+		'de-ch': 'Abrechnung zurücksetzen? Die Einträge sind danach wieder offen.',
+		'en-us': 'Reset billing? The entries will be open again.'
+	},
+	'Abgerechnete Einträge können nicht geändert werden — zuerst die Abrechnung zurücksetzen.': {
+		'de-ch':
+			'Abgerechnete Einträge können nicht geändert werden — zuerst die Abrechnung zurücksetzen.',
+		'en-us': 'Billed entries cannot be changed — reset the billing first.'
+	},
+	'Ungültige Abrechnung': {
+		'de-ch': 'Ungültige Abrechnung',
+		'en-us': 'Invalid billing'
+	},
+	'Pflichtangaben für Impressum/Datenschutz fehlen': {
+		'de-ch': 'Pflichtangaben für Impressum/Datenschutz fehlen',
+		'en-us': 'Required details for legal notice/privacy policy missing'
+	},
+	'In den Einstellungen (Tab «Main») ausfüllen und veröffentlichen': {
+		'de-ch': 'In den Einstellungen (Tab «Main») ausfüllen und veröffentlichen',
+		'en-us': 'Fill in under Settings (tab «Main») and publish'
+	},
+	'Admin-Bereich': { 'de-ch': 'Admin-Bereich', 'en-us': 'Admin area' },
+	'Verwaltung der Website (eigene Anmeldung)': {
+		'de-ch': 'Verwaltung der Website (eigene Anmeldung)',
+		'en-us': 'Website administration (separate login)'
+	},
+	Hilfe: { 'de-ch': 'Hilfe', 'en-us': 'Help' },
+	'Prismic-Feldreferenz': { 'de-ch': 'Prismic-Feldreferenz', 'en-us': 'Prismic field reference' },
+	'Alle Felder der Inhaltstypen und Bausteine mit Erklärung': {
+		'de-ch': 'Alle Felder der Inhaltstypen und Bausteine mit Erklärung',
+		'en-us': 'All fields of the content types and building blocks, explained'
+	},
+	'Feldreferenz – Beschreibungen': {
+		'de-ch': 'Feldreferenz – Beschreibungen',
+		'en-us': 'Field reference – descriptions'
+	},
+	'Gating-Editor': { 'de-ch': 'Gating-Editor', 'en-us': 'Gating editor' },
+	'Referenz ansehen': { 'de-ch': 'Referenz ansehen', 'en-us': 'View reference' },
+	'Beschreibungen für die Prismic-Feldreferenz der Website-Betreiber. Leer = automatische Beschreibung (grau). Gilt für alle Kunden-Branches: auf main pflegen und committen.':
+		{
+			'de-ch':
+				'Beschreibungen für die Prismic-Feldreferenz der Website-Betreiber. Leer = automatische Beschreibung (grau). Gilt für alle Kunden-Branches: auf main pflegen und committen.',
+			'en-us':
+				'Descriptions for the Prismic field reference of the website operators. Empty = automatic description (grey). Applies to all customer branches: maintain and commit on main.'
+		},
+	'Felder beschrieben': { 'de-ch': 'Felder beschrieben', 'en-us': 'fields described' },
+	'Bearbeiten nur auf dem lokalen Dev-Server möglich (die Datei wird committet).': {
+		'de-ch': 'Bearbeiten nur auf dem lokalen Dev-Server möglich (die Datei wird committet).',
+		'en-us': 'Editing is only possible on the local dev server (the file is committed).'
+	},
+	'Gespeichert.': { 'de-ch': 'Gespeichert.', 'en-us': 'Saved.' },
+	'Leer = deutsche Beschreibung': {
+		'de-ch': 'Leer = deutsche Beschreibung',
+		'en-us': 'Empty = German description'
+	},
+	'Wird gespeichert…': { 'de-ch': 'Wird gespeichert…', 'en-us': 'Saving…' },
+	Gespräche: { 'de-ch': 'Gespräche', 'en-us': 'Conversations' },
+	Frage: { 'de-ch': 'Frage', 'en-us': 'Question' },
+	'Fragen und Antworten werden ohne IP-Adresse gespeichert und nach {tage} Tagen automatisch gelöscht.':
+		{
+			'de-ch':
+				'Fragen und Antworten werden ohne IP-Adresse gespeichert und nach {tage} Tagen automatisch gelöscht.',
+			'en-us':
+				'Questions and answers are stored without IP address and deleted automatically after {tage} days.'
+		},
+	'Dieses Gespräch endgültig löschen?': {
+		'de-ch': 'Dieses Gespräch endgültig löschen?',
+		'en-us': 'Permanently delete this conversation?'
+	},
+	'Gespräch löschen': { 'de-ch': 'Gespräch löschen', 'en-us': 'Delete conversation' },
+	'Speicherung von Frage und Antwort ohne IP-Adresse beim Website-Betreiber, Löschung nach 90 Tagen':
+		{
+			'de-ch':
+				'Speicherung von Frage und Antwort ohne IP-Adresse beim Website-Betreiber, Löschung nach 90 Tagen',
+			'en-us':
+				'Question and answer are stored by the website operator without IP address and deleted after 90 days'
+		},
+	'Jetzt beauftragen': { 'de-ch': 'Jetzt beauftragen', 'en-us': 'Order now' },
+	Gesamtpreis: { 'de-ch': 'Gesamtpreis', 'en-us': 'Total price' },
+	Rabatt: { 'de-ch': 'Rabatt', 'en-us': 'Discount' },
+	'Anzahlung nach Auftragserteilung': {
+		'de-ch': 'Anzahlung nach Auftragserteilung',
+		'en-us': 'Deposit after placing the order'
+	},
+	'Inhalte filtern nach Plan:': {
+		'de-ch': 'Inhalte filtern nach Plan:',
+		'en-us': 'Filter content by plan:'
+	},
+	'Suchen …': { 'de-ch': 'Suchen …', 'en-us': 'Search …' },
+	Startseite: { 'de-ch': 'Startseite', 'en-us': 'Home page' },
+	Termin: { 'de-ch': 'Termin', 'en-us': 'Appointment' },
+	'Unbekannter Token': { 'de-ch': 'Unbekannter Token', 'en-us': 'Unknown token' },
+	'Meintest du': { 'de-ch': 'Meintest du', 'en-us': 'Did you mean' },
+	'Token-Namen prüfen oder im Dokument Variablen anlegen': {
+		'de-ch': 'Token-Namen prüfen oder im Dokument Variablen anlegen',
+		'en-us': 'Check the token name or create it in the Variables document'
+	},
+	'Link- und Token-Probleme': {
+		'de-ch': 'Link- und Token-Probleme',
+		'en-us': 'Link and token problems'
+	},
+	'Inhalte prüfen': { 'de-ch': 'Inhalte prüfen', 'en-us': 'Check content' },
+	'Fehlende Übersetzungen und fehlerhafte Links in Prismic finden': {
+		'de-ch': 'Fehlende Übersetzungen und fehlerhafte Links in Prismic finden',
+		'en-us': 'Find missing translations and broken links in Prismic'
+	},
+	'Prismic ist nicht erreichbar, die Prüfung konnte nicht laufen.': {
+		'de-ch': 'Prismic ist nicht erreichbar, die Prüfung konnte nicht laufen.',
+		'en-us': 'Prismic is unreachable, the check could not run.'
+	},
+	'Alles in Ordnung: keine fehlenden Übersetzungen und keine Link-Probleme.': {
+		'de-ch': 'Alles in Ordnung: keine fehlenden Übersetzungen und keine Link-Probleme.',
+		'en-us': 'All good: no missing translations and no link problems.'
+	},
+	'Link-Probleme': { 'de-ch': 'Link-Probleme', 'en-us': 'Link problems' },
+	Dokument: { 'de-ch': 'Dokument', 'en-us': 'Document' },
+	Problem: { 'de-ch': 'Problem', 'en-us': 'Problem' },
+	Lösung: { 'de-ch': 'Lösung', 'en-us': 'Solution' },
+	'Web-Link ohne «/» am Anfang': {
+		'de-ch': 'Web-Link ohne «/» am Anfang',
+		'en-us': 'Web link without leading «/»'
+	},
+	'«/» voranstellen oder als Link auf ein Prismic-Dokument setzen': {
+		'de-ch': '«/» voranstellen oder als Link auf ein Prismic-Dokument setzen',
+		'en-us': 'Add a leading «/» or link to a Prismic document instead'
+	},
+	'Verlinkt die Version in der Hauptsprache': {
+		'de-ch': 'Verlinkt die Version in der Hauptsprache',
+		'en-us': 'Links to the main language version'
+	},
+	'Übersetzung verlinken': { 'de-ch': 'Übersetzung verlinken', 'en-us': 'Link the translation' },
+	'In Prismic öffnen': { 'de-ch': 'In Prismic öffnen', 'en-us': 'Open in Prismic' },
+	'Fehlende Übersetzungen': { 'de-ch': 'Fehlende Übersetzungen', 'en-us': 'Missing translations' },
+	'Besucher sehen dafür einen Hinweis und die Version in der Hauptsprache. In Prismic: Dokument öffnen → Sprache wählen → «Create translation» → veröffentlichen.':
+		{
+			'de-ch':
+				'Besucher sehen dafür einen Hinweis und die Version in der Hauptsprache. In Prismic: Dokument öffnen → Sprache wählen → «Create translation» → veröffentlichen.',
+			'en-us':
+				'Visitors see a notice and the main language version instead. In Prismic: open the document → choose the language → «Create translation» → publish.'
+		},
+	'Fehlt in': { 'de-ch': 'Fehlt in', 'en-us': 'Missing in' },
+	'Diese Seite ist noch nicht übersetzt.': {
+		'de-ch': 'Diese Seite ist noch nicht übersetzt.',
+		'en-us': 'This page has not been translated yet.'
+	},
+	'Die Seite wird auf {sprache} angezeigt ({n} s) …': {
+		'de-ch': 'Die Seite wird auf {sprache} angezeigt ({n} s) …',
+		'en-us': 'This page is shown in {sprache} ({n} s) …'
+	},
+	OK: { 'de-ch': 'OK', 'en-us': 'OK' },
+	'Tag wählen': { 'de-ch': 'Tag wählen', 'en-us': 'Select day' },
+	'Tag ändern': { 'de-ch': 'Tag ändern', 'en-us': 'Change day' },
+	'Zeit wählen': { 'de-ch': 'Zeit wählen', 'en-us': 'Select time' },
+	Angebote: { 'de-ch': 'Angebote', 'en-us': 'Offers' },
+	'Zeit ändern': { 'de-ch': 'Zeit ändern', 'en-us': 'Change time' },
+	UID: { 'de-ch': 'UID', 'en-us': 'Company ID (UID)' },
+	Wegbeschreibung: { 'de-ch': 'Wegbeschreibung', 'en-us': 'Directions' },
+	Verfügbarkeit: { 'de-ch': 'Verfügbarkeit', 'en-us': 'Availability' },
+	'Ihre Auswahl': { 'de-ch': 'Ihre Auswahl', 'en-us': 'Your selection' },
+	'Auswahl ändern': { 'de-ch': 'Auswahl ändern', 'en-us': 'Change selection' },
+	'Bitte wählen': { 'de-ch': 'Bitte wählen', 'en-us': 'Please select' },
+	Zusatzkosten: { 'de-ch': 'Zusatzkosten', 'en-us': 'Additional costs' },
+	'Keine weiteren Inhalte verfügbar': {
+		'de-ch': 'Keine weiteren Inhalte verfügbar',
+		'en-us': 'No further content available'
+	},
+	'Alle Leistungen anzeigen': { 'de-ch': 'Alle Leistungen anzeigen', 'en-us': 'Show all services' },
+	'Übersicht unserer Leistungen und Services': {
+		'de-ch': 'Übersicht unserer Leistungen und Services',
+		'en-us': 'Overview of our services'
+	},
+	'Entdecken Sie unser Leistungsportfolio': {
+		'de-ch': 'Entdecken Sie unser Leistungsportfolio',
+		'en-us': 'Discover our range of services'
+	},
+	Paket: { 'de-ch': 'Paket', 'en-us': 'Package' },
+	'Alle Pakete': { 'de-ch': 'Alle Pakete', 'en-us': 'All packages' },
+	'Keine passenden Leistungen gefunden': {
+		'de-ch': 'Keine passenden Leistungen gefunden',
+		'en-us': 'No matching services found'
+	},
+	'Keine Leistungen verfügbar': {
+		'de-ch': 'Keine Leistungen verfügbar',
+		'en-us': 'No services available'
+	},
+	'Buchungsbestätigung: {ressource}': {
+		'de-ch': 'Buchungsbestätigung: {ressource}',
+		'en-us': 'Booking confirmation: {ressource}'
+	},
+	'Ihre Anreise: {ressource}': {
+		'de-ch': 'Ihre Anreise: {ressource}',
+		'en-us': 'Your arrival: {ressource}'
+	},
+	'Ihre Abreise morgen: {ressource}': {
+		'de-ch': 'Ihre Abreise morgen: {ressource}',
+		'en-us': 'Your departure tomorrow: {ressource}'
+	},
+	'Guten Tag {name}': { 'de-ch': 'Guten Tag {name}', 'en-us': 'Hello {name}' },
+	'Hallo {name},': { 'de-ch': 'Hallo {name},', 'en-us': 'Hello {name},' },
+	'Ihre Buchungsanfrage wurde bestätigt.': {
+		'de-ch': 'Ihre Buchungsanfrage wurde bestätigt.',
+		'en-us': 'Your booking request has been confirmed.'
+	},
+	'Ihre Buchungsreferenz': { 'de-ch': 'Ihre Buchungsreferenz', 'en-us': 'Your booking reference' },
+	'(Diese benötigen Sie für den Check-in und Check-out auf unserer Website.)': {
+		'de-ch': '(Diese benötigen Sie für den Check-in und Check-out auf unserer Website.)',
+		'en-us': '(You will need it for check-in and check-out on our website.)'
+	},
+	'Wir melden uns in Kürze zur Zahlungsabwicklung.': {
+		'de-ch': 'Wir melden uns in Kürze zur Zahlungsabwicklung.',
+		'en-us': 'We will contact you shortly regarding payment.'
+	},
+	'Freundliche Grüsse': { 'de-ch': 'Freundliche Grüsse', 'en-us': 'Kind regards' },
+	'wir freuen uns auf Ihre Anreise am {anreise} (Abreise: {abreise}).': {
+		'de-ch': 'wir freuen uns auf Ihre Anreise am {anreise} (Abreise: {abreise}).',
+		'en-us': 'we look forward to your arrival on {anreise} (departure: {abreise}).'
+	},
+	Türcode: { 'de-ch': 'Türcode', 'en-us': 'Door code' },
+	'Bei Fragen': { 'de-ch': 'Bei Fragen', 'en-us': 'Questions' },
+	Referenz: { 'de-ch': 'Referenz', 'en-us': 'Reference' },
+	Ressource: { 'de-ch': 'Ressource', 'en-us': 'Accommodation' },
+	Zimmer: { 'de-ch': 'Zimmer', 'en-us': 'Rooms' },
+	Doppelbett: { 'de-ch': 'Doppelbett', 'en-us': 'Double bed' },
+	'Doppelbett (140 cm)': { 'de-ch': 'Doppelbett (140 cm)', 'en-us': 'Double bed (140 cm)' },
+	Einzelbett: { 'de-ch': 'Einzelbett', 'en-us': 'Single bed' },
+	Stockbett: { 'de-ch': 'Stockbett', 'en-us': 'Bunk bed' },
+	Schlafsofa: { 'de-ch': 'Schlafsofa', 'en-us': 'Sofa bed' },
+	'Merkt sich die gewählte Sprache der Website.': {
+		'de-ch': 'Merkt sich die gewählte Sprache der Website.',
+		'en-us': 'Remembers the language you selected for this website.'
+	},
+	'Termin gebucht': { 'de-ch': 'Termin gebucht', 'en-us': 'Appointment booked' },
+	Angebot: { 'de-ch': 'Angebot', 'en-us': 'Offer' },
+	Zeit: { 'de-ch': 'Zeit', 'en-us': 'Time' },
+	Uhr: { 'de-ch': 'Uhr', 'en-us': "o'clock" },
+	Dauer: { 'de-ch': 'Dauer', 'en-us': 'Duration' },
+	Minuten: { 'de-ch': 'Minuten', 'en-us': 'minutes' },
+	'Website im Aufbau': { 'de-ch': 'Website im Aufbau', 'en-us': 'Website under construction' },
+	'Meine neue Website entsteht gerade. Schau bald wieder vorbei.': {
+		'de-ch': 'Meine neue Website entsteht gerade. Schau bald wieder vorbei.',
+		'en-us': 'My new website is on its way. Check back soon.'
+	},
+	'Unterpunkte aufklappen': { 'de-ch': 'Unterpunkte aufklappen', 'en-us': 'Expand subsections' },
+	'Unterpunkte zuklappen': { 'de-ch': 'Unterpunkte zuklappen', 'en-us': 'Collapse subsections' },
+	'Vorschau aktiv': { 'de-ch': 'Vorschau aktiv', 'en-us': 'Preview active' },
+	'du siehst unveröffentlichte Inhalte.': {
+		'de-ch': 'du siehst unveröffentlichte Inhalte.',
+		'en-us': 'you are seeing unpublished content.'
+	},
+	'Vorschau beenden': { 'de-ch': 'Vorschau beenden', 'en-us': 'Exit preview' },
+	'Kapitel nicht gefunden': { 'de-ch': 'Kapitel nicht gefunden', 'en-us': 'Chapter not found' },
+	'Zum Kalender hinzufügen': { 'de-ch': 'Zum Kalender hinzufügen', 'en-us': 'Add to calendar' },
+	'Zurück zur Homepage': { 'de-ch': 'Zurück zur Homepage', 'en-us': 'Back to homepage' },
+	'Weitere Termine buchen': {
+		'de-ch': 'Weitere Termine buchen',
+		'en-us': 'Book more appointments'
+	},
+	'Buchung stornieren': { 'de-ch': 'Buchung stornieren', 'en-us': 'Cancel booking' },
+	'Bestellung bestätigt': { 'de-ch': 'Bestellung bestätigt', 'en-us': 'Order confirmed' },
+	'Ihre Bestellung ist bei uns eingegangen.': {
+		'de-ch': 'Ihre Bestellung ist bei uns eingegangen.',
+		'en-us': 'We have received your order.'
+	},
+	'Ihre Bestellung {leistung} ist bei uns eingegangen.': {
+		'de-ch': 'Ihre Bestellung {leistung} ist bei uns eingegangen.',
+		'en-us': 'We have received your order {leistung}.'
+	},
+	Währung: { 'de-ch': 'Währung', 'en-us': 'Currency' },
+	'Zum Inhalt springen': { 'de-ch': 'Zum Inhalt springen', 'en-us': 'Skip to content' },
+	'Zum Kalender hinzufügen (.ics)': {
+		'de-ch': 'Zum Kalender hinzufügen (.ics)',
+		'en-us': 'Add to calendar (.ics)'
+	},
+	Daten: { 'de-ch': 'Daten', 'en-us': 'Dates' },
+	'Zurzeit sind keine Durchführungen geplant': {
+		'de-ch': 'Zurzeit sind keine Durchführungen geplant',
+		'en-us': 'No dates are currently scheduled'
+	},
+	'Jetzt bestellen': { 'de-ch': 'Jetzt bestellen', 'en-us': 'Order now' },
+	'Alles von {plan} und:': {
+		'de-ch': 'Alles von {plan} und:',
+		'en-us': 'Everything in {plan}, plus:'
+	},
+	'Alle Pläne': { 'de-ch': 'Alle Pläne', 'en-us': 'All plans' },
+	'Restpreis nach Veröffentlichung': {
+		'de-ch': 'Restpreis nach Veröffentlichung',
+		'en-us': 'Remaining price after launch'
+	},
+	Abgegeben: { 'de-ch': 'Abgegeben', 'en-us': 'Submitted' },
+	'Vorheriges Bild': { 'de-ch': 'Vorheriges Bild', 'en-us': 'Previous image' },
+	'Nächstes Bild': { 'de-ch': 'Nächstes Bild', 'en-us': 'Next image' },
+	'Vorheriges Zitat': { 'de-ch': 'Vorheriges Zitat', 'en-us': 'Previous quote' },
+	'Nächstes Zitat': { 'de-ch': 'Nächstes Zitat', 'en-us': 'Next quote' },
+	'Lightbox schliessen': { 'de-ch': 'Lightbox schliessen', 'en-us': 'Close lightbox' },
+	Bildvorschau: { 'de-ch': 'Bildvorschau', 'en-us': 'Image preview' },
+	Bildkarussell: { 'de-ch': 'Bildkarussell', 'en-us': 'Image carousel' },
+	Kundenstimmen: { 'de-ch': 'Kundenstimmen', 'en-us': 'Testimonials' },
+	'Bewertung: {n} von 5 Sternen': {
+		'de-ch': 'Bewertung: {n} von 5 Sternen',
+		'en-us': 'Rating: {n} out of 5 stars'
+	},
+	'{n} Rezensionen auf Google': {
+		'de-ch': '{n} Rezensionen auf Google',
+		'en-us': '{n} reviews on Google'
+	},
+	'Alle Rezensionen auf Google': {
+		'de-ch': 'Alle Rezensionen auf Google',
+		'en-us': 'All reviews on Google'
+	},
+	'Rezensionen werden geladen…': {
+		'de-ch': 'Rezensionen werden geladen…',
+		'en-us': 'Loading reviews…'
+	},
+	'Zur Rezension': { 'de-ch': 'Zur Rezension', 'en-us': 'View review' },
+	// Inhalts-Element «Lighthouse-Werte»
+	Geschwindigkeit: { 'de-ch': 'Geschwindigkeit', 'en-us': 'Performance' },
+	Barrierefreiheit: { 'de-ch': 'Barrierefreiheit', 'en-us': 'Accessibility' },
+	'Best Practices': { 'de-ch': 'Best Practices', 'en-us': 'Best practices' },
+	SEO: { 'de-ch': 'SEO', 'en-us': 'SEO' },
+	Gut: { 'de-ch': 'Gut', 'en-us': 'Good' },
+	Verbesserungsbedarf: { 'de-ch': 'Verbesserungsbedarf', 'en-us': 'Needs improvement' },
+	Schlecht: { 'de-ch': 'Schlecht', 'en-us': 'Poor' },
+	'Werte werden geladen…': { 'de-ch': 'Werte werden geladen…', 'en-us': 'Loading scores…' },
+	'{label}: {n} von 100': { 'de-ch': '{label}: {n} von 100', 'en-us': '{label}: {n} out of 100' },
+	'Gemessen mit Lighthouse (Mobil) am {date}': {
+		'de-ch': 'Gemessen mit Lighthouse (Mobil) am {date}',
+		'en-us': 'Measured with Lighthouse (mobile) on {date}'
+	},
+	'Zurzeit sind keine Messwerte verfügbar.': {
+		'de-ch': 'Zurzeit sind keine Messwerte verfügbar.',
+		'en-us': 'No scores are available at the moment.'
+	},
+	'Code kopieren': { 'de-ch': 'Code kopieren', 'en-us': 'Copy code' },
+	'Vorher/Nachher-Vergleich': {
+		'de-ch': 'Vorher/Nachher-Vergleich',
+		'en-us': 'Before/after comparison'
+	},
+	'Bitte auswählen': { 'de-ch': 'Bitte auswählen', 'en-us': 'Please select' },
+	'Termine werden geladen…': {
+		'de-ch': 'Termine werden geladen…',
+		'en-us': 'Loading appointments…'
+	},
+	'Termine konnten nicht geladen werden.': {
+		'de-ch': 'Termine konnten nicht geladen werden.',
+		'en-us': 'Appointments could not be loaded.'
+	},
+	'Keine verfügbaren Termine.': {
+		'de-ch': 'Keine verfügbaren Termine.',
+		'en-us': 'No available appointments.'
+	},
+	'Zeitzone wählen': { 'de-ch': 'Zeitzone wählen', 'en-us': 'Select time zone' },
+	Ganztägig: { 'de-ch': 'Ganztägig', 'en-us': 'All day' },
+	Menü: { 'de-ch': 'Menü', 'en-us': 'Menu' },
+	Hauptnavigation: { 'de-ch': 'Hauptnavigation', 'en-us': 'Main navigation' },
+	'Keine Bilder vorhanden': { 'de-ch': 'Keine Bilder vorhanden', 'en-us': 'No images available' },
+	'Mehr Informationen': { 'de-ch': 'Mehr Informationen', 'en-us': 'More information' },
+	'Unsere Allgemeinen Geschäftsbedingungen werden derzeit aktualisiert.': {
+		'de-ch': 'Unsere Allgemeinen Geschäftsbedingungen werden derzeit aktualisiert.',
+		'en-us': 'Our terms and conditions are currently being updated.'
+	},
+	'Der Haftungsausschluss wird derzeit aktualisiert.': {
+		'de-ch': 'Der Haftungsausschluss wird derzeit aktualisiert.',
+		'en-us': 'The disclaimer is currently being updated.'
+	},
+	Absenden: { 'de-ch': 'Absenden', 'en-us': 'Send' },
+	'Vielen Dank!': { 'de-ch': 'Vielen Dank!', 'en-us': 'Thank you!' },
+	'Ihre Nachricht wurde erfolgreich gesendet.': {
+		'de-ch': 'Ihre Nachricht wurde erfolgreich gesendet.',
+		'en-us': 'Your message has been sent successfully.'
+	},
+	'Zur Website': { 'de-ch': 'Zur Website', 'en-us': 'To website' },
+	'Passwortgeschützte Seite': {
+		'de-ch': 'Passwortgeschützte Seite',
+		'en-us': 'Password-protected page'
+	},
+	'Merkt sich Ihre Buchungs-Referenz für die Aufgabenliste (max. 14 Tage).': {
+		'de-ch': 'Merkt sich Ihre Buchungs-Referenz für die Aufgabenliste (max. 14 Tage).',
+		'en-us': 'Remembers your booking reference for the task list (max. 14 days).'
+	},
 	'Ungültige Kombination von Buchungs-ID und E-Mail': {
 		'de-ch': 'Ungültige Kombination von Buchungs-ID und E-Mail',
 		'en-us': 'Invalid combination of booking ID and email'
 	},
 	'Meine Aufgaben': { 'de-ch': 'Meine Aufgaben', 'en-us': 'My tasks' },
+	Teilaufgaben: { 'de-ch': 'Teilaufgaben', 'en-us': 'Subtasks' },
+	'Min.': { 'de-ch': 'Min.', 'en-us': 'min' },
+	Priorität: { 'de-ch': 'Priorität', 'en-us': 'Priority' },
+	Hoch: { 'de-ch': 'Hoch', 'en-us': 'High' },
+	Gering: { 'de-ch': 'Gering', 'en-us': 'Low' },
+	Credits: { 'de-ch': 'Credits', 'en-us': 'credits' },
+	'{erledigt} von {total} Teilaufgaben erledigt': {
+		'de-ch': '{erledigt} von {total} Teilaufgaben erledigt',
+		'en-us': '{erledigt} of {total} subtasks done'
+	},
+	'Du: {erledigt} von {total}': {
+		'de-ch': 'Du: {erledigt} von {total}',
+		'en-us': 'You: {erledigt} of {total}'
+	},
+	'in vorgegebener Reihenfolge': {
+		'de-ch': 'in vorgegebener Reihenfolge',
+		'en-us': 'in the given order'
+	},
+	'Bonus, wenn du alle Teilaufgaben erledigst:': {
+		'de-ch': 'Bonus, wenn du alle Teilaufgaben erledigst:',
+		'en-us': 'Bonus if you complete all subtasks:'
+	},
+	'Von dir angenommen': { 'de-ch': 'Von dir angenommen', 'en-us': 'Accepted by you' },
+	'Bereits vergeben': { 'de-ch': 'Bereits vergeben', 'en-us': 'Already taken' },
+	'Verfügbar, sobald erledigt:': {
+		'de-ch': 'Verfügbar, sobald erledigt:',
+		'en-us': 'Available once completed:'
+	},
+	'Aufgabe nicht verfügbar': { 'de-ch': 'Aufgabe nicht verfügbar', 'en-us': 'Task not available' },
+	'Bitte eine der Teilaufgaben annehmen': {
+		'de-ch': 'Bitte eine der Teilaufgaben annehmen',
+		'en-us': 'Please accept one of the subtasks'
+	},
+	'Aufgabe ist bereits angenommen': {
+		'de-ch': 'Aufgabe ist bereits angenommen',
+		'en-us': 'Task has already been accepted'
+	},
+	'Aufgabe ist bereits vergeben': {
+		'de-ch': 'Aufgabe ist bereits vergeben',
+		'en-us': 'Task is already taken'
+	},
+	'Vorherige Teilaufgaben müssen zuerst erledigt sein': {
+		'de-ch': 'Vorherige Teilaufgaben müssen zuerst erledigt sein',
+		'en-us': 'Previous subtasks must be completed first'
+	},
+	'Aufgabe konnte nicht geprüft werden': {
+		'de-ch': 'Aufgabe konnte nicht geprüft werden',
+		'en-us': 'Task could not be checked'
+	},
+	'Buchung nicht gefunden': { 'de-ch': 'Buchung nicht gefunden', 'en-us': 'Booking not found' },
 	'Verfügbare Aufgaben': { 'de-ch': 'Verfügbare Aufgaben', 'en-us': 'Available tasks' },
 	Abmelden: { 'de-ch': 'Abmelden', 'en-us': 'Log out' },
 	Fest: { 'de-ch': 'Fest', 'en-us': 'Fixed' },
@@ -821,6 +1697,10 @@ export const translations: Record<string, Record<string, string>> = {
 		'en-us': 'and accept it.'
 	},
 	Haftungsausschluss: { 'de-ch': 'Haftungsausschluss', 'en-us': 'Disclaimer' },
+	'Allgemeine Geschäftsbedingungen (AGB)': {
+		'de-ch': 'Allgemeine Geschäftsbedingungen (AGB)',
+		'en-us': 'General Terms and Conditions (T&C)'
+	},
 	'Wird geladen…': { 'de-ch': 'Wird geladen…', 'en-us': 'Loading…' },
 
 	// GlobaleEvents
@@ -855,6 +1735,107 @@ export const translations: Record<string, Record<string, string>> = {
 	'Per WhatsApp': { 'de-ch': 'Per WhatsApp', 'en-us': 'Via WhatsApp' },
 	'Per Telegram': { 'de-ch': 'Per Telegram', 'en-us': 'Via Telegram' },
 	Schliessen: { 'de-ch': 'Schliessen', 'en-us': 'Close' },
+	// Buchhaltung (admin)
+	'Eintrag bearbeiten': { 'de-ch': 'Eintrag bearbeiten', 'en-us': 'Edit entry' },
+	'Beleg entfernen': { 'de-ch': 'Beleg entfernen', 'en-us': 'Remove receipt' },
+	'{n} Einträge löschen?': { 'de-ch': '{n} Einträge löschen?', 'en-us': 'Delete {n} entries?' },
+	Auswählen: { 'de-ch': 'Auswählen', 'en-us': 'Select' },
+	'Ungültige Auswahl': { 'de-ch': 'Ungültige Auswahl', 'en-us': 'Invalid selection' },
+	'Keine Einträge ausgewählt': {
+		'de-ch': 'Keine Einträge ausgewählt',
+		'en-us': 'No entries selected'
+	},
+	'Unbekannte Aktion': { 'de-ch': 'Unbekannte Aktion', 'en-us': 'Unknown action' },
+	Buchhaltung: { 'de-ch': 'Buchhaltung', 'en-us': 'Accounting' },
+	'Einnahmen und Ausgaben. Bezahlte Rechnungen erscheinen automatisch als Einnahme (Datum = Zahlungsdatum).':
+		{
+			'de-ch':
+				'Einnahmen und Ausgaben. Bezahlte Rechnungen erscheinen automatisch als Einnahme (Datum = Zahlungsdatum).',
+			'en-us':
+				'Income and expenses. Paid invoices appear automatically as income (date = payment date).'
+		},
+	Einnahmen: { 'de-ch': 'Einnahmen', 'en-us': 'Income' },
+	Ausgaben: { 'de-ch': 'Ausgaben', 'en-us': 'Expenses' },
+	Ergebnis: { 'de-ch': 'Ergebnis', 'en-us': 'Result' },
+	'Neuer Eintrag': { 'de-ch': 'Neuer Eintrag', 'en-us': 'New entry' },
+	Ausgabe: { 'de-ch': 'Ausgabe', 'en-us': 'Expense' },
+	Einnahme: { 'de-ch': 'Einnahme', 'en-us': 'Income' },
+	'Betrag (CHF, inkl. MwSt.)': {
+		'de-ch': 'Betrag (CHF, inkl. MwSt.)',
+		'en-us': 'Amount (CHF, incl. VAT)'
+	},
+	Kategorie: { 'de-ch': 'Kategorie', 'en-us': 'Category' },
+	'Kategorie wählen …': { 'de-ch': 'Kategorie wählen …', 'en-us': 'Choose category …' },
+	'Beleg (PDF oder Bild, optional, max. 10 MB)': {
+		'de-ch': 'Beleg (PDF oder Bild, optional, max. 10 MB)',
+		'en-us': 'Receipt (PDF or image, optional, max. 10 MB)'
+	},
+	Buchungen: { 'de-ch': 'Buchungen', 'en-us': 'Bookings' },
+	'Keine Buchungen in diesem Jahr.': {
+		'de-ch': 'Keine Buchungen in diesem Jahr.',
+		'en-us': 'No bookings this year.'
+	},
+	Beleg: { 'de-ch': 'Beleg', 'en-us': 'Receipt' },
+	Anzeigen: { 'de-ch': 'Anzeigen', 'en-us': 'Show' },
+	Rechnung: { 'de-ch': 'Rechnung', 'en-us': 'Invoice' },
+	'Eintrag löschen?': { 'de-ch': 'Eintrag löschen?', 'en-us': 'Delete entry?' },
+	Januar: { 'de-ch': 'Januar', 'en-us': 'January' },
+	Februar: { 'de-ch': 'Februar', 'en-us': 'February' },
+	März: { 'de-ch': 'März', 'en-us': 'March' },
+	April: { 'de-ch': 'April', 'en-us': 'April' },
+	Mai: { 'de-ch': 'Mai', 'en-us': 'May' },
+	Juni: { 'de-ch': 'Juni', 'en-us': 'June' },
+	Juli: { 'de-ch': 'Juli', 'en-us': 'July' },
+	August: { 'de-ch': 'August', 'en-us': 'August' },
+	September: { 'de-ch': 'September', 'en-us': 'September' },
+	Oktober: { 'de-ch': 'Oktober', 'en-us': 'October' },
+	November: { 'de-ch': 'November', 'en-us': 'November' },
+	Dezember: { 'de-ch': 'Dezember', 'en-us': 'December' },
+	Verkauf: { 'de-ch': 'Verkauf', 'en-us': 'Sales' },
+	Dienstleistung: { 'de-ch': 'Dienstleistung', 'en-us': 'Service' },
+	Zinsen: { 'de-ch': 'Zinsen', 'en-us': 'Interest' },
+	Diverses: { 'de-ch': 'Diverses', 'en-us': 'Miscellaneous' },
+	Material: { 'de-ch': 'Material', 'en-us': 'Material' },
+	Miete: { 'de-ch': 'Miete', 'en-us': 'Rent' },
+	Software: { 'de-ch': 'Software', 'en-us': 'Software' },
+	Werbung: { 'de-ch': 'Werbung', 'en-us': 'Advertising' },
+	Reise: { 'de-ch': 'Reise', 'en-us': 'Travel' },
+	Versicherung: { 'de-ch': 'Versicherung', 'en-us': 'Insurance' },
+	Gebühren: { 'de-ch': 'Gebühren', 'en-us': 'Fees' },
+	'Bitte Einnahme oder Ausgabe wählen': {
+		'de-ch': 'Bitte Einnahme oder Ausgabe wählen',
+		'en-us': 'Please choose income or expense'
+	},
+	'Ungültiges Datum': { 'de-ch': 'Ungültiges Datum', 'en-us': 'Invalid date' },
+	'Bitte einen Text eingeben': {
+		'de-ch': 'Bitte einen Text eingeben',
+		'en-us': 'Please enter a text'
+	},
+	'Bitte einen Betrag grösser als 0 eingeben': {
+		'de-ch': 'Bitte einen Betrag grösser als 0 eingeben',
+		'en-us': 'Please enter an amount greater than 0'
+	},
+	'Bitte eine Kategorie wählen': {
+		'de-ch': 'Bitte eine Kategorie wählen',
+		'en-us': 'Please choose a category'
+	},
+	'Der Beleg ist grösser als 10 MB': {
+		'de-ch': 'Der Beleg ist grösser als 10 MB',
+		'en-us': 'The receipt is larger than 10 MB'
+	},
+	'Beleg nur als PDF oder Bild (JPG, PNG, WebP, HEIC)': {
+		'de-ch': 'Beleg nur als PDF oder Bild (JPG, PNG, WebP, HEIC)',
+		'en-us': 'Receipt only as PDF or image (JPG, PNG, WebP, HEIC)'
+	},
+	ausgewählt: { 'de-ch': 'ausgewählt', 'en-us': 'selected' },
+	Aktion: { 'de-ch': 'Aktion', 'en-us': 'Action' },
+	'Aktion wählen …': { 'de-ch': 'Aktion wählen …', 'en-us': 'Choose action …' },
+	Ausführen: { 'de-ch': 'Ausführen', 'en-us': 'Apply' },
+	'Bild vergrössern': { 'de-ch': 'Bild vergrössern', 'en-us': 'Enlarge image' },
+	'Mit zwei Fingern oder Doppeltipp zoomen': {
+		'de-ch': 'Mit zwei Fingern oder Doppeltipp zoomen',
+		'en-us': 'Pinch or double-tap to zoom'
+	},
 	Link: { 'de-ch': 'Link', 'en-us': 'Link' },
 	// Event Status
 	Geplant: { 'de-ch': 'Geplant', 'en-us': 'Scheduled' },
@@ -887,6 +1868,96 @@ export const translations: Record<string, Record<string, string>> = {
 	'Nachricht eingeben': { 'de-ch': 'Nachricht eingeben…', 'en-us': 'Type a message…' },
 	Senden: { 'de-ch': 'Senden', 'en-us': 'Send' },
 	Tippt: { 'de-ch': 'Tippt…', 'en-us': 'Typing…' },
+	Assistent: { 'de-ch': 'Assistent', 'en-us': 'Assistant' },
+	'Hallo! Wie kann ich helfen?': {
+		'de-ch': 'Hallo! Wie kann ich helfen?',
+		'en-us': 'Hi! How can I help?'
+	},
+	'Verbindungsfehler.': { 'de-ch': 'Verbindungsfehler.', 'en-us': 'Connection error.' },
+	'Zu viele Nachrichten. Bitte versuchen Sie es in einigen Minuten erneut.': {
+		'de-ch': 'Zu viele Nachrichten. Bitte versuchen Sie es in einigen Minuten erneut.',
+		'en-us': 'Too many messages. Please try again in a few minutes.'
+	},
+	'Die Nachricht ist leer oder zu lang (max. 1000 Zeichen).': {
+		'de-ch': 'Die Nachricht ist leer oder zu lang (max. 1000 Zeichen).',
+		'en-us': 'The message is empty or too long (max. 1000 characters).'
+	},
+	'Der Chat ist zurzeit nicht verfügbar.': {
+		'de-ch': 'Der Chat ist zurzeit nicht verfügbar.',
+		'en-us': 'The chat is currently unavailable.'
+	},
+	'Der Chat konnte nicht antworten. Bitte versuchen Sie es erneut.': {
+		'de-ch': 'Der Chat konnte nicht antworten. Bitte versuchen Sie es erneut.',
+		'en-us': 'The chat could not reply. Please try again.'
+	},
+	'Sie haben den KI-Chat in den Cookie-Einstellungen abgelehnt.': {
+		'de-ch': 'Sie haben den KI-Chat in den Cookie-Einstellungen abgelehnt.',
+		'en-us': 'You have declined the AI chat in the cookie settings.'
+	},
+	'Chat erlauben': { 'de-ch': 'Chat erlauben', 'en-us': 'Allow chat' },
+	'Chat-Bot': { 'de-ch': 'Chat-Bot', 'en-us': 'Chatbot' },
+	Kosten: { 'de-ch': 'Kosten', 'en-us': 'Costs' },
+	Fragen: { 'de-ch': 'Fragen', 'en-us': 'Questions' },
+	Zeitraum: { 'de-ch': 'Zeitraum', 'en-us': 'Period' },
+	'Tokens Eingabe': { 'de-ch': 'Tokens Eingabe', 'en-us': 'Input tokens' },
+	'davon aus Cache': { 'de-ch': 'davon aus Cache', 'en-us': 'of which cached' },
+	'Tokens Antwort': { 'de-ch': 'Tokens Antwort', 'en-us': 'Output tokens' },
+	'Durchschnitt pro Frage': { 'de-ch': 'Durchschnitt pro Frage', 'en-us': 'Average per question' },
+	'Pro Tag': { 'de-ch': 'Pro Tag', 'en-us': 'Per day' },
+	'Pro Monat': { 'de-ch': 'Pro Monat', 'en-us': 'Per month' },
+	Eingabe: { 'de-ch': 'Eingabe', 'en-us': 'Input' },
+	Antwort: { 'de-ch': 'Antwort', 'en-us': 'Output' },
+	'Cache schreiben': { 'de-ch': 'Cache schreiben', 'en-us': 'Cache write' },
+	'Cache lesen': { 'de-ch': 'Cache lesen', 'en-us': 'Cache read' },
+	'Berechnungsgrundlage pro Million Tokens': {
+		'de-ch': 'Berechnungsgrundlage pro Million Tokens',
+		'en-us': 'Prices per million tokens'
+	},
+	'Fragen und geschätzte KI-Kosten pro Tag und Monat': {
+		'de-ch': 'Fragen und geschätzte KI-Kosten pro Tag und Monat',
+		'en-us': 'Questions and estimated AI costs per day and month'
+	},
+	'Geschätzte Kosten der KI-Antworten nach den Listenpreisen des Anbieters (Anthropic, Claude Haiku). Verbindlich ist die Abrechnung des Anbieters.':
+		{
+			'de-ch':
+				'Geschätzte Kosten der KI-Antworten nach den Listenpreisen des Anbieters (Anthropic, Claude Haiku). Verbindlich ist die Abrechnung des Anbieters.',
+			'en-us':
+				'Estimated cost of the AI answers based on the provider’s list prices (Anthropic, Claude Haiku). The provider’s invoice is binding.'
+		},
+	'Die Wissensbasis wird 5 Minuten zwischengespeichert: Folgefragen in dieser Zeit sind deutlich günstiger.':
+		{
+			'de-ch':
+				'Die Wissensbasis wird 5 Minuten zwischengespeichert: Folgefragen in dieser Zeit sind deutlich günstiger.',
+			'en-us':
+				'The knowledge base is cached for 5 minutes: follow-up questions within that time are much cheaper.'
+		},
+	'Ihre Nachrichten werden zur Beantwortung an Anthropic übertragen.': {
+		'de-ch': 'Ihre Nachrichten werden zur Beantwortung an Anthropic übertragen.',
+		'en-us': 'Your messages are sent to Anthropic to generate a reply.'
+	},
+	'KI-Chat': { 'de-ch': 'KI-Chat', 'en-us': 'AI chat' },
+	'Chat-Assistent, der Ihre Fragen mit künstlicher Intelligenz beantwortet. Ihre Nachrichten werden dafür an einen externen Anbieter übertragen.':
+		{
+			'de-ch':
+				'Chat-Assistent, der Ihre Fragen mit künstlicher Intelligenz beantwortet. Ihre Nachrichten werden dafür an einen externen Anbieter übertragen.',
+			'en-us':
+				'Chat assistant that answers your questions using artificial intelligence. Your messages are sent to an external provider for this.'
+		},
+	'Chat-Assistent (Claude)': {
+		'de-ch': 'Chat-Assistent (Claude)',
+		'en-us': 'Chat assistant (Claude)'
+	},
+	'Anthropic PBC (USA)': { 'de-ch': 'Anthropic PBC (USA)', 'en-us': 'Anthropic PBC (USA)' },
+	'Beantwortet Fragen im Chat-Fenster mit künstlicher Intelligenz.': {
+		'de-ch': 'Beantwortet Fragen im Chat-Fenster mit künstlicher Intelligenz.',
+		'en-us': 'Answers questions in the chat window using artificial intelligence.'
+	},
+	'Keine Cookies': { 'de-ch': 'Keine Cookies', 'en-us': 'No cookies' },
+	'Übertragung Ihrer Chat-Nachrichten über unseren Server an Anthropic (nur beim Senden)': {
+		'de-ch':
+			'Übertragung Ihrer Chat-Nachrichten über unseren Server an Anthropic (nur beim Senden)',
+		'en-us': 'Your chat messages are passed via our server to Anthropic (only when you send them)'
+	},
 	'Beispiel Firma GmbH': { 'de-ch': 'Beispiel Firma GmbH', 'en-us': 'Example Corp Ltd' },
 	'Check-in': { 'de-ch': 'Check-in', 'en-us': 'Check-in' },
 	'Check-out': { 'de-ch': 'Check-out', 'en-us': 'Check-out' },
@@ -976,6 +2047,295 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Plan-Definition speichern',
 		'en-us': 'Save plan definition'
 	},
+	'Exklusiv (kein Plan)': { 'de-ch': 'Exklusiv (kein Plan)', 'en-us': 'Exclusive (no plan)' },
+	exklusiv: { 'de-ch': 'exklusiv', 'en-us': 'exclusive' },
+	'Eingeschaltet auf': { 'de-ch': 'Eingeschaltet auf', 'en-us': 'Switched on in' },
+	'keinem Branch': { 'de-ch': 'keinem Branch', 'en-us': 'no branch' },
+	'Enthalten in': { 'de-ch': 'Enthalten in', 'en-us': 'Included in' },
+	'Für einzelne Leistungen braucht es ein Paket.': {
+		'de-ch': 'Für einzelne Leistungen braucht es ein Paket.',
+		'en-us': 'Individual services require a package.'
+	},
+	'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.':
+		{
+			'de-ch':
+				'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.',
+			'en-us':
+				'We could not find a package for this e-mail address. Add a package to your cart or order with the e-mail address you used to buy your package.'
+		},
+	'Einzelne Leistungen setzen ein Paket voraus. Haben Sie bereits ein Paket, prüfen wir das bei der Bestellung anhand Ihrer E-Mail-Adresse.':
+		{
+			'de-ch':
+				'Einzelne Leistungen setzen ein Paket voraus. Haben Sie bereits ein Paket, prüfen wir das bei der Bestellung anhand Ihrer E-Mail-Adresse.',
+			'en-us':
+				'Individual services require a package. If you already have one, we check this with your e-mail address when you order.'
+		},
+	'Hat ein Paket': { 'de-ch': 'Hat ein Paket', 'en-us': 'Has a package' },
+	Bar: { 'de-ch': 'Bar', 'en-us': 'Cash' },
+	Bestellung: { 'de-ch': 'Bestellung', 'en-us': 'Order' },
+	Kunde: { 'de-ch': 'Kunde', 'en-us': 'Customer' },
+	'Mail erneut senden': { 'de-ch': 'Mail erneut senden', 'en-us': 'Send e-mail again' },
+	Gesendet: { 'de-ch': 'Gesendet', 'en-us': 'Sent' },
+	'E-Mail erneut senden': { 'de-ch': 'E-Mail erneut senden', 'en-us': 'Send e-mail again' },
+	'Die bestehende Rechnung wird angehängt.': {
+		'de-ch': 'Die bestehende Rechnung wird angehängt.',
+		'en-us': 'The existing invoice is attached.'
+	},
+	'Erneut senden': { 'de-ch': 'Erneut senden', 'en-us': 'Send again' },
+	'E-Mail erneut gesendet.': { 'de-ch': 'E-Mail erneut gesendet.', 'en-us': 'E-mail sent again.' },
+	'Kunde bearbeiten': { 'de-ch': 'Kunde bearbeiten', 'en-us': 'Edit customer' },
+	'Vorname und Nachname angeben': {
+		'de-ch': 'Vorname und Nachname angeben',
+		'en-us': 'Enter first and last name'
+	},
+	'Diese E-Mail gehört bereits zu einem anderen Kunden': {
+		'de-ch': 'Diese E-Mail gehört bereits zu einem anderen Kunden',
+		'en-us': 'This e-mail already belongs to another customer'
+	},
+	'{domain} ist bereits vergeben. Bitte wählen Sie einen anderen Namen.': {
+		'de-ch': '{domain} ist bereits vergeben. Bitte wählen Sie einen anderen Namen.',
+		'en-us': '{domain} is already taken. Please choose another name.'
+	},
+	'Verfügbarkeit wird geprüft …': {
+		'de-ch': 'Verfügbarkeit wird geprüft …',
+		'en-us': 'Checking availability …'
+	},
+	'{domain} ist noch frei.': {
+		'de-ch': '{domain} ist noch frei.',
+		'en-us': '{domain} is still available.'
+	},
+	'Die Verfügbarkeit von {domain} konnte nicht geprüft werden.': {
+		'de-ch': 'Die Verfügbarkeit von {domain} konnte nicht geprüft werden.',
+		'en-us': 'The availability of {domain} could not be checked.'
+	},
+	'Bitte gültigen Domainnamen eingeben, z. B. beispiel.ch': {
+		'de-ch': 'Bitte gültigen Domainnamen eingeben, z. B. beispiel.ch',
+		'en-us': 'Please enter a valid domain name, e.g. example.com'
+	},
+	'Ich bin Neukunde': { 'de-ch': 'Ich bin Neukunde', 'en-us': 'I am a new customer' },
+	'CMS-Benutzername': { 'de-ch': 'CMS-Benutzername', 'en-us': 'CMS user name' },
+	'Entwurf konnte nicht erstellt werden': {
+		'de-ch': 'Entwurf konnte nicht erstellt werden',
+		'en-us': 'Draft could not be created'
+	},
+	'Abschluss-Mail': { 'de-ch': 'Abschluss-Mail', 'en-us': 'Completion e-mail' },
+	'Die Rechnung wird erstellt und angehängt.': {
+		'de-ch': 'Die Rechnung wird erstellt und angehängt.',
+		'en-us': 'The invoice is created and attached.'
+	},
+	'Ohne Rechnung im Anhang.': {
+		'de-ch': 'Ohne Rechnung im Anhang.',
+		'en-us': 'Without invoice attached.'
+	},
+	'CMS-URL': { 'de-ch': 'CMS-URL', 'en-us': 'CMS URL' },
+	Benutzername: { 'de-ch': 'Benutzername', 'en-us': 'User name' },
+	'CMS-URL und Benutzername werden beim Kunden gespeichert, das Passwort nicht. Im Text werden {{CMS-URL}}, {{CMS-Benutzername}}, {{CMS-Passwort}} und {{Rechnungsnummer}} beim Senden ersetzt.':
+		{
+			'de-ch':
+				'CMS-URL und Benutzername werden beim Kunden gespeichert, das Passwort nicht. Im Text werden {{CMS-URL}}, {{CMS-Benutzername}}, {{CMS-Passwort}} und {{Rechnungsnummer}} beim Senden ersetzt.',
+			'en-us':
+				'CMS URL and user name are saved with the customer, the password is not. {{CMS-URL}}, {{CMS-Benutzername}}, {{CMS-Passwort}} and {{Rechnungsnummer}} in the text are replaced when sending.'
+		},
+	'Rechnung erstellen und senden': {
+		'de-ch': 'Rechnung erstellen und senden',
+		'en-us': 'Create and send invoice'
+	},
+	'Erledigt und senden': { 'de-ch': 'Erledigt und senden', 'en-us': 'Complete and send' },
+	'Quittung erstellt (offen) und Abschluss-Mail gesendet.': {
+		'de-ch': 'Quittung erstellt (offen) und Abschluss-Mail gesendet.',
+		'en-us': 'Receipt created (open) and completion e-mail sent.'
+	},
+	'Rechnung erstellt und mit der Abschluss-Mail gesendet.': {
+		'de-ch': 'Rechnung erstellt und mit der Abschluss-Mail gesendet.',
+		'en-us': 'Invoice created and sent with the completion e-mail.'
+	},
+	'Abschluss-Mail gesendet.': {
+		'de-ch': 'Abschluss-Mail gesendet.',
+		'en-us': 'Completion e-mail sent.'
+	},
+	'Betreff und Text angeben': {
+		'de-ch': 'Betreff und Text angeben',
+		'en-us': 'Enter subject and text'
+	},
+	'Abschluss-Mail (Erstbestellung mit Paket)': {
+		'de-ch': 'Abschluss-Mail (Erstbestellung mit Paket)',
+		'en-us': 'Completion e-mail (first package order)'
+	},
+	'Wenn eine Erstbestellung mit Paket im Bestelleingang auf «Erledigt» gesetzt wird. Du bearbeitest den Entwurf und ergänzt die CMS-Zugangsdaten vor dem Senden. Eigener Text: Einstellungen › Online-Handel (Abschluss E-Mail).':
+		{
+			'de-ch':
+				'Wenn eine Erstbestellung mit Paket im Bestelleingang auf «Erledigt» gesetzt wird. Du bearbeitest den Entwurf und ergänzt die CMS-Zugangsdaten vor dem Senden. Eigener Text: Einstellungen › Online-Handel (Abschluss E-Mail).',
+			'en-us':
+				'When a first package order is set to «Done» in the order intake. You edit the draft and add the CMS access before sending. Own text: settings › online shop (completion e-mail).'
+		},
+	'z. B. Domainname': { 'de-ch': 'z. B. Domainname', 'en-us': 'e.g. domain name' },
+	'Ihre gespeicherten Angaben wurden übernommen. Bitte prüfen Sie die Daten auf Gültigkeit und korrigieren Sie sie, wenn nötig.':
+		{
+			'de-ch':
+				'Ihre gespeicherten Angaben wurden übernommen. Bitte prüfen Sie die Daten auf Gültigkeit und korrigieren Sie sie, wenn nötig.',
+			'en-us':
+				'Your saved details have been filled in. Please check that they are still valid and correct them if necessary.'
+		},
+	'Geben Sie zuerst Ihre E-Mail-Adresse ein. Sind Sie schon Kunde, können Sie Ihre gespeicherten Angaben übernehmen.':
+		{
+			'de-ch':
+				'Geben Sie zuerst Ihre E-Mail-Adresse ein. Sind Sie schon Kunde, können Sie Ihre gespeicherten Angaben übernehmen.',
+			'en-us':
+				'First enter your e-mail address. If you are already a customer, you can use your saved details.'
+		},
+	'Falls wir Sie bereits kennen, haben wir Ihnen einen Code an {email} geschickt. Mit dem Code übernehmen Sie Ihre gespeicherten Angaben.':
+		{
+			'de-ch':
+				'Falls wir Sie bereits kennen, haben wir Ihnen einen Code an {email} geschickt. Mit dem Code übernehmen Sie Ihre gespeicherten Angaben.',
+			'en-us':
+				'If we already know you, we have sent a code to {email}. Use the code to fill in your saved details.'
+		},
+	'Der Code ist falsch oder abgelaufen.': {
+		'de-ch': 'Der Code ist falsch oder abgelaufen.',
+		'en-us': 'The code is wrong or has expired.'
+	},
+	'Angaben übernehmen': { 'de-ch': 'Angaben übernehmen', 'en-us': 'Use my details' },
+	'Ohne Code weiter': { 'de-ch': 'Ohne Code weiter', 'en-us': 'Continue without code' },
+	'Andere E-Mail-Adresse': {
+		'de-ch': 'Andere E-Mail-Adresse',
+		'en-us': 'Different e-mail address'
+	},
+	Code: { 'de-ch': 'Code', 'en-us': 'Code' },
+	'Bitte gültige E-Mail-Adresse eingeben': {
+		'de-ch': 'Bitte gültige E-Mail-Adresse eingeben',
+		'en-us': 'Please enter a valid e-mail address'
+	},
+	'Code für gespeicherte Angaben (Bestellung)': {
+		'de-ch': 'Code für gespeicherte Angaben (Bestellung)',
+		'en-us': 'Code for saved details (order)'
+	},
+	'Wenn ein bekannter Kunde im ersten Schritt der Bestellung seine E-Mail-Adresse eingibt. Mit dem Code werden seine gespeicherten Angaben ins Formular übernommen.':
+		{
+			'de-ch':
+				'Wenn ein bekannter Kunde im ersten Schritt der Bestellung seine E-Mail-Adresse eingibt. Mit dem Code werden seine gespeicherten Angaben ins Formular übernommen.',
+			'en-us':
+				'When a known customer enters their e-mail address in the first order step. The code fills the form with their saved details.'
+		},
+	'Sie erhalten die Rechnung per E-Mail, sobald Ihre Bestellung erledigt ist.': {
+		'de-ch': 'Sie erhalten die Rechnung per E-Mail, sobald Ihre Bestellung erledigt ist.',
+		'en-us': 'You will receive the invoice by e-mail as soon as your order is completed.'
+	},
+	'Bitte überweisen Sie den Betrag innerhalb von {tage} Tagen.': {
+		'de-ch': 'Bitte überweisen Sie den Betrag innerhalb von {tage} Tagen.',
+		'en-us': 'Please transfer the amount within {tage} days.'
+	},
+	'Bestellung erledigt: Quittung (offen) erstellen?': {
+		'de-ch': 'Bestellung erledigt: Quittung (offen) erstellen?',
+		'en-us': 'Order done: create receipt (open)?'
+	},
+	'Bestellung erledigt: Rechnung erstellen und an den Kunden senden?': {
+		'de-ch': 'Bestellung erledigt: Rechnung erstellen und an den Kunden senden?',
+		'en-us': 'Order done: create the invoice and send it to the customer?'
+	},
+	'Bestellung stornieren? Eine offene Rechnung wird ebenfalls storniert.': {
+		'de-ch': 'Bestellung stornieren? Eine offene Rechnung wird ebenfalls storniert.',
+		'en-us': 'Cancel the order? An open invoice is cancelled as well.'
+	},
+	'Rechnung bei «Erledigt»': { 'de-ch': 'Rechnung bei «Erledigt»', 'en-us': 'Invoice when «Done»' },
+	'Quittung erstellt (offen).': {
+		'de-ch': 'Quittung erstellt (offen).',
+		'en-us': 'Receipt created (open).'
+	},
+	'Rechnung erstellt und an den Kunden gesendet.': {
+		'de-ch': 'Rechnung erstellt und an den Kunden gesendet.',
+		'en-us': 'Invoice created and sent to the customer.'
+	},
+	'Die Rechnung ist bereits bezahlt: Rückerstattung prüfen.': {
+		'de-ch': 'Die Rechnung ist bereits bezahlt: Rückerstattung prüfen.',
+		'en-us': 'The invoice is already paid: check the refund.'
+	},
+	'Rechnung storniert.': { 'de-ch': 'Rechnung storniert.', 'en-us': 'Invoice cancelled.' },
+	'Bestellbestätigung (ohne Rechnung)': {
+		'de-ch': 'Bestellbestätigung (ohne Rechnung)',
+		'en-us': 'Order confirmation (without invoice)'
+	},
+	'Nach einer Bestellung im Online-Shop, wenn «Rechnung erst bei erledigter Bestellung» aktiv ist. Die Rechnung folgt, sobald die Bestellung im Bestelleingang auf «Erledigt» steht. Eigener Text: Einstellungen › Online-Handel (Bestellbestätigung E-Mail).':
+		{
+			'de-ch':
+				'Nach einer Bestellung im Online-Shop, wenn «Rechnung erst bei erledigter Bestellung» aktiv ist. Die Rechnung folgt, sobald die Bestellung im Bestelleingang auf «Erledigt» steht. Eigener Text: Einstellungen › Online-Handel (Bestellbestätigung E-Mail).',
+			'en-us':
+				'After an order in the online shop when «Invoice only for completed orders» is on. The invoice follows once the order is set to «Done» in the order intake. Own text: settings › online shop (order confirmation e-mail).'
+		},
+	'Neue Bestellung im Online-Shop (an Sie)': {
+		'de-ch': 'Neue Bestellung im Online-Shop (an Sie)',
+		'en-us': 'New order in the online shop (to you)'
+	},
+	'Nach jeder Bestellung im Online-Shop (gegen Rechnung und bar).': {
+		'de-ch': 'Nach jeder Bestellung im Online-Shop (gegen Rechnung und bar).',
+		'en-us': 'After every order in the online shop (invoice and cash).'
+	},
+	'Neue Event-Anmeldung gegen Rechnung (an Sie)': {
+		'de-ch': 'Neue Event-Anmeldung gegen Rechnung (an Sie)',
+		'en-us': 'New event registration by invoice (to you)'
+	},
+	'Nach jeder Event-Anmeldung gegen Rechnung auf der Website.': {
+		'de-ch': 'Nach jeder Event-Anmeldung gegen Rechnung auf der Website.',
+		'en-us': 'After every event registration by invoice on the website.'
+	},
+	'Bestellung nicht gefunden': { 'de-ch': 'Bestellung nicht gefunden', 'en-us': 'Order not found' },
+	Bestellungen: { 'de-ch': 'Bestellungen', 'en-us': 'Orders' },
+	Bestellstatus: { 'de-ch': 'Bestellstatus', 'en-us': 'Order status' },
+	Zahlung: { 'de-ch': 'Zahlung', 'en-us': 'Payment' },
+	neu: { 'de-ch': 'neu', 'en-us': 'new' },
+	'In Arbeit': { 'de-ch': 'In Arbeit', 'en-us': 'In progress' },
+	Storniert: { 'de-ch': 'Storniert', 'en-us': 'Cancelled' },
+	offen: { 'de-ch': 'offen', 'en-us': 'open' },
+	gemahnt: { 'de-ch': 'gemahnt', 'en-us': 'reminded' },
+	bezahlt: { 'de-ch': 'bezahlt', 'en-us': 'paid' },
+	storniert: { 'de-ch': 'storniert', 'en-us': 'cancelled' },
+	'Ungültige Angaben': { 'de-ch': 'Ungültige Angaben', 'en-us': 'Invalid data' },
+	'Eingegangene Bestellungen aus dem Online-Shop und ihr Status': {
+		'de-ch': 'Eingegangene Bestellungen aus dem Online-Shop und ihr Status',
+		'en-us': 'Incoming orders from the online shop and their status'
+	},
+	'Eingegangene Bestellungen aus dem Online-Shop (gegen Rechnung und bar). Den Bestellstatus setzt du hier, den Zahlungsstatus in den Rechnungen.':
+		{
+			'de-ch':
+				'Eingegangene Bestellungen aus dem Online-Shop (gegen Rechnung und bar). Den Bestellstatus setzt du hier, den Zahlungsstatus in den Rechnungen.',
+			'en-us':
+				'Incoming orders from the online shop (invoice and cash). Set the order status here, the payment status in the invoices.'
+		},
+	'Konnte nicht gespeichert werden': {
+		'de-ch': 'Konnte nicht gespeichert werden',
+		'en-us': 'Could not be saved'
+	},
+	'nur dieser Branch': { 'de-ch': 'nur dieser Branch', 'en-us': 'this branch only' },
+	'Features nur auf diesem Branch': {
+		'de-ch': 'Features nur auf diesem Branch',
+		'en-us': 'Features on this branch only'
+	},
+	'Für Code, der nur auf diesem Branch existiert: gespeichert in slicemachine.config.json («branchFeatures»), nie in main. Einschalten oben unter «Features», im Code abfragen mit branchFeatureActive(). klap-web-ch hat sie immer.':
+		{
+			'de-ch':
+				'Für Code, der nur auf diesem Branch existiert: gespeichert in slicemachine.config.json («branchFeatures»), nie in main. Einschalten oben unter «Features», im Code abfragen mit branchFeatureActive(). klap-web-ch hat sie immer.',
+			'en-us':
+				'For code that exists on this branch only: saved in slicemachine.config.json («branchFeatures»), never in main. Switch on under «Features» above, check in code with branchFeatureActive(). klap-web-ch always has them.'
+		},
+	'Env-Vars (optional)': { 'de-ch': 'Env-Vars (optional)', 'en-us': 'Env vars (optional)' },
+	'Branch-Feature speichern': {
+		'de-ch': 'Branch-Feature speichern',
+		'en-us': 'Save branch feature'
+	},
+	'ID (klein, a–z, 0–9, _) und Label angeben.': {
+		'de-ch': 'ID (klein, a–z, 0–9, _) und Label angeben.',
+		'en-us': 'Enter an ID (lowercase, a–z, 0–9, _) and a label.'
+	},
+	'Diese ID gibt es bereits als Kern-Feature in gating.json.': {
+		'de-ch': 'Diese ID gibt es bereits als Kern-Feature in gating.json.',
+		'en-us': 'This ID already exists as a core feature in gating.json.'
+	},
+	'«Exklusiv»: Funktion ist im Kern, aber in keinem Plan — nur Branches, die sie oben unter «Features» einschalten, haben sie.':
+		{
+			'de-ch':
+				'«Exklusiv»: Funktion ist im Kern, aber in keinem Plan — nur Branches, die sie oben unter «Features» einschalten, haben sie.',
+			'en-us':
+				'«Exclusive»: the feature is in the core but in no plan — only branches that switch it on under «Features» above have it.'
+		},
 	'aktives Feature mit fehlenden Umgebungsvariablen': {
 		'de-ch': 'aktives Feature mit fehlenden Umgebungsvariablen',
 		'en-us': 'active feature with missing environment variables'
@@ -995,13 +2355,6 @@ export const translations: Record<string, Record<string, string>> = {
 	Setzen: { 'de-ch': 'Setzen', 'en-us': 'Set' },
 	'Lokal in der Datei': { 'de-ch': 'Lokal in der Datei', 'en-us': 'Locally in the file' },
 	'auf Netlify unter': { 'de-ch': 'auf Netlify unter', 'en-us': 'on Netlify under' },
-	'Hinweis: Einzelne Variablen (z.B. EMAIL_FROM_ADDRESS) haben CMS-Fallbacks – ohne sie greifen die Fallbacks bzw. der Versand entfällt.':
-		{
-			'de-ch':
-				'Hinweis: Einzelne Variablen (z.B. EMAIL_FROM_ADDRESS) haben CMS-Fallbacks – ohne sie greifen die Fallbacks bzw. der Versand entfällt.',
-			'en-us':
-				'Note: Some variables (e.g. EMAIL_FROM_ADDRESS) have CMS fallbacks – without them the fallbacks apply or sending is skipped.'
-		},
 	Verstanden: { 'de-ch': 'Verstanden', 'en-us': 'Got it' },
 	'Gating-Übersicht': { 'de-ch': 'Gating-Übersicht', 'en-us': 'Gating overview' },
 	'Falsches Passwort': { 'de-ch': 'Falsches Passwort', 'en-us': 'Wrong password' },
@@ -1143,6 +2496,25 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Speichert Ihre Auswahl in diesem Cookie-Dialog.',
 		'en-us': 'Stores your choice in this cookie dialog.'
 	},
+	'klap_cart (Local Storage)': {
+		'de-ch': 'klap_cart (Local Storage)',
+		'en-us': 'klap_cart (local storage)'
+	},
+	'Merkt sich die Leistungen in Ihrem Warenkorb bis zur Bestellung.': {
+		'de-ch': 'Merkt sich die Leistungen in Ihrem Warenkorb bis zur Bestellung.',
+		'en-us': 'Remembers the services in your cart until you order.'
+	},
+	Warenkorb: { 'de-ch': 'Warenkorb', 'en-us': 'Cart' },
+	'In den Warenkorb': { 'de-ch': 'In den Warenkorb', 'en-us': 'Add to cart' },
+	'Im Warenkorb': { 'de-ch': 'Im Warenkorb', 'en-us': 'In cart' },
+	'Ihr Warenkorb ist leer.': { 'de-ch': 'Ihr Warenkorb ist leer.', 'en-us': 'Your cart is empty.' },
+	'Leistungen ansehen': { 'de-ch': 'Leistungen ansehen', 'en-us': 'View services' },
+	'Zur Kasse': { 'de-ch': 'Zur Kasse', 'en-us': 'Checkout' },
+	'Weitere Leistungen': { 'de-ch': 'Weitere Leistungen', 'en-us': 'More services' },
+	'Zusatzleistungen der Pakete (z. B. Hosting) werden in der Bestellübersicht ergänzt.': {
+		'de-ch': 'Zusatzleistungen der Pakete (z. B. Hosting) werden in der Bestellübersicht ergänzt.',
+		'en-us': 'Add-ons of packages (e.g. hosting) are added in the order summary.'
+	},
 	'klap_consent (Local Storage)': {
 		'de-ch': 'klap_consent (Local Storage)',
 		'en-us': 'klap_consent (local storage)'
@@ -1229,6 +2601,10 @@ export const translations: Record<string, Record<string, string>> = {
 		'en-us': 'Transmission of your IP address to Spotify'
 	},
 	'Ungültige Video-URL': { 'de-ch': 'Ungültige Video-URL', 'en-us': 'Invalid video URL' },
+	'Ungültige Video-Datei (MP4 erwartet)': {
+		'de-ch': 'Ungültige Video-Datei (MP4 erwartet)',
+		'en-us': 'Invalid video file (MP4 expected)'
+	},
 	'Medienlink öffnen': { 'de-ch': 'Medienlink öffnen', 'en-us': 'Open media link' },
 	Video: { 'de-ch': 'Video', 'en-us': 'Video' },
 	'OpenStreetMap Foundation': {
@@ -1236,6 +2612,49 @@ export const translations: Record<string, Record<string, string>> = {
 		'en-us': 'OpenStreetMap Foundation'
 	},
 	'Keine Tracking-Cookies': { 'de-ch': 'Keine Tracking-Cookies', 'en-us': 'No tracking cookies' },
+	'Video-Termin': { 'de-ch': 'Video-Termin', 'en-us': 'Video appointment' },
+	'Ich bin einverstanden, dass das Gespräch aufgezeichnet wird.': {
+		'de-ch': 'Ich bin einverstanden, dass das Gespräch aufgezeichnet wird.',
+		'en-us': 'I agree that the conversation may be recorded.'
+	},
+	'Freiwillig: Ohne Einwilligung findet der Termin ohne Aufzeichnung statt. Die Einwilligung kann jederzeit widerrufen werden.':
+		{
+			'de-ch':
+				'Freiwillig: Ohne Einwilligung findet der Termin ohne Aufzeichnung statt. Die Einwilligung kann jederzeit widerrufen werden.',
+			'en-us':
+				'Voluntary: without consent, the appointment takes place without recording. Consent can be withdrawn at any time.'
+		},
+	'Video-Raum öffnen': { 'de-ch': 'Video-Raum öffnen', 'en-us': 'Open video room' },
+	'Öffnen Sie den Link zur Terminzeit und wählen Sie «Aus dem Browser», eine Installation ist nicht nötig.':
+		{
+			'de-ch':
+				'Öffnen Sie den Link zur Terminzeit und wählen Sie «Aus dem Browser», eine Installation ist nicht nötig.',
+			'en-us':
+				'Open the link at the time of your appointment and choose «Aus dem Browser» (from the browser); no installation needed.'
+		},
+	'Den Link finden Sie auch in der Bestätigungs-Mail.': {
+		'de-ch': 'Den Link finden Sie auch in der Bestätigungs-Mail.',
+		'en-us': 'You will also find the link in the confirmation e-mail.'
+	},
+	'Infomaniak kMeet': { 'de-ch': 'Infomaniak kMeet', 'en-us': 'Infomaniak kMeet' },
+	'Infomaniak Network SA (Schweiz)': {
+		'de-ch': 'Infomaniak Network SA (Schweiz)',
+		'en-us': 'Infomaniak Network SA (Switzerland)'
+	},
+	'Video-Termine: Der Link in der Terminbestätigung öffnet den Video-Raum bei Infomaniak.': {
+		'de-ch':
+			'Video-Termine: Der Link in der Terminbestätigung öffnet den Video-Raum bei Infomaniak.',
+		'en-us':
+			'Video appointments: the link in the booking confirmation opens the video room at Infomaniak.'
+	},
+	'Nicht auf dieser Website eingebettet': {
+		'de-ch': 'Nicht auf dieser Website eingebettet',
+		'en-us': 'Not embedded on this website'
+	},
+	'Übertragung der IP-Adresse an Infomaniak beim Öffnen des Video-Raums': {
+		'de-ch': 'Übertragung der IP-Adresse an Infomaniak beim Öffnen des Video-Raums',
+		'en-us': 'Transmission of your IP address to Infomaniak when opening the video room'
+	},
 	'Übertragung der IP-Adresse an die OpenStreetMap Foundation': {
 		'de-ch': 'Übertragung der IP-Adresse an die OpenStreetMap Foundation',
 		'en-us': 'Transmission of your IP address to the OpenStreetMap Foundation'
@@ -1246,23 +2665,2231 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Google Ireland Ltd. / Google LLC',
 		'en-us': 'Google Ireland Ltd. / Google LLC'
 	},
-	'Vimeo.com Inc.': { 'de-ch': 'Vimeo.com Inc.', 'en-us': 'Vimeo.com Inc.' }
+	'Vimeo.com Inc.': { 'de-ch': 'Vimeo.com Inc.', 'en-us': 'Vimeo.com Inc.' },
+	// Newsletter / Admin-Dashboard
+	'Zurück zum Dashboard': { 'de-ch': 'Zurück zum Dashboard', 'en-us': 'Back to dashboard' },
+	Newsletter: { 'de-ch': 'Newsletter', 'en-us': 'Newsletter' },
+	'Info-Mails an alle Kunden senden. Die Mails verfassen Sie in Prismic (Typ „Newsletter“) und veröffentlichen sie dort – danach erscheinen sie hier.':
+		{
+			'de-ch':
+				'Info-Mails an alle Kunden senden. Die Mails verfassen Sie in Prismic (Typ „Newsletter“) und veröffentlichen sie dort – danach erscheinen sie hier.',
+			'en-us':
+				'Send info mails to all customers. Write them in Prismic (type “Newsletter”) and publish them there – they will then appear here.'
+		},
+	'Test-Mail gesendet an': { 'de-ch': 'Test-Mail gesendet an', 'en-us': 'Test mail sent to' },
+	'Info-Mail gesendet an': { 'de-ch': 'Info-Mail gesendet an', 'en-us': 'Info mail sent to' },
+	Empfänger: { 'de-ch': 'Empfänger', 'en-us': 'recipients' },
+	Abgemeldet: { 'de-ch': 'Abgemeldet', 'en-us': 'Unsubscribed' },
+	Versände: { 'de-ch': 'Versände', 'en-us': 'Sends' },
+	'Noch keine veröffentlichten Newsletter. Legen Sie in Prismic ein Dokument vom Typ „Newsletter“ an und veröffentlichen Sie es.':
+		{
+			'de-ch':
+				'Noch keine veröffentlichten Newsletter. Legen Sie in Prismic ein Dokument vom Typ „Newsletter“ an und veröffentlichen Sie es.',
+			'en-us':
+				'No published newsletters yet. Create a document of type “Newsletter” in Prismic and publish it.'
+		},
+	'Newsletter wählen': { 'de-ch': 'Newsletter wählen', 'en-us': 'Choose newsletter' },
+	'Vorschau öffnen': { 'de-ch': 'Vorschau öffnen', 'en-us': 'Open preview' },
+	'Dieser Newsletter wurde bereits versendet': {
+		'de-ch': 'Dieser Newsletter wurde bereits versendet',
+		'en-us': 'This newsletter has already been sent'
+	},
+	'1. Test-Mail an mich': { 'de-ch': '1. Test-Mail an mich', 'en-us': '1. Test mail to me' },
+	'Test-Adresse': { 'de-ch': 'Test-Adresse', 'en-us': 'Test address' },
+	'Wird gesendet …': { 'de-ch': 'Wird gesendet …', 'en-us': 'Sending …' },
+	'Test senden': { 'de-ch': 'Test senden', 'en-us': 'Send test' },
+	'2. An alle Kunden senden': {
+		'de-ch': '2. An alle Kunden senden',
+		'en-us': '2. Send to all customers'
+	},
+	'Ich möchte diesen Newsletter jetzt an': {
+		'de-ch': 'Ich möchte diesen Newsletter jetzt an',
+		'en-us': 'I want to send this newsletter to'
+	},
+	'senden.': { 'de-ch': 'senden.', 'en-us': 'now.' },
+	'Jetzt senden': { 'de-ch': 'Jetzt senden', 'en-us': 'Send now' },
+	Verlauf: { 'de-ch': 'Verlauf', 'en-us': 'History' },
+	Datum: { 'de-ch': 'Datum', 'en-us': 'Date' },
+	Betreff: { 'de-ch': 'Betreff', 'en-us': 'Subject' },
+	Fehler: { 'de-ch': 'Fehler', 'en-us': 'Errors' },
+	'Jede Mail enthält Ihre Absender-Angaben und einen Abmelde-Link. Abgemeldete Adressen werden automatisch ausgeschlossen.':
+		{
+			'de-ch':
+				'Jede Mail enthält Ihre Absender-Angaben und einen Abmelde-Link. Abgemeldete Adressen werden automatisch ausgeschlossen.',
+			'en-us':
+				'Every mail contains your sender details and an unsubscribe link. Unsubscribed addresses are excluded automatically.'
+		},
+	'Admin Dashboard': { 'de-ch': 'Admin Dashboard', 'en-us': 'Admin dashboard' },
+	Dashboard: { 'de-ch': 'Dashboard', 'en-us': 'Dashboard' },
+	Rechnungen: { 'de-ch': 'Rechnungen', 'en-us': 'Invoices' },
+	'Rechnungen erstellen, bearbeiten, versenden (E-Commerce + Manuell)': {
+		'de-ch': 'Rechnungen erstellen, bearbeiten, versenden (E-Commerce + Manuell)',
+		'en-us': 'Create, edit and send invoices (e-commerce + manual)'
+	},
+	Kunden: { 'de-ch': 'Kunden', 'en-us': 'Customers' },
+	'Bestellungen und Kundendaten einsehen, neue Kunden erfassen': {
+		'de-ch': 'Bestellungen und Kundendaten einsehen, neue Kunden erfassen',
+		'en-us': 'View orders and customer data, add new customers'
+	},
+	Terminverwaltung: { 'de-ch': 'Terminverwaltung', 'en-us': 'Appointments' },
+	'Aufgaben-Annahmen': { 'de-ch': 'Aufgaben-Annahmen', 'en-us': 'Task acceptances' },
+	'Diese E-Mails verschickt die Website zu den Aufgaben der Gäste. Die Vorschau verwendet Ihre aktuellen Einstellungen und eine Beispiel-Aufgabe; Name und E-Mail des Gastes sind Beispiele.':
+		{
+			'de-ch':
+				'Diese E-Mails verschickt die Website zu den Aufgaben der Gäste. Die Vorschau verwendet Ihre aktuellen Einstellungen und eine Beispiel-Aufgabe; Name und E-Mail des Gastes sind Beispiele.',
+			'en-us':
+				'These emails are sent by the website for guest tasks. The preview uses your current settings and a sample task; guest name and email are examples.'
+		},
+	'Aufgabe angenommen (an Sie)': {
+		'de-ch': 'Aufgabe angenommen (an Sie)',
+		'en-us': 'Task accepted (to you)'
+	},
+	'Wenn ein Gast eine Aufgabe annimmt, mit Link zum Freigeben.': {
+		'de-ch': 'Wenn ein Gast eine Aufgabe annimmt, mit Link zum Freigeben.',
+		'en-us': 'When a guest accepts a task, with a link to approve.'
+	},
+	'Aufgabe bestätigt': { 'de-ch': 'Aufgabe bestätigt', 'en-us': 'Task confirmed' },
+	'Wenn Sie die Annahme freigeben (Link in der E-Mail oder in der Liste).': {
+		'de-ch': 'Wenn Sie die Annahme freigeben (Link in der E-Mail oder in der Liste).',
+		'en-us': 'When you approve the acceptance (link in the email or in the list).'
+	},
+	'Abrechnung der Aufgabe': { 'de-ch': 'Abrechnung der Aufgabe', 'en-us': 'Task statement' },
+	'Wenn der Gast die erledigte Aufgabe abgibt.': {
+		'de-ch': 'Wenn der Gast die erledigte Aufgabe abgibt.',
+		'en-us': 'When the guest submits the completed task.'
+	},
+	'Aufgabe abgegeben (an Sie)': {
+		'de-ch': 'Aufgabe abgegeben (an Sie)',
+		'en-us': 'Task submitted (to you)'
+	},
+	'Wenn der Gast die erledigte Aufgabe abgibt, mit einem allfälligen Foto im Anhang.': {
+		'de-ch': 'Wenn der Gast die erledigte Aufgabe abgibt, mit einem allfälligen Foto im Anhang.',
+		'en-us': 'When the guest submits the completed task, with a photo attached if any.'
+	},
+	'Aufgabe freigegeben': { 'de-ch': 'Aufgabe freigegeben', 'en-us': 'Task approved' },
+	'Wenn Sie die erledigte Aufgabe prüfen und freigeben.': {
+		'de-ch': 'Wenn Sie die erledigte Aufgabe prüfen und freigeben.',
+		'en-us': 'When you review and approve the completed task.'
+	},
+	'Angebot wählen': { 'de-ch': 'Angebot wählen', 'en-us': 'Choose a service' },
+	'Angebot ändern': { 'de-ch': 'Angebot ändern', 'en-us': 'Change service' },
+	'Ihre Abrechnung: {ressource}': {
+		'de-ch': 'Ihre Abrechnung: {ressource}',
+		'en-us': 'Your invoice: {ressource}'
+	},
+	'Vielen Dank für Ihren Aufenthalt. Hier ist Ihre definitive Abrechnung:': {
+		'de-ch': 'Vielen Dank für Ihren Aufenthalt. Hier ist Ihre definitive Abrechnung:',
+		'en-us': 'Thank you for your stay. Here is your final invoice:'
+	},
+	'Buchungs-Nr.': { 'de-ch': 'Buchungs-Nr.', 'en-us': 'Booking no.' },
+	Mietpreis: { 'de-ch': 'Mietpreis', 'en-us': 'Rental price' },
+	'Credits (Aufgaben)': { 'de-ch': 'Credits (Aufgaben)', 'en-us': 'Credits (tasks)' },
+	'Erledigte Aufgaben': { 'de-ch': 'Erledigte Aufgaben', 'en-us': 'Completed tasks' },
+	'(keine)': { 'de-ch': '(keine)', 'en-us': '(none)' },
+	'Entspricht ca.': { 'de-ch': 'Entspricht ca.', 'en-us': 'Approx.' },
+	Tageskurs: { 'de-ch': 'Tageskurs', 'en-us': 'Daily rate' },
+	'Diese E-Mails verschickt die Ressourcen-Buchung. Die Vorschau verwendet die Texte der ersten Ressource und eine Beispiel-Buchung; Name und E-Mail des Gastes sind Beispiele. Mails an Gäste kommen in der Sprache der Buchung, Mails an Sie immer auf Deutsch.':
+		{
+			'de-ch':
+				'Diese E-Mails verschickt die Ressourcen-Buchung. Die Vorschau verwendet die Texte der ersten Ressource und eine Beispiel-Buchung; Name und E-Mail des Gastes sind Beispiele. Mails an Gäste kommen in der Sprache der Buchung, Mails an Sie immer auf Deutsch.',
+			'en-us':
+				'These emails are sent by the resource booking. The preview uses the texts of the first resource and a sample booking; guest name and email are examples. Emails to guests are in the language of the booking, emails to you always in German.'
+		},
+	'Beispiel-Ressource': { 'de-ch': 'Beispiel-Ressource', 'en-us': 'Sample resource' },
+	'keine Ressource gefunden — erfundenes Beispiel': {
+		'de-ch': 'keine Ressource gefunden — erfundenes Beispiel',
+		'en-us': 'no resource found — made-up example'
+	},
+	'Neue Buchungsanfrage (an Sie)': {
+		'de-ch': 'Neue Buchungsanfrage (an Sie)',
+		'en-us': 'New booking request (to you)'
+	},
+	'Nach jeder Buchungsanfrage auf der Website, mit Link zum Bestätigen.': {
+		'de-ch': 'Nach jeder Buchungsanfrage auf der Website, mit Link zum Bestätigen.',
+		'en-us': 'After every booking request on the website, with a link to confirm.'
+	},
+	Buchungsbestätigung: { 'de-ch': 'Buchungsbestätigung', 'en-us': 'Booking confirmation' },
+	'Wenn Sie die Anfrage bestätigen. Text: Inhalts-Typ «Ressource» (Buchungsbestätigung), sonst Standardtext.':
+		{
+			'de-ch':
+				'Wenn Sie die Anfrage bestätigen. Text: Inhalts-Typ «Ressource» (Buchungsbestätigung), sonst Standardtext.',
+			'en-us':
+				'When you confirm the request. Text: content type «Resource» (booking confirmation), otherwise standard text.'
+		},
+	Ankunftserinnerung: { 'de-ch': 'Ankunftserinnerung', 'en-us': 'Arrival reminder' },
+	'48 Stunden vor der Anreise, bei kurzfristiger Bestätigung sofort. Text: Inhalts-Typ «Ressource» (Erinnerung).':
+		{
+			'de-ch':
+				'48 Stunden vor der Anreise, bei kurzfristiger Bestätigung sofort. Text: Inhalts-Typ «Ressource» (Erinnerung).',
+			'en-us':
+				'48 hours before arrival, immediately for short-notice confirmations. Text: content type «Resource» (reminder).'
+		},
+	'Nach der Ankunft': { 'de-ch': 'Nach der Ankunft', 'en-us': 'After arrival' },
+	'24 Stunden nach der Anreise, nur mit Text im Inhalts-Typ «Ressource».': {
+		'de-ch': '24 Stunden nach der Anreise, nur mit Text im Inhalts-Typ «Ressource».',
+		'en-us': '24 hours after arrival, only with a text in the content type «Resource».'
+	},
+	Abreiseerinnerung: { 'de-ch': 'Abreiseerinnerung', 'en-us': 'Departure reminder' },
+	'Am Vorabend der Abreise, nur mit Text im Inhalts-Typ «Ressource».': {
+		'de-ch': 'Am Vorabend der Abreise, nur mit Text im Inhalts-Typ «Ressource».',
+		'en-us': 'On the evening before departure, only with a text in the content type «Resource».'
+	},
+	'Check-in (an Sie)': { 'de-ch': 'Check-in (an Sie)', 'en-us': 'Check-in (to you)' },
+	'Wenn der Gast auf der Website eincheckt oder Sie den Check-in im Admin setzen.': {
+		'de-ch': 'Wenn der Gast auf der Website eincheckt oder Sie den Check-in im Admin setzen.',
+		'en-us': 'When the guest checks in on the website or you set the check-in in the admin.'
+	},
+	'Abrechnung freigeben (an Sie)': {
+		'de-ch': 'Abrechnung freigeben (an Sie)',
+		'en-us': 'Approve billing (to you)'
+	},
+	'Nach dem Check-out, mit Link zum Prüfen und Freigeben der Abrechnung.': {
+		'de-ch': 'Nach dem Check-out, mit Link zum Prüfen und Freigeben der Abrechnung.',
+		'en-us': 'After check-out, with a link to review and approve the billing.'
+	},
+	Abrechnung: { 'de-ch': 'Abrechnung', 'en-us': 'Billing' },
+	'Wenn Sie die Abrechnung freigeben.': {
+		'de-ch': 'Wenn Sie die Abrechnung freigeben.',
+		'en-us': 'When you approve the billing.'
+	},
+	'Willkommen: {ressource}': {
+		'de-ch': 'Willkommen: {ressource}',
+		'en-us': 'Welcome: {ressource}'
+	},
+	'Diese E-Mails verschickt die Website zu Rechnungen. Die Vorschau verwendet Ihre aktuellen Einstellungen und eine Beispiel-Rechnung; Name und E-Mail der Kundschaft sind Beispiele.':
+		{
+			'de-ch':
+				'Diese E-Mails verschickt die Website zu Rechnungen. Die Vorschau verwendet Ihre aktuellen Einstellungen und eine Beispiel-Rechnung; Name und E-Mail der Kundschaft sind Beispiele.',
+			'en-us':
+				'These emails are sent by the website for invoices. The preview uses your current settings and a sample invoice; customer name and email are examples.'
+		},
+	'Beim Erstellen einer Rechnung mit «E-Mail senden» oder beim Senden aus der Rechnungsliste.': {
+		'de-ch':
+			'Beim Erstellen einer Rechnung mit «E-Mail senden» oder beim Senden aus der Rechnungsliste.',
+		'en-us': 'When creating an invoice with «Send email» or when sending from the invoice list.'
+	},
+	'Bestellung gegen Rechnung': {
+		'de-ch': 'Bestellung gegen Rechnung',
+		'en-us': 'Order on invoice'
+	},
+	'Nach einer Bestellung oder Event-Anmeldung auf der Website mit Zahlung «gegen Rechnung». Eigener Text: Einstellungen (E-Mail bei Zahlung gegen Rechnung).':
+		{
+			'de-ch':
+				'Nach einer Bestellung oder Event-Anmeldung auf der Website mit Zahlung «gegen Rechnung». Eigener Text: Einstellungen (E-Mail bei Zahlung gegen Rechnung).',
+			'en-us':
+				'After an order or event registration on the website with payment «on invoice». Own text: settings (email for payment on invoice).'
+		},
+	'Neue Bestellung (an Sie)': {
+		'de-ch': 'Neue Bestellung (an Sie)',
+		'en-us': 'New order (to you)'
+	},
+	'Nach jeder Bestellung gegen Rechnung auf der Website.': {
+		'de-ch': 'Nach jeder Bestellung gegen Rechnung auf der Website.',
+		'en-us': 'After every order on invoice on the website.'
+	},
+	'Jährliche Rechnung': { 'de-ch': 'Jährliche Rechnung', 'en-us': 'Yearly invoice' },
+	'Am Fälligkeitstag einer Rechnung mit «Jährlich wiederholen».': {
+		'de-ch': 'Am Fälligkeitstag einer Rechnung mit «Jährlich wiederholen».',
+		'en-us': 'On the due date of an invoice with «Repeat yearly».'
+	},
+	'Jährliche Rechnung erstellt (an Sie)': {
+		'de-ch': 'Jährliche Rechnung erstellt (an Sie)',
+		'en-us': 'Yearly invoice created (to you)'
+	},
+	'Zusammen mit jeder jährlichen Rechnung.': {
+		'de-ch': 'Zusammen mit jeder jährlichen Rechnung.',
+		'en-us': 'Together with every yearly invoice.'
+	},
+	Mahnung: { 'de-ch': 'Mahnung', 'en-us': 'Payment reminder' },
+	'Wenn «Automatisch mahnen» aktiv ist: offene Rechnung nach Ablauf der Zahlungsfrist plus «Mahnung nach … Tagen». Höchstens 2 Mahnungen.':
+		{
+			'de-ch':
+				'Wenn «Automatisch mahnen» aktiv ist: offene Rechnung nach Ablauf der Zahlungsfrist plus «Mahnung nach … Tagen». Höchstens 2 Mahnungen.',
+			'en-us':
+				'If «Automatic reminders» is active: open invoice after the payment term plus «Reminder after … days». At most 2 reminders.'
+		},
+	'Mahnwesen (an Sie)': { 'de-ch': 'Mahnwesen (an Sie)', 'en-us': 'Reminders (to you)' },
+	'Nach jedem Mahnlauf mit mindestens einer Mahnung.': {
+		'de-ch': 'Nach jedem Mahnlauf mit mindestens einer Mahnung.',
+		'en-us': 'After every reminder run with at least one reminder.'
+	},
+	'E-Mail-Vorschau': { 'de-ch': 'E-Mail-Vorschau', 'en-us': 'Email preview' },
+	'Diese E-Mails verschickt die Terminbuchung automatisch. Die Vorschau verwendet Ihre aktuellen Einstellungen und einen Beispiel-Termin; Name und E-Mail der Kundschaft sind Beispiele.':
+		{
+			'de-ch':
+				'Diese E-Mails verschickt die Terminbuchung automatisch. Die Vorschau verwendet Ihre aktuellen Einstellungen und einen Beispiel-Termin; Name und E-Mail der Kundschaft sind Beispiele.',
+			'en-us':
+				'These emails are sent automatically by the appointment booking. The preview uses your current settings and a sample appointment; customer name and email are examples.'
+		},
+	'Beispiel-Termin': { 'de-ch': 'Beispiel-Termin', 'en-us': 'Sample appointment' },
+	Anrede: { 'de-ch': 'Anrede', 'en-us': 'Form of address' },
+	Adresszusatz: { 'de-ch': 'Adresszusatz', 'en-us': 'Address line 2' },
+	'AHV-Nr.': { 'de-ch': 'AHV-Nr.', 'en-us': 'AHV no.' },
+	'Vielen Dank! Ihre Angaben wurden gesendet und werden geprüft.': {
+		'de-ch': 'Vielen Dank! Ihre Angaben wurden gesendet und werden geprüft.',
+		'en-us': 'Thank you! Your details have been sent and will be reviewed.'
+	},
+	Frau: {
+		'de-ch': 'Frau',
+		'en-us': 'Ms'
+	},
+	Herr: {
+		'de-ch': 'Herr',
+		'en-us': 'Mr'
+	},
+	'Angaben senden': {
+		'de-ch': 'Angaben senden',
+		'en-us': 'Send details'
+	},
+	Personalien: {
+		'de-ch': 'Personalien',
+		'en-us': 'Personal details'
+	},
+	'Diese Angaben löschen, ohne sie zu übernehmen?': {
+		'de-ch': 'Diese Angaben löschen, ohne sie zu übernehmen?',
+		'en-us': 'Delete these details without adopting them?'
+	},
+	'In «Personen & Sätze» übernommen.': {
+		'de-ch': 'In «Personen & Sätze» übernommen.',
+		'en-us': 'Added to «Persons & rates».'
+	},
+	'Antrag gelöscht.': {
+		'de-ch': 'Antrag gelöscht.',
+		'en-us': 'Submission deleted.'
+	},
+	'Angaben aus dem Formular «Personalien Assistenz» auf der Website. Prüfen, bei Bedarf korrigieren und übernehmen — als neue Person oder für eine bestehende Person.':
+		{
+			'de-ch':
+				'Angaben aus dem Formular «Personalien Assistenz» auf der Website. Prüfen, bei Bedarf korrigieren und übernehmen — als neue Person oder für eine bestehende Person.',
+			'en-us':
+				'Details from the «Assistant personal details» form on the website. Check, correct if needed and adopt — as a new person or for an existing person.'
+		},
+	'Keine offenen Personalien.': {
+		'de-ch': 'Keine offenen Personalien.',
+		'en-us': 'No open personal details.'
+	},
+	Eingegangen: {
+		'de-ch': 'Eingegangen',
+		'en-us': 'Received'
+	},
+	'Übernehmen als': {
+		'de-ch': 'Übernehmen als',
+		'en-us': 'Adopt as'
+	},
+	'Neue Person': {
+		'de-ch': 'Neue Person',
+		'en-us': 'New person'
+	},
+	'Die Personalien der gewählten Person werden ersetzt; Name, Anstellung und Aktiv ab/bis bleiben.':
+		{
+			'de-ch':
+				'Die Personalien der gewählten Person werden ersetzt; Name, Anstellung und Aktiv ab/bis bleiben.',
+			'en-us':
+				'The personal details of the selected person are replaced; name, employment and active from/until stay.'
+		},
+	Übernehmen: {
+		'de-ch': 'Übernehmen',
+		'en-us': 'Adopt'
+	},
+	'Bitte alle Pflichtfelder ausfüllen.': {
+		'de-ch': 'Bitte alle Pflichtfelder ausfüllen.',
+		'en-us': 'Please fill in all required fields.'
+	},
+	'Antrag nicht gefunden.': {
+		'de-ch': 'Antrag nicht gefunden.',
+		'en-us': 'Submission not found.'
+	},
+	'Die Angaben konnten nicht gesendet werden.': {
+		'de-ch': 'Die Angaben konnten nicht gesendet werden.',
+		'en-us': 'The details could not be sent.'
+	},
+	'Zu viele Anfragen. Bitte später erneut versuchen.': {
+		'de-ch': 'Zu viele Anfragen. Bitte später erneut versuchen.',
+		'en-us': 'Too many requests. Please try again later.'
+	},
+	'Neue Personalien (an Sie)': {
+		'de-ch': 'Neue Personalien (an Sie)',
+		'en-us': 'New personal details (to you)'
+	},
+	'Wenn jemand das Formular «Personalien Assistenz» auf der Website abschickt.': {
+		'de-ch': 'Wenn jemand das Formular «Personalien Assistenz» auf der Website abschickt.',
+		'en-us': 'When someone submits the «Assistant personal details» form on the website.'
+	},
+	'Diese E-Mails verschickt die Website zur Assistenz. AHV-Nr. und Bankverbindung stehen nie in einer E-Mail. Der Name ist ein Beispiel.':
+		{
+			'de-ch':
+				'Diese E-Mails verschickt die Website zur Assistenz. AHV-Nr. und Bankverbindung stehen nie in einer E-Mail. Der Name ist ein Beispiel.',
+			'en-us':
+				'These e-mails are sent by the website for the assistance area. AHV no. and bank details are never included in an e-mail. The name is an example.'
+		},
+	'Ich akzeptiere die': { 'de-ch': 'Ich akzeptiere die', 'en-us': 'I accept the' },
+	Datenschutzbestimmungen: { 'de-ch': 'Datenschutzbestimmungen', 'en-us': 'privacy policy' },
+	'Bitte die Datenschutzbestimmungen akzeptieren.': {
+		'de-ch': 'Bitte die Datenschutzbestimmungen akzeptieren.',
+		'en-us': 'Please accept the privacy policy.'
+	},
+	'AHV-Nr. und IBAN werden unverschlüsselt gespeichert: ASSISTENZ_ENCRYPTION_KEY ist nicht gesetzt.':
+		{
+			'de-ch':
+				'AHV-Nr. und IBAN werden unverschlüsselt gespeichert: ASSISTENZ_ENCRYPTION_KEY ist nicht gesetzt.',
+			'en-us': 'AHV no. and IBAN are stored unencrypted: ASSISTENZ_ENCRYPTION_KEY is not set.'
+		},
+	'Gewünschte Anstellungsform': {
+		'de-ch': 'Gewünschte Anstellungsform',
+		'en-us': 'Desired type of employment'
+	},
+	'Bitte eine gültige E-Mail-Adresse eingeben.': {
+		'de-ch': 'Bitte eine gültige E-Mail-Adresse eingeben.',
+		'en-us': 'Please enter a valid e-mail address.'
+	},
+	'Personalien von Assistenzpersonen': {
+		'de-ch': 'Personalien von Assistenzpersonen',
+		'en-us': 'Personal details of assistants'
+	},
+	'Assistenzpersonen können ihre Personalien über ein Formular auf dieser Website übermitteln. Verarbeitet werden Anrede, Vor- und Nachname, Geburtsdatum, Zivilstand, Nationalität, E-Mail-Adresse, Adresse, AHV-Nummer, Bankverbindung (IBAN) und die gewünschte Anstellungsform, nach der Anstellung zusätzlich der Arbeitsvertrag, die geleisteten Stunden und die Lohnangaben.':
+		{
+			'de-ch':
+				'Assistenzpersonen können ihre Personalien über ein Formular auf dieser Website übermitteln. Verarbeitet werden Anrede, Vor- und Nachname, Geburtsdatum, Zivilstand, Nationalität, E-Mail-Adresse, Adresse, AHV-Nummer, Bankverbindung (IBAN) und die gewünschte Anstellungsform, nach der Anstellung zusätzlich der Arbeitsvertrag, die geleisteten Stunden und die Lohnangaben.',
+			'en-us':
+				'Assistants can submit their personal details via a form on this website. Processed are form of address, first and last name, date of birth, marital status, nationality, e-mail address, address, AHV number, bank account (IBAN) and the desired type of employment, after employment additionally the employment contract, the hours worked and salary details.'
+		},
+	'Zweck ist ausschliesslich die Anstellung und Lohnabrechnung: Lohnzahlung sowie Abrechnung mit AHV, IV und weiteren Sozialversicherungen. Die Angaben werden nicht an Dritte weitergegeben, ausser an Stellen, an die sie für diese Abrechnung gesetzlich übermittelt werden müssen.':
+		{
+			'de-ch':
+				'Zweck ist ausschliesslich die Anstellung und Lohnabrechnung: Lohnzahlung sowie Abrechnung mit AHV, IV und weiteren Sozialversicherungen. Die Angaben werden nicht an Dritte weitergegeben, ausser an Stellen, an die sie für diese Abrechnung gesetzlich übermittelt werden müssen.',
+			'en-us':
+				'The sole purpose is employment and payroll: salary payment and settlement with AHV, IV and other social insurances. The details are not passed on to third parties, except to offices to which they must be transmitted by law for this settlement.'
+		},
+	'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc., USA) gespeichert. AHV-Nummer, Bankverbindung, Arbeitsverträge und Lohnabrechnungen werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung. Arbeitsvertrag und monatliche Lohnabrechnung erhält die Assistenzperson nicht als Anhang, sondern über einen persönlichen Link, der nach 30 Tagen abläuft. Über diesen Link kann sie die Lohnabrechnung bestätigen oder eine Unstimmigkeit melden; die verantwortliche Stelle wird darüber per E-Mail informiert.':
+		{
+			'de-ch':
+				'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc., USA) gespeichert. AHV-Nummer, Bankverbindung, Arbeitsverträge und Lohnabrechnungen werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung. Arbeitsvertrag und monatliche Lohnabrechnung erhält die Assistenzperson nicht als Anhang, sondern über einen persönlichen Link, der nach 30 Tagen abläuft. Über diesen Link kann sie die Lohnabrechnung bestätigen oder eine Unstimmigkeit melden; die verantwortliche Stelle wird darüber per E-Mail informiert.',
+			'en-us':
+				'The details are stored with the hosting provider of this website (Netlify, Inc., USA). AHV number, bank account, employment contracts and payslips are additionally encrypted so that not even the hosting provider can read them. Only the responsible party has access, via a password-protected administration area. A notification about new details is sent by e-mail (Resend, Inc., USA) and contains only the name, never the AHV number or bank account. The assistant receives the employment contract and the monthly payslip not as an attachment but via a personal link that expires after 30 days. Via this link, the assistant can confirm the payslip or report a discrepancy; the responsible party is informed of this by e-mail.'
+		},
+	'Nicht übernommene Angaben werden gelöscht. Lohnrelevante Angaben werden während der Anstellung und danach so lange aufbewahrt, wie es die gesetzlichen Aufbewahrungspflichten verlangen (in der Regel 10 Jahre).':
+		{
+			'de-ch':
+				'Nicht übernommene Angaben werden gelöscht. Lohnrelevante Angaben werden während der Anstellung und danach so lange aufbewahrt, wie es die gesetzlichen Aufbewahrungspflichten verlangen (in der Regel 10 Jahre).',
+			'en-us':
+				'Details that are not adopted are deleted. Payroll-relevant details are kept during employment and afterwards as long as statutory retention obligations require (usually 10 years).'
+		},
+	'Betroffene Personen können jederzeit Auskunft über ihre Daten verlangen und deren Berichtigung oder Löschung beantragen, soweit keine gesetzliche Aufbewahrungspflicht entgegensteht. Anfragen gehen an die oben genannte verantwortliche Stelle.':
+		{
+			'de-ch':
+				'Betroffene Personen können jederzeit Auskunft über ihre Daten verlangen und deren Berichtigung oder Löschung beantragen, soweit keine gesetzliche Aufbewahrungspflicht entgegensteht. Anfragen gehen an die oben genannte verantwortliche Stelle.',
+			'en-us':
+				'Data subjects can request information about their data at any time and request its correction or deletion, unless a statutory retention obligation prevents this. Requests go to the responsible party named above.'
+		},
+	Geburtsdatum: { 'de-ch': 'Geburtsdatum', 'en-us': 'Date of birth' },
+	Hosting: { 'de-ch': 'Hosting', 'en-us': 'Hosting' },
+	'Diese Website wird bei Netlify, Inc. (San Francisco, USA) betrieben; die Zugriffsdaten und die über die Website übermittelten Angaben werden dabei in den USA verarbeitet. Netlify ist unter dem Swiss-U.S. Data Privacy Framework zertifiziert, für das der Bundesrat einen angemessenen Datenschutz festgestellt hat. Wo dieses nicht greift, gelten die Standardvertragsklauseln der EU-Kommission mit den Anpassungen für die Schweiz.':
+		{
+			'de-ch':
+				'Diese Website wird bei Netlify, Inc. (San Francisco, USA) betrieben; die Zugriffsdaten und die über die Website übermittelten Angaben werden dabei in den USA verarbeitet. Netlify ist unter dem Swiss-U.S. Data Privacy Framework zertifiziert, für das der Bundesrat einen angemessenen Datenschutz festgestellt hat. Wo dieses nicht greift, gelten die Standardvertragsklauseln der EU-Kommission mit den Anpassungen für die Schweiz.',
+			'en-us':
+				'This website is operated by Netlify, Inc. (San Francisco, USA); access data and details submitted via the website are processed in the USA. Netlify is certified under the Swiss-U.S. Data Privacy Framework, for which the Swiss Federal Council has found an adequate level of data protection. Where it does not apply, the standard contractual clauses of the European Commission with the adaptations for Switzerland apply.'
+		},
+	// ── Assistenz: Arbeitsvertrag ──
+	'Ferienentschädigung Standard (%)': {
+		'de-ch': 'Ferienentschädigung Standard (%)',
+		'en-us': 'Holiday pay standard (%)'
+	},
+	'Ferienentschädigung Standard': {
+		'de-ch': 'Ferienentschädigung Standard',
+		'en-us': 'Holiday pay standard'
+	},
+	'Ferienentschädigung: Standard aus den Stundensätzen oder freiwillig höher (10.64 % bei 5 Wochen, 13.04 % bei 6 Wochen Ferien). Unter 20 Jahren sind mindestens 10.64 % Pflicht (Geburtsdatum erfassen, sonst keine Warnung). Eine Änderung gilt für alle Monate der Person.':
+		{
+			'de-ch':
+				'Ferienentschädigung: Standard aus den Stundensätzen oder freiwillig höher (10.64 % bei 5 Wochen, 13.04 % bei 6 Wochen Ferien). Unter 20 Jahren sind mindestens 10.64 % Pflicht (Geburtsdatum erfassen, sonst keine Warnung). Eine Änderung gilt für alle Monate der Person.',
+			'en-us':
+				'Holiday pay: standard from the hourly rates or voluntarily higher (10.64 % for 5 weeks, 13.04 % for 6 weeks of holiday). Under the age of 20, at least 10.64 % is mandatory (enter the date of birth, otherwise no warning). A change applies to all months of the person.'
+		},
+	Wochen: { 'de-ch': 'Wochen', 'en-us': 'weeks' },
+	'In den Stundensätzen dieses Monats fehlt die Ferienentschädigung Standard — bitte ergänzen.': {
+		'de-ch':
+			'In den Stundensätzen dieses Monats fehlt die Ferienentschädigung Standard — bitte ergänzen.',
+		'en-us': 'The hourly rates of this month lack the standard holiday pay — please add it.'
+	},
+	'Ferienentschädigung Standard: Pflichtfeld, mindestens 8.33 % (4 Wochen Ferien).': {
+		'de-ch': 'Ferienentschädigung Standard: Pflichtfeld, mindestens 8.33 % (4 Wochen Ferien).',
+		'en-us': 'Standard holiday pay: mandatory, at least 8.33 % (4 weeks of holiday).'
+	},
+	'Ferienentschädigung: bitte einen Satz aus der Liste wählen.': {
+		'de-ch': 'Ferienentschädigung: bitte einen Satz aus der Liste wählen.',
+		'en-us': 'Holiday pay: please choose a rate from the list.'
+	},
+	'unter 20': { 'de-ch': 'unter 20', 'en-us': 'under 20' },
+	'Unter 20 Jahren: mindestens {satz} % (5 Wochen Ferien)': {
+		'de-ch': 'Unter 20 Jahren: mindestens {satz} % (5 Wochen Ferien)',
+		'en-us': 'Under 20: at least {satz} % (5 weeks of holiday)'
+	},
+	'Unter 20 Jahren sind mindestens {satz} % Ferienentschädigung Pflicht (5 Wochen Ferien): {namen}.':
+		{
+			'de-ch':
+				'Unter 20 Jahren sind mindestens {satz} % Ferienentschädigung Pflicht (5 Wochen Ferien): {namen}.',
+			'en-us':
+				'Under the age of 20, at least {satz} % holiday pay is mandatory (5 weeks of holiday): {namen}.'
+		},
+	'Ferienentschädigung: Zuschlag in Prozent auf Tag- und Nachtlohn, gehört zum Bruttolohn (8.33 % bei 4 Wochen Ferien). Pflichtfeld, mindestens 8.33 %. Gilt für alle Personen ohne eigenen Wert in der Personen-Tabelle.':
+		{
+			'de-ch':
+				'Ferienentschädigung: Zuschlag in Prozent auf Tag- und Nachtlohn, gehört zum Bruttolohn (8.33 % bei 4 Wochen Ferien). Pflichtfeld, mindestens 8.33 %. Gilt für alle Personen ohne eigenen Wert in der Personen-Tabelle.',
+			'en-us':
+				'Holiday pay: surcharge in percent on day and night wage, part of the gross wage (8.33 % for 4 weeks of holiday). Mandatory, at least 8.33 %. Applies to all persons without their own value in the persons table.'
+		},
+	'Netlify und Resend verarbeiten die Daten in den USA. Grundlage der Übermittlung sind bei beiden Anbietern die Standardvertragsklauseln der EU-Kommission mit den Anpassungen für die Schweiz (Art. 16 Abs. 2 lit. d DSG): Es gilt das Schweizer Datenschutzgesetz, zuständig ist der Eidgenössische Datenschutz- und Öffentlichkeitsbeauftragte (EDÖB).':
+		{
+			'de-ch':
+				'Netlify und Resend verarbeiten die Daten in den USA. Grundlage der Übermittlung sind bei beiden Anbietern die Standardvertragsklauseln der EU-Kommission mit den Anpassungen für die Schweiz (Art. 16 Abs. 2 lit. d DSG): Es gilt das Schweizer Datenschutzgesetz, zuständig ist der Eidgenössische Datenschutz- und Öffentlichkeitsbeauftragte (EDÖB).',
+			'en-us':
+				'Netlify and Resend process the data in the USA. For both providers, the transfer is based on the standard contractual clauses of the European Commission with the adaptations for Switzerland (Art. 16 para. 2 let. d FADP): the Swiss Federal Act on Data Protection applies, and the Federal Data Protection and Information Commissioner (FDPIC) is the competent authority.'
+		},
+	'Speichern fehlgeschlagen.': { 'de-ch': 'Speichern fehlgeschlagen.', 'en-us': 'Saving failed.' },
+	'Foto oder Scan': { 'de-ch': 'Foto oder Scan', 'en-us': 'Photo or scan' },
+	'Mit Maus oder Finger': { 'de-ch': 'Mit Maus oder Finger', 'en-us': 'With mouse or finger' },
+	'Auf weissem Papier unterschreiben und fotografieren. Danach drehen, Ausschnitt mit der Maus aufziehen und den Hintergrund entfernen.':
+		{
+			'de-ch':
+				'Auf weissem Papier unterschreiben und fotografieren. Danach drehen, Ausschnitt mit der Maus aufziehen und den Hintergrund entfernen.',
+			'en-us':
+				'Sign on white paper and take a photo. Then rotate, drag the crop with the mouse and remove the background.'
+		},
+	'Nach links drehen': { 'de-ch': 'Nach links drehen', 'en-us': 'Rotate left' },
+	'Nach rechts drehen': { 'de-ch': 'Nach rechts drehen', 'en-us': 'Rotate right' },
+	'Ganzes Bild': { 'de-ch': 'Ganzes Bild', 'en-us': 'Whole image' },
+	'Ausschnitt: mit der Maus oder dem Finger ein Rechteck um die Unterschrift ziehen.': {
+		'de-ch': 'Ausschnitt: mit der Maus oder dem Finger ein Rechteck um die Unterschrift ziehen.',
+		'en-us': 'Crop: drag a rectangle around the signature with the mouse or your finger.'
+	},
+	'Hintergrund entfernen': { 'de-ch': 'Hintergrund entfernen', 'en-us': 'Remove background' },
+	Stärke: { 'de-ch': 'Stärke', 'en-us': 'Strength' },
+	'Im Feld unterschreiben. Auf dem Handy geht es am besten quer.': {
+		'de-ch': 'Im Feld unterschreiben. Auf dem Handy geht es am besten quer.',
+		'en-us': 'Sign in the field. On a phone, landscape works best.'
+	},
+	'Neu beginnen': { 'de-ch': 'Neu beginnen', 'en-us': 'Start over' },
+	'Vorschau im Vertrag': { 'de-ch': 'Vorschau im Vertrag', 'en-us': 'Preview in the contract' },
+	'Unterschrift ersetzen': { 'de-ch': 'Unterschrift ersetzen', 'en-us': 'Replace signature' },
+	'Unterschrift speichern': { 'de-ch': 'Unterschrift speichern', 'en-us': 'Save signature' },
+	'Das Bild kann nicht geöffnet werden. Bitte als JPG oder PNG speichern.': {
+		'de-ch': 'Das Bild kann nicht geöffnet werden. Bitte als JPG oder PNG speichern.',
+		'en-us': 'The image cannot be opened. Please save it as JPG or PNG.'
+	},
+	'Keine Unterschrift erkannt. Ausschnitt oder Regler anpassen.': {
+		'de-ch': 'Keine Unterschrift erkannt. Ausschnitt oder Regler anpassen.',
+		'en-us': 'No signature detected. Adjust the crop or the slider.'
+	},
+	Unterschrift: { 'de-ch': 'Unterschrift', 'en-us': 'Signature' },
+	Ersetzen: { 'de-ch': 'Ersetzen', 'en-us': 'Replace' },
+	'Unterschrift entfernen?': { 'de-ch': 'Unterschrift entfernen?', 'en-us': 'Remove signature?' },
+	'mit Unterschrift Arbeitgeber': {
+		'de-ch': 'mit Unterschrift Arbeitgeber',
+		'en-us': 'with employer signature'
+	},
+	'Das Bild ist zu gross (max. 2 MB).': {
+		'de-ch': 'Das Bild ist zu gross (max. 2 MB).',
+		'en-us': 'The image is too large (max. 2 MB).'
+	},
+	'Nur PNG oder JPG möglich.': {
+		'de-ch': 'Nur PNG oder JPG möglich.',
+		'en-us': 'Only PNG or JPG allowed.'
+	},
+	'Wird in jeden neu erstellten Vertrag über der Linie «Arbeitgebende Person» eingesetzt. Die Assistenzperson unterschreibt dann nur noch selbst, behält ein Exemplar und gibt eines zurück. Ohne Bild bleibt die Linie leer.':
+		{
+			'de-ch':
+				'Wird in jeden neu erstellten Vertrag über der Linie «Arbeitgebende Person» eingesetzt. Die Assistenzperson unterschreibt dann nur noch selbst, behält ein Exemplar und gibt eines zurück. Ohne Bild bleibt die Linie leer.',
+			'en-us':
+				'Inserted above the «Employer» line in every newly created contract. The assistant then only signs themselves, keeps one copy and returns the other. Without an image the line stays empty.'
+		},
+	'PNG oder JPG, max. 2 MB: auf weissem Papier unterschreiben, fotografieren oder einscannen und eng zuschneiden. Am schönsten ist ein PNG mit durchsichtigem Hintergrund. Wird verschlüsselt gespeichert.':
+		{
+			'de-ch':
+				'PNG oder JPG, max. 2 MB: auf weissem Papier unterschreiben, fotografieren oder einscannen und eng zuschneiden. Am schönsten ist ein PNG mit durchsichtigem Hintergrund. Wird verschlüsselt gespeichert.',
+			'en-us':
+				'PNG or JPG, max. 2 MB: sign on white paper, photograph or scan it and crop it tightly. A PNG with a transparent background looks best. Stored encrypted.'
+		},
+	Arbeitsvertrag: { 'de-ch': 'Arbeitsvertrag', 'en-us': 'Employment contract' },
+	Vertrag: { 'de-ch': 'Vertrag', 'en-us': 'Contract' },
+	'Arbeitsvertrag erstellen': {
+		'de-ch': 'Arbeitsvertrag erstellen',
+		'en-us': 'Create employment contract'
+	},
+	'Arbeitsvertrag erstellen und per E-Mail senden': {
+		'de-ch': 'Arbeitsvertrag erstellen und per E-Mail senden',
+		'en-us': 'Create employment contract and send by e-mail'
+	},
+	'Arbeitsvertrag erstellt und per E-Mail gesendet.': {
+		'de-ch': 'Arbeitsvertrag erstellt und per E-Mail gesendet.',
+		'en-us': 'Employment contract created and sent by e-mail.'
+	},
+	'Arbeitsvertrag erstellt.': {
+		'de-ch': 'Arbeitsvertrag erstellt.',
+		'en-us': 'Employment contract created.'
+	},
+	'Arbeitsvertrag per E-Mail gesendet.': {
+		'de-ch': 'Arbeitsvertrag per E-Mail gesendet.',
+		'en-us': 'Employment contract sent by e-mail.'
+	},
+	'Unterschriebener Vertrag hochgeladen.': {
+		'de-ch': 'Unterschriebener Vertrag hochgeladen.',
+		'en-us': 'Signed contract uploaded.'
+	},
+	'Dokument gelöscht.': { 'de-ch': 'Dokument gelöscht.', 'en-us': 'Document deleted.' },
+	'Zur Person': { 'de-ch': 'Zur Person', 'en-us': 'Go to person' },
+	'Angaben zur arbeitgebenden Person fehlen.': {
+		'de-ch': 'Angaben zur arbeitgebenden Person fehlen.',
+		'en-us': 'Employer details are missing.'
+	},
+	'Die Person erhält einen persönlichen Link (30 Tage gültig) an die E-Mail-Adresse aus den Personalien. Der Vertrag selbst wird nicht angehängt.':
+		{
+			'de-ch':
+				'Die Person erhält einen persönlichen Link (30 Tage gültig) an die E-Mail-Adresse aus den Personalien. Der Vertrag selbst wird nicht angehängt.',
+			'en-us':
+				'The person receives a personal link (valid for 30 days) at the e-mail address from the personal details. The contract itself is not attached.'
+		},
+	'Noch keine Dokumente.': { 'de-ch': 'Noch keine Dokumente.', 'en-us': 'No documents yet.' },
+	Beginn: { 'de-ch': 'Beginn', 'en-us': 'Start' },
+	Probezeit: { 'de-ch': 'Probezeit', 'en-us': 'Probation period' },
+	'Arbeitszeit Tag': { 'de-ch': 'Arbeitszeit Tag', 'en-us': 'Working time (day)' },
+	'Anzahl Nächte': { 'de-ch': 'Anzahl Nächte', 'en-us': 'Number of nights' },
+	Erstellt: { 'de-ch': 'Erstellt', 'en-us': 'Created' },
+	Unterschrieben: { 'de-ch': 'Unterschrieben', 'en-us': 'Signed' },
+	Herunterladen: { 'de-ch': 'Herunterladen', 'en-us': 'Download' },
+	'Download-Link an {email} senden?': {
+		'de-ch': 'Download-Link an {email} senden?',
+		'en-us': 'Send download link to {email}?'
+	},
+	'Dieses Dokument löschen?': {
+		'de-ch': 'Dieses Dokument löschen?',
+		'en-us': 'Delete this document?'
+	},
+	'Ohne E-Mail-Adresse in den Personalien kann der Vertrag nicht gesendet werden.': {
+		'de-ch': 'Ohne E-Mail-Adresse in den Personalien kann der Vertrag nicht gesendet werden.',
+		'en-us': 'Without an e-mail address in the personal details the contract cannot be sent.'
+	},
+	'Download-Link per E-Mail senden': {
+		'de-ch': 'Download-Link per E-Mail senden',
+		'en-us': 'Send download link by e-mail'
+	},
+	'Der Vertrag wird mit den aktuellen Personalien, Sätzen und der Vorlage erstellt. Der Link in der E-Mail ist 30 Tage gültig; der Vertrag selbst wird nicht angehängt.':
+		{
+			'de-ch':
+				'Der Vertrag wird mit den aktuellen Personalien, Sätzen und der Vorlage erstellt. Der Link in der E-Mail ist 30 Tage gültig; der Vertrag selbst wird nicht angehängt.',
+			'en-us':
+				'The contract is created from the current personal details, rates and template. The link in the e-mail is valid for 30 days; the contract itself is not attached.'
+		},
+	'Vertrag erstellen': { 'de-ch': 'Vertrag erstellen', 'en-us': 'Create contract' },
+	'Unterschriebenen Vertrag hochladen': {
+		'de-ch': 'Unterschriebenen Vertrag hochladen',
+		'en-us': 'Upload signed contract'
+	},
+	Hochladen: { 'de-ch': 'Hochladen', 'en-us': 'Upload' },
+	'PDF oder Bild, max. 10 MB.': {
+		'de-ch': 'PDF oder Bild, max. 10 MB.',
+		'en-us': 'PDF or image, max. 10 MB.'
+	},
+	'Eigene Vorlage verwerfen und den Standardtext verwenden?': {
+		'de-ch': 'Eigene Vorlage verwerfen und den Standardtext verwenden?',
+		'en-us': 'Discard your own template and use the standard text?'
+	},
+	'Der Arbeitsvertrag wird beim Übernehmen von Personalien oder auf der Seite einer Person aus dieser Vorlage erstellt: Angaben der Assistenzperson, der arbeitgebenden Person und die Vertragsangaben (Beginn, Probezeit, Arbeitszeit) werden eingesetzt.':
+		{
+			'de-ch':
+				'Der Arbeitsvertrag wird beim Übernehmen von Personalien oder auf der Seite einer Person aus dieser Vorlage erstellt: Angaben der Assistenzperson, der arbeitgebenden Person und die Vertragsangaben (Beginn, Probezeit, Arbeitszeit) werden eingesetzt.',
+			'en-us':
+				'The employment contract is created from this template when personal details are adopted or on the page of a person: details of the assistant, of the employer and the contract details (start, probation period, working time) are filled in.'
+		},
+	'Arbeitgebende Person': { 'de-ch': 'Arbeitgebende Person', 'en-us': 'Employer' },
+	'Vor- und Nachname': { 'de-ch': 'Vor- und Nachname', 'en-us': 'First and last name' },
+	'Nationalität / Heimatort': {
+		'de-ch': 'Nationalität / Heimatort',
+		'en-us': 'Nationality / place of origin'
+	},
+	Vorlage: { 'de-ch': 'Vorlage', 'en-us': 'Template' },
+	'Es gilt der Standardtext.': {
+		'de-ch': 'Es gilt der Standardtext.',
+		'en-us': 'The standard text applies.'
+	},
+	'Es gilt eine eigene Vorlage.': {
+		'de-ch': 'Es gilt eine eigene Vorlage.',
+		'en-us': 'A custom template applies.'
+	},
+	'Platzhalter in doppelten geschweiften Klammern, z.B. {{Vorname}}. Fehlt ein Wert, erscheint «____» zum Ausfüllen von Hand.':
+		{
+			'de-ch':
+				'Platzhalter in doppelten geschweiften Klammern, z.B. {{Vorname}}. Fehlt ein Wert, erscheint «____» zum Ausfüllen von Hand.',
+			'en-us':
+				'Placeholders in double curly braces, e.g. {{Vorname}}. If a value is missing, «____» appears to be filled in by hand.'
+		},
+	'Platzhalter und Formatierung': {
+		'de-ch': 'Platzhalter und Formatierung',
+		'en-us': 'Placeholders and formatting'
+	},
+	Titel: { 'de-ch': 'Titel', 'en-us': 'Title' },
+	Zwischentitel: { 'de-ch': 'Zwischentitel', 'en-us': 'Subheading' },
+	'zentriert / zentriert fett': {
+		'de-ch': 'zentriert / zentriert fett',
+		'en-us': 'centred / centred bold'
+	},
+	'Kästchen angekreuzt / leer': {
+		'de-ch': 'Kästchen angekreuzt / leer',
+		'en-us': 'checkbox ticked / empty'
+	},
+	'Tabellenzeile (erste Zeile fett)': {
+		'de-ch': 'Tabellenzeile (erste Zeile fett)',
+		'en-us': 'table row (first row bold)'
+	},
+	Unterschriftslinien: { 'de-ch': 'Unterschriftslinien', 'en-us': 'signature lines' },
+	'Unbekannte Platzhalter': { 'de-ch': 'Unbekannte Platzhalter', 'en-us': 'Unknown placeholders' },
+	'Standardtext wiederherstellen': {
+		'de-ch': 'Standardtext wiederherstellen',
+		'en-us': 'Restore standard text'
+	},
+	'Bitte den Beginn des Arbeitsverhältnisses eingeben.': {
+		'de-ch': 'Bitte den Beginn des Arbeitsverhältnisses eingeben.',
+		'en-us': 'Please enter the start of employment.'
+	},
+	'Bitte eine Datei wählen.': {
+		'de-ch': 'Bitte eine Datei wählen.',
+		'en-us': 'Please choose a file.'
+	},
+	'Die Datei ist zu gross (max. 10 MB).': {
+		'de-ch': 'Die Datei ist zu gross (max. 10 MB).',
+		'en-us': 'The file is too large (max. 10 MB).'
+	},
+	'Nur PDF oder Bild (JPG, PNG) möglich.': {
+		'de-ch': 'Nur PDF oder Bild (JPG, PNG) möglich.',
+		'en-us': 'Only PDF or image (JPG, PNG) allowed.'
+	},
+	'Die Person hat keine E-Mail-Adresse.': {
+		'de-ch': 'Die Person hat keine E-Mail-Adresse.',
+		'en-us': 'The person has no e-mail address.'
+	},
+	'Vertrag nicht gefunden.': { 'de-ch': 'Vertrag nicht gefunden.', 'en-us': 'Contract not found.' },
+	'E-Mail-Versand ist nicht eingerichtet.': {
+		'de-ch': 'E-Mail-Versand ist nicht eingerichtet.',
+		'en-us': 'E-mail sending is not set up.'
+	},
+	'Die E-Mail konnte nicht gesendet werden.': {
+		'de-ch': 'Die E-Mail konnte nicht gesendet werden.',
+		'en-us': 'The e-mail could not be sent.'
+	},
+	'Die Vorlage ist zu lang.': {
+		'de-ch': 'Die Vorlage ist zu lang.',
+		'en-us': 'The template is too long.'
+	},
+	'{name} hat diese Lohnabrechnung schon bestätigt. Trotzdem neu erstellen und senden?': {
+		'de-ch': '{name} hat diese Lohnabrechnung schon bestätigt. Trotzdem neu erstellen und senden?',
+		'en-us': '{name} has already confirmed this payslip. Create and send a new one anyway?'
+	},
+	Lohnabrechnungen: { 'de-ch': 'Lohnabrechnungen', 'en-us': 'Payslips' },
+	'{gesendet} per E-Mail gesendet.': {
+		'de-ch': '{gesendet} per E-Mail gesendet.',
+		'en-us': '{gesendet} sent by e-mail.'
+	},
+	'{erstellt} erstellt, {gesendet} per E-Mail gesendet.': {
+		'de-ch': '{erstellt} erstellt, {gesendet} per E-Mail gesendet.',
+		'en-us': '{erstellt} created, {gesendet} sent by e-mail.'
+	},
+	'Lohnabrechnungen erst nach Ende des Monats.': {
+		'de-ch': 'Lohnabrechnungen erst nach Ende des Monats.',
+		'en-us': 'Payslips only after the end of the month.'
+	},
+	'Zuerst die Stunden speichern.': {
+		'de-ch': 'Zuerst die Stunden speichern.',
+		'en-us': 'Save the hours first.'
+	},
+	'Stunden geändert': { 'de-ch': 'Stunden geändert', 'en-us': 'Hours changed' },
+	'Gesendet am': { 'de-ch': 'Gesendet am', 'en-us': 'Sent on' },
+	'Keine E-Mail-Adresse': { 'de-ch': 'Keine E-Mail-Adresse', 'en-us': 'No e-mail address' },
+	'1 offene Lohnabrechnung senden': {
+		'de-ch': '1 offene Lohnabrechnung senden',
+		'en-us': 'Send 1 open payslip'
+	},
+	'{anzahl} offene Lohnabrechnungen senden': {
+		'de-ch': '{anzahl} offene Lohnabrechnungen senden',
+		'en-us': 'Send {anzahl} open payslips'
+	},
+	'1 Lohnabrechnung erstellen und senden': {
+		'de-ch': '1 Lohnabrechnung erstellen und senden',
+		'en-us': 'Create and send 1 payslip'
+	},
+	'{anzahl} Lohnabrechnungen erstellen und senden': {
+		'de-ch': '{anzahl} Lohnabrechnungen erstellen und senden',
+		'en-us': 'Create and send {anzahl} payslips'
+	},
+	'{anzahl} Lohnabrechnungen senden, davon {neu} neu erstellen': {
+		'de-ch': '{anzahl} Lohnabrechnungen senden, davon {neu} neu erstellen',
+		'en-us': 'Send {anzahl} payslips, {neu} of them newly created'
+	},
+	'Alle Lohnabrechnungen sind erstellt und gesendet.': {
+		'de-ch': 'Alle Lohnabrechnungen sind erstellt und gesendet.',
+		'en-us': 'All payslips have been created and sent.'
+	},
+	'Lohnabrechnungen gibt es nur für Personen mit Stunden in diesem Monat — wer keine Stunden hat (leere Zeile), erhält keine. Die Assistenzperson erhält per E-Mail einen persönlichen Link zum PDF (30 Tage gültig, kein Anhang wegen AHV-Nr. und IBAN) und einen Link zum Bestätigen oder Melden einer Unstimmigkeit. Beides kommt als E-Mail an Sie zurück. Neu erstellen ersetzt die frühere Abrechnung, deren Links werden ungültig.':
+		{
+			'de-ch':
+				'Lohnabrechnungen gibt es nur für Personen mit Stunden in diesem Monat — wer keine Stunden hat (leere Zeile), erhält keine. Die Assistenzperson erhält per E-Mail einen persönlichen Link zum PDF (30 Tage gültig, kein Anhang wegen AHV-Nr. und IBAN) und einen Link zum Bestätigen oder Melden einer Unstimmigkeit. Beides kommt als E-Mail an Sie zurück. Neu erstellen ersetzt die frühere Abrechnung, deren Links werden ungültig.',
+			'en-us':
+				'Payslips are only created for persons with hours in this month — anyone without hours (empty row) receives none. The assistant receives by e-mail a personal link to the PDF (valid for 30 days, no attachment because of AHV number and IBAN) and a link to confirm it or report a discrepancy. Both come back to you by e-mail. Creating a new one replaces the earlier payslip, its links become invalid.'
+		},
+	Lohnabrechnung: { 'de-ch': 'Lohnabrechnung', 'en-us': 'Payslip' },
+	'Diese Lohnabrechnung wurde durch eine neuere ersetzt. Bitte den Link aus der neuesten E-Mail verwenden.':
+		{
+			'de-ch':
+				'Diese Lohnabrechnung wurde durch eine neuere ersetzt. Bitte den Link aus der neuesten E-Mail verwenden.',
+			'en-us':
+				'This payslip has been replaced by a newer one. Please use the link from the latest e-mail.'
+		},
+	'Dieser Link ist ungültig oder abgelaufen.': {
+		'de-ch': 'Dieser Link ist ungültig oder abgelaufen.',
+		'en-us': 'This link is invalid or has expired.'
+	},
+	Nettolohn: { 'de-ch': 'Nettolohn', 'en-us': 'Net wage' },
+	'Lohnabrechnung herunterladen (PDF)': {
+		'de-ch': 'Lohnabrechnung herunterladen (PDF)',
+		'en-us': 'Download payslip (PDF)'
+	},
+	'Die Lohnabrechnung ist als korrekt bestätigt (am {datum}). Danke!': {
+		'de-ch': 'Die Lohnabrechnung ist als korrekt bestätigt (am {datum}). Danke!',
+		'en-us': 'The payslip has been confirmed as correct (on {datum}). Thank you!'
+	},
+	'Danke, die Meldung ist eingegangen. Nach der Korrektur kommt eine neue Lohnabrechnung per E-Mail.':
+		{
+			'de-ch':
+				'Danke, die Meldung ist eingegangen. Nach der Korrektur kommt eine neue Lohnabrechnung per E-Mail.',
+			'en-us':
+				'Thank you, the report has been received. After the correction, a new payslip will follow by e-mail.'
+		},
+	'Gemeldete Unstimmigkeit': {
+		'de-ch': 'Gemeldete Unstimmigkeit',
+		'en-us': 'Reported discrepancy'
+	},
+	'Lohnabrechnung prüfen': { 'de-ch': 'Lohnabrechnung prüfen', 'en-us': 'Check payslip' },
+	'Stimmen Stunden, Beträge, Adresse und Bankverbindung?': {
+		'de-ch': 'Stimmen Stunden, Beträge, Adresse und Bankverbindung?',
+		'en-us': 'Are hours, amounts, address and bank details correct?'
+	},
+	'Ja, die Lohnabrechnung ist korrekt': {
+		'de-ch': 'Ja, die Lohnabrechnung ist korrekt',
+		'en-us': 'Yes, the payslip is correct'
+	},
+	'Was stimmt nicht?': { 'de-ch': 'Was stimmt nicht?', 'en-us': 'What is wrong?' },
+	'Unstimmigkeit melden': { 'de-ch': 'Unstimmigkeit melden', 'en-us': 'Report discrepancy' },
+	'Etwas stimmt nicht? Unstimmigkeit melden': {
+		'de-ch': 'Etwas stimmt nicht? Unstimmigkeit melden',
+		'en-us': 'Something wrong? Report a discrepancy'
+	},
+	'Erstellt, nicht gesendet': { 'de-ch': 'Erstellt, nicht gesendet', 'en-us': 'Created, not sent' },
+	'Gesendet, offen': { 'de-ch': 'Gesendet, offen', 'en-us': 'Sent, open' },
+	'Unstimmigkeit gemeldet': { 'de-ch': 'Unstimmigkeit gemeldet', 'en-us': 'Discrepancy reported' },
+	'Neu erstellen und senden': {
+		'de-ch': 'Neu erstellen und senden',
+		'en-us': 'Create again and send'
+	},
+	'Neu erstellen': { 'de-ch': 'Neu erstellen', 'en-us': 'Create again' },
+	'Erstellen und senden': { 'de-ch': 'Erstellen und senden', 'en-us': 'Create and send' },
+	Erstellen: { 'de-ch': 'Erstellen', 'en-us': 'Create' },
+	'Für diesen Monat sind keine Stunden erfasst.': {
+		'de-ch': 'Für diesen Monat sind keine Stunden erfasst.',
+		'en-us': 'No hours are recorded for this month.'
+	},
+	'Für diesen Monat sind keine Stundensätze erfasst.': {
+		'de-ch': 'Für diesen Monat sind keine Stundensätze erfasst.',
+		'en-us': 'No hourly rates are recorded for this month.'
+	},
+	'Lohnabrechnung nicht gefunden.': {
+		'de-ch': 'Lohnabrechnung nicht gefunden.',
+		'en-us': 'Payslip not found.'
+	},
+	'Bitte beschreiben, was nicht stimmt.': {
+		'de-ch': 'Bitte beschreiben, was nicht stimmt.',
+		'en-us': 'Please describe what is wrong.'
+	},
+	'Diese Lohnabrechnung ist bereits bestätigt.': {
+		'de-ch': 'Diese Lohnabrechnung ist bereits bestätigt.',
+		'en-us': 'This payslip has already been confirmed.'
+	},
+	'Alle Lohnabrechnungen sind aktuell.': {
+		'de-ch': 'Alle Lohnabrechnungen sind aktuell.',
+		'en-us': 'All payslips are up to date.'
+	},
+	'Lohnabrechnung (an Assistenzperson)': {
+		'de-ch': 'Lohnabrechnung (an Assistenzperson)',
+		'en-us': 'Payslip (to the assistant)'
+	},
+	'Auf der Monatsseite mit «Erstellen und senden» (nach Ende des Monats).': {
+		'de-ch': 'Auf der Monatsseite mit «Erstellen und senden» (nach Ende des Monats).',
+		'en-us': 'On the month page with «Create and send» (after the end of the month).'
+	},
+	'Lohnabrechnung bestätigt (an Sie)': {
+		'de-ch': 'Lohnabrechnung bestätigt (an Sie)',
+		'en-us': 'Payslip confirmed (to you)'
+	},
+	'Wenn die Assistenzperson «Ja, die Lohnabrechnung ist korrekt» klickt.': {
+		'de-ch': 'Wenn die Assistenzperson «Ja, die Lohnabrechnung ist korrekt» klickt.',
+		'en-us': 'When the assistant clicks «Yes, the payslip is correct».'
+	},
+	'Unstimmigkeit Lohnabrechnung (an Sie)': {
+		'de-ch': 'Unstimmigkeit Lohnabrechnung (an Sie)',
+		'en-us': 'Payslip discrepancy (to you)'
+	},
+	'Wenn die Assistenzperson eine Unstimmigkeit meldet.': {
+		'de-ch': 'Wenn die Assistenzperson eine Unstimmigkeit meldet.',
+		'en-us': 'When the assistant reports a discrepancy.'
+	},
+	'Arbeitsvertrag (an Assistenzperson)': {
+		'de-ch': 'Arbeitsvertrag (an Assistenzperson)',
+		'en-us': 'Employment contract (to the assistant)'
+	},
+	'Beim Übernehmen von Personalien mit «Arbeitsvertrag erstellen und per E-Mail senden» oder auf der Seite einer Person.':
+		{
+			'de-ch':
+				'Beim Übernehmen von Personalien mit «Arbeitsvertrag erstellen und per E-Mail senden» oder auf der Seite einer Person.',
+			'en-us':
+				'When adopting personal details with «Create employment contract and send by e-mail» or on the page of a person.'
+		},
+	Zivilstand: { 'de-ch': 'Zivilstand', 'en-us': 'Marital status' },
+	Nationalität: { 'de-ch': 'Nationalität', 'en-us': 'Nationality' },
+	ledig: { 'de-ch': 'ledig', 'en-us': 'single' },
+	verheiratet: { 'de-ch': 'verheiratet', 'en-us': 'married' },
+	'in eingetragener Partnerschaft': {
+		'de-ch': 'in eingetragener Partnerschaft',
+		'en-us': 'in a registered partnership'
+	},
+	getrennt: { 'de-ch': 'getrennt', 'en-us': 'separated' },
+	geschieden: { 'de-ch': 'geschieden', 'en-us': 'divorced' },
+	verwitwet: { 'de-ch': 'verwitwet', 'en-us': 'widowed' },
+	'Bitte ein gültiges Datum eingeben.': {
+		'de-ch': 'Bitte ein gültiges Datum eingeben.',
+		'en-us': 'Please enter a valid date.'
+	},
+	'Bank-/Postverbindung (IBAN)': {
+		'de-ch': 'Bank-/Postverbindung (IBAN)',
+		'en-us': 'Bank/postal account (IBAN)'
+	},
+	'IBAN ungültig — Tippfehler? (z.B. CH93 0076 2011 6238 5295 7)': {
+		'de-ch': 'IBAN ungültig — Tippfehler? (z.B. CH93 0076 2011 6238 5295 7)',
+		'en-us': 'Invalid IBAN — typo? (e.g. CH93 0076 2011 6238 5295 7)'
+	},
+	'AHV-Nr.: 13 Ziffern, beginnt mit 756.': {
+		'de-ch': 'AHV-Nr.: 13 Ziffern, beginnt mit 756.',
+		'en-us': 'AHV no.: 13 digits, starts with 756.'
+	},
+	'AHV-Nr.: Prüfziffer (letzte Ziffer) stimmt nicht — Tippfehler?': {
+		'de-ch': 'AHV-Nr.: Prüfziffer (letzte Ziffer) stimmt nicht — Tippfehler?',
+		'en-us': 'AHV no.: check digit (last digit) does not match — typo?'
+	},
+	'Personalien (Adresse, AHV-Nr., Bankverbindung) über «Bearbeiten» erfassen.': {
+		'de-ch': 'Personalien (Adresse, AHV-Nr., Bankverbindung) über «Bearbeiten» erfassen.',
+		'en-us': 'Enter personal details (address, AHV no., bank account) via «Edit».'
+	},
+	'kein freier Termin gefunden — erfundenes Beispiel': {
+		'de-ch': 'kein freier Termin gefunden — erfundenes Beispiel',
+		'en-us': 'no free slot found — made-up example'
+	},
+	Absender: { 'de-ch': 'Absender', 'en-us': 'Sender' },
+	'wird verschickt': { 'de-ch': 'wird verschickt', 'en-us': 'is sent' },
+	'mit den aktuellen Einstellungen nicht verschickt': {
+		'de-ch': 'mit den aktuellen Einstellungen nicht verschickt',
+		'en-us': 'not sent with the current settings'
+	},
+	An: { 'de-ch': 'An', 'en-us': 'To' },
+	Anhang: { 'de-ch': 'Anhang', 'en-us': 'Attachment' },
+	'– (keine Adresse in den Einstellungen)': {
+		'de-ch': '– (keine Adresse in den Einstellungen)',
+		'en-us': '– (no address in the settings)'
+	},
+	Terminbestätigung: { 'de-ch': 'Terminbestätigung', 'en-us': 'Appointment confirmation' },
+	'Nach jeder Online-Buchung; bei Buchung im Admin nur mit «Bestätigung senden».': {
+		'de-ch': 'Nach jeder Online-Buchung; bei Buchung im Admin nur mit «Bestätigung senden».',
+		'en-us':
+			'After every online booking; for bookings made in the admin only with «Send confirmation».'
+	},
+	'Neue Buchung (an Sie)': { 'de-ch': 'Neue Buchung (an Sie)', 'en-us': 'New booking (to you)' },
+	'Nach jeder Online-Buchung, nicht bei Buchungen im Admin.': {
+		'de-ch': 'Nach jeder Online-Buchung, nicht bei Buchungen im Admin.',
+		'en-us': 'After every online booking, not for bookings made in the admin.'
+	},
+	'Freien Termin «{titel}» entfernen?': {
+		'de-ch': 'Freien Termin «{titel}» entfernen?',
+		'en-us': 'Remove free appointment «{titel}»?'
+	},
+	'Termin hinzufügen': { 'de-ch': 'Termin hinzufügen', 'en-us': 'Add appointment' },
+	'Termin hinzugefügt.': { 'de-ch': 'Termin hinzugefügt.', 'en-us': 'Appointment added.' },
+	'Einzelner freier Termin ohne Arbeitstag in Prismic. Pro gewähltem Angebot entsteht ein buchbarer Termin zur Startzeit; die Dauer kommt aus dem Angebot.':
+		{
+			'de-ch':
+				'Einzelner freier Termin ohne Arbeitstag in Prismic. Pro gewähltem Angebot entsteht ein buchbarer Termin zur Startzeit; die Dauer kommt aus dem Angebot.',
+			'en-us':
+				'Single free appointment without a working day in Prismic. Each selected offer creates one bookable appointment at the start time; the duration comes from the offer.'
+		},
+	Startzeit: { 'de-ch': 'Startzeit', 'en-us': 'Start time' },
+	'Kein aktives Angebot mit Dauer – zuerst in Prismic ein «Angebot» erfassen.': {
+		'de-ch': 'Kein aktives Angebot mit Dauer – zuerst in Prismic ein «Angebot» erfassen.',
+		'en-us': 'No active offer with a duration – first create an «Angebot» in Prismic.'
+	},
+	Hinzufügen: { 'de-ch': 'Hinzufügen', 'en-us': 'Add' },
+	'Datum und Startzeit angeben': {
+		'de-ch': 'Datum und Startzeit angeben',
+		'en-us': 'Enter date and start time'
+	},
+	'Mindestens ein Angebot wählen': {
+		'de-ch': 'Mindestens ein Angebot wählen',
+		'en-us': 'Select at least one offer'
+	},
+	'Der Termin liegt in der Vergangenheit': {
+		'de-ch': 'Der Termin liegt in der Vergangenheit',
+		'en-us': 'The appointment is in the past'
+	},
+	'Der Termin muss vor Mitternacht enden': {
+		'de-ch': 'Der Termin muss vor Mitternacht enden',
+		'en-us': 'The appointment must end before midnight'
+	},
+	'Angebot nicht gefunden oder ohne Dauer': {
+		'de-ch': 'Angebot nicht gefunden oder ohne Dauer',
+		'en-us': 'Offer not found or without duration'
+	},
+	'Termin nicht gefunden': { 'de-ch': 'Termin nicht gefunden', 'en-us': 'Appointment not found' },
+	'Der Termin ist gebucht und kann nicht entfernt werden': {
+		'de-ch': 'Der Termin ist gebucht und kann nicht entfernt werden',
+		'en-us': 'The appointment is booked and cannot be removed'
+	},
+	'Ich akzeptiere die Stornogebühr.': {
+		'de-ch': 'Ich akzeptiere die Stornogebühr.',
+		'en-us': 'I accept the cancellation fee.'
+	},
+	Stundenart: { 'de-ch': 'Stundenart', 'en-us': 'Type of hours' },
+	'Berechnete Stunden': { 'de-ch': 'Berechnete Stunden', 'en-us': 'Calculated hours' },
+	Zusammenfassung: { 'de-ch': 'Zusammenfassung', 'en-us': 'Summary' },
+	'Kostenpflichtig buchen': {
+		'de-ch': 'Kostenpflichtig buchen',
+		'en-us': 'Book with obligation to pay'
+	},
+	'Bitte die AGB akzeptieren.': {
+		'de-ch': 'Bitte die AGB akzeptieren.',
+		'en-us': 'Please accept the terms and conditions.'
+	},
+	'Stornierung von Terminbuchungen': {
+		'de-ch': 'Stornierung von Terminbuchungen',
+		'en-us': 'Cancellation of appointment bookings'
+	},
+	'Gebuchte Termine können bis zum Terminbeginn kostenlos storniert werden.': {
+		'de-ch': 'Gebuchte Termine können bis zum Terminbeginn kostenlos storniert werden.',
+		'en-us': 'Booked appointments can be cancelled free of charge until the appointment starts.'
+	},
+	'Gebuchte Termine können bis {stunden} Stunden vor Terminbeginn kostenlos storniert werden, online über den Link in der Buchungsbestätigung.':
+		{
+			'de-ch':
+				'Gebuchte Termine können bis {stunden} Stunden vor Terminbeginn kostenlos storniert werden, online über den Link in der Buchungsbestätigung.',
+			'en-us':
+				'Booked appointments can be cancelled free of charge up to {stunden} hours before the appointment starts, online via the link in the booking confirmation.'
+		},
+	'Bei einer Stornierung nach Ablauf dieser Frist wird eine Stornogebühr von {prozent} % des Preises des gebuchten Angebots fällig. Bei Angeboten ohne Preis fällt keine Gebühr an.':
+		{
+			'de-ch':
+				'Bei einer Stornierung nach Ablauf dieser Frist wird eine Stornogebühr von {prozent} % des Preises des gebuchten Angebots fällig. Bei Angeboten ohne Preis fällt keine Gebühr an.',
+			'en-us':
+				'If cancelled after this deadline, a cancellation fee of {prozent} % of the price of the booked offer is charged. No fee applies to offers without a price.'
+		},
+	'Nach Ablauf dieser Frist ist eine Stornierung nur noch nach direkter Rücksprache möglich.': {
+		'de-ch':
+			'Nach Ablauf dieser Frist ist eine Stornierung nur noch nach direkter Rücksprache möglich.',
+		'en-us': 'After this deadline, cancellation is only possible by contacting us directly.'
+	},
+	'Ab Terminbeginn ist keine Stornierung mehr möglich.': {
+		'de-ch': 'Ab Terminbeginn ist keine Stornierung mehr möglich.',
+		'en-us': 'Once the appointment has started, it can no longer be cancelled.'
+	},
+	'Abweichende Stornierungsbedingungen, die beim jeweiligen Angebot angegeben sind, gehen diesen Bestimmungen vor. Massgebend sind die Bedingungen zum Zeitpunkt der Buchung.':
+		{
+			'de-ch':
+				'Abweichende Stornierungsbedingungen, die beim jeweiligen Angebot angegeben sind, gehen diesen Bestimmungen vor. Massgebend sind die Bedingungen zum Zeitpunkt der Buchung.',
+			'en-us':
+				'Different cancellation terms stated for an individual offer take precedence over these provisions. The terms at the time of booking apply.'
+		},
+	'Konto erstellen': { 'de-ch': 'Konto erstellen', 'en-us': 'Create account' },
+	Registrieren: { 'de-ch': 'Registrieren', 'en-us': 'Sign up' },
+	'Passwort bestätigen': { 'de-ch': 'Passwort bestätigen', 'en-us': 'Confirm password' },
+	'Bereits ein Konto? Anmelden': {
+		'de-ch': 'Bereits ein Konto? Anmelden',
+		'en-us': 'Already have an account? Sign in'
+	},
+	'Alle Felder sind erforderlich': {
+		'de-ch': 'Alle Felder sind erforderlich',
+		'en-us': 'All fields are required'
+	},
+	'Passwort muss mindestens 8 Zeichen lang sein': {
+		'de-ch': 'Passwort muss mindestens 8 Zeichen lang sein',
+		'en-us': 'Password must be at least 8 characters long'
+	},
+	'Passwörter stimmen nicht überein': {
+		'de-ch': 'Passwörter stimmen nicht überein',
+		'en-us': 'Passwords do not match'
+	},
+	'E-Mail bereits registriert': {
+		'de-ch': 'E-Mail bereits registriert',
+		'en-us': 'E-mail already registered'
+	},
+	'Fehler bei der Registrierung': {
+		'de-ch': 'Fehler bei der Registrierung',
+		'en-us': 'Registration failed'
+	},
+	'Passwort zurücksetzen': { 'de-ch': 'Passwort zurücksetzen', 'en-us': 'Reset password' },
+	'Passwort geändert': { 'de-ch': 'Passwort geändert', 'en-us': 'Password changed' },
+	'Sie können sich jetzt mit Ihrem neuen Passwort anmelden.': {
+		'de-ch': 'Sie können sich jetzt mit Ihrem neuen Passwort anmelden.',
+		'en-us': 'You can now sign in with your new password.'
+	},
+	'Zur Anmeldung': { 'de-ch': 'Zur Anmeldung', 'en-us': 'To sign in' },
+	'E-Mail gesendet': { 'de-ch': 'E-Mail gesendet', 'en-us': 'E-mail sent' },
+	'Falls ein Konto mit dieser E-Mail existiert, erhalten Sie einen Link zum Zurücksetzen.': {
+		'de-ch':
+			'Falls ein Konto mit dieser E-Mail existiert, erhalten Sie einen Link zum Zurücksetzen.',
+		'en-us':
+			'If an account with this e-mail exists, you will receive a link to reset your password.'
+	},
+	'Neues Passwort': { 'de-ch': 'Neues Passwort', 'en-us': 'New password' },
+	'Passwort speichern': { 'de-ch': 'Passwort speichern', 'en-us': 'Save password' },
+	'Link senden': { 'de-ch': 'Link senden', 'en-us': 'Send link' },
+	'Zurück zur Anmeldung': { 'de-ch': 'Zurück zur Anmeldung', 'en-us': 'Back to sign in' },
+	'E-Mail erforderlich': { 'de-ch': 'E-Mail erforderlich', 'en-us': 'E-mail required' },
+	'Ungültige Anfrage': { 'de-ch': 'Ungültige Anfrage', 'en-us': 'Invalid request' },
+	'Link ungültig oder abgelaufen': {
+		'de-ch': 'Link ungültig oder abgelaufen',
+		'en-us': 'Link invalid or expired'
+	},
+	'Mein Konto': { 'de-ch': 'Mein Konto', 'en-us': 'My account' },
+	'Bevorstehende Termine': { 'de-ch': 'Bevorstehende Termine', 'en-us': 'Upcoming appointments' },
+	'Vergangene Termine': { 'de-ch': 'Vergangene Termine', 'en-us': 'Past appointments' },
+	'Keine bevorstehenden Termine.': {
+		'de-ch': 'Keine bevorstehenden Termine.',
+		'en-us': 'No upcoming appointments.'
+	},
+	'E-Mail-Adresse noch nicht bestätigt': {
+		'de-ch': 'E-Mail-Adresse noch nicht bestätigt',
+		'en-us': 'E-mail address not yet confirmed'
+	},
+	'Bitte prüfen Sie Ihr Postfach ({email}) und klicken Sie auf den Bestätigungslink.': {
+		'de-ch': 'Bitte prüfen Sie Ihr Postfach ({email}) und klicken Sie auf den Bestätigungslink.',
+		'en-us': 'Please check your inbox ({email}) and click the confirmation link.'
+	},
+	'Erfasste Stunden': { 'de-ch': 'Erfasste Stunden', 'en-us': 'Recorded hours' },
+	'bevorstehender Termin': { 'de-ch': 'bevorstehender Termin', 'en-us': 'upcoming appointment' },
+	'bevorstehende Termine': { 'de-ch': 'bevorstehende Termine', 'en-us': 'upcoming appointments' },
+	Nächster: { 'de-ch': 'Nächster', 'en-us': 'Next' },
+	'offen (noch nicht abgerechnet)': {
+		'de-ch': 'offen (noch nicht abgerechnet)',
+		'en-us': 'open (not yet billed)'
+	},
+	'Für Ihr Konto sind noch keine Bereiche verfügbar.': {
+		'de-ch': 'Für Ihr Konto sind noch keine Bereiche verfügbar.',
+		'en-us': 'No areas are available for your account yet.'
+	},
+	'Termin-Erinnerung': { 'de-ch': 'Termin-Erinnerung', 'en-us': 'Appointment reminder' },
+	'Vor dem Termin, so viele Stunden wie unter «Erinnerung: Stunden vor Termin» eingestellt (Einstellungen › Terminbuchung).':
+		{
+			'de-ch':
+				'Vor dem Termin, so viele Stunden wie unter «Erinnerung: Stunden vor Termin» eingestellt (Einstellungen › Terminbuchung).',
+			'en-us':
+				'Before the appointment, as many hours as set under «Erinnerung: Stunden vor Termin» (Settings › Terminbuchung).'
+		},
+	'Erinnerung gesendet (an Sie)': {
+		'de-ch': 'Erinnerung gesendet (an Sie)',
+		'en-us': 'Reminder sent (to you)'
+	},
+	'Nach jeder versendeten Termin-Erinnerung.': {
+		'de-ch': 'Nach jeder versendeten Termin-Erinnerung.',
+		'en-us': 'After every appointment reminder sent.'
+	},
+	'Stornierung bestätigt': { 'de-ch': 'Stornierung bestätigt', 'en-us': 'Cancellation confirmed' },
+	'Wenn die Kundin / der Kunde kostenlos storniert.': {
+		'de-ch': 'Wenn die Kundin / der Kunde kostenlos storniert.',
+		'en-us': 'When the customer cancels free of charge.'
+	},
+	'Stornierung mit Gebühr': { 'de-ch': 'Stornierung mit Gebühr', 'en-us': 'Cancellation with fee' },
+	'Stornierung nach Ablauf der kostenlosen Frist, wenn das Angebot einen Preis und eine Stornogebühr hat.':
+		{
+			'de-ch':
+				'Stornierung nach Ablauf der kostenlosen Frist, wenn das Angebot einen Preis und eine Stornogebühr hat.',
+			'en-us':
+				'Cancellation after the free period has expired, if the offer has a price and a cancellation fee.'
+		},
+	'Buchung storniert (an Sie)': {
+		'de-ch': 'Buchung storniert (an Sie)',
+		'en-us': 'Booking cancelled (to you)'
+	},
+	'Bei jeder Stornierung.': {
+		'de-ch': 'Bei jeder Stornierung.',
+		'en-us': 'On every cancellation.'
+	},
+	'Rechnung nach dem Termin': {
+		'de-ch': 'Rechnung nach dem Termin',
+		'en-us': 'Invoice after the appointment'
+	},
+	'Nach Terminende, wenn «Rechnungsstellung» aktiv ist und das Angebot einen Preis hat.': {
+		'de-ch': 'Nach Terminende, wenn «Rechnungsstellung» aktiv ist und das Angebot einen Preis hat.',
+		'en-us':
+			'After the appointment has ended, if «Send invoice after the appointment» is active and the offer has a price.'
+	},
+	'Buchungen anzeigen, löschen, Termine sperren': {
+		'de-ch': 'Buchungen anzeigen, löschen, Termine sperren',
+		'en-us': 'View and delete bookings, block time slots'
+	},
+	'Ressource-Buchungen': { 'de-ch': 'Ressource-Buchungen', 'en-us': 'Resource bookings' },
+	'Ferienhäuser, Räume etc. — Buchungen einsehen und löschen': {
+		'de-ch': 'Ferienhäuser, Räume etc. — Buchungen einsehen und löschen',
+		'en-us': 'Holiday homes, rooms etc. — view and delete bookings'
+	},
+	'Angenommene Aufgaben bestätigen und als erledigt markieren': {
+		'de-ch': 'Angenommene Aufgaben bestätigen und als erledigt markieren',
+		'en-us': 'Confirm accepted tasks and mark them as done'
+	},
+	'Event Anmeldungen': { 'de-ch': 'Event Anmeldungen', 'en-us': 'Event registrations' },
+	'Anmeldungen aus Event-Checkouts einsehen, gruppiert nach Event': {
+		'de-ch': 'Anmeldungen aus Event-Checkouts einsehen, gruppiert nach Event',
+		'en-us': 'View registrations from event checkouts, grouped by event'
+	},
+	'Info-Mails aus Prismic an alle Kunden senden': {
+		'de-ch': 'Info-Mails aus Prismic an alle Kunden senden',
+		'en-us': 'Send info mails from Prismic to all customers'
+	},
+	'Alle geschützten Seiten anzeigen und ohne Passwortabfrage öffnen': {
+		'de-ch': 'Alle geschützten Seiten anzeigen und ohne Passwortabfrage öffnen',
+		'en-us': 'Show all protected pages and open them without password'
+	},
+	'Info-Mails abbestellen': {
+		'de-ch': 'Info-Mails abbestellen',
+		'en-us': 'Unsubscribe from info mails'
+	},
+	'Sie wurden abgemeldet und erhalten keine weiteren Info-Mails mehr.': {
+		'de-ch': 'Sie wurden abgemeldet und erhalten keine weiteren Info-Mails mehr.',
+		'en-us': 'You have been unsubscribed and will not receive any further info mails.'
+	},
+	'Dieser Abmelde-Link ist ungültig. Bitte verwenden Sie den Link aus der E-Mail.': {
+		'de-ch': 'Dieser Abmelde-Link ist ungültig. Bitte verwenden Sie den Link aus der E-Mail.',
+		'en-us': 'This unsubscribe link is invalid. Please use the link from the email.'
+	},
+	'Möchten Sie für diese E-Mail-Adresse keine weiteren Info-Mails erhalten?': {
+		'de-ch': 'Möchten Sie für diese E-Mail-Adresse keine weiteren Info-Mails erhalten?',
+		'en-us': 'Do you want to stop receiving info mails at this email address?'
+	},
+	'Web-Ansicht der Info-Mail – Platzhalter mit Beispiel-Empfänger': {
+		'de-ch': 'Web-Ansicht der Info-Mail – Platzhalter mit Beispiel-Empfänger',
+		'en-us': 'Web view of the info mail – placeholders filled with an example recipient'
+	},
+	'Sie erhalten diese E-Mail als Kundin oder Kunde von': {
+		'de-ch': 'Sie erhalten diese E-Mail als Kundin oder Kunde von',
+		'en-us': 'You are receiving this email as a customer of'
+	},
+	'Keine weiteren Info-Mails erhalten': {
+		'de-ch': 'Keine weiteren Info-Mails erhalten',
+		'en-us': 'Unsubscribe from info mails'
+	},
+	'Ungültiger Abmelde-Link': {
+		'de-ch': 'Ungültiger Abmelde-Link',
+		'en-us': 'Invalid unsubscribe link'
+	},
+	'Die Abmeldung ist fehlgeschlagen. Bitte versuchen Sie es später erneut.': {
+		'de-ch': 'Die Abmeldung ist fehlgeschlagen. Bitte versuchen Sie es später erneut.',
+		'en-us': 'Unsubscribing failed. Please try again later.'
+	},
+	'Newsletter und Test-Adresse angeben': {
+		'de-ch': 'Newsletter und Test-Adresse angeben',
+		'en-us': 'Specify newsletter and test address'
+	},
+	'Newsletter nicht gefunden': {
+		'de-ch': 'Newsletter nicht gefunden',
+		'en-us': 'Newsletter not found'
+	},
+	'Bitte den Versand bestätigen': {
+		'de-ch': 'Bitte den Versand bestätigen',
+		'en-us': 'Please confirm sending'
+	},
+	'Keine Empfänger vorhanden': {
+		'de-ch': 'Keine Empfänger vorhanden',
+		'en-us': 'No recipients available'
+	},
+	'2. An ausgewählte Kunden senden': {
+		'de-ch': '2. An ausgewählte Kunden senden',
+		'en-us': '2. Send to selected customers'
+	},
+	'3. An alle Kunden senden': {
+		'de-ch': '3. An alle Kunden senden',
+		'en-us': '3. Send to all customers'
+	},
+	'Kunden suchen …': { 'de-ch': 'Kunden suchen …', 'en-us': 'Search customers …' },
+	'Alle auswählen': { 'de-ch': 'Alle auswählen', 'en-us': 'Select all' },
+	'Keine Kunden gefunden': { 'de-ch': 'Keine Kunden gefunden', 'en-us': 'No customers found' },
+	'ausgewählte Empfänger': { 'de-ch': 'ausgewählte Empfänger', 'en-us': 'selected recipients' },
+	'An Auswahl senden': { 'de-ch': 'An Auswahl senden', 'en-us': 'Send to selection' },
+	'Versand an': { 'de-ch': 'Versand an', 'en-us': 'Sent to' },
+	Auswahl: { 'de-ch': 'Auswahl', 'en-us': 'Selection' },
+	'Bitte mindestens einen Kunden auswählen': {
+		'de-ch': 'Bitte mindestens einen Kunden auswählen',
+		'en-us': 'Please select at least one customer'
+	},
+	// Admin: Kunden
+	'wirklich löschen?': { 'de-ch': 'wirklich löschen?', 'en-us': 'really delete?' },
+	'Kunde erfasst': { 'de-ch': 'Kunde erfasst', 'en-us': 'Customer added' },
+	'Fehler beim Erfassen': { 'de-ch': 'Fehler beim Erfassen', 'en-us': 'Error while adding' },
+	'Unbekannter Fehler': { 'de-ch': 'Unbekannter Fehler', 'en-us': 'Unknown error' },
+	'Server-Fehler': { 'de-ch': 'Server-Fehler', 'en-us': 'Server error' },
+	'Sprache konnte nicht gespeichert werden': {
+		'de-ch': 'Sprache konnte nicht gespeichert werden',
+		'en-us': 'Language could not be saved'
+	},
+	Kundenliste: { 'de-ch': 'Kundenliste', 'en-us': 'Customer list' },
+	'Alle Kunden löschen?': { 'de-ch': 'Alle Kunden löschen?', 'en-us': 'Delete all customers?' },
+	'Alle löschen': { 'de-ch': 'Alle löschen', 'en-us': 'Delete all' },
+	'Formular schliessen': { 'de-ch': 'Formular schliessen', 'en-us': 'Close form' },
+	'Neuer Kunde': { 'de-ch': 'Neuer Kunde', 'en-us': 'New customer' },
+	'Wird gespeichert …': { 'de-ch': 'Wird gespeichert …', 'en-us': 'Saving …' },
+	'Noch keine Einträge.': { 'de-ch': 'Noch keine Einträge.', 'en-us': 'No entries yet.' },
+	Löschen: { 'de-ch': 'Löschen', 'en-us': 'Delete' },
+	Quelle: { 'de-ch': 'Quelle', 'en-us': 'Source' },
+	'Manuell erfasst': { 'de-ch': 'Manuell erfasst', 'en-us': 'Added manually' },
+	Terminbuchung: { 'de-ch': 'Terminbuchung', 'en-us': 'Appointment booking' },
+	'E-Commerce': { 'de-ch': 'E-Commerce', 'en-us': 'E-commerce' },
+	'Kunde fehlt': { 'de-ch': 'Kunde fehlt', 'en-us': 'Customer missing' },
+	'Unbekannte Sprache': { 'de-ch': 'Unbekannte Sprache', 'en-us': 'Unknown language' },
+	// Newsletter-Anmeldung (Double-Opt-in)
+	'Fast geschafft! Wir haben Ihnen eine E-Mail geschickt. Bitte bestätigen Sie Ihre Anmeldung über den Link darin.':
+		{
+			'de-ch':
+				'Fast geschafft! Wir haben Ihnen eine E-Mail geschickt. Bitte bestätigen Sie Ihre Anmeldung über den Link darin.',
+			'en-us':
+				'Almost done! We have sent you an email. Please confirm your sign-up using the link in it.'
+		},
+	'Ich möchte Info-Mails erhalten. Die Einwilligung kann ich jederzeit über den Abmelde-Link in jeder E-Mail widerrufen.':
+		{
+			'de-ch':
+				'Ich möchte Info-Mails erhalten. Die Einwilligung kann ich jederzeit über den Abmelde-Link in jeder E-Mail widerrufen.',
+			'en-us':
+				'I would like to receive info mails. I can withdraw my consent at any time via the unsubscribe link in every email.'
+		},
+	'Bitte bestätigen Sie, dass Sie Info-Mails erhalten möchten.': {
+		'de-ch': 'Bitte bestätigen Sie, dass Sie Info-Mails erhalten möchten.',
+		'en-us': 'Please confirm that you would like to receive info mails.'
+	},
+	'Die Anmeldung ist fehlgeschlagen. Bitte versuchen Sie es später erneut.': {
+		'de-ch': 'Die Anmeldung ist fehlgeschlagen. Bitte versuchen Sie es später erneut.',
+		'en-us': 'The sign-up failed. Please try again later.'
+	},
+	'Bitte geben Sie eine gültige E-Mail-Adresse ein.': {
+		'de-ch': 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
+		'en-us': 'Please enter a valid email address.'
+	},
+	'Anmeldung bestätigen': { 'de-ch': 'Anmeldung bestätigen', 'en-us': 'Confirm sign-up' },
+	'Vielen Dank! Ihre Anmeldung ist bestätigt. Sie erhalten ab jetzt unsere Info-Mails.': {
+		'de-ch': 'Vielen Dank! Ihre Anmeldung ist bestätigt. Sie erhalten ab jetzt unsere Info-Mails.',
+		'en-us': 'Thank you! Your sign-up is confirmed. You will now receive our info mails.'
+	},
+	'Dieser Bestätigungslink ist ungültig oder abgelaufen.': {
+		'de-ch': 'Dieser Bestätigungslink ist ungültig oder abgelaufen.',
+		'en-us': 'This confirmation link is invalid or has expired.'
+	},
+	'Bitte melden Sie sich erneut an.': {
+		'de-ch': 'Bitte melden Sie sich erneut an.',
+		'en-us': 'Please sign up again.'
+	},
+	'Bitte bestätigen Sie die Anmeldung für die Info-Mails mit dieser E-Mail-Adresse:': {
+		'de-ch': 'Bitte bestätigen Sie die Anmeldung für die Info-Mails mit dieser E-Mail-Adresse:',
+		'en-us': 'Please confirm the sign-up for info mails with this email address:'
+	},
+	'Die Bestätigung ist fehlgeschlagen. Bitte versuchen Sie es später erneut.': {
+		'de-ch': 'Die Bestätigung ist fehlgeschlagen. Bitte versuchen Sie es später erneut.',
+		'en-us': 'The confirmation failed. Please try again later.'
+	},
+	'Sie erhalten diese E-Mail, weil Sie die Info-Mails abonniert haben von': {
+		'de-ch': 'Sie erhalten diese E-Mail, weil Sie die Info-Mails abonniert haben von',
+		'en-us': 'You are receiving this email because you subscribed to the info mails of'
+	},
+	'Bitte bestätigen Sie Ihre Anmeldung für die Info-Mails': {
+		'de-ch': 'Bitte bestätigen Sie Ihre Anmeldung für die Info-Mails',
+		'en-us': 'Please confirm your sign-up for the info mails'
+	},
+	'Guten Tag': { 'de-ch': 'Guten Tag', 'en-us': 'Hello' },
+	'Sie haben sich für die Info-Mails angemeldet. Bitte bestätigen Sie Ihre Anmeldung mit einem Klick auf den Button. Der Link ist 7 Tage gültig.':
+		{
+			'de-ch':
+				'Sie haben sich für die Info-Mails angemeldet. Bitte bestätigen Sie Ihre Anmeldung mit einem Klick auf den Button. Der Link ist 7 Tage gültig.',
+			'en-us':
+				'You have signed up for the info mails. Please confirm your sign-up by clicking the button. The link is valid for 7 days.'
+		},
+	'Falls Sie sich nicht angemeldet haben, ignorieren Sie diese E-Mail einfach.': {
+		'de-ch': 'Falls Sie sich nicht angemeldet haben, ignorieren Sie diese E-Mail einfach.',
+		'en-us': 'If you did not sign up, simply ignore this email.'
+	},
+	Abonnent: { 'de-ch': 'Abonnent', 'en-us': 'Subscriber' },
+	// Newsletter: Abonnenten-Übersicht
+	'Abonnent wirklich entfernen? Die Adresse erhält danach keine Info-Mails mehr.': {
+		'de-ch': 'Abonnent wirklich entfernen? Die Adresse erhält danach keine Info-Mails mehr.',
+		'en-us': 'Really remove subscriber? The address will no longer receive info mails.'
+	},
+	'Abonnent entfernt': { 'de-ch': 'Abonnent entfernt', 'en-us': 'Subscriber removed' },
+	Abonnenten: { 'de-ch': 'Abonnenten', 'en-us': 'Subscribers' },
+	'Als CSV exportieren': { 'de-ch': 'Als CSV exportieren', 'en-us': 'Export as CSV' },
+	'Anmeldungen über das Formular „Newsletter abonnieren“ (bestätigt per E-Mail). Das Bestätigungsdatum ist der Nachweis der Einwilligung.':
+		{
+			'de-ch':
+				'Anmeldungen über das Formular „Newsletter abonnieren“ (bestätigt per E-Mail). Das Bestätigungsdatum ist der Nachweis der Einwilligung.',
+			'en-us':
+				'Sign-ups via the “Subscribe to newsletter” form (confirmed by email). The confirmation date is the proof of consent.'
+		},
+	'Noch keine Abonnenten.': { 'de-ch': 'Noch keine Abonnenten.', 'en-us': 'No subscribers yet.' },
+	'Abonnenten suchen …': { 'de-ch': 'Abonnenten suchen …', 'en-us': 'Search subscribers …' },
+	'Bestätigt am': { 'de-ch': 'Bestätigt am', 'en-us': 'Confirmed on' },
+	abgemeldet: { 'de-ch': 'abgemeldet', 'en-us': 'unsubscribed' },
+	aktiv: { 'de-ch': 'aktiv', 'en-us': 'active' },
+	'Keine Abonnenten gefunden': {
+		'de-ch': 'Keine Abonnenten gefunden',
+		'en-us': 'No subscribers found'
+	},
+	'Abonnent nicht gefunden': {
+		'de-ch': 'Abonnent nicht gefunden',
+		'en-us': 'Subscriber not found'
+	},
+	'Anmeldung bestätigt': { 'de-ch': 'Anmeldung bestätigt', 'en-us': 'Sign-up confirmed' },
+	// Admin-Login
+	Admin: { 'de-ch': 'Admin', 'en-us': 'Admin' },
+	'Falsches Passwort.': { 'de-ch': 'Falsches Passwort.', 'en-us': 'Wrong password.' },
+	// KlapStudio Design Studio
+	Kurvenhöhe: { 'de-ch': 'Kurvenhöhe', 'en-us': 'Curve height' },
+	Kurvenamplitude: { 'de-ch': 'Kurvenamplitude', 'en-us': 'Curve amplitude' },
+	'Anzahl Kurven': { 'de-ch': 'Anzahl Kurven', 'en-us': 'Number of curves' },
+	'Startfarbe Deckkraft': { 'de-ch': 'Startfarbe Deckkraft', 'en-us': 'Start colour opacity' },
+	'Startfarbe Position': { 'de-ch': 'Startfarbe Position', 'en-us': 'Start colour position' },
+	'Endfarbe Deckkraft': { 'de-ch': 'Endfarbe Deckkraft', 'en-us': 'End colour opacity' },
+	'Endfarbe Position': { 'de-ch': 'Endfarbe Position', 'en-us': 'End colour position' },
+	Desktop: { 'de-ch': 'Desktop', 'en-us': 'Desktop' },
+	Mobile: { 'de-ch': 'Mobile', 'en-us': 'Mobile' },
+	'Design Studio': { 'de-ch': 'Design Studio', 'en-us': 'Design Studio' },
+	Dunkel: { 'de-ch': 'Dunkel', 'en-us': 'Dark' },
+	Hell: { 'de-ch': 'Hell', 'en-us': 'Light' },
+	'Maus X = Hintergrund · Maus Y = Schrift': {
+		'de-ch': 'Maus X = Hintergrund · Maus Y = Schrift',
+		'en-us': 'Mouse X = background · Mouse Y = text'
+	},
+	'Standard-Schriftart': { 'de-ch': 'Standard-Schriftart', 'en-us': 'Default font' },
+	Schriftwechsel: { 'de-ch': 'Schriftwechsel', 'en-us': 'Font switch' },
+	'Hintergrundfarbe (Page)': {
+		'de-ch': 'Hintergrundfarbe (Page)',
+		'en-us': 'Background colour (page)'
+	},
+	Schriftfarbe: { 'de-ch': 'Schriftfarbe', 'en-us': 'Text colour' },
+	Linkfarbe: { 'de-ch': 'Linkfarbe', 'en-us': 'Link colour' },
+	'Hintergrundfarbe (Slices+)': {
+		'de-ch': 'Hintergrundfarbe (Slices+)',
+		'en-us': 'Background colour (slices+)'
+	},
+	Kopfzeile: { 'de-ch': 'Kopfzeile', 'en-us': 'Header' },
+	'Keine Kopfzeile gefunden': { 'de-ch': 'Keine Kopfzeile gefunden', 'en-us': 'No header found' },
+	'Untere Kante kurvig': { 'de-ch': 'Untere Kante kurvig', 'en-us': 'Curved bottom edge' },
+	Fusszeile: { 'de-ch': 'Fusszeile', 'en-us': 'Footer' },
+	'Keine Fusszeile gefunden': { 'de-ch': 'Keine Fusszeile gefunden', 'en-us': 'No footer found' },
+	'Kopf- und Fusszeile': { 'de-ch': 'Kopf- und Fusszeile', 'en-us': 'Header and footer' },
+	'Obere Kante kurvig': { 'de-ch': 'Obere Kante kurvig', 'en-us': 'Curved top edge' },
+	Kurvenfarbe: { 'de-ch': 'Kurvenfarbe', 'en-us': 'Curve colour' },
+	'Kurvenstart links': { 'de-ch': 'Kurvenstart links', 'en-us': 'Curve start (left)' },
+	'Maximale Höhe': { 'de-ch': 'Maximale Höhe', 'en-us': 'Maximum height' },
+	'Slice-Farben': { 'de-ch': 'Slice-Farben', 'en-us': 'Slice colours' },
+	'Keine Slices gefunden': { 'de-ch': 'Keine Slices gefunden', 'en-us': 'No slices found' },
+	'Blob-Parameter': { 'de-ch': 'Blob-Parameter', 'en-us': 'Blob parameters' },
+	'Blob-Grösse (%)': { 'de-ch': 'Blob-Grösse (%)', 'en-us': 'Blob size (%)' },
+	'Position horizontal (%)': {
+		'de-ch': 'Position horizontal (%)',
+		'en-us': 'Horizontal position (%)'
+	},
+	'Position vertikal (%)': { 'de-ch': 'Position vertikal (%)', 'en-us': 'Vertical position (%)' },
+	'Drehung (Grad)': { 'de-ch': 'Drehung (Grad)', 'en-us': 'Rotation (degrees)' },
+	Hintergrundfarbe: { 'de-ch': 'Hintergrundfarbe', 'en-us': 'Background colour' },
+	'Schaltfläche Farbe': { 'de-ch': 'Schaltfläche Farbe', 'en-us': 'Button colour' },
+	'Schaltfläche Hintergrund': { 'de-ch': 'Schaltfläche Hintergrund', 'en-us': 'Button background' },
+	'Schaltfläche Hover Farbe': {
+		'de-ch': 'Schaltfläche Hover Farbe',
+		'en-us': 'Button hover colour'
+	},
+	'Schaltfläche Hover Hintergrund': {
+		'de-ch': 'Schaltfläche Hover Hintergrund',
+		'en-us': 'Button hover background'
+	},
+	Schriftart: { 'de-ch': 'Schriftart', 'en-us': 'Font' },
+	Form: { 'de-ch': 'Form', 'en-us': 'Shape' },
+	Linear: { 'de-ch': 'Linear', 'en-us': 'Linear' },
+	Radial: { 'de-ch': 'Radial', 'en-us': 'Radial' },
+	Richtung: { 'de-ch': 'Richtung', 'en-us': 'Direction' },
+	Startfarbe: { 'de-ch': 'Startfarbe', 'en-us': 'Start colour' },
+	Endfarbe: { 'de-ch': 'Endfarbe', 'en-us': 'End colour' },
+	Schriftgrösse: { 'de-ch': 'Schriftgrösse', 'en-us': 'Font size' },
+	'Farbsketch ein/aus': { 'de-ch': 'Farbsketch ein/aus', 'en-us': 'Colour sketch on/off' },
+	'Zu viele Fehlversuche. Die Anmeldung ist vorübergehend gesperrt.': {
+		'de-ch': 'Zu viele Fehlversuche. Die Anmeldung ist vorübergehend gesperrt.',
+		'en-us': 'Too many failed attempts. Login is temporarily locked.'
+	},
+	'Erneut möglich in': { 'de-ch': 'Erneut möglich in', 'en-us': 'Possible again in' },
+	Seitenrand: { 'de-ch': 'Seitenrand', 'en-us': 'Page margin' },
+	'Hover-Zustand anzeigen (Farben wenn Maus darüber)': {
+		'de-ch': 'Hover-Zustand anzeigen (Farben wenn Maus darüber)',
+		'en-us': 'Show hover state (colours on mouse-over)'
+	},
+	'Linkfarbe wenn Maus darüber': {
+		'de-ch': 'Linkfarbe wenn Maus darüber',
+		'en-us': 'Link colour on hover'
+	},
+	'Schaltflächen-Schriftfarbe': {
+		'de-ch': 'Schaltflächen-Schriftfarbe',
+		'en-us': 'Button text colour'
+	},
+	'Schaltflächen-Hintergrundfarbe': {
+		'de-ch': 'Schaltflächen-Hintergrundfarbe',
+		'en-us': 'Button background colour'
+	},
+	'Schaltflächen-Schriftfarbe wenn Maus darüber': {
+		'de-ch': 'Schaltflächen-Schriftfarbe wenn Maus darüber',
+		'en-us': 'Button text colour on hover'
+	},
+	'Schaltflächen-Hintergrundfarbe wenn Maus darüber': {
+		'de-ch': 'Schaltflächen-Hintergrundfarbe wenn Maus darüber',
+		'en-us': 'Button background colour on hover'
+	},
+	'Wirkt auf': { 'de-ch': 'Wirkt auf', 'en-us': 'Applies to' },
+	'Doppelklick = sperren': { 'de-ch': 'Doppelklick = sperren', 'en-us': 'Double-click = lock' },
+	'Farbsketch X → Hintergrund': {
+		'de-ch': 'Farbsketch X → Hintergrund',
+		'en-us': 'Colour sketch X → background'
+	},
+	'Farbsketch Y → Schrift': {
+		'de-ch': 'Farbsketch Y → Schrift',
+		'en-us': 'Colour sketch Y → text'
+	},
+	'nicht ändern': { 'de-ch': 'nicht ändern', 'en-us': 'do not change' },
+	'Dieses Inhalts-Element hat keine Farbfelder für den Farbsketch.': {
+		'de-ch': 'Dieses Inhalts-Element hat keine Farbfelder für den Farbsketch.',
+		'en-us': 'This content element has no colour fields for the colour sketch.'
+	},
+	'Schliessen (Ctrl+Shift+K)': {
+		'de-ch': 'Schliessen (Ctrl+Shift+K)',
+		'en-us': 'Close (Ctrl+Shift+K)'
+	},
+	'Nächste Schriftart wählen': {
+		'de-ch': 'Nächste Schriftart wählen',
+		'en-us': 'Choose next font'
+	},
+	'Fontnamen kopieren': { 'de-ch': 'Fontnamen kopieren', 'en-us': 'Copy font name' },
+	Kopieren: { 'de-ch': 'Kopieren', 'en-us': 'Copy' },
+	'Keine Inhalts-Elemente gefunden': {
+		'de-ch': 'Keine Inhalts-Elemente gefunden',
+		'en-us': 'No content elements found'
+	},
+	'Lädt …': { 'de-ch': 'Lädt …', 'en-us': 'Loading …' },
+	'Dieses Inhalts-Element hat keine Gestaltungsfelder.': {
+		'de-ch': 'Dieses Inhalts-Element hat keine Gestaltungsfelder.',
+		'en-us': 'This content element has no design fields.'
+	},
+	'Feld suchen …': { 'de-ch': 'Feld suchen …', 'en-us': 'Search field …' },
+	Leeren: { 'de-ch': 'Leeren', 'en-us': 'Clear' },
+	Ja: { 'de-ch': 'Ja', 'en-us': 'Yes' },
+	Nein: { 'de-ch': 'Nein', 'en-us': 'No' },
+	'Alle Änderungen verwerfen': {
+		'de-ch': 'Alle Änderungen verwerfen',
+		'en-us': 'Discard all changes'
+	},
+	'Speichert …': { 'de-ch': 'Speichert …', 'en-us': 'Saving …' },
+	'In Prismic gespeichert': { 'de-ch': 'In Prismic gespeichert', 'en-us': 'Saved in Prismic' },
+	'Bitte zuerst unter /admin anmelden': {
+		'de-ch': 'Bitte zuerst unter /admin anmelden',
+		'en-us': 'Please log in at /admin first'
+	},
+	'Speichern fehlgeschlagen': { 'de-ch': 'Speichern fehlgeschlagen', 'en-us': 'Saving failed' },
+	'In Prismic speichern': { 'de-ch': 'In Prismic speichern', 'en-us': 'Save in Prismic' },
+	'Keine Änderungen': { 'de-ch': 'Keine Änderungen', 'en-us': 'No changes' },
+	'Gespeichert, aber im Theme ist ein Schrift-Dokument gewählt – es hat Vorrang.': {
+		'de-ch': 'Gespeichert, aber im Theme ist ein Schrift-Dokument gewählt – es hat Vorrang.',
+		'en-us': 'Saved, but the theme has a font document selected – it takes precedence.'
+	},
+	'Dieses Inhalts-Element gehört nicht zum Seiten-Dokument – nicht speicherbar.': {
+		'de-ch': 'Dieses Inhalts-Element gehört nicht zum Seiten-Dokument – nicht speicherbar.',
+		'en-us': 'This content element is not part of the page document – cannot be saved.'
+	},
+	AUS: { 'de-ch': 'AUS', 'en-us': 'OFF' },
+	AN: { 'de-ch': 'AN', 'en-us': 'ON' },
+	// Kacheln «Buchbare Angebote» + offer preselection in the Termin field
+	Buchen: { 'de-ch': 'Buchen', 'en-us': 'Book' },
+	'Angebote werden geladen…': { 'de-ch': 'Angebote werden geladen…', 'en-us': 'Loading offers…' },
+	'Zurzeit sind keine Angebote buchbar.': {
+		'de-ch': 'Zurzeit sind keine Angebote buchbar.',
+		'en-us': 'No offers can be booked at the moment.'
+	},
+	'Termine für': { 'de-ch': 'Termine für', 'en-us': 'Appointments for' },
+	'Zurzeit keine freien Termine.': {
+		'de-ch': 'Zurzeit keine freien Termine.',
+		'en-us': 'No free appointments at the moment.'
+	},
+	'Für das gewählte Angebot sind zurzeit keine Termine frei.': {
+		'de-ch': 'Für das gewählte Angebot sind zurzeit keine Termine frei.',
+		'en-us': 'There are currently no free appointments for the selected offer.'
+	},
+	'Angebot «{titel}» ist mit keinem aktuellen Arbeitstag verknüpft – keine Termine buchbar': {
+		'de-ch':
+			'Angebot «{titel}» ist mit keinem aktuellen Arbeitstag verknüpft – keine Termine buchbar',
+		'en-us':
+			'Offer «{titel}» is not linked to any current working day – no appointments can be booked'
+	},
+	'Kein QR-Zahlteil auf Rechnungen': {
+		'de-ch': 'Kein QR-Zahlteil auf Rechnungen',
+		'en-us': 'No QR payment part on invoices'
+	},
+	'In den Einstellungen ergänzen (Tab «Rechnungen» bzw. «Main») oder «QR-Zahlteil auf Rechnungen» ausschalten':
+		{
+			'de-ch':
+				'In den Einstellungen ergänzen (Tab «Rechnungen» bzw. «Main») oder «QR-Zahlteil auf Rechnungen» ausschalten',
+			'en-us':
+				'Complete in the settings (tab «Rechnungen» or «Main») or switch off «QR-Zahlteil auf Rechnungen»'
+		},
+	'IBAN fehlt': {
+		'de-ch': 'IBAN fehlt',
+		'en-us': 'IBAN missing'
+	},
+	'IBAN ist keine gültige Schweizer oder Liechtensteiner IBAN': {
+		'de-ch': 'IBAN ist keine gültige Schweizer oder Liechtensteiner IBAN',
+		'en-us': 'IBAN is not a valid Swiss or Liechtenstein IBAN'
+	},
+	'Adresse für die QR-Rechnung unvollständig (Strasse Nr. und «PLZ Ort» je auf eigener Zeile)': {
+		'de-ch':
+			'Adresse für die QR-Rechnung unvollständig (Strasse Nr. und «PLZ Ort» je auf eigener Zeile)',
+		'en-us':
+			'Address for the QR bill incomplete (street + number and «postcode city» each on its own line)'
+	},
+	'QR-Rechnung nur in CHF oder EUR möglich': {
+		'de-ch': 'QR-Rechnung nur in CHF oder EUR möglich',
+		'en-us': 'QR bill only possible in CHF or EUR'
+	},
+	'Termin stornieren': {
+		'de-ch': 'Termin stornieren',
+		'en-us': 'Cancel appointment'
+	},
+	'Ihre Buchung wurde storniert. Der Termin ist wieder verfügbar.': {
+		'de-ch': 'Ihre Buchung wurde storniert. Der Termin ist wieder verfügbar.',
+		'en-us': 'Your booking has been cancelled. The slot is available again.'
+	},
+	'Die Rechnung für die Stornogebühr erhalten Sie per E-Mail.': {
+		'de-ch': 'Die Rechnung für die Stornogebühr erhalten Sie per E-Mail.',
+		'en-us': 'You will receive the invoice for the cancellation fee by e-mail.'
+	},
+	'Diese Buchung wurde bereits storniert oder existiert nicht mehr.': {
+		'de-ch': 'Diese Buchung wurde bereits storniert oder existiert nicht mehr.',
+		'en-us': 'This booking has already been cancelled or no longer exists.'
+	},
+	'Der Stornierungs-Link ist ungültig.': {
+		'de-ch': 'Der Stornierungs-Link ist ungültig.',
+		'en-us': 'The cancellation link is invalid.'
+	},
+	'Die Buchung konnte nicht geprüft werden. Bitte versuchen Sie es später erneut.': {
+		'de-ch': 'Die Buchung konnte nicht geprüft werden. Bitte versuchen Sie es später erneut.',
+		'en-us': 'The booking could not be checked. Please try again later.'
+	},
+	'Dieser Termin hat bereits begonnen und kann nicht mehr storniert werden.': {
+		'de-ch': 'Dieser Termin hat bereits begonnen und kann nicht mehr storniert werden.',
+		'en-us': 'This appointment has already started and can no longer be cancelled.'
+	},
+	'Die kostenlose Stornierung war bis {datum} Uhr möglich.': {
+		'de-ch': 'Die kostenlose Stornierung war bis {datum} Uhr möglich.',
+		'en-us': 'Free cancellation was possible until {datum}.'
+	},
+	'Eine Online-Stornierung ist nicht mehr möglich. Bitte kontaktieren Sie uns direkt.': {
+		'de-ch': 'Eine Online-Stornierung ist nicht mehr möglich. Bitte kontaktieren Sie uns direkt.',
+		'en-us': 'Online cancellation is no longer possible. Please contact us directly.'
+	},
+	'Kostenlos stornierbar bis {datum} Uhr.': {
+		'de-ch': 'Kostenlos stornierbar bis {datum} Uhr.',
+		'en-us': 'Free cancellation until {datum}.'
+	},
+	'Stornogebühr: {betrag} ({prozent}% von {preis})': {
+		'de-ch': 'Stornogebühr: {betrag} ({prozent}% von {preis})',
+		'en-us': 'Cancellation fee: {betrag} ({prozent}% of {preis})'
+	},
+	'Ich akzeptiere die Stornogebühr und erhalte dafür eine Rechnung.': {
+		'de-ch': 'Ich akzeptiere die Stornogebühr und erhalte dafür eine Rechnung.',
+		'en-us': 'I accept the cancellation fee and will receive an invoice for it.'
+	},
+	'Bitte bestätigen Sie die Stornogebühr.': {
+		'de-ch': 'Bitte bestätigen Sie die Stornogebühr.',
+		'en-us': 'Please confirm the cancellation fee.'
+	},
+	'Die Stornierungsfrist ist inzwischen abgelaufen. Bitte laden Sie die Seite neu.': {
+		'de-ch': 'Die Stornierungsfrist ist inzwischen abgelaufen. Bitte laden Sie die Seite neu.',
+		'en-us': 'The cancellation deadline has passed in the meantime. Please reload the page.'
+	},
+	'Kostenpflichtig stornieren': {
+		'de-ch': 'Kostenpflichtig stornieren',
+		'en-us': 'Cancel with fee'
+	},
+	'Alle Angebote anzeigen': { 'de-ch': 'Alle Angebote anzeigen', 'en-us': 'Show all offers' },
+	// ── Assistenz (/admin/assistenz, Feature `assistenz`) ──
+	Assistenz: { 'de-ch': 'Assistenz', 'en-us': 'Assistance' },
+	'Monatsstunden der Assistenzpersonen, Lohn, Abzüge und Jahrestotal': {
+		'de-ch': 'Monatsstunden der Assistenzpersonen, Lohn, Abzüge und Jahrestotal',
+		'en-us': 'Monthly hours of the assistants, wages, deductions and yearly totals'
+	},
+	'Personen & Sätze': { 'de-ch': 'Personen & Sätze', 'en-us': 'People & rates' },
+	'Monatliche Tag- und Nachtstunden der Assistenzpersonen, daraus Lohn, Abzüge und Totale. Zum Erfassen einen Monat öffnen.':
+		{
+			'de-ch':
+				'Monatliche Tag- und Nachtstunden der Assistenzpersonen, daraus Lohn, Abzüge und Totale. Zum Erfassen einen Monat öffnen.',
+			'en-us':
+				'Monthly day and night hours of the assistants, with wages, deductions and totals. Open a month to enter hours.'
+		},
+	'Noch keine Personen erfasst.': {
+		'de-ch': 'Noch keine Personen erfasst.',
+		'en-us': 'No people added yet.'
+	},
+	'Noch keine Stundensätze erfasst.': {
+		'de-ch': 'Noch keine Stundensätze erfasst.',
+		'en-us': 'No hourly rates added yet.'
+	},
+	'Vorheriges Jahr': { 'de-ch': 'Vorheriges Jahr', 'en-us': 'Previous year' },
+	'Nächstes Jahr': { 'de-ch': 'Nächstes Jahr', 'en-us': 'Next year' },
+	Monate: { 'de-ch': 'Monate', 'en-us': 'Months' },
+	Tagstunden: { 'de-ch': 'Tagstunden', 'en-us': 'Day hours' },
+	Nachtstunden: { 'de-ch': 'Nachtstunden', 'en-us': 'Night hours' },
+	'Stunden total': { 'de-ch': 'Stunden total', 'en-us': 'Total hours' },
+	'Lohn brutto CHF': { 'de-ch': 'Lohn brutto CHF', 'en-us': 'Gross wage CHF' },
+	'Abzüge total CHF': { 'de-ch': 'Abzüge total CHF', 'en-us': 'Total deductions CHF' },
+	'Lohn netto CHF': { 'de-ch': 'Lohn netto CHF', 'en-us': 'Net wage CHF' },
+	aktuell: { 'de-ch': 'aktuell', 'en-us': 'current' },
+	'Noch nichts erfasst': { 'de-ch': 'Noch nichts erfasst', 'en-us': 'Nothing entered yet' },
+	Erfassen: { 'de-ch': 'Erfassen', 'en-us': 'Enter' },
+	Jahrestotal: { 'de-ch': 'Jahrestotal', 'en-us': 'Year total' },
+	'Jahrestotal pro Person': { 'de-ch': 'Jahrestotal pro Person', 'en-us': 'Year total per person' },
+	Person: { 'de-ch': 'Person', 'en-us': 'Person' },
+	Anstellung: { 'de-ch': 'Anstellung', 'en-us': 'Employment' },
+	'Taglohn CHF': { 'de-ch': 'Taglohn CHF', 'en-us': 'Day wage CHF' },
+	'Nachtlohn CHF': { 'de-ch': 'Nachtlohn CHF', 'en-us': 'Night wage CHF' },
+	'Änderungen nicht gespeichert. Trotzdem verlassen?': {
+		'de-ch': 'Änderungen nicht gespeichert. Trotzdem verlassen?',
+		'en-us': 'Changes not saved. Leave anyway?'
+	},
+	'Vorheriger Monat': { 'de-ch': 'Vorheriger Monat', 'en-us': 'Previous month' },
+	'Nächster Monat': { 'de-ch': 'Nächster Monat', 'en-us': 'Next month' },
+	Jahresübersicht: { 'de-ch': 'Jahresübersicht', 'en-us': 'Year overview' },
+	Gespeichert: { 'de-ch': 'Gespeichert', 'en-us': 'Saved' },
+	Tag: { 'de-ch': 'Tag', 'en-us': 'Day' },
+	'gültig ab': { 'de-ch': 'gültig ab', 'en-us': 'valid from' },
+	'Für diesen Monat sind keine Stundensätze erfasst — Beträge werden erst danach berechnet.': {
+		'de-ch':
+			'Für diesen Monat sind keine Stundensätze erfasst — Beträge werden erst danach berechnet.',
+		'en-us': 'No hourly rates are set for this month — amounts are calculated once they are.'
+	},
+	'In diesem Monat ist keine Person aktiv.': {
+		'de-ch': 'In diesem Monat ist keine Person aktiv.',
+		'en-us': 'Nobody is active in this month.'
+	},
+	Monatstotal: { 'de-ch': 'Monatstotal', 'en-us': 'Month total' },
+	'Stunden als Zahl, z.B. 8 oder 8.5. Leere Felder zählen nicht.': {
+		'de-ch': 'Stunden als Zahl, z.B. 8 oder 8.5. Leere Felder zählen nicht.',
+		'en-us': 'Hours as a number, e.g. 8 or 8.5. Empty fields are ignored.'
+	},
+	'Wer nicht mehr arbeitet: «Aktiv bis» setzen statt löschen — frühere Monate bleiben so vollständig. Löschen geht nur ohne erfasste Stunden.':
+		{
+			'de-ch':
+				'Wer nicht mehr arbeitet: «Aktiv bis» setzen statt löschen — frühere Monate bleiben so vollständig. Löschen geht nur ohne erfasste Stunden.',
+			'en-us':
+				'For people who have left, set «Active until» instead of deleting them, so earlier months stay complete. Deleting is only possible without recorded hours.'
+		},
+	'Aktiv ab': { 'de-ch': 'Aktiv ab', 'en-us': 'Active from' },
+	'Aktiv bis': { 'de-ch': 'Aktiv bis', 'en-us': 'Active until' },
+	'Nach unten': { 'de-ch': 'Nach unten', 'en-us': 'Move down' },
+	'Diese Person löschen?': { 'de-ch': 'Diese Person löschen?', 'en-us': 'Delete this person?' },
+	'Person hinzufügen': { 'de-ch': 'Person hinzufügen', 'en-us': 'Add person' },
+	'«Aktiv ab» und «Aktiv bis» leer lassen = unbefristet.': {
+		'de-ch': '«Aktiv ab» und «Aktiv bis» leer lassen = unbefristet.',
+		'en-us': 'Leave «Active from» and «Active until» empty for no limit.'
+	},
+	'Stundensätze und Abzüge': {
+		'de-ch': 'Stundensätze und Abzüge',
+		'en-us': 'Hourly rates and deductions'
+	},
+	'Gelten ab dem gewählten Monat bis zur nächsten Änderung. Bei einer Erhöhung neue Sätze mit «Gültig ab» erfassen — frühere Monate bleiben unverändert. Abzüge in Prozent vom Bruttolohn.':
+		{
+			'de-ch':
+				'Gelten ab dem gewählten Monat bis zur nächsten Änderung. Bei einer Erhöhung neue Sätze mit «Gültig ab» erfassen — frühere Monate bleiben unverändert. Abzüge in Prozent vom Bruttolohn.',
+			'en-us':
+				'Apply from the chosen month until the next change. For an increase, add new rates with «Valid from» — earlier months stay unchanged. Deductions as a percentage of the gross wage.'
+		},
+	'Neue Sätze ab Monat': { 'de-ch': 'Neue Sätze ab Monat', 'en-us': 'New rates from month' },
+	'Gültig ab': { 'de-ch': 'Gültig ab', 'en-us': 'Valid from' },
+	Stundenkontingente: { 'de-ch': 'Stundenkontingente', 'en-us': 'Hour quotas' },
+	'Maximale Anzahl Tagesstunden': {
+		'de-ch': 'Maximale Anzahl Tagesstunden',
+		'en-us': 'Maximum day hours'
+	},
+	'Maximale Stunden je Nacht': {
+		'de-ch': 'Maximale Stunden je Nacht',
+		'en-us': 'Maximum hours per night'
+	},
+	'Tagesstunden pro Monat für alle Personen zusammen. Maximale Nachtstunden = Anzahl Nächte im Monat × Stunden je Nacht. Umwandlungssatz: jede nicht genutzte Nacht ergibt so viele zusätzliche Tagesstunden (z.B. 11 Nächte × 1.67 = 18.37 Std.). Leer = kein Kontingent.':
+		{
+			'de-ch':
+				'Tagesstunden pro Monat für alle Personen zusammen. Maximale Nachtstunden = Anzahl Nächte im Monat × Stunden je Nacht. Umwandlungssatz: jede nicht genutzte Nacht ergibt so viele zusätzliche Tagesstunden (z.B. 11 Nächte × 1.67 = 18.37 Std.). Leer = kein Kontingent.',
+			'en-us':
+				'Day hours per month for all persons together. Maximum night hours = nights in the month × hours per night. Conversion rate: every unused night adds this many day hours (e.g. 11 nights × 1.67 = 18.37 h). Empty = no quota.'
+		},
+	'nicht ausgeschöpft': { 'de-ch': 'nicht ausgeschöpft', 'en-us': 'not used up' },
+	'Umwandlungssatz Nacht zu Tagesstunden': {
+		'de-ch': 'Umwandlungssatz Nacht zu Tagesstunden',
+		'en-us': 'Conversion rate night to day hours'
+	},
+	Umwandlungssatz: { 'de-ch': 'Umwandlungssatz', 'en-us': 'Conversion rate' },
+	'inkl. {zusatz} Std. aus {naechte} nicht genutzten Nächten': {
+		'de-ch': 'inkl. {zusatz} Std. aus {naechte} nicht genutzten Nächten',
+		'en-us': 'incl. {zusatz} h from {naechte} unused nights'
+	},
+	'Kontingent: Umwandlungssatz bitte als Zahl zwischen 0 und 24 eingeben, z.B. 1.67.': {
+		'de-ch': 'Kontingent: Umwandlungssatz bitte als Zahl zwischen 0 und 24 eingeben, z.B. 1.67.',
+		'en-us': 'Quota: please enter the conversion rate as a number between 0 and 24, e.g. 1.67.'
+	},
+	überschritten: { 'de-ch': 'überschritten', 'en-us': 'exceeded' },
+	'Kontingent: Tagesstunden pro Monat bitte als Zahl zwischen 0 und 744 eingeben.': {
+		'de-ch': 'Kontingent: Tagesstunden pro Monat bitte als Zahl zwischen 0 und 744 eingeben.',
+		'en-us': 'Quota: please enter the day hours per month as a number between 0 and 744.'
+	},
+	'Kontingent: Stunden je Nacht bitte als Zahl zwischen 0 und 24 eingeben.': {
+		'de-ch': 'Kontingent: Stunden je Nacht bitte als Zahl zwischen 0 und 24 eingeben.',
+		'en-us': 'Quota: please enter the hours per night as a number between 0 and 24.'
+	},
+	'Tag CHF / Stunde': { 'de-ch': 'Tag CHF / Stunde', 'en-us': 'Day CHF / hour' },
+	'Nacht CHF / Stunde': { 'de-ch': 'Nacht CHF / Stunde', 'en-us': 'Night CHF / hour' },
+	Abzüge: { 'de-ch': 'Abzüge', 'en-us': 'Deductions' },
+	'z.B. AHV/IV/EO': { 'de-ch': 'z.B. AHV/IV/EO', 'en-us': 'e.g. AHV/IV/EO' },
+	Bezeichnung: { 'de-ch': 'Bezeichnung', 'en-us': 'Name' },
+	Prozent: { 'de-ch': 'Prozent', 'en-us': 'Percent' },
+	Abzug: { 'de-ch': 'Abzug', 'en-us': 'Deduction' },
+	'Die Prozentsätze der Sozialversicherungen bitte bei der Ausgleichskasse bzw. Versicherung prüfen.':
+		{
+			'de-ch':
+				'Die Prozentsätze der Sozialversicherungen bitte bei der Ausgleichskasse bzw. Versicherung prüfen.',
+			'en-us':
+				'Please check the social insurance percentages with the compensation office or insurer.'
+		},
+	'Diese Sätze löschen? Betroffene Monate rechnen danach mit den vorherigen Sätzen.': {
+		'de-ch': 'Diese Sätze löschen? Betroffene Monate rechnen danach mit den vorherigen Sätzen.',
+		'en-us': 'Delete these rates? Affected months will then use the previous rates.'
+	},
+	Assistenzjahr: { 'de-ch': 'Assistenzjahr', 'en-us': 'Assistance year' },
+	'Jahr beginnt im': { 'de-ch': 'Jahr beginnt im', 'en-us': 'Year starts in' },
+	'Stunden: bitte Zahlen wie 8 oder 8.5 eingeben.': {
+		'de-ch': 'Stunden: bitte Zahlen wie 8 oder 8.5 eingeben.',
+		'en-us': 'Hours: please enter numbers like 8 or 8.5.'
+	},
+	'Bitte einen Namen eintragen.': {
+		'de-ch': 'Bitte einen Namen eintragen.',
+		'en-us': 'Please enter a name.'
+	},
+	'Monat bitte im Format JJJJ-MM eingeben, z.B. 2026-09.': {
+		'de-ch': 'Monat bitte im Format JJJJ-MM eingeben, z.B. 2026-09.',
+		'en-us': 'Please enter the month as YYYY-MM, e.g. 2026-09.'
+	},
+	'«Aktiv bis» muss nach «Aktiv ab» liegen.': {
+		'de-ch': '«Aktiv bis» muss nach «Aktiv ab» liegen.',
+		'en-us': '«Active until» must be after «Active from».'
+	},
+	'Person nicht gefunden.': { 'de-ch': 'Person nicht gefunden.', 'en-us': 'Person not found.' },
+	'Diese Person hat erfasste Stunden und kann nicht gelöscht werden. Stattdessen «Aktiv bis» setzen.':
+		{
+			'de-ch':
+				'Diese Person hat erfasste Stunden und kann nicht gelöscht werden. Stattdessen «Aktiv bis» setzen.',
+			'en-us': 'This person has recorded hours and cannot be deleted. Set «Active until» instead.'
+		},
+	'Bitte die Stundensätze für Tag und Nacht eintragen, z.B. 35.30.': {
+		'de-ch': 'Bitte die Stundensätze für Tag und Nacht eintragen, z.B. 35.30.',
+		'en-us': 'Please enter the hourly rates for day and night, e.g. 35.30.'
+	},
+	'Jeder Abzug braucht eine Bezeichnung.': {
+		'de-ch': 'Jeder Abzug braucht eine Bezeichnung.',
+		'en-us': 'Every deduction needs a name.'
+	},
+	'Abzüge: Prozent bitte als Zahl zwischen 0 und 100 eingeben, z.B. 5.3.': {
+		'de-ch': 'Abzüge: Prozent bitte als Zahl zwischen 0 und 100 eingeben, z.B. 5.3.',
+		'en-us': 'Deductions: please enter the percentage as a number between 0 and 100, e.g. 5.3.'
+	},
+	'Für diesen Monat gibt es schon Sätze — bitte diese bearbeiten.': {
+		'de-ch': 'Für diesen Monat gibt es schon Sätze — bitte diese bearbeiten.',
+		'en-us': 'Rates for this month already exist — please edit them.'
+	},
+	'Ungültiger Monat.': { 'de-ch': 'Ungültiger Monat.', 'en-us': 'Invalid month.' },
+	Import: { 'de-ch': 'Import', 'en-us': 'Import' },
+	'Jetzt importieren? Personen, Sätze und Stunden werden gespeichert.': {
+		'de-ch': 'Jetzt importieren? Personen, Sätze und Stunden werden gespeichert.',
+		'en-us': 'Import now? People, rates and hours will be saved.'
+	},
+	'Bisherige Tabelle übernehmen, damit nichts doppelt erfasst werden muss. Erkannt werden Blöcke mit Monatstitel (z.B. «September 2026») und der Kopfzeile «Person · Anstellung · Tagstunden · Nachtstunden» — wie in der bisherigen Monatsübersicht und im CSV-Export dieser Seite.':
+		{
+			'de-ch':
+				'Bisherige Tabelle übernehmen, damit nichts doppelt erfasst werden muss. Erkannt werden Blöcke mit Monatstitel (z.B. «September 2026») und der Kopfzeile «Person · Anstellung · Tagstunden · Nachtstunden» — wie in der bisherigen Monatsübersicht und im CSV-Export dieser Seite.',
+			'en-us':
+				'Take over an existing spreadsheet so nothing has to be entered twice. Recognised are blocks with a month title (e.g. «September 2026») and the header «Person · Anstellung · Tagstunden · Nachtstunden» — as in the former monthly overview and in the CSV export of this page.'
+		},
+	Datei: { 'de-ch': 'Datei', 'en-us': 'File' },
+	'LibreOffice (.ods) oder CSV. Excel-Dateien zuerst als CSV speichern.': {
+		'de-ch': 'LibreOffice (.ods) oder CSV. Excel-Dateien zuerst als CSV speichern.',
+		'en-us': 'LibreOffice (.ods) or CSV. Save Excel files as CSV first.'
+	},
+	'Monate mit bereits erfassten Stunden überschreiben': {
+		'de-ch': 'Monate mit bereits erfassten Stunden überschreiben',
+		'en-us': 'Overwrite months that already have hours'
+	},
+	'Ohne Haken bleiben Monate, in denen schon Stunden erfasst sind, unverändert. Personen werden am Namen erkannt, neue angelegt. Stundensätze aus der Datei werden nur übernommen, wenn noch keine erfasst sind.':
+		{
+			'de-ch':
+				'Ohne Haken bleiben Monate, in denen schon Stunden erfasst sind, unverändert. Personen werden am Namen erkannt, neue angelegt. Stundensätze aus der Datei werden nur übernommen, wenn noch keine erfasst sind.',
+			'en-us':
+				'Unchecked, months that already have hours stay unchanged. People are matched by name, new ones are created. Hourly rates from the file are only taken over if none exist yet.'
+		},
+	Prüfen: { 'de-ch': 'Prüfen', 'en-us': 'Check' },
+	Importieren: { 'de-ch': 'Importieren', 'en-us': 'Import' },
+	Importiert: { 'de-ch': 'Importiert', 'en-us': 'Imported' },
+	'Vorschau — noch nichts gespeichert': {
+		'de-ch': 'Vorschau — noch nichts gespeichert',
+		'en-us': 'Preview — nothing saved yet'
+	},
+	'Import abgeschlossen.': { 'de-ch': 'Import abgeschlossen.', 'en-us': 'Import completed.' },
+	'Zur Jahresübersicht': { 'de-ch': 'Zur Jahresübersicht', 'en-us': 'Go to year overview' },
+	'Personen mit Stunden': { 'de-ch': 'Personen mit Stunden', 'en-us': 'People with hours' },
+	'Neu angelegt': { 'de-ch': 'Neu angelegt', 'en-us': 'Newly created' },
+	'Alle Personen sind schon erfasst.': {
+		'de-ch': 'Alle Personen sind schon erfasst.',
+		'en-us': 'All people already exist.'
+	},
+	Stundensätze: { 'de-ch': 'Stundensätze', 'en-us': 'Hourly rates' },
+	'In der Datei wurden keine Stundensätze gefunden.': {
+		'de-ch': 'In der Datei wurden keine Stundensätze gefunden.',
+		'en-us': 'No hourly rates were found in the file.'
+	},
+	'Werden übernommen.': { 'de-ch': 'Werden übernommen.', 'en-us': 'Will be taken over.' },
+	'Nicht übernommen, weil schon Stundensätze erfasst sind.': {
+		'de-ch': 'Nicht übernommen, weil schon Stundensätze erfasst sind.',
+		'en-us': 'Not taken over because hourly rates already exist.'
+	},
+	Hinweise: { 'de-ch': 'Hinweise', 'en-us': 'Notes' },
+	Neu: { 'de-ch': 'Neu', 'en-us': 'New' },
+	Überschrieben: { 'de-ch': 'Überschrieben', 'en-us': 'Overwritten' },
+	'Schon erfasst — übersprungen': {
+		'de-ch': 'Schon erfasst — übersprungen',
+		'en-us': 'Already entered — skipped'
+	},
+	'Keine Stunden': { 'de-ch': 'Keine Stunden', 'en-us': 'No hours' },
+	'Bitte eine Datei auswählen.': {
+		'de-ch': 'Bitte eine Datei auswählen.',
+		'en-us': 'Please choose a file.'
+	},
+	'Die Datei ist zu gross (höchstens 5 MB).': {
+		'de-ch': 'Die Datei ist zu gross (höchstens 5 MB).',
+		'en-us': 'The file is too large (max. 5 MB).'
+	},
+	'Excel-Dateien (.xlsx) bitte zuerst als CSV speichern (Datei › Speichern unter › CSV) oder in LibreOffice als .ods.':
+		{
+			'de-ch':
+				'Excel-Dateien (.xlsx) bitte zuerst als CSV speichern (Datei › Speichern unter › CSV) oder in LibreOffice als .ods.',
+			'en-us':
+				'Please save Excel files (.xlsx) as CSV first (File › Save as › CSV) or as .ods in LibreOffice.'
+		},
+	'Die Datei konnte nicht gelesen werden.': {
+		'de-ch': 'Die Datei konnte nicht gelesen werden.',
+		'en-us': 'The file could not be read.'
+	},
+	'Dieses Format wird nicht unterstützt. Bitte die Tabelle als .ods (LibreOffice) oder CSV speichern.':
+		{
+			'de-ch':
+				'Dieses Format wird nicht unterstützt. Bitte die Tabelle als .ods (LibreOffice) oder CSV speichern.',
+			'en-us':
+				'This format is not supported. Please save the spreadsheet as .ods (LibreOffice) or CSV.'
+		},
+	'Zeile {zeile}: {monat} kommt mehrfach vor.': {
+		'de-ch': 'Zeile {zeile}: {monat} kommt mehrfach vor.',
+		'en-us': 'Row {zeile}: {monat} appears more than once.'
+	},
+	'Zeile {zeile}: «{wert}» ist keine gültige Stundenzahl und wurde übersprungen.': {
+		'de-ch': 'Zeile {zeile}: «{wert}» ist keine gültige Stundenzahl und wurde übersprungen.',
+		'en-us': 'Row {zeile}: «{wert}» is not a valid number of hours and was skipped.'
+	},
+	'Zeile {zeile}: {name} steht im selben Monat mehrfach — die letzte Zeile gilt.': {
+		'de-ch': 'Zeile {zeile}: {name} steht im selben Monat mehrfach — die letzte Zeile gilt.',
+		'en-us': 'Row {zeile}: {name} appears more than once in the same month — the last row applies.'
+	},
+	'Keine Monate gefunden. Erwartet werden Blöcke mit einem Monatstitel (z.B. «September 2026») und der Kopfzeile «Person · Anstellung · Tagstunden · Nachtstunden».':
+		{
+			'de-ch':
+				'Keine Monate gefunden. Erwartet werden Blöcke mit einem Monatstitel (z.B. «September 2026») und der Kopfzeile «Person · Anstellung · Tagstunden · Nachtstunden».',
+			'en-us':
+				'No months found. Expected are blocks with a month title (e.g. «September 2026») and the header «Person · Anstellung · Tagstunden · Nachtstunden».'
+		},
+	'Stunden von {name} im {monat} löschen?': {
+		'de-ch': 'Stunden von {name} im {monat} löschen?',
+		'en-us': 'Delete the hours of {name} in {monat}?'
+	},
+	'AHV/IV/EO': { 'de-ch': 'AHV/IV/EO', 'en-us': 'AHV/IV/EO' },
+	ALV: { 'de-ch': 'ALV', 'en-us': 'Unemployment insurance (ALV)' },
+	Quellensteuer: { 'de-ch': 'Quellensteuer', 'en-us': 'Withholding tax' },
+	'Anteil der Assistenzperson in Prozent vom Bruttolohn, leer = kein Abzug. AHV/IV/EO und ALV: Sätze der Ausgleichskasse prüfen. Quellensteuer: im vereinfachten Abrechnungsverfahren der SVA 5 % für alle.':
+		{
+			'de-ch':
+				'Anteil der Assistenzperson in Prozent vom Bruttolohn, leer = kein Abzug. AHV/IV/EO und ALV: Sätze der Ausgleichskasse prüfen. Quellensteuer: im vereinfachten Abrechnungsverfahren der SVA 5 % für alle.',
+			'en-us':
+				"The assistant's share as a percentage of the gross wage, empty = no deduction. AHV/IV/EO and ALV: check the rates with the compensation office. Withholding tax: 5 % for everyone in the simplified settlement procedure of the SVA."
+		},
+	Ferienentschädigung: { 'de-ch': 'Ferienentschädigung', 'en-us': 'Holiday pay' },
+	'Ferienentschädigung (%)': { 'de-ch': 'Ferienentschädigung (%)', 'en-us': 'Holiday pay (%)' },
+	'Ferienentschädigung CHF': { 'de-ch': 'Ferienentschädigung CHF', 'en-us': 'Holiday pay CHF' },
+	'Ferienentschädigung: Zuschlag in Prozent auf Tag- und Nachtlohn, gehört zum Bruttolohn (8.33 % bei 4 Wochen Ferien). Leer = keine.':
+		{
+			'de-ch':
+				'Ferienentschädigung: Zuschlag in Prozent auf Tag- und Nachtlohn, gehört zum Bruttolohn (8.33 % bei 4 Wochen Ferien). Leer = keine.',
+			'en-us':
+				'Holiday pay: surcharge in percent on day and night wage, part of the gross wage (8.33 % for 4 weeks of holiday). Empty = none.'
+		},
+	'Ferienentschädigung: Prozent bitte als Zahl zwischen 0 und 100 eingeben, z.B. 8.33.': {
+		'de-ch': 'Ferienentschädigung: Prozent bitte als Zahl zwischen 0 und 100 eingeben, z.B. 8.33.',
+		'en-us': 'Holiday pay: please enter the percentage as a number between 0 and 100, e.g. 8.33.'
+	},
+	'Sozialabzüge CHF': { 'de-ch': 'Sozialabzüge CHF', 'en-us': 'Social insurance deductions CHF' },
+	'Quellensteuer CHF': { 'de-ch': 'Quellensteuer CHF', 'en-us': 'Withholding tax CHF' },
+	'Helles Design': { 'de-ch': 'Helles Design', 'en-us': 'Light theme' },
+	'Dunkles Design': { 'de-ch': 'Dunkles Design', 'en-us': 'Dark theme' }
 };
 
 /**
  * Die Helper-Funktion für Logik-Teile (Vorschlag 1)
  * Nutzt den Key als Fallback, falls keine Übersetzung existiert.
  */
-export function t(key: string, lang: string): string {
-	const entry = translations[key];
-	if (!entry) {
-		if (dev) console.warn(`[i18n] Fehlender Key: "${key}"`);
-		return key;
-	}
 
-	// Wir suchen eine passende Übersetzung (z.B. 'en' findet 'en-us')
-	const langBase = lang.split('-')[0]; // 'en' oder 'de'
-	const foundKey = Object.keys(entry).find((k) => k.startsWith(langBase));
+/**
+ * «Du» form of German texts in Sie form — used when Settings › «Anrede in Standardtexten» = Du
+ * (layout data `addressDu`, $_ store). Key = German key in `translations`; new public text
+ * in Sie form → add the Du form here too.
+ */
+export const duForms: Record<string, string> = {
+	'Öffnen Sie den Link zur Terminzeit und wählen Sie «Aus dem Browser», eine Installation ist nicht nötig.':
+		'Öffne den Link zur Terminzeit und wähle «Aus dem Browser», eine Installation ist nicht nötig.',
+	'Den Link finden Sie auch in der Bestätigungs-Mail.':
+		'Den Link findest du auch in der Bestätigungs-Mail.',
+	'Vielen Dank! Ihre Angaben wurden gesendet und werden geprüft.':
+		'Vielen Dank! Deine Angaben wurden gesendet und werden geprüft.',
+	'{domain} ist bereits vergeben. Bitte wählen Sie einen anderen Namen.':
+		'{domain} ist bereits vergeben. Bitte wähle einen anderen Namen.',
+	'Ihre gespeicherten Angaben wurden übernommen. Bitte prüfen Sie die Daten auf Gültigkeit und korrigieren Sie sie, wenn nötig.':
+		'Deine gespeicherten Angaben wurden übernommen. Bitte prüfe die Daten auf Gültigkeit und korrigiere sie, wenn nötig.',
+	'Falls wir Sie bereits kennen, haben wir Ihnen einen Code an {email} geschickt. Mit dem Code übernehmen Sie Ihre gespeicherten Angaben.':
+		'Falls wir dich bereits kennen, haben wir dir einen Code an {email} geschickt. Mit dem Code übernimmst du deine gespeicherten Angaben.',
+	'Geben Sie zuerst Ihre E-Mail-Adresse ein. Sind Sie schon Kunde, können Sie Ihre gespeicherten Angaben übernehmen.':
+		'Gib zuerst deine E-Mail-Adresse ein. Bist du schon Kunde, kannst du deine gespeicherten Angaben übernehmen.',
+	'Sie erhalten die Rechnung per E-Mail, sobald Ihre Bestellung erledigt ist.':
+		'Du erhältst die Rechnung per E-Mail, sobald deine Bestellung erledigt ist.',
+	'Bitte überweisen Sie den Betrag innerhalb von {tage} Tagen.':
+		'Bitte überweise den Betrag innerhalb von {tage} Tagen.',
+	'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.':
+		'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Füge ein Paket zum Warenkorb hinzu oder bestelle mit der E-Mail-Adresse, mit der du dein Paket gekauft hast.',
+	'Einzelne Leistungen setzen ein Paket voraus. Haben Sie bereits ein Paket, prüfen wir das bei der Bestellung anhand Ihrer E-Mail-Adresse.':
+		'Einzelne Leistungen setzen ein Paket voraus. Hast du bereits ein Paket, prüfen wir das bei der Bestellung anhand deiner E-Mail-Adresse.',
+	'Für Ihr Konto sind noch keine Bereiche verfügbar.':
+		'Für dein Konto sind noch keine Bereiche verfügbar.',
+	'Bitte prüfen Sie Ihr Postfach ({email}) und klicken Sie auf den Bestätigungslink.':
+		'Bitte prüfe dein Postfach ({email}) und klicke auf den Bestätigungslink.',
+	'Sie können sich jetzt mit Ihrem neuen Passwort anmelden.':
+		'Du kannst dich jetzt mit deinem neuen Passwort anmelden.',
+	'Falls ein Konto mit dieser E-Mail existiert, erhalten Sie einen Link zum Zurücksetzen.':
+		'Falls ein Konto mit dieser E-Mail existiert, erhältst du einen Link zum Zurücksetzen.',
+	'Ihre Buchungsanfrage wurde bestätigt.': 'Deine Buchungsanfrage wurde bestätigt.',
+	'Ihre Buchungsreferenz': 'Deine Buchungsreferenz',
+	'(Diese benötigen Sie für den Check-in und Check-out auf unserer Website.)':
+		'(Diese brauchst du für den Check-in und Check-out auf unserer Website.)',
+	'wir freuen uns auf Ihre Anreise am {anreise} (Abreise: {abreise}).':
+		'wir freuen uns auf deine Anreise am {anreise} (Abreise: {abreise}).',
+	'Ihre Anreise: {ressource}': 'Deine Anreise: {ressource}',
+	'Ihre Abreise morgen: {ressource}': 'Deine Abreise morgen: {ressource}',
+	'Ihre Abrechnung: {ressource}': 'Deine Abrechnung: {ressource}',
+	'Vielen Dank für Ihren Aufenthalt. Hier ist Ihre definitive Abrechnung:':
+		'Vielen Dank für deinen Aufenthalt. Hier ist deine definitive Abrechnung:',
+	'Bitte bestätigen Sie Ihre Anmeldung für die Info-Mails':
+		'Bitte bestätige deine Anmeldung für die Info-Mails',
+	'Sie haben sich für die Info-Mails angemeldet. Bitte bestätigen Sie Ihre Anmeldung mit einem Klick auf den Button. Der Link ist 7 Tage gültig.':
+		'Du hast dich für die Info-Mails angemeldet. Bitte bestätige deine Anmeldung mit einem Klick auf den Button. Der Link ist 7 Tage gültig.',
+	'Falls Sie sich nicht angemeldet haben, ignorieren Sie diese E-Mail einfach.':
+		'Falls du dich nicht angemeldet hast, ignoriere diese E-Mail einfach.',
+	'Sie erhalten diese E-Mail, weil Sie die Info-Mails abonniert haben von':
+		'Du erhältst diese E-Mail, weil du die Info-Mails abonniert hast von',
+	'Sie erhalten diese E-Mail als Kundin oder Kunde von':
+		'Du erhältst diese E-Mail als Kundin oder Kunde von',
+	'Wir melden uns in Kürze bei Ihnen.': 'Wir melden uns in Kürze bei dir.',
+	'Links sind im Kontaktformular nicht erlaubt. Bitte entfernen Sie Links aus:':
+		'Links sind im Kontaktformular nicht erlaubt. Bitte entferne Links aus:',
+	'Buchung fehlgeschlagen. Bitte versuchen Sie es erneut.':
+		'Buchung fehlgeschlagen. Bitte versuche es erneut.',
+	'Senden fehlgeschlagen. Bitte versuchen Sie es erneut.':
+		'Senden fehlgeschlagen. Bitte versuche es erneut.',
+	'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.':
+		'Ein Fehler ist aufgetreten. Bitte versuche es erneut.',
+	'Verbindungsfehler. Bitte versuchen Sie es erneut.':
+		'Verbindungsfehler. Bitte versuche es erneut.',
+	'Übermittlung fehlgeschlagen. Bitte versuchen Sie es erneut.':
+		'Übermittlung fehlgeschlagen. Bitte versuche es erneut.',
+	'Ihre Bestellung': 'Deine Bestellung',
+	'Ihre Angaben': 'Deine Angaben',
+	'Sie erhalten eine PDF-Rechnung per E-Mail. Zahlungsfrist 30 Tage.':
+		'Du erhältst eine PDF-Rechnung per E-Mail. Zahlungsfrist 30 Tage.',
+	'Vielen Dank für Ihre Bestellung!': 'Vielen Dank für deine Bestellung!',
+	'Ihre Rechnung wurde soeben per E-Mail versandt.':
+		'Deine Rechnung wurde soeben per E-Mail versandt.',
+	'Bitte überweisen Sie den Betrag innerhalb von 30 Tagen.':
+		'Bitte überweise den Betrag innerhalb von 30 Tagen.',
+	'Wir haben Ihre Bestellung erhalten und melden uns in Kürze zur Terminvereinbarung.':
+		'Wir haben deine Bestellung erhalten und melden uns in Kürze zur Terminvereinbarung.',
+	'Sie erhalten in Kürze eine Bestätigungs-E-Mail.':
+		'Du erhältst in Kürze eine Bestätigungs-E-Mail.',
+	'Bei Fragen stehen wir Ihnen gerne zur Verfügung.':
+		'Bei Fragen stehen wir dir gerne zur Verfügung.',
+	'Danke für Ihre Bewertung!': 'Danke für deine Bewertung!',
+	'Schade! Schreiben Sie uns, was gefehlt hat – mit E-Mail melden wir uns bei Ihnen.':
+		'Schade! Schreib uns, was gefehlt hat – mit E-Mail melden wir uns bei dir.',
+	'Ihre Auswahl': 'Deine Auswahl',
+	'Entdecken Sie unser Leistungsportfolio': 'Entdecke unser Leistungsportfolio',
+	'Ihre Bestellung ist bei uns eingegangen.': 'Deine Bestellung ist bei uns eingegangen.',
+	'Ihre Bestellung {leistung} ist bei uns eingegangen.':
+		'Deine Bestellung {leistung} ist bei uns eingegangen.',
+	'Ihre Nachricht wurde erfolgreich gesendet.': 'Deine Nachricht wurde erfolgreich gesendet.',
+	'Zu viele Nachrichten. Bitte versuchen Sie es in einigen Minuten erneut.':
+		'Zu viele Nachrichten. Bitte versuche es in einigen Minuten erneut.',
+	'Der Chat konnte nicht antworten. Bitte versuchen Sie es erneut.':
+		'Der Chat konnte nicht antworten. Bitte versuche es erneut.',
+	'Sie haben den KI-Chat in den Cookie-Einstellungen abgelehnt.':
+		'Du hast den KI-Chat in den Cookie-Einstellungen abgelehnt.',
+	'Ihre Nachrichten werden zur Beantwortung an Anthropic übertragen.':
+		'Deine Nachrichten werden zur Beantwortung an Anthropic übertragen.',
+	'Nicht-funktionale Dienste können Sie jederzeit ablehnen oder wieder zulassen':
+		'Nicht-funktionale Dienste kannst du jederzeit ablehnen oder wieder zulassen',
+	'Dabei können Cookies gesetzt und Daten wie Ihre IP-Adresse übertragen werden. Sie können dies jederzeit ablehnen.':
+		'Dabei können Cookies gesetzt und Daten wie deine IP-Adresse übertragen werden. Du kannst dies jederzeit ablehnen.',
+	'Hier sehen Sie, welche Cookies und Dienste diese Website verwendet. Nicht-funktionale Dienste können Sie ablehnen.':
+		'Hier siehst du, welche Cookies und Dienste diese Website verwendet. Nicht-funktionale Dienste kannst du ablehnen.',
+	'Dieser Inhalt wird nicht geladen, weil Sie externe Inhalte abgelehnt haben.':
+		'Dieser Inhalt wird nicht geladen, weil du externe Inhalte abgelehnt hast.',
+	'Ihr Warenkorb ist leer.': 'Dein Warenkorb ist leer.',
+	'Sie wurden abgemeldet und erhalten keine weiteren Info-Mails mehr.':
+		'Du wurdest abgemeldet und erhältst keine weiteren Info-Mails mehr.',
+	'Dieser Abmelde-Link ist ungültig. Bitte verwenden Sie den Link aus der E-Mail.':
+		'Dieser Abmelde-Link ist ungültig. Bitte verwende den Link aus der E-Mail.',
+	'Möchten Sie für diese E-Mail-Adresse keine weiteren Info-Mails erhalten?':
+		'Möchtest du für diese E-Mail-Adresse keine weiteren Info-Mails erhalten?',
+	'Fast geschafft! Wir haben Ihnen eine E-Mail geschickt. Bitte bestätigen Sie Ihre Anmeldung über den Link darin.':
+		'Fast geschafft! Wir haben dir eine E-Mail geschickt. Bitte bestätige deine Anmeldung über den Link darin.',
+	'Bitte bestätigen Sie, dass Sie Info-Mails erhalten möchten.':
+		'Bitte bestätige, dass du Info-Mails erhalten möchtest.',
+	'Die Anmeldung ist fehlgeschlagen. Bitte versuchen Sie es später erneut.':
+		'Die Anmeldung ist fehlgeschlagen. Bitte versuche es später erneut.',
+	'Bitte geben Sie eine gültige E-Mail-Adresse ein.': 'Bitte gib eine gültige E-Mail-Adresse ein.',
+	'Vielen Dank! Ihre Anmeldung ist bestätigt. Sie erhalten ab jetzt unsere Info-Mails.':
+		'Vielen Dank! Deine Anmeldung ist bestätigt. Du erhältst ab jetzt unsere Info-Mails.',
+	'Bitte melden Sie sich erneut an.': 'Bitte melde dich erneut an.',
+	'Bitte bestätigen Sie die Anmeldung für die Info-Mails mit dieser E-Mail-Adresse:':
+		'Bitte bestätige die Anmeldung für die Info-Mails mit dieser E-Mail-Adresse:',
+	'Ihre Buchung wurde storniert. Der Termin ist wieder verfügbar.':
+		'Deine Buchung wurde storniert. Der Termin ist wieder verfügbar.',
+	'Die Rechnung für die Stornogebühr erhalten Sie per E-Mail.':
+		'Die Rechnung für die Stornogebühr erhältst du per E-Mail.',
+	'Die Buchung konnte nicht geprüft werden. Bitte versuchen Sie es später erneut.':
+		'Die Buchung konnte nicht geprüft werden. Bitte versuche es später erneut.',
+	'Eine Online-Stornierung ist nicht mehr möglich. Bitte kontaktieren Sie uns direkt.':
+		'Eine Online-Stornierung ist nicht mehr möglich. Bitte kontaktiere uns direkt.',
+	'Bitte bestätigen Sie die Stornogebühr.': 'Bitte bestätige die Stornogebühr.',
+	'Die Stornierungsfrist ist inzwischen abgelaufen. Bitte laden Sie die Seite neu.':
+		'Die Stornierungsfrist ist inzwischen abgelaufen. Bitte lade die Seite neu.',
+	'Für den Betrieb der Website erforderlich (z.B. Anmeldung, geschützte Seiten, Ihre Cookie-Auswahl). Können nicht deaktiviert werden.':
+		'Für den Betrieb der Website erforderlich (z.B. Anmeldung, geschützte Seiten, deine Cookie-Auswahl). Können nicht deaktiviert werden.',
+	'Karten, Videos und andere eingebettete Inhalte von Drittanbietern. Diese können Cookies setzen und erhalten Ihre IP-Adresse.':
+		'Karten, Videos und andere eingebettete Inhalte von Drittanbietern. Diese können Cookies setzen und erhalten deine IP-Adresse.',
+	'Chat-Assistent, der Ihre Fragen mit künstlicher Intelligenz beantwortet. Ihre Nachrichten werden dafür an einen externen Anbieter übertragen.':
+		'Chat-Assistent, der deine Fragen mit künstlicher Intelligenz beantwortet. Deine Nachrichten werden dafür an einen externen Anbieter übertragen.',
+	'Hält Sie nach der Anmeldung in Ihrem Benutzerkonto angemeldet.':
+		'Hält dich nach der Anmeldung in deinem Benutzerkonto angemeldet.',
+	'Merkt sich die Leistungen in Ihrem Warenkorb bis zur Bestellung.':
+		'Merkt sich die Leistungen in deinem Warenkorb bis zur Bestellung.',
+	'Merkt sich Ihre Buchungs-Referenz für die Aufgabenliste (max. 14 Tage).':
+		'Merkt sich deine Buchungs-Referenz für die Aufgabenliste (max. 14 Tage).',
+	'Speichert Ihre Auswahl in diesem Cookie-Dialog.':
+		'Speichert deine Auswahl in diesem Cookie-Dialog.',
+	'Übertragung Ihrer Chat-Nachrichten über unseren Server an Anthropic (nur beim Senden)':
+		'Übertragung deiner Chat-Nachrichten über unseren Server an Anthropic (nur beim Senden)'
+};
 
-	return entry[foundKey || ''] || entry['de-ch'] || key;
-}
+/**
+ * «Ich» form of German texts in Wir form — Settings › «Absender in Standardtexten» = Ich
+ * (layout data `senderIch`). `ichForms` = with «Sie», `duIchForms` = with «Du» (needed for every
+ * key that also has a Du form). New public text with wir/uns/unser → add the Ich form here.
+ */
+export const ichForms: Record<string, string> = {
+	'Falls wir Sie bereits kennen, haben wir Ihnen einen Code an {email} geschickt. Mit dem Code übernehmen Sie Ihre gespeicherten Angaben.':
+		'Falls ich Sie bereits kenne, habe ich Ihnen einen Code an {email} geschickt. Mit dem Code übernehmen Sie Ihre gespeicherten Angaben.',
+	'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.':
+		'Zur angegebenen E-Mail-Adresse finde ich kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.',
+	'Einzelne Leistungen setzen ein Paket voraus. Haben Sie bereits ein Paket, prüfen wir das bei der Bestellung anhand Ihrer E-Mail-Adresse.':
+		'Einzelne Leistungen setzen ein Paket voraus. Haben Sie bereits ein Paket, prüfe ich das bei der Bestellung anhand Ihrer E-Mail-Adresse.',
+	'(Diese benötigen Sie für den Check-in und Check-out auf unserer Website.)':
+		'(Diese benötigen Sie für den Check-in und Check-out auf meiner Website.)',
+	'Wir melden uns in Kürze zur Zahlungsabwicklung.':
+		'Ich melde mich in Kürze zur Zahlungsabwicklung.',
+	'wir freuen uns auf Ihre Anreise am {anreise} (Abreise: {abreise}).':
+		'ich freue mich auf Ihre Anreise am {anreise} (Abreise: {abreise}).',
+	'Wir melden uns in Kürze bei Ihnen.': 'Ich melde mich in Kürze bei Ihnen.',
+	'Wir melden uns zur Terminvereinbarung.': 'Ich melde mich zur Terminvereinbarung.',
+	'Wir haben Ihre Bestellung erhalten und melden uns in Kürze zur Terminvereinbarung.':
+		'Ich habe Ihre Bestellung erhalten und melde mich in Kürze zur Terminvereinbarung.',
+	'Bei Fragen stehen wir Ihnen gerne zur Verfügung.':
+		'Bei Fragen stehe ich Ihnen gerne zur Verfügung.',
+	'Schade! Schreiben Sie uns, was gefehlt hat – mit E-Mail melden wir uns bei Ihnen.':
+		'Schade! Schreiben Sie mir, was gefehlt hat – mit E-Mail melde ich mich bei Ihnen.',
+	'Übersicht unserer Leistungen und Services': 'Übersicht meiner Leistungen und Services',
+	'Entdecken Sie unser Leistungsportfolio': 'Entdecken Sie mein Leistungsportfolio',
+	'Ihre Bestellung ist bei uns eingegangen.': 'Ihre Bestellung ist bei mir eingegangen.',
+	'Ihre Bestellung {leistung} ist bei uns eingegangen.':
+		'Ihre Bestellung {leistung} ist bei mir eingegangen.',
+	'Unsere Allgemeinen Geschäftsbedingungen werden derzeit aktualisiert.':
+		'Meine Allgemeinen Geschäftsbedingungen werden derzeit aktualisiert.',
+	'Fast geschafft! Wir haben Ihnen eine E-Mail geschickt. Bitte bestätigen Sie Ihre Anmeldung über den Link darin.':
+		'Fast geschafft! Ich habe Ihnen eine E-Mail geschickt. Bitte bestätigen Sie Ihre Anmeldung über den Link darin.',
+	'Vielen Dank! Ihre Anmeldung ist bestätigt. Sie erhalten ab jetzt unsere Info-Mails.':
+		'Vielen Dank! Ihre Anmeldung ist bestätigt. Sie erhalten ab jetzt meine Info-Mails.',
+	'Eine Online-Stornierung ist nicht mehr möglich. Bitte kontaktieren Sie uns direkt.':
+		'Eine Online-Stornierung ist nicht mehr möglich. Bitte kontaktieren Sie mich direkt.'
+};
+
+export const duIchForms: Record<string, string> = {
+	'Falls wir Sie bereits kennen, haben wir Ihnen einen Code an {email} geschickt. Mit dem Code übernehmen Sie Ihre gespeicherten Angaben.':
+		'Falls ich dich bereits kenne, habe ich dir einen Code an {email} geschickt. Mit dem Code übernimmst du deine gespeicherten Angaben.',
+	'Zur angegebenen E-Mail-Adresse finden wir kein Paket. Fügen Sie ein Paket zum Warenkorb hinzu oder bestellen Sie mit der E-Mail-Adresse, mit der Sie Ihr Paket gekauft haben.':
+		'Zur angegebenen E-Mail-Adresse finde ich kein Paket. Füge ein Paket zum Warenkorb hinzu oder bestelle mit der E-Mail-Adresse, mit der du dein Paket gekauft hast.',
+	'Einzelne Leistungen setzen ein Paket voraus. Haben Sie bereits ein Paket, prüfen wir das bei der Bestellung anhand Ihrer E-Mail-Adresse.':
+		'Einzelne Leistungen setzen ein Paket voraus. Hast du bereits ein Paket, prüfe ich das bei der Bestellung anhand deiner E-Mail-Adresse.',
+	'(Diese benötigen Sie für den Check-in und Check-out auf unserer Website.)':
+		'(Diese brauchst du für den Check-in und Check-out auf meiner Website.)',
+	'wir freuen uns auf Ihre Anreise am {anreise} (Abreise: {abreise}).':
+		'ich freue mich auf deine Anreise am {anreise} (Abreise: {abreise}).',
+	'Wir melden uns in Kürze bei Ihnen.': 'Ich melde mich in Kürze bei dir.',
+	'Wir haben Ihre Bestellung erhalten und melden uns in Kürze zur Terminvereinbarung.':
+		'Ich habe deine Bestellung erhalten und melde mich in Kürze zur Terminvereinbarung.',
+	'Bei Fragen stehen wir Ihnen gerne zur Verfügung.':
+		'Bei Fragen stehe ich dir gerne zur Verfügung.',
+	'Schade! Schreiben Sie uns, was gefehlt hat – mit E-Mail melden wir uns bei Ihnen.':
+		'Schade! Schreib mir, was gefehlt hat – mit E-Mail melde ich mich bei dir.',
+	'Entdecken Sie unser Leistungsportfolio': 'Entdecke mein Leistungsportfolio',
+	'Ihre Bestellung ist bei uns eingegangen.': 'Deine Bestellung ist bei mir eingegangen.',
+	'Ihre Bestellung {leistung} ist bei uns eingegangen.':
+		'Deine Bestellung {leistung} ist bei mir eingegangen.',
+	'Fast geschafft! Wir haben Ihnen eine E-Mail geschickt. Bitte bestätigen Sie Ihre Anmeldung über den Link darin.':
+		'Fast geschafft! Ich habe dir eine E-Mail geschickt. Bitte bestätige deine Anmeldung über den Link darin.',
+	'Vielen Dank! Ihre Anmeldung ist bestätigt. Sie erhalten ab jetzt unsere Info-Mails.':
+		'Vielen Dank! Deine Anmeldung ist bestätigt. Du erhältst ab jetzt meine Info-Mails.',
+	'Eine Online-Stornierung ist nicht mehr möglich. Bitte kontaktieren Sie uns direkt.':
+		'Eine Online-Stornierung ist nicht mehr möglich. Bitte kontaktiere mich direkt.'
+};

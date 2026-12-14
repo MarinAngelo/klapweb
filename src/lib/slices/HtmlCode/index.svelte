@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { pageColors } from '$lib/stores/pageColors';
+	const pageColorsStore = pageColors();
 	import type { Content } from '@prismicio/client';
 	import Bounded from '$lib/components/Bounded.svelte';
 	import { mapAnimationFromPrimary } from '$lib/utils/animationMapper';
@@ -34,8 +36,9 @@
 	class={mobileVollbreite ? 'overflow-x-clip' : ''}
 >
 	<div
-		class="html-code-container {mobileVollbreite ? '-mx-6 md:mx-0 px-6 md:px-0' : ''}"
-		style="--hr-color: var(--page-color);"
+		class="html-code-container {mobileVollbreite
+			? '-mx-[var(--page-gutter)] md:mx-0 px-[var(--page-gutter)] md:px-0'
+			: ''} [--hr-color:var(--page-color)]"
 	>
 		{#if consentServiceId}
 			<ConsentGate service={consentServiceId}>
@@ -53,7 +56,7 @@
 	:global(.html-code-container hr) {
 		border: none; /* Standard-Browser-Rahmen entfernen */
 		height: 1px; /* Dicke der Linie über Höhe steuern */
-		background-color: var(--hr-color); /* Farbe der Linie (oder {$theme.pageColor}) */
+		background-color: var(--hr-color); /* Farbe der Linie (oder {$pageColorsStore.pageColor}) */
 		color: transparent; /* Verhindert ggf. Darstellung durch Browser-Theme-Farbe */
 	}
 </style>

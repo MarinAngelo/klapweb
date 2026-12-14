@@ -6,27 +6,25 @@
  * wird die Ankunftserinnerung sofort geschickt statt auf den Scheduler zu warten.
  */
 import { createClient } from '$lib/prismicio';
-import * as prismic from '@prismicio/client';
+import { loadMailTheme } from '$lib/mailLayout.js';
+import { loadVariablesData, mailVariables } from '$lib/variables.js';
+import { messengerButtonsHtml } from '$lib/messengerLinks.js';
 import { updateRessourceBuchung, type RessourceBuchung } from './ressourceBuchungen';
 import { env } from '$env/dynamic/private';
-
-function replaceTokens(html: string, tokens: Record<string, string>): string {
-	return html.replace(/\{\{([^}]+)\}\}/g, (_, key) => tokens[key] ?? '');
-}
-
-function fmtDate(dateStr: string): string {
-	const [y, m, d] = dateStr.split('-');
-	return `${d}.${m}.${y}`;
-}
+import {
+	arrivalReminderMail,
+	cmsReminderMail,
+	getRessourceDocForBooking,
+	reminderTokens,
+	type CmsMailContext
+} from './ressourceMail';
+import { getMailFrom } from '$lib/server/mailFrom';
+import { textStyleFrom } from '$lib/addressForm';
 
 function doorCode(uid: string): string {
 	const key = uid.toUpperCase().replace(/-/g, '_');
-	return process.env[`DOOR_CODE_${key}`] || process.env.DOOR_CODE || '';
-}
-
-function whatsAppLink(tel: string): string {
-	const number = tel.replace(/[^\d]/g, '');
-	return `<a href="https://wa.me/${number}" style="display:inline-block;background:#25d366;color:#fff;padding:8px 18px;border-radius:6px;text-decoration:none;font-weight:600;">💬 WhatsApp</a>`;
+	// $env (not process.env): in dev only $env contains the values from .env
+	return env[`DOOR_CODE_${key}`] || env.DOOR_CODE || '';
 }
 
 function dateInDays(n: number): string {
@@ -58,7 +56,7 @@ export async function maybeSendAnkunftsErinnerung(
 	}
 
 	const resendKey = env.RESEND_API_KEY;
-	const emailFrom = env.EMAIL_FROM_ADDRESS;
+	const emailFrom = await getMailFrom();
 	if (!resendKey || !emailFrom || !buchung.email) {
 		console.log(
 			`[reminderMail] Übersprungen: resendKey=${!!resendKey}, emailFrom=${!!emailFrom}, email=${buchung.email}`
@@ -68,40 +66,31 @@ export async function maybeSendAnkunftsErinnerung(
 
 	try {
 		const client = createClient({ fetch });
-		const [doc, settings] = await Promise.all([
-			client.getByUID('ressource', buchung.ressourceUid),
-			client.getSingle('settings').catch(() => null)
+		const [doc, settings, variablesData, mailTheme] = await Promise.all([
+			getRessourceDocForBooking(client, buchung),
+			client.getSingle('settings').catch(() => null),
+			loadVariablesData(client),
+			loadMailTheme(client, buchung.lang)
 		]);
-		const d = doc.data as any;
-		const waTel = (settings?.data as any)?.whatsapp_tel as string | undefined;
-
-		const textField = d.reminder_text as prismic.RichTextField | undefined;
-		const tokens: Record<string, string> = {
-			Türcode: doorCode(buchung.ressourceUid),
-			Name: buchung.name || '',
-			Anreise: fmtDate(buchung.von),
-			Abreise: fmtDate(buchung.bis),
-			Buchungsreferenz: buchung.referenz ?? buchung.id,
-			WhatsApp: waTel ? whatsAppLink(waTel) : ''
+		// Variablen (incl. multi-line text) in the booking language, may contain booking tokens
+		const cms: CmsMailContext = {
+			doc: doc.data as Record<string, any>,
+			vars: mailVariables(variablesData, buchung.lang),
+			theme: mailTheme,
+			style: textStyleFrom(settings?.data)
 		};
-
-		const betreff =
-			(d.reminder_betreff as string)?.trim() || `Ihre Anreise: ${d.name ?? buchung.ressourceUid}`;
-
-		let html: string;
-		if (textField?.length) {
-			html = replaceTokens(prismic.asHTML(textField) ?? '', tokens);
-		} else {
-			// Fallback wenn reminder_text in Prismic nicht gesetzt
+		const waTel = (settings?.data as any)?.whatsapp_tel as string | undefined;
+		const tokens = reminderTokens(
+			buchung,
+			doorCode(buchung.ressourceUid),
+			messengerButtonsHtml(waTel)
+		);
+		if (!(cms.doc?.reminder_text as unknown[] | undefined)?.length) {
 			console.log(
 				`[reminderMail] reminder_text leer für ${buchung.ressourceUid} — sende Fallback-Mail`
 			);
-			html = `<p>Hallo ${tokens.Name},</p>
-<p>wir freuen uns auf Ihre Anreise am <strong>${tokens.Anreise}</strong> (Abreise: ${tokens.Abreise}).</p>
-${tokens.Türcode ? `<p><strong>Türcode:</strong> ${tokens.Türcode}</p>` : ''}
-${tokens.WhatsApp ? `<p>Bei Fragen: ${tokens.WhatsApp}</p>` : ''}
-<p>Referenz: ${tokens.Buchungsreferenz}</p>`;
 		}
+		const { subject: betreff, html } = arrivalReminderMail(buchung, cms, tokens);
 
 		const { Resend } = await import('resend');
 		const { error } = await new Resend(resendKey).emails.send({
@@ -132,36 +121,40 @@ export async function sendAbreiseErinnerung(
 	if (!force && buchung.abreiseReminderSent) return { sent: false, reason: 'already_sent' };
 
 	const resendKey = env.RESEND_API_KEY;
-	const emailFrom = env.EMAIL_FROM_ADDRESS;
+	const emailFrom = await getMailFrom();
 	if (!resendKey || !emailFrom || !buchung.email) {
 		return { sent: false, reason: 'missing_config' };
 	}
 
 	try {
 		const client = createClient({ fetch });
-		const [doc, settings] = await Promise.all([
-			client.getByUID('ressource', buchung.ressourceUid),
-			client.getSingle('settings').catch(() => null)
+		const [doc, settings, variablesData, mailTheme] = await Promise.all([
+			getRessourceDocForBooking(client, buchung),
+			client.getSingle('settings').catch(() => null),
+			loadVariablesData(client),
+			loadMailTheme(client, buchung.lang)
 		]);
-		const d = doc.data as any;
-		const waTel = (settings?.data as any)?.whatsapp_tel as string | undefined;
-
-		const textField = d.abreise_text as prismic.RichTextField | undefined;
-		if (!textField?.length) return { sent: false, reason: 'missing_abreise_text' };
-
-		const tokens: Record<string, string> = {
-			Türcode: doorCode(buchung.ressourceUid),
-			Name: buchung.name || '',
-			Anreise: fmtDate(buchung.von),
-			Abreise: fmtDate(buchung.bis),
-			Buchungsreferenz: buchung.referenz ?? buchung.id,
-			WhatsApp: waTel ? whatsAppLink(waTel) : ''
+		const cms: CmsMailContext = {
+			doc: doc.data as Record<string, any>,
+			vars: mailVariables(variablesData, buchung.lang),
+			theme: mailTheme,
+			style: textStyleFrom(settings?.data)
 		};
-
-		const betreff =
-			(d.abreise_betreff as string)?.trim() ||
-			`Ihre Abreise morgen: ${d.name ?? buchung.ressourceUid}`;
-		const html = replaceTokens(prismic.asHTML(textField) ?? '', tokens);
+		const waTel = (settings?.data as any)?.whatsapp_tel as string | undefined;
+		const tokens = reminderTokens(
+			buchung,
+			doorCode(buchung.ressourceUid),
+			messengerButtonsHtml(waTel)
+		);
+		const mail = cmsReminderMail(
+			buchung,
+			cms,
+			tokens,
+			'abreise',
+			'Ihre Abreise morgen: {ressource}'
+		);
+		if (!mail) return { sent: false, reason: 'missing_abreise_text' };
+		const { subject: betreff, html } = mail;
 
 		const { Resend } = await import('resend');
 		const { error } = await new Resend(resendKey).emails.send({

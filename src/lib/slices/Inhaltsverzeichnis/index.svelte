@@ -1,5 +1,8 @@
 <script lang="ts">
-	import { onMount, tick } from 'svelte';
+	import { pageColors } from '$lib/stores/pageColors';
+	const pageColorsStore = pageColors();
+	import { _ } from '$lib/stores/i18n';
+	import { onDestroy, onMount, tick } from 'svelte';
 	import { theme } from '$lib/stores/theme';
 	import { planFilter } from '$lib/stores/planFilter';
 	import { headerHeight } from '$lib/stores/headerHeight';
@@ -12,14 +15,16 @@
 	export let context: unknown = undefined;
 	export let index: number | undefined = undefined;
 
-	$: bgColor = slice.primary.bg_color || (linksMode ? $theme.headerBgColor : $theme.pageBgColor);
-	$: textColor = slice.primary.color || (linksMode ? $theme.headerColor : $theme.pageColor);
+	$: bgColor =
+		slice.primary.bg_color || (linksMode ? $theme.headerBgColor : $pageColorsStore.pageBgColor);
+	$: textColor =
+		slice.primary.color || (linksMode ? $theme.headerColor : $pageColorsStore.pageColor);
 	$: linkColor =
 		slice.primary.link_color || (linksMode ? $theme.headerLinkColor : 'var(--page-link-color)');
 	$: linkHoverColor =
 		slice.primary.link_hover_color ||
 		(linksMode ? $theme.headerLinkHoverColor : 'var(--page-link-hover-color)');
-	$: tocTitle = slice.primary.title || 'Inhalt';
+	$: tocTitle = slice.primary.title || $_('Inhalt');
 	$: tiefe = slice.primary.tiefe || 'H2 und H3';
 	$: linksMode = (slice.primary.ausrichtung || 'Oben') === 'Links';
 	$: desktopTopSticky = !linksMode && slice.primary.sticky === true;
@@ -33,9 +38,15 @@
 	let dismissed = false;
 	let dismissedAtY = 0;
 	let mobileOpen = false;
-	let openDropdowns = new Set<string>();
+	// H2 entries with H3s are dropdowns, all closed by default: sidebar/mobile expand inline
+	// (several at once), the horizontal desktop bar opens one overlay at a time
+	let openGroups = new Set<string>();
+	let topOpen = '';
 	let mobileSheetEl: HTMLElement | null = null;
 	let mobileBarEl: HTMLElement | null = null;
+	// Mobile: bar moved to the top of <main>, directly below the header (wherever the slice sits)
+	let mobileWrapEl: HTMLElement | null = null;
+	let mobileMoved = false;
 	let mounted = false;
 	let sectionEl: HTMLElement | null = null;
 	let mobileNaturalTop = 0;
@@ -54,6 +65,17 @@
 		else if (groups.length) groups[groups.length - 1].h3s.push(entry);
 		return groups;
 	}, []);
+
+	function toggleGroup(id: string) {
+		const next = new Set(openGroups);
+		if (next.has(id)) next.delete(id);
+		else next.add(id);
+		openGroups = next;
+	}
+
+	function closeTopOnOutside(event: MouseEvent) {
+		if (topOpen && !(event.target as Element | null)?.closest?.('.toc-top-item')) topOpen = '';
+	}
 
 	const toSlug = (value: string) =>
 		value
@@ -105,6 +127,21 @@
 
 	$: if (mounted) ($headerHeight, desktopTopHeight, tocEntries, updateScrollOffset());
 
+	// Moved out of the slice → Svelte would not remove it on navigation
+	onDestroy(() => mobileWrapEl?.remove());
+
+	// The bar only exists once headings are found (after mount) → move it as soon as it is there.
+	// Header overlapping the content (banner) → keep the bar where the slice is
+	function moveMobileBar(el: HTMLElement) {
+		const main = document.getElementById('main-content');
+		const header = document.querySelector('header[data-design-element="header"]');
+		if (!main || (header && getComputedStyle(header).position === 'absolute')) return;
+		main.prepend(el);
+		mobileMoved = true;
+		tick().then(() => window.dispatchEvent(new Event('resize')));
+	}
+	$: if (mobileWrapEl && !mobileMoved) moveMobileBar(mobileWrapEl);
+
 	onMount(() => {
 		scanHeadings();
 		const headings = Array.from(
@@ -113,7 +150,7 @@
 		setActiveFromHash();
 		const onHashChange = () => setActiveFromHash();
 		const measureMobileSheet = () => {
-			const ref = sectionEl ?? mobileSheetEl;
+			const ref = mobileWrapEl ?? mobileSheetEl;
 			if (!ref) return;
 			const wasPinned = mobilePinned;
 			if (wasPinned) mobilePinned = false;
@@ -131,7 +168,9 @@
 		};
 		const onScroll = () => {
 			if (dismissed && Math.abs(window.scrollY - dismissedAtY) > 80) dismissed = false;
-			mobilePinned = window.scrollY >= mobileNaturalTop;
+			mobilePinned =
+				window.scrollY >=
+				mobileNaturalTop - (document.querySelector('main.header-is-sticky') ? $headerHeight : 0);
 			desktopTopPinned =
 				desktopTopSticky &&
 				window.scrollY >=
@@ -183,11 +222,18 @@
 	});
 </script>
 
+<svelte:window
+	on:click={closeTopOnOutside}
+	on:keydown={(e) => e.key === 'Escape' && (topOpen = '')}
+/>
+
 <Bounded
 	as="nav"
 	yPadding="base-top"
-	class="toc-slice {linksMode ? 'toc-links-mode' : 'toc-top-mode'}"
-	style="--page-color: {textColor}; --page-bg-color: {bgColor}; background-color: {bgColor}; color: {textColor}; font-family: var(--page-font);"
+	class="color-scope font-[var(--page-font)] toc-slice {linksMode
+		? 'toc-links-mode'
+		: 'toc-top-mode'} {mobileMoved ? 'max-md:hidden' : ''}"
+	style="--page-color: {textColor}; --page-bg-color: {bgColor}; --scope-bg: {bgColor}; --scope-color: {textColor};"
 	data-slice-type={slice.slice_type}
 	data-slice-variation={slice.variation}
 	aria-label={tocTitle}
@@ -199,13 +245,14 @@
 				class="toc-sidebar hidden md:block"
 				class:header-scrolled-away={headerScrolledAway}
 				class:at-footer={sidebarAtFooter}
-				style="--toc-color: {textColor}; --toc-bg: {bgColor ||
-					$theme.pageBgColor}; --toc-link-color: {linkColor}; --toc-link-hover-color: {linkHoverColor}; --toc-top: {headerScrolledAway
-					? 0
-					: $headerHeight || 80}px; --toc-sidebar-max-height: {sidebarMaxHeight
-					? `${sidebarMaxHeight}px`
-					: 'none'}; --toc-track-color: {$theme.pageBgColor ||
-					'#f8fafc'}; --toc-thumb-color: {$theme.footerBgColor || '#d1d5db'};"
+				style:--toc-color={textColor}
+				style:--toc-bg={bgColor || $pageColorsStore.pageBgColor}
+				style:--toc-link-color={linkColor}
+				style:--toc-link-hover-color={linkHoverColor}
+				style:--toc-top="{headerScrolledAway ? 0 : $headerHeight || 80}px"
+				style:--toc-sidebar-max-height={sidebarMaxHeight ? `${sidebarMaxHeight}px` : 'none'}
+				style:--toc-track-color={$pageColorsStore.pageBgColor || '#f8fafc'}
+				style:--toc-thumb-color={$theme.footerBgColor || '#d1d5db'}
 				class:visible={!dismissed}
 				aria-label={tocTitle}
 			>
@@ -213,39 +260,34 @@
 					<h5>{tocTitle}</h5>
 				</div>
 				<ul class="space-y-2 text-sm">
-					{#each tocEntries as entry}<li
-							style="padding-left: {entry.level === 3 ? '0.75rem' : '0'};"
-						>
-							<a
-								href="#{entry.id}"
-								class="toc-link block"
-								on:click={() => activate(entry.id)}
-								class:toc-active={entry.id === activeId}>{entry.text}</a
-							>
-						</li>{/each}
-				</ul>
-			</nav>
-		{:else}
-			{#if desktopTopPinned}
-				<div class="hidden md:block" style="height: {desktopTopHeight}px;"></div>
-			{/if}
-			<div
-				class="hidden md:block toc-top-sheet"
-				class:pinned={desktopTopPinned}
-				bind:this={desktopTopEl}
-				style="--toc-link-color: {linkColor}; --toc-link-hover-color: {linkHoverColor}; --toc-desktop-top: {$headerHeight}px;"
-			>
-				<h5 class="toc-top-title">{tocTitle}</h5>
-				<ul class="toc-items flex flex-wrap gap-y-4 text-sm items-start">
-					{#each tocGroups as group}<li class="flex flex-col gap-1">
-							<a
-								href="#{group.h2.id}"
-								class="toc-link"
-								on:click={() => activate(group.h2.id)}
-								class:toc-active={group.h2.id === activeId}>{group.h2.text}</a
-							>{#if group.h3s.length}<ul
-									class="flex flex-col gap-0.5 pl-3 border-l"
-									style="border-color: currentColor; opacity: 0.4;"
+					{#each tocGroups as group}<li>
+							<div class="toc-row">
+								<a
+									href="#{group.h2.id}"
+									class="toc-link"
+									on:click={() => activate(group.h2.id)}
+									class:toc-active={group.h2.id === activeId}>{group.h2.text}</a
+								>{#if group.h3s.length}<button
+										type="button"
+										class="toc-toggle"
+										aria-expanded={openGroups.has(group.h2.id)}
+										aria-label={openGroups.has(group.h2.id)
+											? $_('Unterpunkte zuklappen')
+											: $_('Unterpunkte aufklappen')}
+										on:click={() => toggleGroup(group.h2.id)}
+										><svg
+											class="toc-chevron"
+											class:rotate-180={openGroups.has(group.h2.id)}
+											viewBox="0 0 20 20"
+											aria-hidden="true"
+											><path
+												d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"
+											/></svg
+										></button
+									>{/if}
+							</div>
+							{#if group.h3s.length && openGroups.has(group.h2.id)}<ul
+									class="toc-sub mt-1.5 space-y-1.5 pl-3"
 								>
 									{#each group.h3s as sub}<li>
 											<a
@@ -258,59 +300,150 @@
 								</ul>{/if}
 						</li>{/each}
 				</ul>
-			</div>
-		{/if}
-
-		{#if mobilePinned}
+			</nav>
+		{:else}
+			{#if desktopTopPinned}
+				<div class="hidden md:block" style:height="{desktopTopHeight}px"></div>
+			{/if}
 			<div
-				class="md:hidden"
-				style="height: {mobileSheetHeight}px; background-color: {mobileBg}; color: {mobileActiveColor};"
-			></div>
-		{/if}
-
-		<div
-			class="md:hidden toc-mobile-sheet links-mobile"
-			class:open={mobileOpen}
-			class:pinned={mobilePinned}
-			bind:this={mobileSheetEl}
-			style="--toc-color: {mobileActiveColor}; --toc-bg: {mobileBg}; --toc-dim: {mobileDimColor}; --toc-mobile-top: {$headerHeight}px; --toc-link-color: {linkColor}; --toc-link-hover-color: {linkHoverColor}; --page-color: {mobileActiveColor}; --page-bg-color: {mobileBg}; color: {mobileActiveColor}; background-color: {mobileBg};"
-		>
-			<button
-				class="toc-mobile-bar w-full flex items-center justify-between px-4 py-3 text-sm"
-				bind:this={mobileBarEl}
-				on:click={() => (mobileOpen = !mobileOpen)}
-				aria-expanded={mobileOpen}
-				><span class="text-base font-medium">{tocTitle}</span><span
-					><SvgIcons name={mobileOpen ? 'down-square' : 'up-square'} size="1.1em" /></span
-				></button
+				class="hidden md:block toc-top-sheet"
+				class:pinned={desktopTopPinned}
+				bind:this={desktopTopEl}
+				style:--toc-link-color={linkColor}
+				style:--toc-link-hover-color={linkHoverColor}
+				style:--toc-desktop-top="{$headerHeight}px"
 			>
-			{#if mobileOpen}<div class="toc-mobile-list px-4 pb-4 pt-1">
-					<ul class="space-y-3 text-sm">
-						{#each tocGroups as group}<li>
-								<a
-									href="#{group.h2.id}"
-									on:click={() => {
-										mobileOpen = false;
-										activate(group.h2.id);
-									}}
-									class="toc-link"
-									class:toc-active={group.h2.id === activeId}>{group.h2.text}</a
-								>{#if group.h3s.length}<ul class="mt-1.5 space-y-1.5 pl-3 border-l">
+				<h5 class="toc-top-title">{tocTitle}</h5>
+				<ul class="toc-items flex flex-wrap gap-y-4 text-sm items-start">
+					{#each tocGroups as group}<li class="toc-top-item">
+							<a
+								href="#{group.h2.id}"
+								class="toc-link"
+								on:click={() => {
+									topOpen = '';
+									activate(group.h2.id);
+								}}
+								class:toc-active={group.h2.id === activeId}>{group.h2.text}</a
+							>{#if group.h3s.length}<button
+									type="button"
+									class="toc-toggle"
+									aria-expanded={topOpen === group.h2.id}
+									aria-label={topOpen === group.h2.id
+										? $_('Unterpunkte zuklappen')
+										: $_('Unterpunkte aufklappen')}
+									on:click={() => (topOpen = topOpen === group.h2.id ? '' : group.h2.id)}
+									><svg
+										class="toc-chevron"
+										class:rotate-180={topOpen === group.h2.id}
+										viewBox="0 0 20 20"
+										aria-hidden="true"
+										><path
+											d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"
+										/></svg
+									></button
+								>{#if topOpen === group.h2.id}<ul class="toc-dropdown">
 										{#each group.h3s as sub}<li>
 												<a
 													href="#{sub.id}"
+													class="toc-link block"
 													on:click={() => {
-														mobileOpen = false;
+														topOpen = '';
 														activate(sub.id);
 													}}
-													class="toc-link"
 													class:toc-active={sub.id === activeId}>{sub.text}</a
 												>
 											</li>{/each}
-									</ul>{/if}
-							</li>{/each}
-					</ul>
-				</div>{/if}
+									</ul>{/if}{/if}
+						</li>{/each}
+				</ul>
+			</div>
+		{/if}
+
+		<div class="md:hidden" bind:this={mobileWrapEl}>
+			{#if mobilePinned}
+				<div
+					class="md:hidden"
+					style:height="{mobileSheetHeight}px"
+					style:background-color={mobileBg}
+					style:color={mobileActiveColor}
+				></div>
+			{/if}
+
+			<div
+				class="md:hidden toc-mobile-sheet links-mobile"
+				class:open={mobileOpen}
+				class:pinned={mobilePinned}
+				bind:this={mobileSheetEl}
+				style:--toc-color={mobileActiveColor}
+				style:--toc-bg={mobileBg}
+				style:--toc-dim={mobileDimColor}
+				style:--toc-mobile-top="{$headerHeight}px"
+				style:--toc-link-color={linkColor}
+				style:--toc-link-hover-color={linkHoverColor}
+				style:--page-color={mobileActiveColor}
+				style:--page-bg-color={mobileBg}
+				style:color={mobileActiveColor}
+				style:background-color={mobileBg}
+			>
+				<button
+					class="toc-mobile-bar w-full flex items-center justify-between px-4 py-3 text-sm"
+					bind:this={mobileBarEl}
+					on:click={() => (mobileOpen = !mobileOpen)}
+					aria-expanded={mobileOpen}
+					><span class="text-base font-medium">{tocTitle}</span><span
+						><SvgIcons name={mobileOpen ? 'down-square' : 'up-square'} size="1.1em" /></span
+					></button
+				>
+				{#if mobileOpen}<div class="toc-mobile-list px-4 pb-4 pt-1">
+						<ul class="space-y-3 text-sm">
+							{#each tocGroups as group}<li>
+									<div class="toc-row">
+										<a
+											href="#{group.h2.id}"
+											on:click={() => {
+												mobileOpen = false;
+												activate(group.h2.id);
+											}}
+											class="toc-link"
+											class:toc-active={group.h2.id === activeId}>{group.h2.text}</a
+										>{#if group.h3s.length}<button
+												type="button"
+												class="toc-toggle"
+												aria-expanded={openGroups.has(group.h2.id)}
+												aria-label={openGroups.has(group.h2.id)
+													? $_('Unterpunkte zuklappen')
+													: $_('Unterpunkte aufklappen')}
+												on:click={() => toggleGroup(group.h2.id)}
+												><svg
+													class="toc-chevron"
+													class:rotate-180={openGroups.has(group.h2.id)}
+													viewBox="0 0 20 20"
+													aria-hidden="true"
+													><path
+														d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"
+													/></svg
+												></button
+											>{/if}
+									</div>
+									{#if group.h3s.length && openGroups.has(group.h2.id)}<ul
+											class="toc-sub mt-1.5 space-y-1.5 pl-3 border-l"
+										>
+											{#each group.h3s as sub}<li>
+													<a
+														href="#{sub.id}"
+														on:click={() => {
+															mobileOpen = false;
+															activate(sub.id);
+														}}
+														class="toc-link"
+														class:toc-active={sub.id === activeId}>{sub.text}</a
+													>
+												</li>{/each}
+										</ul>{/if}
+								</li>{/each}
+						</ul>
+					</div>{/if}
+			</div>
 		</div>
 	{/if}
 </Bounded>
@@ -323,7 +456,8 @@
 		overflow-wrap: anywhere;
 		word-break: break-word;
 	}
-	.toc-link:hover {
+	.toc-link:hover,
+	.toc-link:focus-visible {
 		color: var(--toc-link-hover-color, var(--toc-link-color, inherit)) !important;
 	}
 	.toc-link.toc-active {
@@ -331,7 +465,80 @@
 		text-decoration: underline !important;
 		text-underline-offset: 0.15em;
 	}
-	.toc-items > li:not(:last-child) > .toc-link::after {
+	/* Global li margin (app.css) would make the sub entries uneven */
+	.toc-sub > li,
+	.toc-dropdown > li {
+		margin-bottom: 0;
+	}
+	.toc-row {
+		display: flex;
+		align-items: stretch;
+		justify-content: space-between;
+		gap: 0.25rem;
+	}
+	.toc-row > .toc-link {
+		align-self: center;
+	}
+	/* As tall as its entry, background slightly darker than the TOC */
+	.toc-toggle {
+		flex-shrink: 0;
+		align-self: stretch;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 0 0.35rem;
+		border: none;
+		border-radius: 0.25rem;
+		cursor: pointer;
+		color: var(--toc-link-color, inherit);
+		background-color: color-mix(
+			in srgb,
+			var(--toc-bg, var(--scope-bg, var(--page-bg-color))) 88%,
+			#000
+		);
+	}
+	.toc-toggle:hover,
+	.toc-toggle:focus-visible {
+		background-color: color-mix(
+			in srgb,
+			var(--toc-bg, var(--scope-bg, var(--page-bg-color))) 80%,
+			#000
+		);
+	}
+	.toc-chevron {
+		width: 1.1em;
+		height: 1.1em;
+		fill: currentColor;
+		transition: transform 0.2s ease;
+	}
+	.toc-top-item {
+		position: relative;
+		display: inline-flex;
+		align-items: stretch;
+		gap: 0.15rem;
+	}
+	.toc-dropdown {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		z-index: 50;
+		min-width: 14rem;
+		max-width: 22rem;
+		margin-top: 0.4rem;
+		padding: 0.75rem 1rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		background-color: var(--scope-bg, var(--page-bg-color));
+		color: var(--scope-color, var(--page-color));
+		border-radius: 0.375rem;
+		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+	}
+	.toc-top-item > .toc-link {
+		align-self: center;
+	}
+	.toc-items > li:not(:last-child)::after {
+		align-self: center;
 		content: '|';
 		display: inline-block;
 		padding-inline: 0.75rem;

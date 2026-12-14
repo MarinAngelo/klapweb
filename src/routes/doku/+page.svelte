@@ -89,7 +89,7 @@
 		<section id="adresse-und-map">
 			<h2>AdresseUndMap <code class="slice-tag">adresse_und_map</code></h2>
 			<p>
-				Adresstext neben einer eingebetteten Google Maps Karte &mdash; mit automatischem
+				Adresstext neben einer eingebetteten OpenStreetMap-Karte &mdash; mit automatischem
 				Wegbeschreibungs-Link und optionalem Seiten-Toggle.
 			</p>
 			<div class="pills"><span class="pill">default</span></div>
@@ -99,7 +99,9 @@
 					<tr><td><code>text</code></td><td>Rich Text</td><td>Adresse / Text</td></tr>
 					<tr
 						><td><code>map_url</code></td><td>Text</td><td
-							>Google Maps URL (goo.gl-Shortlinks werden serverseitig aufgelöst)</td
+							>Kartenpunkt: OSM-Link, Koordinaten oder Google/Apple/swisstopo-Link (<code
+								>src/lib/mapPoint.js</code
+							>), Anzeige immer OpenStreetMap</td
 						></tr
 					>
 					<tr><td><code>map_height</code></td><td>Zahl</td><td>Kartenhöhe in px</td></tr>
@@ -131,9 +133,9 @@
 				</tbody>
 			</table>
 			<div class="callout">
-				Generiert automatisch einen Wegbeschreibungs-Link (<code>google.com/maps/dir/</code>).
-				Shortlinks (<code>maps.app.goo.gl</code>) werden via Server-Redirect zu Embed-URLs
-				aufgelöst.
+				Generiert automatisch einen Wegbeschreibungs-Link (<code>openstreetmap.org/directions</code
+				>). Google-Shortlinks (<code>maps.app.goo.gl</code>) werden serverseitig aufgelöst und in
+				Koordinaten umgewandelt.
 			</div>
 		</section>
 
@@ -224,7 +226,16 @@
 				<tbody>
 					<tr><td><code>title</code></td><td>Text</td><td>Titel der Anleitung</td></tr>
 					<tr><td><code>description</code></td><td>Rich Text</td><td>Einleitungstext</td></tr>
-					<tr><td><code>youtube_video</code></td><td>Embed</td><td>Optionales Gesamt-Video</td></tr>
+					<tr
+						><td><code>video_file</code></td><td>Link (Media)</td><td
+							>Eigenes Gesamt-Video (MP4 aus der Mediathek, Vorrang vor YouTube/Vimeo)</td
+						></tr
+					>
+					<tr
+						><td><code>youtube_video</code></td><td>Embed</td><td
+							>Optionales Gesamt-Video (YouTube/Vimeo, mit Cookie-Hinweis)</td
+						></tr
+					>
 					<tr
 						><td><code>mobile_full_width</code></td><td>Toggle</td><td>Vollbreite auf Mobile</td
 						></tr
@@ -242,7 +253,15 @@
 				<tbody>
 					<tr><td><code>step_title</code></td><td>Text</td><td>Schritt-Titel</td></tr>
 					<tr><td><code>step_description</code></td><td>Rich Text</td><td>Schritt-Inhalt</td></tr>
-					<tr><td><code>youtube_video</code></td><td>Embed</td><td>Optionales Schritt-Video</td></tr
+					<tr
+						><td><code>video_file</code></td><td>Link (Media)</td><td
+							>Eigenes Schritt-Video (MP4, Vorrang vor YouTube/Vimeo)</td
+						></tr
+					>
+					<tr
+						><td><code>youtube_video</code></td><td>Embed</td><td
+							>Optionales Schritt-Video (YouTube/Vimeo, mit Cookie-Hinweis)</td
+						></tr
 					>
 				</tbody>
 			</table>
@@ -376,7 +395,10 @@
 					>
 					<tr><td><code>location_text</code></td><td>Rich Text</td><td>Ortsangabe</td></tr>
 					<tr
-						><td><code>geopoint</code></td><td>Geo-Punkt</td><td>Koordinaten für Google Maps</td
+						><td><code>map_point</code></td><td>Text</td><td
+							>Kartenpunkt: OSM-Link, Koordinaten oder Google/Apple/swisstopo-Link (<code
+								>src/lib/mapPoint.js</code
+							>), Anzeige immer OpenStreetMap</td
 						></tr
 					>
 					<tr
@@ -564,14 +586,20 @@
 		<section id="google-map-einbetten">
 			<h2>MapEinbetten <code class="slice-tag">code_einbetten</code></h2>
 			<p>
-				Google Maps Karte als iframe &mdash; ohne Adresstextblock, nur die Karte mit optionalem
+				OpenStreetMap-Karte als iframe &mdash; ohne Adresstextblock, nur die Karte mit optionalem
 				Wegbeschreibungs-Button.
 			</p>
 			<div class="pills"><span class="pill">default</span></div>
 			<table>
 				<thead><tr><th>API-ID</th><th>Typ</th><th>Beschreibung</th></tr></thead>
 				<tbody>
-					<tr><td><code>map_url</code></td><td>Text</td><td>Google Maps URL</td></tr>
+					<tr
+						><td><code>map_url</code></td><td>Text</td><td
+							>Kartenpunkt: OSM-Link, Koordinaten oder Google/Apple/swisstopo-Link (<code
+								>src/lib/mapPoint.js</code
+							>), Anzeige immer OpenStreetMap</td
+						></tr
+					>
 					<tr><td><code>map_height</code></td><td>Zahl</td><td>Kartenhöhe in px</td></tr>
 					<tr><td><code>opacity</code></td><td>Zahl</td><td>Deckkraft (0–100)</td></tr>
 					<tr
@@ -911,7 +939,8 @@
 			<p>
 				Rich-Text-Block mit optionalem Zweispalten-Layout. Unterstützt spezielle Labels: <code
 					>highlight</code
-				>, <code>note</code>, <code>quote</code>, <code>invisible</code>.
+				>, <code>note</code>, <code>quote</code>, <code>invisible</code>, <code>copy</code> (Text mit
+				Kopier-Knopf dahinter).
 			</p>
 			<div class="pills">
 				<span class="pill">default</span>
@@ -1312,35 +1341,16 @@
 							>Standard Open Graph Bild</td
 						></tr
 					>
-					<tr
-						><td><code>adobe_font_id</code></td><td>Text</td><td
-							>Adobe Fonts Project-ID (lädt Typekit-Script)</td
-						></tr
-					>
 					<tr><td><code>favicon</code></td><td>Bild (32×32)</td><td>Favicon</td></tr>
 					<tr
-						><td><code>pwa_enabled</code> <span class="field-gate">Individuell</span></td><td
-							>Toggle</td
-						><td>Als App installierbar (PWA)</td></tr
-					>
-					<tr
-						><td><code>pwa_name</code> <span class="field-gate">Individuell</span></td><td>Text</td
-						><td>App-Name</td></tr
-					>
-					<tr
-						><td><code>pwa_short_name</code> <span class="field-gate">Individuell</span></td><td
-							>Text</td
-						><td>App-Kurzname</td></tr
+						><td><code>app_icon</code></td><td>Bild (512×512)</td><td
+							>App-Icon (Home-Bildschirm, PWA)</td
+						></tr
 					>
 					<tr
 						><td><code>pwa_theme_color</code> <span class="field-gate">Individuell</span></td><td
 							>Farbe</td
-						><td>App Theme-Farbe (Browser-Chrome)</td></tr
-					>
-					<tr
-						><td><code>pwa_icon</code> <span class="field-gate">Individuell</span></td><td
-							>Bild (512×512)</td
-						><td>App-Icon (Thumbnail 192×192)</td></tr
+						><td>App &amp; Browser Statusleisten-Farbe</td></tr
 					>
 				</tbody>
 			</table>
@@ -1554,7 +1564,9 @@
 					<tr><td><code>uid</code></td><td>UID</td><td>Slug</td></tr>
 					<tr><td><code>name</code></td><td>Text</td><td>Name der Schrift</td></tr>
 					<tr
-						><td><code>provider</code></td><td>Auswahl</td><td>Anbieter: Google / Adobe / Lokal</td
+						><td><code>provider</code></td><td>Auswahl</td><td
+							>Anbieter: Google (selbst gehostet) / Lokal (Schriftdateien in Prismic, selbst
+							gehostet)</td
 						></tr
 					>
 					<tr
@@ -1640,7 +1652,13 @@
 							>Land (CH / DE / AT / LI / Sonstiges)</td
 						></tr
 					>
-					<tr><td><code>location_map_url</code></td><td>Link</td><td>Google Maps URL</td></tr>
+					<tr
+						><td><code>location_map_url</code></td><td>Text</td><td
+							>Kartenpunkt: OSM-Link, Koordinaten oder Google/Apple/swisstopo-Link (<code
+								>src/lib/mapPoint.js</code
+							>), Anzeige immer OpenStreetMap</td
+						></tr
+					>
 				</tbody>
 			</table>
 			<p class="table-label">Tab: Details</p>
@@ -1928,7 +1946,7 @@
 				</tbody>
 			</table>
 			<p class="table-label">
-				Tab: Online-Handel <span style="font-size:0.8em;opacity:0.6;"
+				Tab: Online-Handel <span class="[font-size:0.8em] [opacity:0.6]"
 					>(Feature: ecommerce · Plan: individuell)</span
 				>
 			</p>
@@ -1961,15 +1979,10 @@
 							<code>Monatlich</code></td
 						></tr
 					>
-					<tr
-						><td><code>ecommerce_stripe_url</code></td><td>Link</td><td
-							>Stripe Hosted Checkout URL (<code>https://buy.stripe.com/…</code>)</td
-						></tr
-					>
 				</tbody>
 			</table>
 			<p class="table-label">
-				Tab: Leistungen <span style="font-size:0.8em;opacity:0.6;"
+				Tab: Leistungen <span class="[font-size:0.8em] [opacity:0.6]"
 					>(Feature: ecommerce · Plan: individuell)</span
 				>
 			</p>
@@ -2407,7 +2420,7 @@
 			<p>
 				Drei-Schritt-Checkout (<code>/beauftragung</code> →
 				<code>/beauftragung/zusammenfassung</code>
-				→ <code>/beauftragung/bestaetigung</code>) mit drei Zahlungswegen (Stripe, Rechnung, Bar),
+				→ <code>/beauftragung/bestaetigung</code>) mit zwei Zahlungswegen (Rechnung, Bar),
 				PDF-Rechnungsgenerierung, E-Mail-Versand über Resend und Kundendatenspeicherung via Netlify
 				Blobs.
 			</p>
@@ -2529,12 +2542,6 @@
 							>POST <code>/api/save-customer</code> → Netlify Blobs <code>kunden</code> + POST zu
 							Netlify Forms (<code>beauftragung_bar</code>)</td
 						><td>Ja</td></tr
-					>
-					<tr
-						><td><strong>Stripe</strong></td><td
-							>Redirect zu Stripe Hosted Checkout (<code>ecommerce_stripe_url</code> aus Prismic +
-							<code>?prefilled_email=…</code>). Kein SDK, kein Webhook.</td
-						><td>Nein</td></tr
 					>
 				</tbody>
 			</table>
@@ -2664,18 +2671,15 @@
 							>Login-Formular — schickt <code>ADMIN_SECRET</code> als Query-Param</td
 						></tr
 					>
+					<tr><td><code>/admin/dashboard</code></td><td>Links zu Kunden und Buchungen</td></tr>
 					<tr
-						><td><code>/admin/dashboard?secret=…</code></td><td>Links zu Kunden und Buchungen</td
-						></tr
-					>
-					<tr
-						><td><code>/admin/kunden?secret=…</code></td><td
+						><td><code>/admin/kunden</code></td><td
 							>Tabelle aller Kunden (Datum, Name, E-Mail, Betrag, Zahlungsart-Badge). Action:
 							löschen.</td
 						></tr
 					>
 					<tr
-						><td><code>/admin/buchungen?secret=…</code></td><td
+						><td><code>/admin/buchungen</code></td><td
 							>Drei Tabellen: gebuchte Termine / freie Termine / gesperrte Termine. Actions:
 							löschen, sperren, entsperren.</td
 						></tr
@@ -2684,9 +2688,10 @@
 			</table>
 
 			<div class="callout callout-warn">
-				<strong>Authentifizierung Admin:</strong> Nur via
-				<code>?secret=ADMIN_SECRET</code>-Query-Parameter — kein Session-Cookie. Das Secret muss bei
-				jedem Link mitgegeben werden.
+				<strong>Authentifizierung Admin:</strong> Login unter <code>/admin</code> mit
+				<code>ADMIN_SECRET</code> → signiertes Session-Cookie (8 h). Alle
+				<code>/admin/*</code>-Routen werden zentral in <code>hooks.server.ts</code> geschützt. Links in
+				E-Mails (Freigaben) tragen ein Token pro Aktion statt des Passworts.
 			</div>
 
 			<p class="table-label">Environment-Variablen</p>
@@ -2713,22 +2718,17 @@
 						><td>resend.com Dashboard → API Keys</td></tr
 					>
 					<tr
-						><td><code>EMAIL_FROM_ADDRESS</code></td><td>Absender aller transaktionalen Mails</td
-						><td>Ja</td><td>Muss verifizierte Domain bei Resend sein</td></tr
+						><td><code>EMAIL_FROM_ADDRESS</code></td><td
+							>Veraltet – Absender jetzt in Prismic (Einstellungen → «Absender-E-Mail»)</td
+						><td>Nein</td><td>Nur Übergang, solange das Prismic-Feld leer ist</td></tr
 					>
 					<tr
-						><td><code>INVOICE_TO_EMAIL</code></td><td
-							>Empfänger der Geschäfts-Benachrichtigungen</td
-						><td>Ja</td><td>Beliebige E-Mail-Adresse</td></tr
+						><td><code>notification_email</code> (Prismic)</td><td
+							>Empfänger der Geschäfts-Benachrichtigungen (leer = Verantwortliche E-Mail)</td
+						><td>Nein</td><td>Keine Env-Var mehr</td></tr
 					>
 				</tbody>
 			</table>
-
-			<div class="callout">
-				<strong>Stripe:</strong> Kein SDK installiert, kein Webhook. Nur externer Redirect zu Stripe
-				Hosted Checkout (<code>ecommerce_stripe_url</code> aus dem Prismic Page-Dokument der
-				Dienstleistung). Kein <code>STRIPE_SECRET_KEY</code> nötig.
-			</div>
 		</section>
 
 		<div class="section-divider">Klap Studio</div>
@@ -2736,7 +2736,7 @@
 		<section id="arch-klapstudio">
 			<h2>Klap Studio <code class="slice-tag">KlapStudio.svelte</code></h2>
 			<p>
-				Visuelles Design-Panel für Live-Colour-Picking direkt auf der gerenderten Seite. Ändert
+				Visuelles Design Studio für Live-Colour-Picking direkt auf der gerenderten Seite. Ändert
 				Farben, Schriftarten und Gradienten nur im DOM — keine Werte werden gespeichert.
 				Kopier-Buttons liefern Hex-Codes, die man dann in Prismic eintragen kann.
 			</p>
@@ -3309,7 +3309,7 @@
 				<tbody>
 					<tr
 						><td><code>ADMIN_SECRET</code></td><td>Beliebig (z.B. UUID)</td><td
-							>Authentifizierung für /admin/* Routes → URL-Parameter: <code>?secret=...&</code></td
+							>Passwort für den Admin-Login unter <code>/admin</code> (Session-Cookie)</td
 						></tr
 					>
 					<tr
@@ -3328,13 +3328,13 @@
 						></tr
 					>
 					<tr
-						><td><code>EMAIL_FROM_ADDRESS</code></td><td>Absender-E-Mail</td><td
-							>Absender-E-Mail (muss in Resend verifiziert sein)</td
+						><td><code>email_from_address</code></td><td>Absender-E-Mail</td><td
+							>Absender aller E-Mails (Tab Main, Domain in Resend verifiziert)</td
 						></tr
 					>
 					<tr
-						><td><code>INVOICE_TO_EMAIL</code></td><td>Geschäfts-E-Mail (optional)</td><td
-							>Geschäfts-E-Mail für Benachrichtigungen (bei E-Commerce)</td
+						><td><code>notification_email</code></td><td>Benachrichtigungen an (intern)</td><td
+							>Empfänger interner Meldungen (leer = Verantwortliche E-Mail)</td
 						></tr
 					>
 				</tbody>
@@ -3450,7 +3450,7 @@
 							Ankunftserinnerung an Mieter (sofort, nicht via Scheduler)</td
 						></tr
 					>
-					<tr style="opacity:0.5; font-style:italic;"
+					<tr class="[opacity:0.5] [font-style:italic]"
 						><td colspan="2">automatisch (Scheduler, 08:00 UTC)</td><td
 							>Falls Anreise = übermorgen &amp; <code>reminderSent = false</code> → ✉ Ankunftserinnerung
 							an Mieter</td
@@ -3461,12 +3461,12 @@
 							>→ Check-in → ✉ Interne Benachrichtigung an Betreiber</td
 						></tr
 					>
-					<tr style="opacity:0.5; font-style:italic;"
+					<tr class="[opacity:0.5] [font-style:italic]"
 						><td colspan="2">automatisch (Scheduler)</td><td
 							>24h nach Ankunft → ✉ Nach-Ankunft-Mail an Mieter</td
 						></tr
 					>
-					<tr style="opacity:0.5; font-style:italic;"
+					<tr class="[opacity:0.5] [font-style:italic]"
 						><td colspan="2">automatisch (Scheduler)</td><td
 							>12h vor Abreise → ✉ Abreiseerinnerung an Mieter</td
 						></tr
@@ -3662,9 +3662,9 @@
 			</div>
 
 			<div class="callout">
-				<strong>E-Mail-Versand:</strong> Nutzt <code>RESEND_API_KEY</code> +
-				<code>EMAIL_FROM_ADDRESS</code>. Wenn nicht konfiguriert: User wird trotzdem erstellt,
-				E-Mail versendet nicht (kein Fehler-Abbruch).
+				<strong>E-Mail-Versand:</strong> Nutzt <code>RESEND_API_KEY</code> + «Absender-E-Mail» aus den
+				Einstellungen. Wenn nicht konfiguriert: User wird trotzdem erstellt, E-Mail versendet nicht (kein
+				Fehler-Abbruch).
 			</div>
 		</section>
 

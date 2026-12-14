@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { pageColors } from '$lib/stores/pageColors';
+	const pageColorsStore = pageColors();
 	import { TIMEZONES } from '$lib/utils/timezones';
 	import { theme } from '$lib/stores/theme';
 	import { shadeColor } from '$lib/utils/color';
@@ -65,35 +67,63 @@
 		endzeit?: string;
 		sessionLaenge?: number | null;
 		arbeitstagLabel?: string;
+		angebotId?: string;
 	}
+	// Appointment field without a name in the CMS → default label
+	$: fieldLabel = field.field_name || (field.field_type === 'Termin' ? $_('Termin') : '');
+
 	let termine: AvailableTermin[] = [];
+	// Offer preselected via ?angebot=<uid> (Kacheln «Buchbare Angebote»); cleared by «Alle Angebote anzeigen»
+	let allTermine: AvailableTermin[] = [];
+	let preselectedOffer = '';
+	let offerWithoutSlots = false;
 	let termineLoading = false;
 	let termineError = false;
 	let selectedTermin = '';
+	// Steps from the customer's view: offer → day → time
+	let selectedOffer = '';
 	let selectedWorkday = '';
-	let selectedTime = '';
 
-	$: termineByWorkday = termine.reduce<Record<string, Record<string, AvailableTermin[]>>>(
-		(groups, termin) => {
-			const workday = termin.arbeitstagLabel || termin.label.split(' – ')[0] || 'Termin';
-			const time = termin.uhrzeit || 'Ganztägig';
-			(groups[workday] ??= {})[time] ??= [];
-			groups[workday][time].push(termin);
-			return groups;
-		},
-		{}
+	type Offer = { id: string; titel: string; sessionLaenge?: number | null };
+	const offerKey = (t: AvailableTermin) => t.angebotId || t.titel || t.label;
+	$: offers = Object.values(
+		termine.reduce<Record<string, Offer>>((map, t) => {
+			map[offerKey(t)] ??= {
+				id: offerKey(t),
+				titel: t.titel ?? t.label,
+				sessionLaenge: t.sessionLaenge
+			};
+			return map;
+		}, {})
 	);
+	// Only one offer (or preselected) → no offer step
+	$: activeOffer = selectedOffer || (offers.length === 1 ? offers[0].id : '');
+	$: activeOfferInfo = offers.find((o) => o.id === activeOffer);
+	// Days → times of the chosen offer (one slot per time)
+	$: termineByWorkday = termine
+		.filter((t) => offerKey(t) === activeOffer)
+		.reduce<Record<string, Record<string, AvailableTermin>>>((groups, termin) => {
+			const workday = termin.arbeitstagLabel || termin.label.split(' – ')[0] || $_('Termin');
+			const time = termin.uhrzeit || $_('Ganztägig');
+			(groups[workday] ??= {})[time] ??= termin;
+			return groups;
+		}, {});
 	$: selectedWorkdaySlots = termineByWorkday[selectedWorkday] ?? {};
-	$: selectedTimeTermine = selectedWorkdaySlots[selectedTime] ?? [];
+
+	function showAllOffers() {
+		preselectedOffer = '';
+		offerWithoutSlots = false;
+		termine = allTermine;
+		chooseOffer('');
+	}
+
+	function chooseOffer(offer: string) {
+		selectedOffer = offer;
+		chooseWorkday('');
+	}
 
 	function chooseWorkday(workday: string) {
 		selectedWorkday = workday;
-		selectedTime = '';
-		selectedTermin = '';
-	}
-
-	function chooseTime(time: string) {
-		selectedTime = time;
 		selectedTermin = '';
 	}
 
@@ -304,14 +334,23 @@
 		termineError = false;
 		selectedTermin = '';
 		selectedWorkday = '';
-		selectedTime = '';
+		selectedOffer = '';
 		try {
 			const r = await fetch('/api/termine');
 			if (!r.ok) {
 				termineError = true;
 				return;
 			}
-			termine = await r.json();
+			allTermine = await r.json();
+			const offerUid = new URL(window.location.href).searchParams.get('angebot') ?? '';
+			const offerTermine = offerUid
+				? allTermine.filter((termin) => termin.angebotId === offerUid)
+				: [];
+			// No free slots for the chosen offer → hint (other offers on request)
+			preselectedOffer = offerTermine.length ? offerTermine[0].titel || offerUid : '';
+			selectedOffer = offerTermine.length ? offerKey(offerTermine[0]) : '';
+			offerWithoutSlots = !!offerUid && !offerTermine.length;
+			termine = offerUid ? offerTermine : allTermine;
 		} catch {
 			termineError = true;
 		} finally {
@@ -356,19 +395,22 @@
 	let prefix = '+41';
 	let localNumber = '';
 	export let value: string | number = '';
-	let textValue = '';
+	// Start value from the parent (e.g. currency switch «CHF»), then two-way via bind:value
+	let textValue = typeof value === 'string' ? value : '';
 	let numberValue: number | null = typeof value === 'number' ? value : null;
 	$: if (
 		htmlType === 'text' ||
 		htmlType === 'search' ||
 		htmlType === 'code' ||
-		htmlType === 'email'
+		htmlType === 'email' ||
+		htmlType === 'select' ||
+		htmlType === 'textarea'
 	)
 		value = textValue;
 	$: if (htmlType === 'number') value = numberValue ?? '';
 	$: if (htmlType === 'tel') value = localNumber ? `${prefix} ${localNumber}` : '';
 
-	$: selectOptionBg = shadeColor($theme.pageBgColor || '#ffffff', -30);
+	$: selectOptionBg = shadeColor($pageColorsStore.pageBgColor || '#ffffff', -30);
 
 	function handleCodeInput(e: Event) {
 		textValue = (e.target as HTMLInputElement).value.toUpperCase();
@@ -388,14 +430,14 @@
 	<!-- Label -->
 	{#if htmlType !== 'checkbox' && showLabel}
 		<label
-			for={key}
+			for={inputId ?? key}
 			class={inline
 				? 'text-base font-bold flex-shrink-0'
 				: compact
 					? 'block text-sm font-semibold mb-1'
 					: 'block text-base font-bold'}
 		>
-			{field.field_name ?? ''}{field.required ? ' *' : ''}
+			{fieldLabel}{field.required ? ' *' : ''}
 		</label>
 	{/if}
 
@@ -408,12 +450,7 @@
 				bind:value={textValue}
 				required={field.required}
 				placeholder={field.placeholder ?? ''}
-				class={compact
-					? 'w-full border px-3 py-2 bg-transparent focus:outline-none'
-					: 'input mt-1 p-2 block w-full rounded-none border-b focus:border-b-2 focus:outline-none focus:ring-0 sm:text-sm'}
-				style={compact
-					? 'border-color: color-mix(in srgb, var(--page-color) 27%, transparent); color: var(--page-color);'
-					: 'background-color: var(--page-bg-color); color: var(--page-color); border-bottom-color: var(--page-color);'}
+				class={compact ? 'form-input-compact' : 'input form-input'}
 				on:input
 				on:blur
 				on:change
@@ -426,12 +463,7 @@
 				bind:value={textValue}
 				required={field.required}
 				placeholder={field.placeholder ?? ''}
-				class={compact
-					? 'w-full border px-3 py-2 bg-transparent focus:outline-none'
-					: 'input mt-1 p-2 block w-full rounded-none border-b focus:border-b-2 focus:outline-none focus:ring-0 sm:text-sm'}
-				style={compact
-					? 'border-color: color-mix(in srgb, var(--page-color) 27%, transparent); color: var(--page-color);'
-					: 'background-color: var(--page-bg-color); color: var(--page-color); border-bottom-color: var(--page-color);'}
+				class={compact ? 'form-input-compact' : 'input form-input'}
 				on:input
 				on:blur
 				on:change
@@ -446,12 +478,7 @@
 				min={field.min ?? undefined}
 				max={field.max ?? undefined}
 				placeholder={field.placeholder ?? ''}
-				class={compact
-					? 'w-full border px-3 py-2 bg-transparent focus:outline-none'
-					: 'input mt-1 p-2 block w-full rounded-none border-b focus:border-b-2 focus:outline-none focus:ring-0 sm:text-sm'}
-				style={compact
-					? 'border-color: color-mix(in srgb, var(--page-color) 27%, transparent); color: var(--page-color);'
-					: 'background-color: var(--page-bg-color); color: var(--page-color); border-bottom-color: var(--page-color);'}
+				class={compact ? 'form-input-compact' : 'input form-input'}
 				on:blur
 				on:change
 			/>
@@ -466,11 +493,8 @@
 				maxlength={field.maxlength ?? undefined}
 				autocomplete="off"
 				class={compact
-					? 'w-full border px-3 py-2 bg-transparent focus:outline-none uppercase tracking-widest font-mono code-input'
-					: 'input mt-1 p-2 block w-full rounded-none border-b focus:border-b-2 focus:outline-none focus:ring-0 sm:text-sm uppercase tracking-widest font-mono code-input'}
-				style={compact
-					? 'border-color: color-mix(in srgb, var(--page-color) 27%, transparent); color: var(--page-color);'
-					: 'background-color: var(--page-bg-color); color: var(--page-color); border-bottom-color: var(--page-color);'}
+					? 'form-input-compact uppercase tracking-widest font-mono code-input'
+					: 'input form-input uppercase tracking-widest font-mono code-input'}
 				on:input={handleCodeInput}
 				on:blur
 				on:change
@@ -483,25 +507,16 @@
 				bind:value={textValue}
 				required={field.required}
 				placeholder={field.placeholder ?? ''}
-				class={compact
-					? 'w-full border px-3 py-2 bg-transparent focus:outline-none'
-					: 'input mt-1 p-2 block w-full rounded-none border-b focus:border-b-2 focus:outline-none focus:ring-0 sm:text-sm'}
-				style={compact
-					? 'border-color: color-mix(in srgb, var(--page-color) 27%, transparent); color: var(--page-color);'
-					: 'background-color: var(--page-bg-color); color: var(--page-color); border-bottom-color: var(--page-color);'}
+				class={compact ? 'form-input-compact' : 'input form-input'}
 				on:blur
 				on:change
 			/>
 		{:else if htmlType === 'tel'}
 			{#if compact}
-				<div
-					class="flex items-center border"
-					style="border-color: color-mix(in srgb, var(--page-color) 27%, transparent);"
-				>
+				<div class="form-input-compact flex items-center p-0">
 					<select
 						bind:value={prefix}
-						class="p-2 shrink-0 focus:outline-none bg-transparent"
-						style="color: var(--page-color); border: none;"
+						class="p-2 shrink-0 focus:outline-none bg-transparent text-page border-0"
 					>
 						{#each countryPrefixes as cp}
 							<option value={cp.prefix}>{cp.label}</option>
@@ -509,28 +524,23 @@
 					</select>
 					<input
 						type="tel"
-						id={key}
+						id={inputId ?? key}
 						bind:value={localNumber}
 						required={field.required}
 						placeholder={field.placeholder ?? ''}
 						pattern={'[0-9 \\-\\(\\)]{4,25}'}
 						inputmode="numeric"
-						class="py-2 pr-3 flex-1 focus:outline-none bg-transparent"
-						style="color: var(--page-color); border: none;"
+						class="py-2 pr-3 min-w-0 flex-1 focus:outline-none bg-transparent text-page border-0"
 						on:input={sanitizeTel}
 						on:blur
 						on:change
 					/>
 				</div>
 			{:else}
-				<div
-					class="flex items-end mt-1 border-b focus-within:border-b-2"
-					style="border-bottom-color: var(--page-color);"
-				>
+				<div class="form-input-underline flex items-end mt-1">
 					<select
 						bind:value={prefix}
-						class="input p-2 shrink-0 focus:outline-none focus:ring-0 appearance-none cursor-pointer"
-						style="background-color: var(--page-bg-color); color: var(--page-color); border: none;"
+						class="input p-2 shrink-0 focus:outline-none focus:ring-0 appearance-none cursor-pointer bg-page-bg text-page border-0"
 					>
 						{#each countryPrefixes as cp}
 							<option value={cp.prefix}>{cp.label}</option>
@@ -538,14 +548,13 @@
 					</select>
 					<input
 						type="tel"
-						id={key}
+						id={inputId ?? key}
 						bind:value={localNumber}
 						required={field.required}
 						placeholder={field.placeholder ?? ''}
 						pattern={'[0-9 \\-\\(\\)]{4,25}'}
 						inputmode="numeric"
-						class="input p-2 flex-1 focus:outline-none focus:ring-0"
-						style="background-color: var(--page-bg-color); color: var(--page-color); border: none;"
+						class="input p-2 min-w-0 flex-1 focus:outline-none focus:ring-0 bg-page-bg text-page border-0"
 						on:input={sanitizeTel}
 						on:blur
 						on:change
@@ -556,29 +565,26 @@
 		{:else if htmlType === 'textarea'}
 			{#if compact}
 				<textarea
-					id={key}
+					id={inputId ?? key}
 					name={key}
 					required={field.required}
 					placeholder={field.placeholder ?? ''}
 					rows="4"
-					class="w-full border px-3 py-2 bg-transparent focus:outline-none"
-					style="border-color: color-mix(in srgb, var(--page-color) 27%, transparent); color: var(--page-color);"
+					bind:value={textValue}
+					class="form-input-compact"
 					on:blur
 					on:change
 				></textarea>
 			{:else}
-				<div
-					class="border-b focus-within:border-b-2"
-					style="border-bottom-color: var(--page-color);"
-				>
+				<div class="form-input-underline">
 					<textarea
-						id={key}
+						id={inputId ?? key}
 						name={key}
 						required={field.required}
 						placeholder={field.placeholder ?? ''}
 						rows="4"
-						class="input mt-1 p-2 block w-full rounded-md focus:outline-none focus:ring-0"
-						style="background-color: var(--page-bg-color); color: var(--page-color);"
+						bind:value={textValue}
+						class="input mt-1 p-2 block w-full rounded-md focus:outline-none focus:ring-0 bg-page-bg text-page"
 						on:blur
 						on:change
 					></textarea>
@@ -589,21 +595,18 @@
 				id={inputId ?? key}
 				name={inputId ?? key}
 				required={field.required}
-				class={compact
-					? 'w-full border px-3 py-2 bg-transparent focus:outline-none'
-					: 'input mt-1 p-2 block w-full rounded-md border-b focus:border-b-2 focus:outline-none focus:ring-0'}
-				style={compact
-					? 'border-color: color-mix(in srgb, var(--page-color) 27%, transparent); color: var(--page-color);'
-					: 'background-color: var(--page-bg-color); color: var(--page-color); border-bottom-color: var(--page-color);'}
+				bind:value={textValue}
+				class={compact ? 'form-input-compact' : 'input form-input rounded-md'}
 				on:blur
 				on:change
 			>
-				<option value="" disabled selected>Bitte auswählen</option>
+				<!-- Optional field: the empty choice can be selected again -->
+				<option value="" disabled={!!field.required}>{$_('Bitte auswählen')}</option>
 				{#each field.options?.split(',') || [] as option}
 					<option
 						value={option?.trim() ?? ''}
-						style="background-color: {selectOptionBg}; color: var(--page-color);"
-						>{option?.trim() ?? ''}</option
+						class="text-page"
+						style:background-color={selectOptionBg}>{option?.trim() ?? ''}</option
 					>
 				{/each}
 			</select>
@@ -616,7 +619,7 @@
 							name={key}
 							value={option?.trim() ?? ''}
 							required={field.required}
-							class="form-radio text-indigo-600 focus:ring-indigo-500"
+							class="shrink-0"
 						/>
 						<span class="ml-2">{option?.trim() ?? ''}</span>
 					</label>
@@ -627,20 +630,14 @@
 				id={inputId ?? key}
 				name={inputId ?? key}
 				required={field.required}
-				class={compact
-					? 'w-full border px-3 py-2 bg-transparent focus:outline-none'
-					: 'input mt-1 p-2 block w-full rounded-md border-b focus:border-b-2 focus:outline-none focus:ring-0'}
-				style={compact
-					? 'border-color: color-mix(in srgb, var(--page-color) 27%, transparent); color: var(--page-color);'
-					: 'background-color: var(--page-bg-color); color: var(--page-color); border-bottom-color: var(--page-color);'}
+				class={compact ? 'form-input-compact' : 'input form-input rounded-md'}
 				on:blur
 				on:change
 			>
-				<option value="" disabled selected>Bitte auswählen</option>
+				<option value="" disabled selected>{$_('Bitte auswählen')}</option>
 				{#each countries as country}
-					<option
-						value={country}
-						style="background-color: {selectOptionBg}; color: var(--page-color);">{country}</option
+					<option value={country} class="text-page" style:background-color={selectOptionBg}
+						>{country}</option
 					>
 				{/each}
 			</select>
@@ -655,108 +652,129 @@
 			</div>
 		{:else if htmlType === 'select-termin'}
 			{#if termineLoading}
-				<p class="text-sm opacity-60">Termine werden geladen…</p>
+				<div class="page-loading-overlay" role="status" aria-live="polite">
+					<div class="page-loading-spinner" aria-hidden="true"></div>
+					<span class="sr-only">{$_('Termine werden geladen…')}</span>
+				</div>
 			{:else if termineError}
-				<p class="text-sm text-red-500">Termine konnten nicht geladen werden.</p>
+				<p class="text-sm text-red-500">{$_('Termine konnten nicht geladen werden.')}</p>
+			{:else if offerWithoutSlots}
+				<p class="termin-offer-hint text-sm">
+					{$_('Für das gewählte Angebot sind zurzeit keine Termine frei.')}
+					{#if allTermine.length}
+						·
+						<button type="button" class="underline" on:click={showAllOffers}>
+							{$_('Alle Angebote anzeigen')}
+						</button>
+					{/if}
+				</p>
 			{:else if termine.length === 0}
-				<p class="text-sm opacity-60">Keine verfügbaren Termine.</p>
+				<p class="text-sm opacity-60">{$_('Keine verfügbaren Termine.')}</p>
 			{:else}
-				<div class="termin-selection" role="radiogroup" aria-label={field.field_name ?? 'Termin'}>
-					{#if !selectedWorkday}
+				{#if preselectedOffer}
+					<p class="termin-offer-hint text-sm">
+						{$_('Termine für')} «{preselectedOffer}» ·
+						<button type="button" class="underline" on:click={showAllOffers}>
+							{$_('Alle Angebote anzeigen')}
+						</button>
+					</p>
+				{/if}
+				<div
+					class="termin-selection"
+					role="radiogroup"
+					aria-label={field.field_name ?? $_('Termin')}
+				>
+					{#if !activeOffer}
 						<section class="termin-step">
-							<h4>{$_('Tag wählen')}</h4>
+							<h4>{$_('Angebot wählen')}</h4>
 							<div class="termin-day-options">
-								{#each Object.keys(termineByWorkday) as workday}
-									<button
-										type="button"
-										class="termin-day-option"
-										on:click={() => chooseWorkday(workday)}
-									>
-										{workday}
-									</button>
-								{/each}
-							</div>
-						</section>
-					{:else if !selectedTime}
-						<section class="termin-step">
-							<div class="termin-step-heading">
-								<h4>{selectedWorkday}</h4>
-								<button type="button" class="termin-back" on:click={() => chooseWorkday('')}
-									>{$_('Tag ändern')}</button
-								>
-							</div>
-							<h5 class="termin-step-title">{$_('Zeit wählen')}</h5>
-							<div class="termin-time-options">
-								{#each Object.entries(selectedWorkdaySlots) as [time, slotTermine]}
+								{#each offers as offer (offer.id)}
 									<button
 										type="button"
 										class="termin-time-option"
-										on:click={() => chooseTime(time)}
+										on:click={() => chooseOffer(offer.id)}
 									>
-										<strong
-											>{time}{slotTermine[0]?.endzeit ? `–${slotTermine[0].endzeit}` : ''}</strong
-										>
-										<span>{slotTermine.length} {$_('Angebote')}</span>
+										<strong>{offer.titel}</strong>
+										{#if offer.sessionLaenge}<span>{offer.sessionLaenge} {$_('Minuten')}</span>{/if}
 									</button>
 								{/each}
 							</div>
 						</section>
 					{:else}
-						<section class="termin-step">
-							<div class="termin-step-heading">
-								<h4>{selectedWorkday}</h4>
-								<button type="button" class="termin-back" on:click={() => chooseTime('')}
-									>{$_('Zeit ändern')}</button
+						<div class="termin-step-heading">
+							<p class="termin-step-choice">
+								<strong>{activeOfferInfo?.titel ?? ''}</strong>{#if activeOfferInfo?.sessionLaenge}
+									<small class="termin-step-sub"
+										>{activeOfferInfo.sessionLaenge} {$_('Minuten')}</small
+									>{/if}
+							</p>
+							{#if offers.length > 1 && !preselectedOffer}
+								<button type="button" class="termin-back" on:click={() => chooseOffer('')}
+									>{$_('Angebot ändern')}</button
 								>
-							</div>
-							<h5 class="termin-step-title">
-								{selectedTime}{selectedTimeTermine[0]?.endzeit
-									? `–${selectedTimeTermine[0].endzeit}`
-									: ''}
-							</h5>
-							<div class="termin-options">
-								{#each selectedTimeTermine as t}
-									<label class:selected={selectedTermin === t.id} class="termin-option">
-										<input
-											type="radio"
-											id={`${key}-${t.id}`}
-											name={key}
-											value={t.id}
-											bind:group={selectedTermin}
-											required={field.required}
-											on:blur
-											on:change
-										/>
-										<span class="termin-option-content">
-											<strong>{t.titel ?? t.label}</strong>
-											{#if t.sessionLaenge}<small>{t.sessionLaenge} Minuten</small>{/if}
-										</span>
-									</label>
-								{/each}
-							</div>
-						</section>
+							{/if}
+						</div>
+						{#if !selectedWorkday}
+							<section class="termin-step">
+								<h4 class="termin-step-title">{$_('Tag wählen')}</h4>
+								<div class="termin-day-options">
+									{#each Object.keys(termineByWorkday) as workday}
+										<button
+											type="button"
+											class="termin-day-option"
+											on:click={() => chooseWorkday(workday)}
+										>
+											{workday}
+										</button>
+									{/each}
+								</div>
+							</section>
+						{:else}
+							<section class="termin-step">
+								<div class="termin-step-heading">
+									<p class="termin-step-choice"><strong>{selectedWorkday}</strong></p>
+									<button type="button" class="termin-back" on:click={() => chooseWorkday('')}
+										>{$_('Tag ändern')}</button
+									>
+								</div>
+								<h4 class="termin-step-title">{$_('Zeit wählen')}</h4>
+								<div class="termin-options">
+									{#each Object.entries(selectedWorkdaySlots) as [time, t] (t.id)}
+										<label class:selected={selectedTermin === t.id} class="termin-option">
+											<input
+												type="radio"
+												id={`${key}-${t.id}`}
+												name={key}
+												value={t.id}
+												bind:group={selectedTermin}
+												required={field.required}
+												on:blur
+												on:change
+											/>
+											<span class="termin-option-content">
+												<strong>{time}{t.endzeit ? `–${t.endzeit}` : ''}</strong>
+											</span>
+										</label>
+									{/each}
+								</div>
+							</section>
+						{/if}
 					{/if}
 				</div>
 			{/if}
 		{:else if htmlType === 'select-zeitzone'}
 			<select
-				id={key}
+				id={inputId ?? key}
 				name={key}
 				required={field.required}
-				class={compact
-					? 'w-full border px-3 py-2 bg-transparent focus:outline-none'
-					: 'input mt-1 p-2 block w-full rounded-md border-b focus:border-b-2 focus:outline-none focus:ring-0'}
-				style={compact
-					? 'border-color: color-mix(in srgb, var(--page-color) 27%, transparent); color: var(--page-color);'
-					: 'background-color: var(--page-bg-color); color: var(--page-color); border-bottom-color: var(--page-color);'}
+				class={compact ? 'form-input-compact' : 'input form-input rounded-md'}
 				on:blur
 				on:change
 			>
-				<option value="">Zeitzone wählen</option>
+				<option value="">{$_('Zeitzone wählen')}</option>
 				{#each TIMEZONES as tz}
-					<option
-						value={tz.value}
-						style="background-color: {selectOptionBg}; color: var(--page-color);">{tz.label}</option
+					<option value={tz.value} class="text-page" style:background-color={selectOptionBg}
+						>{tz.label}</option
 					>
 				{/each}
 			</select>
@@ -793,8 +811,15 @@
 	}
 
 	.termin-step-heading h4,
-	.termin-step-title {
+	.termin-step-title,
+	.termin-step-choice {
 		margin: 0;
+	}
+
+	.termin-step-sub {
+		margin-left: 0.5rem;
+		font-size: 0.8rem;
+		font-weight: 400;
 	}
 
 	.termin-day-options,
@@ -894,6 +919,10 @@
 			border-color 0.15s ease,
 			background-color 0.15s ease,
 			transform 0.15s ease;
+	}
+
+	.termin-option-static {
+		cursor: default;
 	}
 
 	.termin-option:hover {

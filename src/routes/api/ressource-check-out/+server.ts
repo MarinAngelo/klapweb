@@ -1,12 +1,11 @@
 import { json } from '@sveltejs/kit';
+import { checkoutBillingMail } from '$lib/server/ressourceMail';
 import { checkOutBuchung, updateRessourceBuchung } from '$lib/server/ressourceBuchungen';
 import { listAnnahmenFuerBuchung, berechneCredits } from '$lib/server/aufgaben';
 import { createClient } from '$lib/prismicio';
 import { env } from '$env/dynamic/private';
-
-function fmt(chf: number) {
-	return new Intl.NumberFormat('de-CH', { style: 'currency', currency: 'CHF' }).format(chf);
-}
+import { adminActionToken } from '$lib/server/adminAuth';
+import { getMailFrom, getNotifyTo } from '$lib/server/mailFrom';
 
 export async function POST({ request, fetch, url }) {
 	const { referenz, items, kommentar } = await request.json();
@@ -33,9 +32,8 @@ export async function POST({ request, fetch, url }) {
 
 	// ── Betreiber-Mail mit Abrechnung + Freigabe-Link ──────────────────────
 	const resendKey = env.RESEND_API_KEY;
-	const emailFrom = env.EMAIL_FROM_ADDRESS;
-	const adminSecret = env.ADMIN_SECRET;
-	let toEmail = env.INVOICE_TO_EMAIL || '';
+	const emailFrom = await getMailFrom();
+	let toEmail = await getNotifyTo(fetch);
 	if (!toEmail) {
 		try {
 			const client = createClient({ fetch });
@@ -47,46 +45,24 @@ export async function POST({ request, fetch, url }) {
 		}
 	}
 
-	if (resendKey && toEmail && emailFrom && adminSecret) {
-		const freigabeLink = `${url.origin}/api/freigabe-abrechnung?id=${encodeURIComponent(buchung.id)}&secret=${adminSecret}`;
-		const [vonY, vonM, vonD] = buchung.von.split('-');
-		const [bisY, bisM, bisD] = buchung.bis.split('-');
-
-		const aufgabenZeilen = erledigt.length
-			? erledigt.map((a) => `  · ${a.aufgabeTitel}: ${fmt(berechneCredits(a))}`)
-			: ['  (keine)'];
-
+	if (resendKey && toEmail && emailFrom && env.ADMIN_SECRET) {
+		// Token only authorises this approval — the admin password is never sent by mail
+		const freigabeLink = `${url.origin}/api/freigabe-abrechnung?id=${encodeURIComponent(buchung.id)}&token=${adminActionToken('freigabe-abrechnung', buchung.id)}`;
 		try {
 			const { Resend } = await import('resend');
 			const resend = new Resend(resendKey);
 			await resend.emails.send({
 				from: emailFrom,
 				to: toEmail,
-				subject: `Abrechnung freigeben: ${buchung.ressourceName ?? buchung.ressourceUid} – ${buchung.name ?? '–'}`,
-				text: [
-					`${buchung.name ?? '–'} hat ausgecheckt.`,
-					``,
-					`Ressource: ${buchung.ressourceName ?? buchung.ressourceUid}`,
-					`Anreise:   ${vonD}.${vonM}.${vonY}`,
-					`Abreise:   ${bisD}.${bisM}.${bisY}`,
-					`Personen:  ${buchung.personen}`,
-					...(items?.length ? [``, `Checkliste:`, ...items.map((i: string) => `  ${i}`)] : []),
-					...(kommentar ? [``, `Kommentar:`, kommentar] : []),
-					``,
-					`─────────────────────────────────────`,
-					`ABRECHNUNG`,
-					`─────────────────────────────────────`,
-					`Mietpreis:         ${fmt(buchung.preisCHF)}`,
-					`Credits (Aufgaben): ${fmt(creditsCHF)}`,
-					`─────────────────────────────────────`,
-					`Total:             ${fmt(abrechnungBetrag)}`,
-					``,
-					`Erledigte Aufgaben:`,
-					...aufgabenZeilen,
-					``,
-					`Abrechnung prüfen, korrigieren und freigeben:`,
+				...checkoutBillingMail({
+					...buchung,
+					items,
+					kommentar,
+					creditsCHF,
+					abrechnungBetrag,
+					aufgaben: erledigt.map((a) => ({ titel: a.aufgabeTitel, credits: berechneCredits(a) })),
 					freigabeLink
-				].join('\n')
+				})
 			});
 		} catch (e) {
 			console.error('Check-out Abrechnungs-Mail Fehler:', e);

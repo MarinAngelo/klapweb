@@ -1,5 +1,5 @@
 // Generates mock Prismic slice data from a model.json variation definition.
-import { t } from '$lib/i18n/translations';
+import { t } from '$lib/i18n/t';
 
 const LOREM =
 	'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.';
