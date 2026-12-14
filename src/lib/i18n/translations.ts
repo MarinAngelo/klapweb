@@ -2625,6 +2625,13 @@ export const translations: Record<string, Record<string, string>> = {
 				'Voluntary: without consent, the appointment takes place without recording. Consent can be withdrawn at any time.'
 		},
 	'Video-Raum öffnen': { 'de-ch': 'Video-Raum öffnen', 'en-us': 'Open video room' },
+	'Öffnen Sie den Link zur Terminzeit und wählen Sie «Aus dem Browser», eine Installation ist nicht nötig.':
+		{
+			'de-ch':
+				'Öffnen Sie den Link zur Terminzeit und wählen Sie «Aus dem Browser», eine Installation ist nicht nötig.',
+			'en-us':
+				'Open the link at the time of your appointment and choose «Aus dem Browser» (from the browser); no installation needed.'
+		},
 	'Den Link finden Sie auch in der Bestätigungs-Mail.': {
 		'de-ch': 'Den Link finden Sie auch in der Bestätigungs-Mail.',
 		'en-us': 'You will also find the link in the confirmation e-mail.'
@@ -4664,6 +4671,8 @@ export const translations: Record<string, Record<string, string>> = {
  * in Sie form → add the Du form here too.
  */
 export const duForms: Record<string, string> = {
+	'Öffnen Sie den Link zur Terminzeit und wählen Sie «Aus dem Browser», eine Installation ist nicht nötig.':
+		'Öffne den Link zur Terminzeit und wähle «Aus dem Browser», eine Installation ist nicht nötig.',
 	'Den Link finden Sie auch in der Bestätigungs-Mail.':
 		'Den Link findest du auch in der Bestätigungs-Mail.',
 	'Vielen Dank! Ihre Angaben wurden gesendet und werden geprüft.':

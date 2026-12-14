@@ -123,8 +123,8 @@ function appointmentMail(c: ConfirmationInput, kind: 'confirmation' | 'reminder'
 						meetingLine,
 						duSie(
 							c.style?.du,
-							'Öffnen Sie den Link zur Terminzeit im Browser, eine Installation ist nicht nötig.',
-							'Öffne den Link zur Terminzeit im Browser, eine Installation ist nicht nötig.'
+							'Öffnen Sie den Link zur Terminzeit und wählen Sie «Aus dem Browser», eine Installation ist nicht nötig.',
+							'Öffne den Link zur Terminzeit und wähle «Aus dem Browser», eine Installation ist nicht nötig.'
 						)
 					]
 				: []),

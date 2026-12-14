@@ -54,7 +54,10 @@
 					<strong>{$_('Video-Termin')}:</strong>
 					<a href={meeting} target="_blank" rel="noopener noreferrer">{$_('Video-Raum öffnen')}</a>
 					<br /><span class="text-muted text-sm"
-						>{$_('Den Link finden Sie auch in der Bestätigungs-Mail.')}</span
+						>{$_(
+							'Öffnen Sie den Link zur Terminzeit und wählen Sie «Aus dem Browser», eine Installation ist nicht nötig.'
+						)}
+						{$_('Den Link finden Sie auch in der Bestätigungs-Mail.')}</span
 					>
 				</p>
 			{/if}
