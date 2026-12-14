@@ -625,7 +625,7 @@
 	<main
 		id="main-content"
 		data-pagefind-body={searchIndexed ? '' : undefined}
-		class={`${isLandingPage && !isFullscreenP5LandingPage && !isFullscreenTextWithImageLandingPage ? 'pb-24' : ''} ${codePageSpacing ? 'pb-20 md:pb-28' : ''} ${stickyHeader ? 'header-is-sticky' : ''}`}
+		class={`${isUnderConstruction ? 'flex flex-col' : isLandingPage && !isFullscreenP5LandingPage && !isFullscreenTextWithImageLandingPage ? 'pb-24' : ''} ${codePageSpacing ? 'pb-20 md:pb-28' : ''} ${stickyHeader ? 'header-is-sticky' : ''}`}
 	>
 		{#if $page.data?.title && !hasBannerOverlap && !isDokuPage}
 			<Bounded class="bg-page-bg text-page" as="section">
