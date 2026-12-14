@@ -18,6 +18,7 @@
 	// Reaktive Daten-Sicherung
 	$: settingsData = settings?.data || {};
 	$: navigationLinks = navigation?.data?.links || [];
+	$: footerLinks = navigationLinks.filter((link) => link.footer_sec_nav === true);
 
 	function getWebUrl(link: unknown): { url: string; target?: string } | null {
 		const l = link as { link_type?: string; url?: string; target?: string };
@@ -61,6 +62,8 @@
 
 	$: email = settingsData.e_mail || '';
 	$: responsiblePersonCompany = settingsData.responsible_person_company || '';
+	// Top bar (footer links, contact) only when it has content
+	$: hasTopBar = footerLinks.length > 0 || !!email;
 	const currentYear = new Date().getFullYear();
 </script>
 
@@ -84,12 +87,12 @@
 				<path d={footerCurvePath} fill={footerCurveColor} />
 			</svg>
 		{/if}
-		<Bounded tag="div" yPadding="none" class="footer-body">
+		<Bounded tag="div" yPadding="none" class="footer-body {hasTopBar ? '' : 'footer-body-compact'}">
 			<div class="w-full h-full">
-				<div class="flex flex-col sm:flex-row sm:justify-center items-center lg:gap-4">
-					<ul class="flex flex-col items-center gap-0 mb-10">
-						{#each navigationLinks as link}
-							{#if link.footer_sec_nav === true}
+				{#if footerLinks.length > 0}
+					<div class="flex flex-col sm:flex-row sm:justify-center items-center lg:gap-4">
+						<ul class="flex flex-col items-center gap-0 mb-10">
+							{#each footerLinks as link}
 								{@const webUrl = getWebUrl(link.link)}
 								<li class="m-0">
 									{#if webUrl}
@@ -110,10 +113,10 @@
 										</PrismicLink>
 									{/if}
 								</li>
-							{/if}
-						{/each}
-					</ul>
-				</div>
+							{/each}
+						</ul>
+					</div>
+				{/if}
 
 				{#if email}
 					<div class="flex justify-center items-center h-full mb-9">
@@ -129,9 +132,11 @@
 					</div>
 				{/if}
 
-				<hr class="border-current opacity-20 mb-6" />
+				{#if hasTopBar}
+					<hr class="border-current opacity-20 mb-6" />
+				{/if}
 
-				<div class="mt-4 text-center">
+				<div class="text-center" class:mt-4={hasTopBar}>
 					<FooterLegalLinks {settings} {lang} {mainLang} />
 
 					<p class="footer-buttonbar-p">
