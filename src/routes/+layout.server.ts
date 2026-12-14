@@ -1,5 +1,6 @@
 import { createClient } from '$lib/prismicio';
 import { pageGutter } from '$lib/utils/pageGutter';
+import { getFontSize } from '$lib/utils/fontMapper';
 import { addressFormDu, senderFormIch } from '$lib/addressForm';
 import { error } from '@sveltejs/kit';
 import { buildTokenMap } from '$lib/utils/buildTokenMap.server';
@@ -213,6 +214,11 @@ export async function load({ params, fetch, cookies, url, locals }) {
 				pageFont && `--page-font:${pageFont}`,
 				containerMaxWidth && `--container-max-width:${containerMaxWidth}`,
 				(d as any).page_gutter && `--page-gutter:${pageGutter((d as any).page_gutter)}`,
+				// Grundschrift schon im ersten Bild (sonst springt der Text nach dem Laden)
+				`--global-size-mobile:${getFontSize((d as any).base_font_size_mobile)}`,
+				`--global-size-desktop:${getFontSize((d as any).base_font_size_desktop)}`,
+				`--p-font-offset-mobile:${(d as any).p_font_offset_mobile ?? 0}px`,
+				`--p-font-offset-desktop:${(d as any).p_font_offset_desktop ?? 0}px`,
 				// Kopfzeile
 				(d as any).site_title_font_size &&
 					`--site-title-font-size:${(d as any).site_title_font_size}`,

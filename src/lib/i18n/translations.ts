@@ -2,8 +2,9 @@
  * Zentrale Übersetzungsdatei
  * Key: Immer der deutsche Text (de-ch)
  * Values: Objekt mit den jeweiligen Übersetzungen
+ * Nur Daten: Nachschlagen über t() aus $lib/i18n/t (Browser lädt nur die nötige Sprache,
+ * scripts/vite-plugin-i18n.js)
  */
-import { dev } from '$app/environment';
 export const translations: Record<string, Record<string, string>> = {
 	'Mehr erfahren': {
 		'de-ch': 'Mehr erfahren',
@@ -1531,6 +1532,24 @@ export const translations: Record<string, Record<string, string>> = {
 		'en-us': 'Loading reviews…'
 	},
 	'Zur Rezension': { 'de-ch': 'Zur Rezension', 'en-us': 'View review' },
+	// Inhalts-Element «Lighthouse-Werte»
+	Geschwindigkeit: { 'de-ch': 'Geschwindigkeit', 'en-us': 'Performance' },
+	Barrierefreiheit: { 'de-ch': 'Barrierefreiheit', 'en-us': 'Accessibility' },
+	'Best Practices': { 'de-ch': 'Best Practices', 'en-us': 'Best practices' },
+	SEO: { 'de-ch': 'SEO', 'en-us': 'SEO' },
+	Gut: { 'de-ch': 'Gut', 'en-us': 'Good' },
+	Verbesserungsbedarf: { 'de-ch': 'Verbesserungsbedarf', 'en-us': 'Needs improvement' },
+	Schlecht: { 'de-ch': 'Schlecht', 'en-us': 'Poor' },
+	'Werte werden geladen…': { 'de-ch': 'Werte werden geladen…', 'en-us': 'Loading scores…' },
+	'{label}: {n} von 100': { 'de-ch': '{label}: {n} von 100', 'en-us': '{label}: {n} out of 100' },
+	'Gemessen mit Lighthouse (Mobil) am {date}': {
+		'de-ch': 'Gemessen mit Lighthouse (Mobil) am {date}',
+		'en-us': 'Measured with Lighthouse (mobile) on {date}'
+	},
+	'Zurzeit sind keine Messwerte verfügbar.': {
+		'de-ch': 'Zurzeit sind keine Messwerte verfügbar.',
+		'en-us': 'No scores are available at the moment.'
+	},
 	'Code kopieren': { 'de-ch': 'Code kopieren', 'en-us': 'Copy code' },
 	'Vorher/Nachher-Vergleich': {
 		'de-ch': 'Vorher/Nachher-Vergleich',
@@ -2593,6 +2612,49 @@ export const translations: Record<string, Record<string, string>> = {
 		'en-us': 'OpenStreetMap Foundation'
 	},
 	'Keine Tracking-Cookies': { 'de-ch': 'Keine Tracking-Cookies', 'en-us': 'No tracking cookies' },
+	'Video-Termin': { 'de-ch': 'Video-Termin', 'en-us': 'Video appointment' },
+	'Ich bin einverstanden, dass das Gespräch aufgezeichnet wird.': {
+		'de-ch': 'Ich bin einverstanden, dass das Gespräch aufgezeichnet wird.',
+		'en-us': 'I agree that the conversation may be recorded.'
+	},
+	'Freiwillig: Ohne Einwilligung findet der Termin ohne Aufzeichnung statt. Die Einwilligung kann jederzeit widerrufen werden.':
+		{
+			'de-ch':
+				'Freiwillig: Ohne Einwilligung findet der Termin ohne Aufzeichnung statt. Die Einwilligung kann jederzeit widerrufen werden.',
+			'en-us':
+				'Voluntary: without consent, the appointment takes place without recording. Consent can be withdrawn at any time.'
+		},
+	'Video-Raum öffnen': { 'de-ch': 'Video-Raum öffnen', 'en-us': 'Open video room' },
+	'Öffnen Sie den Link zur Terminzeit und wählen Sie «Aus dem Browser», eine Installation ist nicht nötig.':
+		{
+			'de-ch':
+				'Öffnen Sie den Link zur Terminzeit und wählen Sie «Aus dem Browser», eine Installation ist nicht nötig.',
+			'en-us':
+				'Open the link at the time of your appointment and choose «Aus dem Browser» (from the browser); no installation needed.'
+		},
+	'Den Link finden Sie auch in der Bestätigungs-Mail.': {
+		'de-ch': 'Den Link finden Sie auch in der Bestätigungs-Mail.',
+		'en-us': 'You will also find the link in the confirmation e-mail.'
+	},
+	'Infomaniak kMeet': { 'de-ch': 'Infomaniak kMeet', 'en-us': 'Infomaniak kMeet' },
+	'Infomaniak Network SA (Schweiz)': {
+		'de-ch': 'Infomaniak Network SA (Schweiz)',
+		'en-us': 'Infomaniak Network SA (Switzerland)'
+	},
+	'Video-Termine: Der Link in der Terminbestätigung öffnet den Video-Raum bei Infomaniak.': {
+		'de-ch':
+			'Video-Termine: Der Link in der Terminbestätigung öffnet den Video-Raum bei Infomaniak.',
+		'en-us':
+			'Video appointments: the link in the booking confirmation opens the video room at Infomaniak.'
+	},
+	'Nicht auf dieser Website eingebettet': {
+		'de-ch': 'Nicht auf dieser Website eingebettet',
+		'en-us': 'Not embedded on this website'
+	},
+	'Übertragung der IP-Adresse an Infomaniak beim Öffnen des Video-Raums': {
+		'de-ch': 'Übertragung der IP-Adresse an Infomaniak beim Öffnen des Video-Raums',
+		'en-us': 'Transmission of your IP address to Infomaniak when opening the video room'
+	},
 	'Übertragung der IP-Adresse an die OpenStreetMap Foundation': {
 		'de-ch': 'Übertragung der IP-Adresse an die OpenStreetMap Foundation',
 		'en-us': 'Transmission of your IP address to the OpenStreetMap Foundation'
@@ -4609,6 +4671,10 @@ export const translations: Record<string, Record<string, string>> = {
  * in Sie form → add the Du form here too.
  */
 export const duForms: Record<string, string> = {
+	'Öffnen Sie den Link zur Terminzeit und wählen Sie «Aus dem Browser», eine Installation ist nicht nötig.':
+		'Öffne den Link zur Terminzeit und wähle «Aus dem Browser», eine Installation ist nicht nötig.',
+	'Den Link finden Sie auch in der Bestätigungs-Mail.':
+		'Den Link findest du auch in der Bestätigungs-Mail.',
 	'Vielen Dank! Ihre Angaben wurden gesendet und werden geprüft.':
 		'Vielen Dank! Deine Angaben wurden gesendet und werden geprüft.',
 	'{domain} ist bereits vergeben. Bitte wählen Sie einen anderen Namen.':
@@ -4827,31 +4893,3 @@ export const duIchForms: Record<string, string> = {
 	'Eine Online-Stornierung ist nicht mehr möglich. Bitte kontaktieren Sie uns direkt.':
 		'Eine Online-Stornierung ist nicht mehr möglich. Bitte kontaktiere mich direkt.'
 };
-
-/**
- * `du` = Settings «Anrede in Standardtexten» is «Du», `ich` = «Absender in Standardtexten» is «Ich»
- * → German variant (duForms / ichForms / duIchForms) where available
- */
-export function t(key: string, lang: string, du = false, ich = false): string {
-	const entry = translations[key];
-	if (!entry) {
-		if (dev) console.warn(`[i18n] Fehlender Key: "${key}"`);
-		return key;
-	}
-
-	// Wir suchen eine passende Übersetzung (z.B. 'en' findet 'en-us')
-	const langBase = lang.split('-')[0]; // 'en' oder 'de'
-	if (langBase === 'de' && (du || ich)) {
-		// Du + Ich: combined form; key without Du form → Ich form; otherwise at least the Du form
-		const variant =
-			du && ich
-				? (duIchForms[key] ?? (duForms[key] ? duForms[key] : ichForms[key]))
-				: ich
-					? ichForms[key]
-					: duForms[key];
-		if (variant) return variant;
-	}
-	const foundKey = Object.keys(entry).find((k) => k.startsWith(langBase));
-
-	return entry[foundKey || ''] || entry['de-ch'] || key;
-}

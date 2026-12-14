@@ -187,6 +187,18 @@ export const consentServices: Record<string, ConsentService> = {
 		storage: ['Spotify-Cookies (z.B. sp_t)', 'Übertragung der IP-Adresse an Spotify'],
 		privacyUrl: 'https://www.spotify.com/ch-de/legal/privacy-policy/'
 	},
+	kmeet: {
+		label: 'Infomaniak kMeet',
+		provider: 'Infomaniak Network SA (Schweiz)',
+		category: 'external_media',
+		purpose:
+			'Video-Termine: Der Link in der Terminbestätigung öffnet den Video-Raum bei Infomaniak.',
+		storage: [
+			'Nicht auf dieser Website eingebettet',
+			'Übertragung der IP-Adresse an Infomaniak beim Öffnen des Video-Raums'
+		],
+		privacyUrl: 'https://www.infomaniak.com/en/legal/confidentiality-policy'
+	},
 	external_embed: {
 		label: 'Eingebetteter Inhalt',
 		provider: 'Drittanbieter',

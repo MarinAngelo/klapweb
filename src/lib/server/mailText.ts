@@ -7,7 +7,7 @@
 
 import { textToMailHtml, wrapMail, type MailTheme } from '$lib/mailLayout.js';
 import { closingLine, greetingLine, type TextStyle } from '$lib/addressForm';
-import { t } from '$lib/i18n/translations';
+import { t } from '$lib/i18n/t';
 
 /**
  * Texts of multilingual standard mails in the style of the settings (Du/Sie, Wir/Ich,

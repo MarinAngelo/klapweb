@@ -21,6 +21,15 @@
 						"default_value": false
 					}
 				},
+				"center_full_height": {
+					"type": "Boolean",
+					"config": {
+						"label": "Inhalt in der ganzen Höhe zentrieren",
+						"placeholder_false": "Nein",
+						"placeholder_true": "Ja",
+						"default_value": false
+					}
+				},
 				"header_bg_opacity": {
 					"type": "Number",
 					"config": {
@@ -303,6 +312,15 @@
 					"type": "Boolean",
 					"config": {
 						"label": "Überlappend mit Kopfzeile",
+						"placeholder_false": "Nein",
+						"placeholder_true": "Ja",
+						"default_value": false
+					}
+				},
+				"center_full_height": {
+					"type": "Boolean",
+					"config": {
+						"label": "Inhalt in der ganzen Höhe zentrieren",
 						"placeholder_false": "Nein",
 						"placeholder_true": "Ja",
 						"default_value": false
@@ -650,6 +668,15 @@
 					"type": "Boolean",
 					"config": {
 						"label": "Überlappend mit Kopfzeile",
+						"placeholder_false": "Nein",
+						"placeholder_true": "Ja",
+						"default_value": false
+					}
+				},
+				"center_full_height": {
+					"type": "Boolean",
+					"config": {
+						"label": "Inhalt in der ganzen Höhe zentrieren",
 						"placeholder_false": "Nein",
 						"placeholder_true": "Ja",
 						"default_value": false

@@ -5,7 +5,6 @@
 	import SliceZone from '$lib/components/SliceZone.svelte';
 	import RichTextEmbed from '$lib/components/PrismicRichText/Embed.svelte';
 	import Bounded from '$lib/components/Bounded.svelte';
-	import { components } from '$lib/slices';
 
 	export let data: {
 		doc: any;
@@ -26,9 +25,9 @@
 				bild: { url: string; alt: string } | null;
 			}>;
 		};
+		components: Record<string, import('svelte').ComponentType>;
 	};
 
-	const safeComponents = components as any;
 	$: beschreibung = data.doc.data.beschreibung as any;
 </script>
 
@@ -41,6 +40,6 @@
 
 <SliceZone
 	slices={renderableSlices(data.doc.data.slices)}
-	components={safeComponents}
+	components={data.components}
 	context={{ ressource: data.ressource }}
 />

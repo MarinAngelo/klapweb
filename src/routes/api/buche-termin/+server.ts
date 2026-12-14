@@ -14,6 +14,7 @@ import { confirmationMail, providerBookingMail } from '$lib/server/bookingMails'
 import { textStyleFrom } from '$lib/addressForm';
 import { loadMailTheme, type MailTheme } from '$lib/mailLayout.js';
 import { checkDiscountCode, discountCodesFrom, discountedPrice } from '$lib/server/discountCodes';
+import { newMeetingUrl } from '$lib/meeting';
 
 function buildDatetimeStr(datum: string, uhrzeit: string): string {
 	// Returns floating local datetime string: YYYYMMDDTHHMMSS
@@ -37,7 +38,8 @@ function generateICS(
 	titel: string,
 	datum: string,
 	uhrzeit: string,
-	sessionLaenge: number | null
+	sessionLaenge: number | null,
+	location = ''
 ): string {
 	if (!datum) return '';
 	const now = new Date().toISOString().replace(/[-:.]/g, '').slice(0, 15) + 'Z';
@@ -66,6 +68,7 @@ function generateICS(
 		dtStart,
 		dtEnd,
 		`SUMMARY:${titel.replace(/[\\,;]/g, (c) => '\\' + c)}`,
+		...(location ? [`LOCATION:${location}`, `URL:${location}`] : []),
 		'END:VEVENT',
 		'END:VCALENDAR'
 	].join('\r\n');
@@ -126,6 +129,8 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 		extraConfirmation?: string;
 		/** «Rabatt-Code» from the summary step (offers with «Preis» only) */
 		discountCode?: string;
+		/** Summary checkbox «Aufzeichnung» (offers with «Einwilligung zur Aufzeichnung abfragen») */
+		recordingConsent?: boolean;
 	};
 	try {
 		body = await request.json();
@@ -191,6 +196,10 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 	// Cancellation terms: offer, otherwise default of the settings
 	let cancelHours: number | null = null;
 	let cancelFeePercent: number | null = null;
+	// Offer «Video-Termin (kMeet)»: own room per booking instead of a location
+	let videoMeeting = false;
+	// Offer «Einwilligung zur Aufzeichnung abfragen»
+	let askRecording = false;
 	// Page colours for the HTML confirmation
 	let mailTheme: MailTheme | null = null;
 
@@ -240,11 +249,16 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 			positive(od.cancel_free_hours) ?? positive(settingsData.booking_cancel_free_hours);
 		cancelFeePercent =
 			positive(od.cancel_fee_percent) ?? positive(settingsData.booking_cancel_fee_percent);
-		({ ortName, ortAdresse, ortWegbeschreibung, ortTelefon, ortKarte } = await loadOfferLocation(
-			dynamicClient,
-			offerDoc,
-			fetch
-		));
+		videoMeeting = od.video_meeting === true;
+		askRecording = od.recording_consent === true;
+		// Video appointment: no physical location in mails and calendar
+		if (!videoMeeting) {
+			({ ortName, ortAdresse, ortWegbeschreibung, ortTelefon, ortKarte } = await loadOfferLocation(
+				dynamicClient,
+				offerDoc,
+				fetch
+			));
+		}
 	} catch {
 		return new Response(JSON.stringify({ error: 'Termin nicht gefunden' }), { status: 404 });
 	}
@@ -294,6 +308,9 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 	const stornoLink = cancelLink(origin, { terminId, cancelToken });
 	// «Kostenlos stornierbar bis …» for the e-mail ({{Stornofrist}}); '' = no deadline
 	const stornoFrist = cancelFreeUntil ? formatDeadline(cancelFreeUntil, zeitzone) : '';
+	const meetingUrl = videoMeeting ? newMeetingUrl() : undefined;
+	// Only asked online (the operator asks in person); voluntary → booking works either way
+	const recordingConsent = askRecording && !byAdmin ? body.recordingConsent === true : undefined;
 
 	await bookSlot({
 		terminId,
@@ -313,6 +330,9 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 		cancelFreeUntil,
 		cancelFeePercent: cancelFreeUntil ? (cancelFeePercent ?? undefined) : undefined,
 		cancelToken,
+		meetingUrl,
+		recordingConsent,
+		recordingConsentAt: recordingConsent ? new Date().toISOString() : undefined,
 		zeitzone,
 		// Invoice after the appointment (src/lib/server/bookingInvoices.ts, scheduled)
 		invoicePending: settingsData.booking_invoice === true && !!offerPrice ? true : undefined,
@@ -390,18 +410,27 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 				: '',
 			icsLink: icsDownloadLink,
 			stornoLink,
+			meetingUrl,
+			recordingConsent,
 			theme: mailTheme,
 			style: textStyleFrom(settingsData)
 		});
 
-		const icsContent = generateICS(terminId, titel, datum, uhrzeit, sessionLaenge);
+		const icsContent = generateICS(terminId, titel, datum, uhrzeit, sessionLaenge, meetingUrl);
 		const icsAttachment = icsContent
 			? [{ filename: 'termin.ics', content: Buffer.from(icsContent).toString('base64') }]
 			: [];
 
 		// Provider ICS includes customer name in title
 		const providerTitel = name ? `${titel} – ${name}` : titel;
-		const providerIcsContent = generateICS(terminId, providerTitel, datum, uhrzeit, sessionLaenge);
+		const providerIcsContent = generateICS(
+			terminId,
+			providerTitel,
+			datum,
+			uhrzeit,
+			sessionLaenge,
+			meetingUrl
+		);
 		const providerIcsAttachment = providerIcsContent
 			? [{ filename: 'termin.ics', content: Buffer.from(providerIcsContent).toString('base64') }]
 			: [];
@@ -454,6 +483,8 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 					ortAdresse,
 					name,
 					email,
+					meetingUrl,
+					recordingConsent,
 					extraLines,
 					discount: discount ? { ...discount, price: offerPrice ?? discount.before } : null
 				});
@@ -489,7 +520,8 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 			storno: stornoLink,
 			ics: icsDownloadLink,
 			ort: ortAdresse || ortName,
-			karte: ortKarte
+			karte: ortKarte,
+			meeting: meetingUrl ?? ''
 		}),
 		{ status: 200 }
 	);

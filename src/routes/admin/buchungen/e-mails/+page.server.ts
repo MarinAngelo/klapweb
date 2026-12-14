@@ -17,10 +17,15 @@ import {
 	cancelProviderMail,
 	confirmationMail,
 	providerBookingMail,
+	type ConfirmationInput,
 	reminderMail,
 	reminderSentProviderMail
 } from '$lib/server/bookingMails';
 import { SAMPLE_CUSTOMER as SAMPLE, type PreviewMail } from '$lib/server/mailText';
+import { NO_LOCATION } from '$lib/server/bookingLocation';
+import { KMEET_BASE } from '$lib/meeting';
+
+const SAMPLE_MEETING_URL = `${KMEET_BASE}/3f9c2a7e5b1d4c8e9a0b6d2f4e7c1a35`;
 
 export const prerender = false;
 
@@ -113,6 +118,31 @@ export const load: PageServerLoad = async ({ fetch, url }) => {
 		style
 	});
 
+	const confirmationInput: ConfirmationInput = {
+		titel,
+		datumLabel,
+		uhrzeit,
+		sessionLaenge,
+		name: SAMPLE.name,
+		companyName: (s.responsible_person_company as string) ?? '',
+		ortName,
+		ortAdresse,
+		ortWegbeschreibung,
+		ortTelefon,
+		ortKarte: ortName || ortAdresse ? 'https://www.openstreetmap.org/…' : '',
+		stornoFrist,
+		cancelFeePercent: feePercent,
+		offerPrice: price,
+		customSubject: (s.booking_customer_email_subject as string) || null,
+		customBody: Array.isArray(s.booking_customer_email_body) ? s.booking_customer_email_body : null,
+		icsLink: `${url.origin}/api/termin-ics?id=…`,
+		stornoLink: cancelLink(url.origin, { terminId: '…', cancelToken: '…' }),
+		theme,
+		style
+	};
+	const hasVideoOffer = offers.some((o: any) => o.data?.video_meeting === true);
+	const hasRecordingOffer = offers.some((o: any) => o.data?.recording_consent === true);
+
 	const mails: PreviewMail[] = [
 		{
 			id: 'bestaetigung',
@@ -121,29 +151,20 @@ export const load: PageServerLoad = async ({ fetch, url }) => {
 			to: SAMPLE.email,
 			attachment: 'termin.ics',
 			active: true,
+			...confirmationMail(confirmationInput)
+		},
+		{
+			id: 'bestaetigung-video',
+			label: 'Terminbestätigung Video-Termin',
+			when: 'Wie die Terminbestätigung, bei Angeboten mit «Video-Termin (kMeet)»: mit Link zum Video-Raum statt Ort. Den Satz zur Aufzeichnung erhält nur, wer bei «Einwilligung zur Aufzeichnung abfragen» eingewilligt hat.',
+			to: SAMPLE.email,
+			attachment: 'termin.ics',
+			active: hasVideoOffer,
 			...confirmationMail({
-				titel,
-				datumLabel,
-				uhrzeit,
-				sessionLaenge,
-				name: SAMPLE.name,
-				companyName: (s.responsible_person_company as string) ?? '',
-				ortName,
-				ortAdresse,
-				ortWegbeschreibung,
-				ortTelefon,
-				ortKarte: ortName || ortAdresse ? 'https://www.openstreetmap.org/…' : '',
-				stornoFrist,
-				cancelFeePercent: feePercent,
-				offerPrice: price,
-				customSubject: (s.booking_customer_email_subject as string) || null,
-				customBody: Array.isArray(s.booking_customer_email_body)
-					? s.booking_customer_email_body
-					: null,
-				icsLink: `${url.origin}/api/termin-ics?id=…`,
-				stornoLink: cancelLink(url.origin, { terminId: '…', cancelToken: '…' }),
-				theme,
-				style
+				...confirmationInput,
+				...NO_LOCATION,
+				meetingUrl: SAMPLE_MEETING_URL,
+				recordingConsent: hasRecordingOffer
 			})
 		},
 		{

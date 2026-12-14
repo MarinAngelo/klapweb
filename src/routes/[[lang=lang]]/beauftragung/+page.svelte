@@ -4,7 +4,7 @@
 	import Bounded from '$lib/components/Bounded.svelte';
 	import Heading from '$lib/components/Heading.svelte';
 	import InputField from '$lib/components/InputField.svelte';
-	import { t } from '$lib/i18n/translations';
+	import { t } from '$lib/i18n/t';
 	import { DOMAIN_FIELDS, normalizeDomain } from '$lib/utils/domain';
 
 	export let data: {
@@ -468,7 +468,10 @@
 	}
 
 	// --- Step 1: e-mail → code (known customers) → form prefilled (src/lib/server/checkoutCode.ts)
-	let step: 'email' | 'code' | 'form' = 'email';
+	// Direct purchase from a package page (?dienstleistung=<page>, «Jetzt Auftrag vergeben»):
+	// most likely a new customer → straight to the form (cart and event checkouts ask first)
+	const directPackage = !!data.dienstleistung && !data.warenkorb && !data.eventCheckout;
+	let step: 'email' | 'code' | 'form' = directPackage ? 'form' : 'email';
 	let emailInput = '';
 	let codeInput = '';
 	let stepError = '';

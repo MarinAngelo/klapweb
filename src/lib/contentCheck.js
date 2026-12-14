@@ -70,7 +70,8 @@ export const CODE_TOKENS = [
 	'Wegbeschreibung',
 	'Ort-Telefon',
 	'Ort-Karte',
-	'Stornofrist'
+	'Stornofrist',
+	'Meeting-Link'
 ];
 
 const TOKEN = /\{\{([^{}]+)\}\}/g;

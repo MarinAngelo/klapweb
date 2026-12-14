@@ -63,6 +63,24 @@
 					"customtypes": ["ort"]
 				}
 			},
+			"video_meeting": {
+				"type": "Boolean",
+				"config": {
+					"label": "Video-Termin (kMeet)",
+					"placeholder_false": "Nein",
+					"placeholder_true": "Ja",
+					"default_value": false
+				}
+			},
+			"recording_consent": {
+				"type": "Boolean",
+				"config": {
+					"label": "Einwilligung zur Aufzeichnung abfragen",
+					"placeholder_false": "Nein",
+					"placeholder_true": "Ja",
+					"default_value": false
+				}
+			},
 			"bild": {
 				"type": "Image",
 				"config": {

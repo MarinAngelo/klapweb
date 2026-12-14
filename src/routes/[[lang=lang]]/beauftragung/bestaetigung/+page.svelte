@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/stores';
-	import { t } from '$lib/i18n/translations';
+	import { t } from '$lib/i18n/t';
 	import { get } from 'svelte/store';
 	import { isFilled } from '@prismicio/client';
 	import { variables } from '$lib/stores/variables';

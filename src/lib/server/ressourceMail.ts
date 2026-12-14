@@ -4,7 +4,7 @@
  * formatted / translated here. Without translation the main language document is used.
  */
 import type { Client } from '@prismicio/client';
-import { t } from '$lib/i18n/translations';
+import { t } from '$lib/i18n/t';
 import { formatDateWithWeekday } from '$lib/utils/formatDate';
 import type { RessourceBuchung } from './ressourceBuchungen';
 import type * as prismic from '@prismicio/client';

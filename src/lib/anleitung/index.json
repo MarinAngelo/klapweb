@@ -63,7 +63,7 @@
 	{
 		"id": "einstellungen",
 		"title": "Einstellungen (Settings)",
-		"stand": "2026-12-06",
+		"stand": "2026-12-09",
 		"sources": ["customtypes/settings/base.json"]
 	},
 	{
@@ -125,7 +125,7 @@
 		"id": "terminbuchung",
 		"title": "Terminbuchung einrichten",
 		"feature": "terminbuchung",
-		"stand": "2026-12-06",
+		"stand": "2026-12-12",
 		"sources": [
 			"customtypes/_features/terminbuchung",
 			"src/lib/server/bookings.ts",
@@ -297,7 +297,7 @@
 		"id": "p5-grafik",
 		"title": "P5.js Grafik (animierte Grafiken)",
 		"feature": "p5js",
-		"stand": "2026-12-06",
+		"stand": "2026-12-14",
 		"sources": ["src/lib/slices/P5Grafik/base.json", "src/lib/sketches/index.ts"]
 	},
 	{

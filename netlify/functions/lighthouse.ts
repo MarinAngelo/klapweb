@@ -1,0 +1,64 @@
+/**
+ * Scheduled function: Google PageSpeed Insights (Lighthouse, mobile) for the home page, daily.
+ * Stores the scores in the blob store «lighthouse» (key «latest») → Inhalts-Element
+ * «Lighthouse-Werte» via /api/lighthouse. A measurement takes ~20 s: too long for a page
+ * request, hence here (scheduled functions may run 30 s). Without PAGESPEED_API_KEY nothing happens.
+ * Run once by hand: Netlify › Functions › lighthouse › «Run now».
+ *
+ * Required env vars: PAGESPEED_API_KEY, NETLIFY_SITE_ID, NETLIFY_TOKEN, URL (set by Netlify).
+ */
+import type { Config } from '@netlify/functions';
+import { getStore } from '@netlify/blobs';
+
+export const config: Config = {
+	// 04:40 UTC = early morning in Switzerland
+	schedule: '40 4 * * *'
+};
+
+const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'seo'];
+
+export default async function handler() {
+	const apiKey = process.env.PAGESPEED_API_KEY;
+	const base = process.env.URL;
+	const siteID = process.env.NETLIFY_SITE_ID;
+	const token = process.env.NETLIFY_TOKEN;
+	if (!apiKey || !base || !siteID || !token) {
+		console.log('[lighthouse] übersprungen (PAGESPEED_API_KEY, URL oder Blobs-Zugang fehlt)');
+		return;
+	}
+
+	const url = base.replace(/\/$/, '') + '/';
+	const api = new URL('https://www.googleapis.com/pagespeedonline/v5/runPagespeed');
+	api.searchParams.set('url', url);
+	api.searchParams.set('strategy', 'mobile');
+	for (const c of CATEGORIES) api.searchParams.append('category', c);
+	api.searchParams.set('key', apiKey);
+
+	const res = await fetch(api, { signal: AbortSignal.timeout(28_000) }).catch((e) => {
+		console.error('[lighthouse] Abfrage fehlgeschlagen:', e?.message ?? e);
+		return null;
+	});
+	if (!res?.ok) {
+		if (res)
+			console.error('[lighthouse] PageSpeed-Fehler', res.status, (await res.text()).slice(0, 300));
+		return;
+	}
+	const data = await res.json();
+	const categories = data.lighthouseResult?.categories ?? {};
+	const score = (id: string) =>
+		categories[id]?.score != null ? Math.round(categories[id].score * 100) : null;
+
+	const result = {
+		url,
+		measuredAt: data.lighthouseResult?.fetchTime ?? new Date().toISOString(),
+		formFactor: 'mobile',
+		scores: {
+			performance: score('performance'),
+			accessibility: score('accessibility'),
+			bestPractices: score('best-practices'),
+			seo: score('seo')
+		}
+	};
+	await getStore({ name: 'lighthouse', siteID, token }).setJSON('latest', result);
+	console.log('[lighthouse]', JSON.stringify(result.scores));
+}

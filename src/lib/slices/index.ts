@@ -15,6 +15,7 @@ import HtmlCode from './HtmlCode/index.svelte';
 import Bild from './Bild/index.svelte';
 import Kacheln from './Kacheln/index.svelte';
 import Inhaltsverzeichnis from './Inhaltsverzeichnis/index.svelte';
+import Lighthouse from './Lighthouse/index.svelte';
 import Kontakt from './Kontakt/index.svelte';
 import P5Grafik from './P5Grafik/index.svelte';
 import PlanFilter from './PlanFilter/index.svelte';
@@ -55,6 +56,7 @@ export const components = {
 	quote: Zitat,
 	ressource_buchung: RessourceBuchung,
 	rezensionen: Rezensionen,
+	lighthouse: Lighthouse,
 	stimmen: Stimmen,
 	text: Text,
 	text_and_cta: TextAktion,
