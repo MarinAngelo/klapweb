@@ -30,5 +30,8 @@ export async function load({ parent, url, fetch, cookies }) {
 		}
 	}
 
-	return { confirmationTexts, confirmationHeading, confirmationIntro };
+	// Payment terms from the settings (Rechnungen › «Zahlungsfrist (Tage)»), default 30
+	const paymentTermsDays = Number(d.invoice_payment_terms_days) || 30;
+
+	return { confirmationTexts, confirmationHeading, confirmationIntro, paymentTermsDays };
 }

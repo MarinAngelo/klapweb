@@ -4,8 +4,19 @@
 	import P5Canvas from '$lib/components/P5Canvas.svelte';
 	import { textBgColorSketch } from '$lib/sketches/text-bg-color';
 	import { theme } from '$lib/stores/theme';
-	import { hexToRgba } from '$lib/utils/hexToRgba';
+	import { page } from '$app/stores';
+	import { designPreview } from '$lib/stores/designPreview';
+	import KlapStudioSave, { postDesign, type StudioSaveState } from './KlapStudioSave.svelte';
+	import KlapStudioSliceFields from './KlapStudioSliceFields.svelte';
 	import { presetFontNames, presetFontUrls } from '$lib/utils/presetFonts';
+	import { renderableSlices } from '$lib/utils/renderableSlices';
+	import { PAGE_GUTTERS, pageGutter } from '$lib/utils/pageGutter';
+	import {
+		ALL_HOVER_AREAS,
+		hoverAreaOfField,
+		hoverPreview,
+		studioHoverAuto
+	} from '$lib/utils/studioHover';
 
 	export let open = false;
 
@@ -22,29 +33,24 @@
 
 	const sketch = textBgColorSketch(
 		(bg, text) => {
-			if (activeSlice) {
-				// Slice-Modus: Sketch-Farben gehen auf das ausgewählte Element,
-				// Seiten-CSS-Variablen werden sofort zurückgesetzt
-				document.documentElement.style.setProperty('--page-bg-color', bgColor);
-				document.documentElement.style.setProperty('--page-color', textColor);
-				sliceBgColor = bg;
-				sliceTextColor = text;
-				const bgTarget = activeSlice.innerEl ?? activeSlice.el;
-				bgTarget.style.setProperty('background-color', bg, 'important');
-				activeSlice.el.style.setProperty('color', text, 'important');
-				activeSlice.el.style.setProperty('--page-color', text, 'important');
-				if (activeSlice.innerEl) {
-					activeSlice.innerEl.style.setProperty('color', text, 'important');
-					activeSlice.innerEl.style.setProperty('--page-color', text, 'important');
-				}
-				for (const { el } of activeSlice.pageColorEls) {
-					el.style.setProperty('--page-color', text, 'important');
-				}
+			if (activeItem) {
+				// Content element selected: colours go to its colour fields (chosen in the element panel)
+				sliceFields?.applyColors(bg, text);
+			} else if (activeFrame) {
+				// Header/footer selected: background + text colour of the frame
+				frameBgColor = bg;
+				frameTextColor = text;
+				setPreview('BgColor', bg);
+				setPreview('Color', text);
 			} else {
-				// Seiten-Modus: wie bisher
+				// Nothing selected: page colours
+				document.documentElement.style.setProperty('--page-bg-color', bg);
+				document.documentElement.style.setProperty('--page-color', text);
 				bgColor = bg;
 				textColor = text;
 				theme.update((t) => ({ ...t, pageBgColor: bg, pageColor: text }));
+				markPage('page_bg_color', bg);
+				markPage('page_color', text);
 				if (sectionBgActive) setSectionBgStyle(bg);
 			}
 		},
@@ -59,6 +65,9 @@
 	$: if (open) {
 		bgColor = $theme.pageBgColor || getCssVar('--page-bg-color');
 		textColor = $theme.pageColor || getCssVar('--page-color');
+		readPageColors();
+		gutterOption =
+			pageChanges.page_gutter ?? (($page.data.prismicTheme as any)?.data?.page_gutter || '');
 		buildSliceList();
 	}
 
@@ -85,6 +94,7 @@
 		bgColor = (e.target as HTMLInputElement).value;
 		document.documentElement.style.setProperty('--page-bg-color', bgColor);
 		theme.update((t) => ({ ...t, pageBgColor: bgColor }));
+		markPage('page_bg_color', bgColor);
 		if (sectionBgActive) setSectionBgStyle(bgColor);
 	}
 
@@ -92,6 +102,7 @@
 		textColor = (e.target as HTMLInputElement).value;
 		document.documentElement.style.setProperty('--page-color', textColor);
 		theme.update((t) => ({ ...t, pageColor: textColor }));
+		markPage('page_color', textColor);
 	}
 
 	function toggleSectionBg() {
@@ -100,133 +111,115 @@
 		else clearSectionBgStyle();
 	}
 
-	// ── Slice-level colors ─────────────────────────────────────────────────────
-	type SliceEntry = {
-		el: HTMLElement;
+	// ── Content elements (slices) ─────────────────────────────────────────────
+	type SliceItem = {
+		slice: { id: string; slice_type: string; variation: string; primary: Record<string, unknown> };
 		label: string;
-		origStyle: string;
-		origGradientStyle: string;
-		innerEl: HTMLElement | null;
-		origInnerStyle: string;
-		btnEl: HTMLElement | null;
-		origBtnStyle: string;
-		pageColorEls: Array<{ el: HTMLElement; origCss: string }>;
-		textColEl: HTMLElement | null;
-		origTextColStyle: string;
-		blobPathEl: SVGPathElement | null;
-		origBlobTransform: string;
+		/** n-th slice of this type on the page (→ DOM element) */
+		occurrence: number;
 	};
-
-	let sliceList: SliceEntry[] = [];
-	let activeSlice: SliceEntry | null = null;
+	let sliceItems: SliceItem[] = [];
+	let activeSliceId: string | null = null;
+	let sliceFields: KlapStudioSliceFields | undefined;
+	$: activeItem = sliceItems.find((item) => item.slice.id === activeSliceId) ?? null;
+	/** Page document the slices belong to (save target) */
+	$: pageDocumentId = (($page.data.page as any)?.id as string | undefined) ?? null;
+	// Header + footer share one editor (only one of them is selected at a time)
+	type Frame = 'header' | 'footer';
 	let headerElement: HTMLElement | null = null;
-	let activeHeader = false;
-	let headerCurveEnabled = false;
-	let headerCurveColor = '#000000';
-	let headerCurveHeight = 32;
-	let headerCurveAmplitude = 16;
-	let headerCurveWaves = 1;
-	let headerCurveStart = '0';
-	let headerSaveState: 'idle' | 'saving' | 'saved' | 'auth' | 'error' = 'idle';
-	let headerCurveOriginal: {
-		svgStyle: string;
-		pathD: string;
-		pathFill: string;
-		viewBox: string;
-		dataset: Record<string, string | undefined>;
-	} | null = null;
-	let sliceBgColor = '#000000';
-	let sliceTextColor = '#000000';
-	let btnColor = '#000000';
-	let btnBgColor = '#000000';
-	let btnHoverColor = '#000000';
-	let btnHoverBgColor = '#000000';
-
-	// Gradient-State (nur Titelbereich / hero)
-	let gradientEl: HTMLElement | null = null;
-	let gradColor1 = '#ffffff';
-	let gradColor2 = '#000000';
-	let gradOpacity1 = 1;
-	let gradOpacity2 = 1;
-	let gradStop1 = 0;
-	let gradStop2 = 100;
-	let gradType = 'Linear';
-	let gradAngle = '180deg';
-
-	// Schriftart-Cycle (nur Titelbereich / hero)
-	let currentFontIndex = -1;
-
-	$: isHeroSlice = activeSlice?.el.dataset.sliceType === 'hero';
-	$: hasPresetFont = ['hero', 'p5_grafik'].includes(activeSlice?.el.dataset.sliceType ?? '');
-	$: isAdresseUndMap = activeSlice?.el.dataset.sliceType === 'adresse_und_map';
-
-	// Zoom-State (nur AdresseUndMap)
-	let zoomDesktop = 100;
-	let zoomMobile = 100;
-	let blobScale = 100;
-	let blobPositionX = 50;
-	let blobPositionY = 50;
-	let blobRotation = 0;
-
-	function parseRgba(str: string): { hex: string; opacity: number } | null {
-		const m = str.match(/rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\s*\)/);
-		if (!m) return null;
-		const hex =
-			'#' + [m[1], m[2], m[3]].map((n) => parseInt(n).toString(16).padStart(2, '0')).join('');
-		return { hex, opacity: m[4] !== undefined ? parseFloat(m[4]) : 1 };
+	let footerElement: HTMLElement | null = null;
+	let activeFrame: Frame | null = null;
+	let curveEnabled = false;
+	let curveHeight = 32;
+	let curveAmplitude = 16;
+	let curveWaves = 1;
+	let curveStart = '0';
+	let frameSaveState: StudioSaveState = 'idle';
+	/** Curve values when the frame was selected (save sends only changed ones) */
+	let curveInitial: Record<string, boolean | number | string> = {};
+	/** Prismic theme field of the curve: header bottom edge, footer top edge */
+	const CURVE_FIELD: Record<Frame, string> = {
+		header: 'header_bottom_curve',
+		footer: 'footer_top_curve'
+	};
+	// Changed values per section (only these are written to Prismic)
+	let pageChanges: Record<string, string> = {};
+	let pageSaveState: StudioSaveState = 'idle';
+	let pageFontHint = false;
+	function markPage(field: string, value: string) {
+		pageChanges = { ...pageChanges, [field]: value };
+		pageSaveState = 'idle';
 	}
+	let frameBgColor = '#000000';
+	let frameTextColor = '#000000';
+	let frameLinkColor = '#000000';
+	let frameLinkHoverColor = '#000000';
 
-	function initGradientFromEl(el: HTMLElement) {
-		gradientEl = el.querySelector<HTMLElement>('[data-gradient-bg]');
-		if (!gradientEl) return;
-		const bg = gradientEl.style.background || '';
-		const linM = bg.match(
-			/linear-gradient\(\s*([\d.]+)deg,\s*(rgba?\([^)]+\))\s+([\d.]+)%,\s*(rgba?\([^)]+\))\s+([\d.]+)%/
-		);
-		const radM = bg.match(
-			/radial-gradient\(circle,\s*(rgba?\([^)]+\))\s+([\d.]+)%,\s*(rgba?\([^)]+\))\s+([\d.]+)%/
-		);
-		if (linM) {
-			gradType = 'Linear';
-			gradAngle = `${linM[1]}deg`;
-			const c1 = parseRgba(linM[2]);
-			if (c1) {
-				gradColor1 = c1.hex;
-				gradOpacity1 = c1.opacity;
-			}
-			gradStop1 = parseFloat(linM[3]);
-			const c2 = parseRgba(linM[4]);
-			if (c2) {
-				gradColor2 = c2.hex;
-				gradOpacity2 = c2.opacity;
-			}
-			gradStop2 = parseFloat(linM[5]);
-		} else if (radM) {
-			gradType = 'Radial';
-			const c1 = parseRgba(radM[1]);
-			if (c1) {
-				gradColor1 = c1.hex;
-				gradOpacity1 = c1.opacity;
-			}
-			gradStop1 = parseFloat(radM[2]);
-			const c2 = parseRgba(radM[3]);
-			if (c2) {
-				gradColor2 = c2.hex;
-				gradOpacity2 = c2.opacity;
-			}
-			gradStop2 = parseFloat(radM[4]);
+	// Further page colours of the theme (links + buttons, each with hover), previewed via CSS variables
+	const PAGE_COLORS = [
+		{ field: 'page_link_color', cssVar: '--page-link-color', label: 'Linkfarbe' },
+		{
+			field: 'page_link_hover_color',
+			cssVar: '--page-link-hover-color',
+			label: 'Linkfarbe wenn Maus darüber'
+		},
+		{
+			field: 'page_button_color',
+			cssVar: '--page-button-color',
+			label: 'Schaltflächen-Schriftfarbe'
+		},
+		{
+			field: 'page_button_bg_color',
+			cssVar: '--page-button-bg-color',
+			label: 'Schaltflächen-Hintergrundfarbe'
+		},
+		{
+			field: 'page_button_hover_color',
+			cssVar: '--page-button-hover-color',
+			label: 'Schaltflächen-Schriftfarbe wenn Maus darüber'
+		},
+		{
+			field: 'page_button_hover_bg_color',
+			cssVar: '--page-button-hover-bg-color',
+			label: 'Schaltflächen-Hintergrundfarbe wenn Maus darüber'
 		}
+	] as const;
+	let pageColorValues: Record<string, string> = {};
+
+	// Side margin of the content (theme «Seitenrand»), '' = standard
+	let gutterOption = '';
+	function setGutter(event: Event) {
+		gutterOption = (event.target as HTMLSelectElement).value;
+		document.documentElement.style.setProperty('--page-gutter', pageGutter(gutterOption));
+		markPage('page_gutter', gutterOption);
 	}
 
-	function reapplyGradient() {
-		if (!gradientEl) return;
-		const r1 = hexToRgba(gradColor1, gradOpacity1);
-		const r2 = hexToRgba(gradColor2, gradOpacity2);
-		gradientEl.style.background =
-			gradType === 'Radial'
-				? `radial-gradient(circle, ${r1} ${gradStop1}%, ${r2} ${gradStop2}%)`
-				: `linear-gradient(${gradAngle}, ${r1} ${gradStop1}%, ${r2} ${gradStop2}%)`;
+	/** CSS colour value → #rrggbb ('' = none/transparent/unknown) */
+	function hexColor(value: string): string {
+		const v = value.trim();
+		if (/^#[0-9a-f]{6}$/i.test(v)) return v.toLowerCase();
+		if (/^#[0-9a-f]{3}$/i.test(v))
+			return ('#' + [...v.slice(1)].map((c) => c + c).join('')).toLowerCase();
+		return rgbToHex(v) ?? '';
 	}
+
+	function readPageColors() {
+		const style = getComputedStyle(document.documentElement);
+		pageColorValues = Object.fromEntries(
+			PAGE_COLORS.map(({ field, cssVar }) => [
+				field,
+				pageChanges[field] ?? hexColor(style.getPropertyValue(cssVar))
+			])
+		);
+	}
+
+	function setPageColor(field: string, cssVar: string, value: string) {
+		pageColorValues = { ...pageColorValues, [field]: value };
+		document.documentElement.style.setProperty(cssVar, value);
+		markPage(field, value);
+	}
+	// Font cycle (standard font of the page)
+	let currentFontIndex = -1;
 
 	function cycleFont(dir: number) {
 		currentFontIndex = (currentFontIndex + dir + presetFontNames.length) % presetFontNames.length;
@@ -238,9 +231,7 @@
 			link.href = url;
 			document.head.appendChild(link);
 		}
-		if (activeSlice && ['hero', 'p5_grafik'].includes(activeSlice.el.dataset.sliceType ?? '')) {
-			activeSlice.el.style.fontFamily = `'${name}'`;
-		}
+		markPage('preset_font', name);
 		document.documentElement.style.setProperty('--page-font', `'${name}', sans-serif`);
 		// Erzwinge Schriftwechsel auch im Header (überschreibt CMS-Font temporär)
 		// Header-Container überschreiben (Navigation etc.)
@@ -268,35 +259,42 @@
 
 	function buildSliceList() {
 		headerElement = document.querySelector<HTMLElement>('[data-design-element="header"]');
-		const els = Array.from(document.querySelectorAll<HTMLElement>('[data-slice-type]'));
+		footerElement = document.querySelector<HTMLElement>('[data-design-element="footer"]');
+		const slices = renderableSlices(($page.data.page as any)?.data?.slices) as SliceItem['slice'][];
 		const counts: Record<string, number> = {};
-		sliceList = els.map((el) => {
-			const type = el.dataset.sliceType ?? '?';
-			counts[type] = (counts[type] ?? 0) + 1;
-			const suffix = counts[type] > 1 ? ` #${counts[type]}` : '';
-			return {
-				el,
-				label: formatSliceType(type) + suffix,
-				origStyle: '',
-				origGradientStyle: '',
-				innerEl: null,
-				origInnerStyle: '',
-				btnEl: el.querySelector<HTMLElement>('.button-prismic-link'),
-				origBtnStyle: '',
-				pageColorEls: [],
-				textColEl: null,
-				origTextColStyle: '',
-				blobPathEl: null,
-				origBlobTransform: ''
-			};
-		});
-		// If the previously active slice is no longer in DOM, reset
-		if (activeSlice && !sliceList.find((s) => s.el === activeSlice!.el)) {
-			activeSlice = null;
+		const totals: Record<string, number> = {};
+		for (const slice of slices) totals[slice.slice_type] = (totals[slice.slice_type] ?? 0) + 1;
+		sliceItems = slices
+			.filter((slice) => slice.id)
+			.map((slice) => {
+				const type = slice.slice_type;
+				counts[type] = (counts[type] ?? 0) + 1;
+				const variation = slice.variation !== 'default' ? ` · ${slice.variation}` : '';
+				const suffix = totals[type] > 1 ? ` #${counts[type]}` : '';
+				return {
+					slice,
+					label: formatSliceType(type) + variation + suffix,
+					occurrence: counts[type] - 1
+				};
+			});
+		// Previously selected slice no longer on the page → deselect
+		if (activeSliceId && !sliceItems.some((item) => item.slice.id === activeSliceId)) {
+			activeSliceId = null;
 		}
-		if (!headerElement) {
-			activeHeader = false;
+		if (activeFrame && !(activeFrame === 'header' ? headerElement : footerElement)) {
+			activeFrame = null;
 		}
+	}
+
+	/** DOM element of a slice: n-th top-level element of its type in <main> */
+	function sliceElement(item: SliceItem): HTMLElement | null {
+		const main = document.querySelector('main');
+		if (!main) return null;
+		return (
+			Array.from(
+				main.querySelectorAll<HTMLElement>(`[data-slice-type="${item.slice.slice_type}"]`)
+			).filter((node) => !node.parentElement?.closest('[data-slice-type]'))[item.occurrence] ?? null
+		);
 	}
 
 	function rgbToHex(rgb: string): string | null {
@@ -306,330 +304,195 @@
 		return '#' + [m[1], m[2], m[3]].map((n) => parseInt(n).toString(16).padStart(2, '0')).join('');
 	}
 
-	function selectSlice(entry: SliceEntry) {
-		if (activeHeader) restoreHeader();
-		activeHeader = false;
-		if (activeSlice) restoreSlice(activeSlice);
-		activeSlice = entry;
-		sketchActive = false;
-		entry.origStyle = entry.el.style.cssText;
-
-		// Nur dann ein inneres Element suchen, wenn die Section selbst keine background-color hat.
-		// (z.B. TextMitBild hat background-color direkt auf <section> – ImageTextGrid-Kinder dürfen nicht überschrieben werden)
-		const selfHasBg = entry.el.getAttribute('style')?.includes('background-color') ?? false;
-		const innerStyled = selfHasBg
-			? null
-			: entry.el.querySelector<HTMLElement>('[style*="background-color"]');
-		entry.innerEl = innerStyled ?? null;
-		entry.origInnerStyle = entry.innerEl?.style.cssText ?? '';
-		entry.pageColorEls = Array.from(
-			entry.el.querySelectorAll<HTMLElement>('[style*="--page-color"]')
-		).map((el) => ({ el, origCss: el.style.cssText }));
-		const computed = getComputedStyle(innerStyled ?? entry.el);
-		sliceBgColor = rgbToHex(computed.backgroundColor) ?? bgColor;
-		sliceTextColor = rgbToHex(computed.color) ?? textColor;
-
-		if (['hero', 'p5_grafik'].includes(entry.el.dataset.sliceType ?? '')) {
-			const cf = entry.el.style.fontFamily.replace(/['"]/g, '').trim();
-			currentFontIndex = presetFontNames.indexOf(cf);
-		}
-		if (entry.el.dataset.sliceType === 'hero') {
-			const gEl = entry.el.querySelector<HTMLElement>('[data-gradient-bg]');
-			entry.origGradientStyle = gEl?.style.cssText ?? '';
-			initGradientFromEl(entry.el);
-			entry.blobPathEl = entry.el.querySelector<SVGPathElement>('.titelbereich-blob-surface path');
-			entry.origBlobTransform = entry.blobPathEl?.getAttribute('transform') ?? '';
-			if (entry.blobPathEl) {
-				const transform = entry.origBlobTransform.match(
-					/translate\(([-\d.]+)\s+([-\d.]+)\).*rotate\(([-\d.]+)\).*scale\(([-\d.]+)\)/
-				);
-				blobPositionX = transform ? Number(transform[1]) / 2 : 50;
-				blobPositionY = transform ? Number(transform[2]) / 2 : 50;
-				blobRotation = transform ? Number(transform[3]) : 0;
-				blobScale = transform ? Number(transform[4]) * 100 : 100;
-			}
-		}
-
-		if (entry.el.dataset.sliceType === 'adresse_und_map') {
-			entry.textColEl = entry.el.querySelector<HTMLElement>('.text-col');
-			entry.origTextColStyle = entry.textColEl?.style.cssText ?? '';
-			const d = parseFloat(entry.textColEl?.style.getPropertyValue('--text-zoom-desktop') ?? '1');
-			const m = parseFloat(entry.textColEl?.style.getPropertyValue('--text-zoom-mobile') ?? '1');
-			zoomDesktop = Math.round((isNaN(d) ? 1 : d) * 100);
-			zoomMobile = Math.round((isNaN(m) ? 1 : m) * 100);
-		}
-
-		if (entry.btnEl) {
-			entry.origBtnStyle = entry.btnEl.style.cssText;
-			const bc = getComputedStyle(entry.btnEl);
-			btnColor = rgbToHex(bc.color) ?? '#000000';
-			btnBgColor = rgbToHex(bc.backgroundColor) ?? '#000000';
-			// CSS vars are not readable via getComputedStyle — read from inline style directly
-			const rawHoverColor = entry.btnEl.style.getPropertyValue('--hover-text-color').trim();
-			const rawHoverBg = entry.btnEl.style.getPropertyValue('--hover-bg-color').trim();
-			btnHoverColor = rawHoverColor || btnColor;
-			btnHoverBgColor = rawHoverBg || btnBgColor;
-		}
+	function selectSlice(item: SliceItem) {
+		if (activeFrame) restoreFrame();
+		activeFrame = null;
+		activeSliceId = item.slice.id;
+		sliceElement(item)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 	}
 
-	function curvePath(height: number, amplitude: number, waves: number, start: string): string {
-		const points = 32;
-		const values = Array.from({ length: points + 1 }, (_, index) => {
-			const x = (index / points) * 100;
-			const curve = (amplitude / 2) * (1 - Math.cos((index / points) * waves * Math.PI * 2));
-			const y = start === 'Maximale Höhe' ? height - curve : curve;
-			return `${x},${y}`;
-		});
-		return `M 0,0 L 100,0 L ${values.reverse().join(' L ')} Z`;
+	// Preview via the designPreview store (Header/Footer render it) — the curve works even when it
+	// is still switched off in Prismic (then there is no curve element to change directly).
+	// Store keys follow the frame: headerBgColor/footerBgColor, headerCurve/footerCurve …
+	function setPreview(key: string, value: unknown) {
+		frameSaveState = 'idle';
+		designPreview.update((p) => ({ ...p, [`${activeFrame}${key}`]: value }));
 	}
 
-	function updateHeaderCurve() {
-		const svg = headerElement?.querySelector<SVGSVGElement>('.header-bottom-curve');
-		const path = svg?.querySelector<SVGPathElement>('path');
-		if (!svg || !path) return;
-		headerCurveAmplitude = Math.min(headerCurveHeight, Math.max(0, headerCurveAmplitude));
-		headerCurveWaves = Math.min(8, Math.max(1, headerCurveWaves));
-		path.setAttribute(
-			'd',
-			curvePath(headerCurveHeight, headerCurveAmplitude, headerCurveWaves, headerCurveStart)
-		);
-		path.setAttribute('fill', headerCurveColor);
-		svg.setAttribute('viewBox', `0 0 100 ${headerCurveHeight}`);
-		svg.dataset.curveEnabled = String(headerCurveEnabled);
-		svg.dataset.curveColor = headerCurveColor;
-		svg.dataset.curveHeight = String(headerCurveHeight);
-		svg.dataset.curveAmplitude = String(headerCurveAmplitude);
-		svg.dataset.curveWaves = String(headerCurveWaves);
-		svg.dataset.curveStart = headerCurveStart;
-		svg.style.height = `${headerCurveHeight}px`;
-		svg.style.bottom = `-${headerCurveHeight}px`;
-		svg.style.display = headerCurveEnabled ? 'block' : 'none';
+	function updateCurve() {
+		curveAmplitude = Math.min(curveHeight, Math.max(0, curveAmplitude));
+		curveWaves = Math.min(8, Math.max(1, curveWaves));
+		setPreview('Curve', curveEnabled);
+		setPreview('CurveHeight', curveHeight);
+		setPreview('CurveAmplitude', curveAmplitude);
+		setPreview('CurveWaves', curveWaves);
+		setPreview('CurveStart', curveStart);
 	}
 
-	function selectHeader() {
-		if (!headerElement) return;
-		if (activeSlice) restoreSlice(activeSlice);
-		activeSlice = null;
-		activeHeader = true;
-		const svg = headerElement.querySelector<SVGSVGElement>('.header-bottom-curve');
-		if (!svg) return;
-		headerCurveOriginal = {
-			svgStyle: svg.style.cssText,
-			pathD: svg.querySelector('path')?.getAttribute('d') ?? '',
-			pathFill: svg.querySelector('path')?.getAttribute('fill') ?? '',
-			viewBox: svg.getAttribute('viewBox') ?? '',
-			dataset: {
-				curveEnabled: svg.dataset.curveEnabled,
-				curveColor: svg.dataset.curveColor,
-				curveHeight: svg.dataset.curveHeight,
-				curveAmplitude: svg.dataset.curveAmplitude,
-				curveWaves: svg.dataset.curveWaves,
-				curveStart: svg.dataset.curveStart
-			}
+	function selectFrame(frame: Frame) {
+		const element = frame === 'header' ? headerElement : footerElement;
+		if (!element) return;
+		activeSliceId = null;
+		activeFrame = frame;
+		frameSaveState = 'idle';
+		// Header selected → fully opaque (also over a banner)
+		designPreview.set(frame === 'header' ? { headerSelected: true } : {});
+		// Current values: Prismic theme, else theme store (CSS variables can be empty)
+		const themeData = ($page.data.prismicTheme as any)?.data ?? {};
+		const toHex = (value: string | undefined) =>
+			(value && (value.startsWith('#') ? value.slice(0, 7) : rgbToHex(value))) || '#000000';
+		if (frame === 'header') {
+			frameBgColor = toHex(themeData.header_bg_color || $theme.headerBgColor);
+			frameTextColor = toHex($theme.headerColor);
+			frameLinkColor = toHex(themeData.header_link_color || $theme.headerLinkColor);
+			frameLinkHoverColor = toHex(themeData.header_link_hover_color || $theme.headerLinkHoverColor);
+			curveEnabled = themeData.header_bottom_curve === true;
+			curveHeight = Number(themeData.header_bottom_curve_height) || 32;
+			curveAmplitude = Number(themeData.header_bottom_curve_amplitude ?? 16);
+			curveWaves = Number(themeData.header_bottom_curve_waves) || 1;
+			curveStart = themeData.header_bottom_curve_start || '0';
+		} else {
+			// Theme store holds the resolved footer values (incl. fallbacks of themeUpdater)
+			frameBgColor = toHex($theme.footerBgColor || getCssVar('--footer-bg-color'));
+			frameTextColor = toHex($theme.footerColor || getCssVar('--footer-color'));
+			frameLinkColor = toHex($theme.footerLinkColor || getCssVar('--footer-link-color'));
+			frameLinkHoverColor = toHex(
+				$theme.footerLinkHoverColor || getCssVar('--footer-link-hover-color')
+			);
+			curveEnabled = $theme.footerTopCurve === true;
+			curveHeight = Number($theme.footerTopCurveHeight) || 32;
+			curveAmplitude = Number($theme.footerTopCurveAmplitude ?? 16);
+			curveWaves = Number($theme.footerTopCurveWaves) || 1;
+			curveStart = $theme.footerTopCurveStart || '0';
+			element.scrollIntoView({ behavior: 'smooth', block: 'end' });
+		}
+		curveInitial = currentCurve();
+	}
+
+	/** Curve values as Prismic fields of the selected frame */
+	function currentCurve(): Record<string, boolean | number | string> {
+		const curve = activeFrame ? CURVE_FIELD[activeFrame] : '';
+		return {
+			[curve]: curveEnabled,
+			[`${curve}_height`]: curveHeight,
+			[`${curve}_amplitude`]: curveAmplitude,
+			[`${curve}_waves`]: curveWaves,
+			[`${curve}_start`]: curveStart
 		};
-		headerCurveEnabled = svg.dataset.curveEnabled === 'true';
-		headerCurveColor = svg.dataset.curveColor || getCssVar('--header-bg-color');
-		headerCurveHeight = Number(svg.dataset.curveHeight) || 32;
-		headerCurveAmplitude = Number(svg.dataset.curveAmplitude) || 16;
-		headerCurveWaves = Number(svg.dataset.curveWaves) || 1;
-		headerCurveStart = svg.dataset.curveStart || '0';
 	}
 
-	function restoreHeader() {
-		const svg = headerElement?.querySelector<SVGSVGElement>('.header-bottom-curve');
-		const path = svg?.querySelector<SVGPathElement>('path');
-		if (!svg || !path || !headerCurveOriginal) return;
-		svg.style.cssText = headerCurveOriginal.svgStyle;
-		path.setAttribute('d', headerCurveOriginal.pathD);
-		path.setAttribute('fill', headerCurveOriginal.pathFill);
-		svg.setAttribute('viewBox', headerCurveOriginal.viewBox);
-		for (const [key, value] of Object.entries(headerCurveOriginal.dataset)) {
-			if (value === undefined) delete svg.dataset[key as keyof DOMStringMap];
-			else svg.dataset[key as keyof DOMStringMap] = value;
+	function restoreFrame() {
+		designPreview.set({});
+	}
+
+	function deselectFrame() {
+		restoreFrame();
+		activeFrame = null;
+	}
+
+	function setFrameBgColor(event: Event) {
+		frameBgColor = (event.target as HTMLInputElement).value;
+		setPreview('BgColor', frameBgColor);
+	}
+
+	function setFrameTextColor(event: Event) {
+		frameTextColor = (event.target as HTMLInputElement).value;
+		setPreview('Color', frameTextColor);
+	}
+
+	function setFrameLinkColor(event: Event) {
+		frameLinkColor = (event.target as HTMLInputElement).value;
+		setPreview('LinkColor', frameLinkColor);
+	}
+
+	function setFrameLinkHoverColor(event: Event) {
+		frameLinkHoverColor = (event.target as HTMLInputElement).value;
+		setPreview('LinkHoverColor', frameLinkHoverColor);
+	}
+
+	function setCurveEnabled(event: Event) {
+		curveEnabled = (event.target as HTMLInputElement).checked;
+		updateCurve();
+	}
+
+	function setCurveHeight(event: Event) {
+		curveHeight = Number((event.target as HTMLInputElement).value);
+		updateCurve();
+	}
+
+	function setCurveAmplitude(event: Event) {
+		curveAmplitude = Number((event.target as HTMLInputElement).value);
+		updateCurve();
+	}
+
+	function setCurveWaves(event: Event) {
+		curveWaves = Number((event.target as HTMLInputElement).value);
+		updateCurve();
+	}
+
+	function setCurveStart(event: Event) {
+		curveStart = (event.target as HTMLSelectElement).value;
+		updateCurve();
+	}
+
+	/** Header or footer → active theme */
+	async function saveFrameTheme() {
+		if (!activeFrame) return;
+		const frame = activeFrame;
+		const preview = $designPreview as Record<string, unknown>;
+		// Only what changed since selecting (like the page section) — no theme write without a change
+		const values: Record<string, unknown> = Object.fromEntries(
+			Object.entries(currentCurve()).filter(([field, value]) => curveInitial[field] !== value)
+		);
+		// Colours only when changed in the panel (a fallback value must never land in Prismic)
+		const bg = preview[`${frame}BgColor`];
+		if (bg) {
+			values[`${frame}_bg_color`] = bg;
+			// Curve has the footer colour (as in the preview), even if Prismic had its own curve colour
+			if (frame === 'footer') values.footer_top_curve_color = bg;
 		}
-		headerCurveOriginal = null;
-	}
-
-	function deselectHeader() {
-		restoreHeader();
-		activeHeader = false;
-	}
-
-	function setHeaderCurveEnabled(event: Event) {
-		headerCurveEnabled = (event.target as HTMLInputElement).checked;
-		updateHeaderCurve();
-	}
-
-	function setHeaderCurveColor(event: Event) {
-		headerCurveColor = (event.target as HTMLInputElement).value;
-		updateHeaderCurve();
-	}
-
-	function setHeaderCurveHeight(event: Event) {
-		headerCurveHeight = Number((event.target as HTMLInputElement).value);
-		updateHeaderCurve();
-	}
-
-	function setHeaderCurveAmplitude(event: Event) {
-		headerCurveAmplitude = Number((event.target as HTMLInputElement).value);
-		updateHeaderCurve();
-	}
-
-	function setHeaderCurveWaves(event: Event) {
-		headerCurveWaves = Number((event.target as HTMLInputElement).value);
-		updateHeaderCurve();
-	}
-
-	function setHeaderCurveStart(event: Event) {
-		headerCurveStart = (event.target as HTMLSelectElement).value;
-		updateHeaderCurve();
-	}
-
-	async function saveHeaderTheme() {
-		headerSaveState = 'saving';
-		try {
-			// Authorised by the admin session cookie (log in under /admin first)
-			const response = await fetch('/api/design-theme', {
-				method: 'POST',
-				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({
-					header_bottom_curve: headerCurveEnabled,
-					header_bottom_curve_color: headerCurveColor,
-					header_bottom_curve_height: headerCurveHeight,
-					header_bottom_curve_amplitude: headerCurveAmplitude,
-					header_bottom_curve_waves: headerCurveWaves,
-					header_bottom_curve_start: headerCurveStart
-				})
-			});
-			if (response.status === 401) {
-				headerSaveState = 'auth';
-				return;
-			}
-			if (!response.ok) throw new Error('save failed');
-			headerSaveState = 'saved';
-		} catch {
-			headerSaveState = 'error';
+		if (preview[`${frame}Color`]) values[`${frame}_color`] = preview[`${frame}Color`];
+		if (preview[`${frame}LinkColor`]) values[`${frame}_link_color`] = preview[`${frame}LinkColor`];
+		if (preview[`${frame}LinkHoverColor`]) {
+			values[`${frame}_link_hover_color`] = preview[`${frame}LinkHoverColor`];
 		}
+		if (!Object.keys(values).length) {
+			frameSaveState = 'nothing';
+			return;
+		}
+		frameSaveState = 'saving';
+		// Authorised by the admin session cookie (log in under /admin first)
+		frameSaveState = (await postDesign('/api/design-theme', values)).state;
+	}
+
+	/** Page colours + standard font → active theme */
+	async function savePageTheme() {
+		if (!Object.keys(pageChanges).length) {
+			pageSaveState = 'nothing';
+			return;
+		}
+		pageSaveState = 'saving';
+		const { state, data } = await postDesign('/api/design-theme', pageChanges);
+		pageSaveState = state;
+		pageFontHint = state === 'saved' && data.fontDocumentWins === true;
 	}
 
 	function deselectSlice() {
-		if (activeSlice) restoreSlice(activeSlice);
-		activeSlice = null;
-	}
-
-	function restoreSlice(entry: SliceEntry) {
-		entry.el.style.cssText = entry.origStyle;
-		if (entry.innerEl) entry.innerEl.style.cssText = entry.origInnerStyle;
-		if (entry.btnEl) entry.btnEl.style.cssText = entry.origBtnStyle;
-		if (entry.textColEl) entry.textColEl.style.cssText = entry.origTextColStyle;
-		if (entry.blobPathEl) entry.blobPathEl.setAttribute('transform', entry.origBlobTransform);
-		for (const { el, origCss } of entry.pageColorEls) {
-			el.style.cssText = origCss;
-		}
-		const gEl = entry.el.querySelector<HTMLElement>('[data-gradient-bg]');
-		if (gEl) gEl.style.cssText = entry.origGradientStyle;
-		gradientEl = null;
-		currentFontIndex = -1;
-	}
-
-	$: isBlobStudioSlice = activeSlice?.blobPathEl !== null && activeSlice?.blobPathEl !== undefined;
-
-	function updateBlobStudio() {
-		if (!activeSlice?.blobPathEl) return;
-		activeSlice.blobPathEl.setAttribute(
-			'transform',
-			`translate(${blobPositionX * 2} ${blobPositionY * 2}) rotate(${blobRotation}) scale(${2 * (blobScale / 100)})`
-		);
-	}
-
-	function setBlobScale(e: Event) {
-		blobScale = Number((e.target as HTMLInputElement).value);
-		updateBlobStudio();
-	}
-
-	function setBlobPositionX(e: Event) {
-		blobPositionX = Number((e.target as HTMLInputElement).value);
-		updateBlobStudio();
-	}
-
-	function setBlobPositionY(e: Event) {
-		blobPositionY = Number((e.target as HTMLInputElement).value);
-		updateBlobStudio();
-	}
-
-	function setBlobRotation(e: Event) {
-		blobRotation = Number((e.target as HTMLInputElement).value);
-		updateBlobStudio();
-	}
-
-	function setSliceBg(e: Event) {
-		sliceBgColor = (e.target as HTMLInputElement).value;
-		if (!activeSlice) return;
-		const bgTarget = activeSlice.innerEl ?? activeSlice.el;
-		bgTarget.style.setProperty('background-color', sliceBgColor, 'important');
-	}
-
-	function setSliceText(e: Event) {
-		sliceTextColor = (e.target as HTMLInputElement).value;
-		if (!activeSlice) return;
-		activeSlice.el.style.setProperty('color', sliceTextColor, 'important');
-		activeSlice.el.style.setProperty('--page-color', sliceTextColor, 'important');
-		if (activeSlice.innerEl) {
-			activeSlice.innerEl.style.setProperty('color', sliceTextColor, 'important');
-			activeSlice.innerEl.style.setProperty('--page-color', sliceTextColor, 'important');
-		}
-		for (const { el } of activeSlice.pageColorEls) {
-			el.style.setProperty('--page-color', sliceTextColor, 'important');
-		}
-	}
-
-	function setZoomDesktop(e: Event) {
-		zoomDesktop = parseInt((e.target as HTMLInputElement).value);
-		if (activeSlice?.textColEl)
-			activeSlice.textColEl.style.setProperty('--text-zoom-desktop', String(zoomDesktop / 100));
-	}
-
-	function setZoomMobile(e: Event) {
-		zoomMobile = parseInt((e.target as HTMLInputElement).value);
-		if (activeSlice?.textColEl)
-			activeSlice.textColEl.style.setProperty('--text-zoom-mobile', String(zoomMobile / 100));
-	}
-
-	function setBtnColor(e: Event) {
-		btnColor = (e.target as HTMLInputElement).value;
-		if (activeSlice?.btnEl) {
-			activeSlice.btnEl.style.setProperty('color', btnColor, 'important');
-			activeSlice.btnEl.style.setProperty('border-color', btnColor, 'important');
-			activeSlice.btnEl.style.setProperty('--focus-ring-color', btnColor, 'important');
-		}
-	}
-
-	function setBtnBgColor(e: Event) {
-		btnBgColor = (e.target as HTMLInputElement).value;
-		if (activeSlice?.btnEl) {
-			activeSlice.btnEl.style.setProperty('background-color', btnBgColor, 'important');
-		}
-	}
-
-	function setBtnHoverColor(e: Event) {
-		btnHoverColor = (e.target as HTMLInputElement).value;
-		if (activeSlice?.btnEl) {
-			activeSlice.btnEl.style.setProperty('--hover-text-color', btnHoverColor);
-		}
-	}
-
-	function setBtnHoverBgColor(e: Event) {
-		btnHoverBgColor = (e.target as HTMLInputElement).value;
-		if (activeSlice?.btnEl) {
-			activeSlice.btnEl.style.setProperty('--hover-bg-color', btnHoverBgColor);
-		}
+		activeSliceId = null;
 	}
 
 	function clearSliceStyles() {
-		if (activeHeader) restoreHeader();
-		activeHeader = false;
-		if (activeSlice) restoreSlice(activeSlice);
-		activeSlice = null;
+		if (activeFrame) restoreFrame();
+		activeFrame = null;
+		activeSliceId = null;
+	}
+
+	// ── Hover preview (mouse can't be on the link and in the panel at once) ───────
+	let hoverPinned = false;
+	$: hoverAreas = open ? (hoverPinned ? ALL_HOVER_AREAS.join(' ') : $studioHoverAuto) : '';
+	$: if (typeof document !== 'undefined') {
+		if (hoverAreas) document.documentElement.dataset.studioHover = hoverAreas;
+		else delete document.documentElement.dataset.studioHover;
 	}
 
 	// ── Copy helper ────────────────────────────────────────────────────────────
@@ -646,6 +509,8 @@
 		clearSliceStyles();
 	}
 	onDestroy(() => {
+		// onDestroy also runs during SSR (no document there)
+		if (typeof document !== 'undefined') delete document.documentElement.dataset.studioHover;
 		clearSectionBgStyle();
 		clearSliceStyles();
 	});
@@ -654,13 +519,19 @@
 {#if open}
 	<aside class="panel">
 		<div class="header">
-			<span class="title">{$_('Design Panel')}</span>
+			<span class="title">{$_('Design Studio')}</span>
 			<div class="header-actions">
 				<button
 					class="toggle"
 					class:on={sketchActive}
 					on:click={() => (sketchActive = !sketchActive)}
 					title={$_('Farbsketch ein/aus')}>⬡</button
+				>
+				<button
+					class="toggle"
+					class:on={hoverPinned}
+					on:click={() => (hoverPinned = !hoverPinned)}
+					title={$_('Hover-Zustand anzeigen (Farben wenn Maus darüber)')}>◐</button
 				>
 				<button
 					class="close"
@@ -671,22 +542,38 @@
 		</div>
 
 		{#if sketchActive}
-			<div class="row-header">
-				<button
-					class="mode-btn"
-					class:on={sketchMode === 'dark'}
-					on:click={() => (sketchMode = 'dark')}>◼ {$_('Dunkel')}</button
-				>
-				<button
-					class="mode-btn"
-					class:on={sketchMode === 'light'}
-					on:click={() => (sketchMode = 'light')}>◻ {$_('Hell')}</button
-				>
+			<div class="sketch-block">
+				<div class="row-header">
+					<button
+						class="mode-btn"
+						class:on={sketchMode === 'dark'}
+						on:click={() => (sketchMode = 'dark')}>◼ {$_('Dunkel')}</button
+					>
+					<button
+						class="mode-btn"
+						class:on={sketchMode === 'light'}
+						on:click={() => (sketchMode = 'light')}>◻ {$_('Hell')}</button
+					>
+				</div>
+				<div class="sketch-wrap">
+					<P5Canvas {sketch} width="100%" height="100%" />
+				</div>
+				<p class="sketch-target">
+					{$_('Wirkt auf')}:
+					<strong
+						>{activeItem
+							? activeItem.label
+							: activeFrame === 'header'
+								? $_('Kopfzeile')
+								: activeFrame === 'footer'
+									? $_('Fusszeile')
+									: $_('Seite')}</strong
+					>
+				</p>
+				<p class="hint-sketch">
+					{$_('Maus X = Hintergrund · Maus Y = Schrift')} · {$_('Doppelklick = sperren')}
+				</p>
 			</div>
-			<div class="sketch-wrap">
-				<P5Canvas {sketch} width="100%" height="100%" />
-			</div>
-			<p class="hint-sketch">{$_('Maus X = Hintergrund · Maus Y = Schrift')}</p>
 		{/if}
 
 		<!-- Page-level colors -->
@@ -738,6 +625,30 @@
 			</div>
 		</label>
 
+		<label class="row">
+			<span>{$_('Seitenrand')}</span>
+			<select class="studio-select" value={gutterOption} on:change={setGutter}>
+				<option value="">– {$_('Standard')}</option>
+				{#each Object.keys(PAGE_GUTTERS) as option}
+					<option value={option}>{$_(option)}</option>
+				{/each}
+			</select>
+		</label>
+
+		{#each PAGE_COLORS as color (color.field)}
+			<label class="row" use:hoverPreview={hoverAreaOfField(color.field)}>
+				<span>{$_(color.label)}</span>
+				<div class="color-wrap">
+					<input
+						type="color"
+						value={pageColorValues[color.field] || '#000000'}
+						on:input={(e) => setPageColor(color.field, color.cssVar, e.currentTarget.value)}
+					/>
+					<code>{pageColorValues[color.field] || $_('Standard')}</code>
+				</div>
+			</label>
+		{/each}
+
 		<div class="row">
 			<div class="row-header">
 				<span>{$_('Hintergrundfarbe (Slices+)')}</span>
@@ -747,387 +658,150 @@
 			</div>
 		</div>
 
+		<KlapStudioSave state={pageSaveState} on:click={savePageTheme} />
+		{#if pageFontHint}
+			<p class="hint-sketch">
+				{$_('Gespeichert, aber im Theme ist ein Schrift-Dokument gewählt – es hat Vorrang.')}
+			</p>
+		{/if}
+
 		<!-- Divider -->
 		<div class="divider"></div>
 
-		<div class="section-label">{$_('Kopfzeile')}</div>
+		<div class="section-label">{$_('Kopf- und Fusszeile')}</div>
 		<div class="slice-list">
 			{#if headerElement}
 				<button
 					class="slice-btn"
-					class:active={activeHeader}
-					on:click={() => (activeHeader ? deselectHeader() : selectHeader())}
+					class:active={activeFrame === 'header'}
+					on:click={() => (activeFrame === 'header' ? deselectFrame() : selectFrame('header'))}
 				>
 					{$_('Kopfzeile')}
 				</button>
 			{:else}
 				<span class="hint-sketch">{$_('Keine Kopfzeile gefunden')}</span>
 			{/if}
-		</div>
-
-		{#if activeHeader}
-			<label class="row">
-				<span>{$_('Untere Kante kurvig')}</span>
-				<input type="checkbox" checked={headerCurveEnabled} on:change={setHeaderCurveEnabled} />
-			</label>
-			<label class="row">
-				<span>{$_('Kurvenfarbe')}</span>
-				<div class="color-wrap">
-					<input type="color" value={headerCurveColor} on:input={setHeaderCurveColor} />
-					<code>{headerCurveColor}</code>
-				</div>
-			</label>
-			<label class="row">
-				<span>{$_('Kurvenhöhe')} ({headerCurveHeight}px)</span>
-				<input
-					type="range"
-					min="8"
-					max="160"
-					step="1"
-					value={headerCurveHeight}
-					on:input={setHeaderCurveHeight}
-				/>
-			</label>
-			<label class="row">
-				<span>{$_('Kurvenamplitude')} ({headerCurveAmplitude}px)</span>
-				<input
-					type="range"
-					min="0"
-					max={headerCurveHeight}
-					step="1"
-					value={headerCurveAmplitude}
-					on:input={setHeaderCurveAmplitude}
-				/>
-			</label>
-			<label class="row">
-				<span>{$_('Anzahl Kurven')} ({headerCurveWaves})</span>
-				<input
-					type="range"
-					min="1"
-					max="8"
-					step="1"
-					value={headerCurveWaves}
-					on:input={setHeaderCurveWaves}
-				/>
-			</label>
-			<label class="row">
-				<span>{$_('Kurvenstart links')}</span>
-				<select class="studio-select" value={headerCurveStart} on:change={setHeaderCurveStart}>
-					<option value="0">0</option>
-					<option value="Maximale Höhe">{$_('Maximale Höhe')}</option>
-				</select>
-			</label>
-			<button
-				class="save-theme-btn"
-				on:click={saveHeaderTheme}
-				disabled={headerSaveState === 'saving'}
-			>
-				{headerSaveState === 'saving'
-					? $_('Speichert …')
-					: headerSaveState === 'saved'
-						? $_('In Prismic gespeichert')
-						: headerSaveState === 'auth'
-							? $_('Bitte zuerst unter /admin anmelden')
-							: headerSaveState === 'error'
-								? $_('Speichern fehlgeschlagen')
-								: $_('In Prismic speichern')}
-			</button>
-		{/if}
-
-		<!-- Slice-level colors -->
-		<div class="section-label">{$_('Slice-Farben')}</div>
-
-		<div class="slice-list">
-			{#each sliceList as entry}
+			{#if footerElement}
 				<button
 					class="slice-btn"
-					class:active={activeSlice === entry}
-					on:click={() => (activeSlice === entry ? deselectSlice() : selectSlice(entry))}
+					class:active={activeFrame === 'footer'}
+					on:click={() => (activeFrame === 'footer' ? deselectFrame() : selectFrame('footer'))}
 				>
-					{entry.label}
+					{$_('Fusszeile')}
 				</button>
-			{/each}
-			{#if sliceList.length === 0}
-				<span class="hint-sketch">{$_('Keine Slices gefunden')}</span>
+			{:else}
+				<span class="hint-sketch">{$_('Keine Fusszeile gefunden')}</span>
 			{/if}
 		</div>
 
-		{#if activeSlice}
-			{#if isBlobStudioSlice}
-				<div class="section-label">{$_('Blob-Parameter')}</div>
-				<label class="row">
-					<span>{$_('Blob-Grösse (%)')} <code>{blobScale}</code></span>
-					<input
-						type="range"
-						min="50"
-						max="150"
-						step="1"
-						value={blobScale}
-						on:input={setBlobScale}
-					/>
-				</label>
-				<label class="row">
-					<span>{$_('Position horizontal (%)')} <code>{blobPositionX}</code></span>
-					<input
-						type="range"
-						min="0"
-						max="100"
-						step="1"
-						value={blobPositionX}
-						on:input={setBlobPositionX}
-					/>
-				</label>
-				<label class="row">
-					<span>{$_('Position vertikal (%)')} <code>{blobPositionY}</code></span>
-					<input
-						type="range"
-						min="0"
-						max="100"
-						step="1"
-						value={blobPositionY}
-						on:input={setBlobPositionY}
-					/>
-				</label>
-				<label class="row">
-					<span>{$_('Drehung (Grad)')} <code>{blobRotation}</code></span>
-					<input
-						type="range"
-						min="-180"
-						max="180"
-						step="1"
-						value={blobRotation}
-						on:input={setBlobRotation}
-					/>
-				</label>
-			{/if}
+		{#if activeFrame}
 			<label class="row">
 				<span>{$_('Hintergrundfarbe')}</span>
 				<div class="color-wrap">
-					<input type="color" value={sliceBgColor} on:input={setSliceBg} />
-					<code>{sliceBgColor}</code>
-					<button
-						class="copy-btn"
-						on:click={() => copy(sliceBgColor, 'slice-bg')}
-						title={$_('Kopieren')}
-					>
-						{copiedField === 'slice-bg' ? '✓' : '⧉'}
-					</button>
+					<input type="color" value={frameBgColor} on:input={setFrameBgColor} />
+					<code>{frameBgColor}</code>
 				</div>
 			</label>
-
 			<label class="row">
 				<span>{$_('Schriftfarbe')}</span>
 				<div class="color-wrap">
-					<input type="color" value={sliceTextColor} on:input={setSliceText} />
-					<code>{sliceTextColor}</code>
-					<button
-						class="copy-btn"
-						on:click={() => copy(sliceTextColor, 'slice-text')}
-						title={$_('Kopieren')}
-					>
-						{copiedField === 'slice-text' ? '✓' : '⧉'}
-					</button>
+					<input type="color" value={frameTextColor} on:input={setFrameTextColor} />
+					<code>{frameTextColor}</code>
 				</div>
 			</label>
-
-			{#if activeSlice.btnEl}
-				<label class="row">
-					<span>{$_('Schaltfläche Farbe')}</span>
-					<div class="color-wrap">
-						<input type="color" value={btnColor} on:input={setBtnColor} />
-						<code>{btnColor}</code>
-						<button
-							class="copy-btn"
-							on:click={() => copy(btnColor, 'btn-color')}
-							title={$_('Kopieren')}
-						>
-							{copiedField === 'btn-color' ? '✓' : '⧉'}
-						</button>
-					</div>
-				</label>
-
-				<label class="row">
-					<span>{$_('Schaltfläche Hintergrund')}</span>
-					<div class="color-wrap">
-						<input type="color" value={btnBgColor} on:input={setBtnBgColor} />
-						<code>{btnBgColor}</code>
-						<button
-							class="copy-btn"
-							on:click={() => copy(btnBgColor, 'btn-bg')}
-							title={$_('Kopieren')}
-						>
-							{copiedField === 'btn-bg' ? '✓' : '⧉'}
-						</button>
-					</div>
-				</label>
-
-				<label class="row">
-					<span>{$_('Schaltfläche Hover Farbe')}</span>
-					<div class="color-wrap">
-						<input type="color" value={btnHoverColor} on:input={setBtnHoverColor} />
-						<code>{btnHoverColor}</code>
-						<button
-							class="copy-btn"
-							on:click={() => copy(btnHoverColor, 'btn-hover-color')}
-							title={$_('Kopieren')}
-						>
-							{copiedField === 'btn-hover-color' ? '✓' : '⧉'}
-						</button>
-					</div>
-				</label>
-
-				<label class="row">
-					<span>{$_('Schaltfläche Hover Hintergrund')}</span>
-					<div class="color-wrap">
-						<input type="color" value={btnHoverBgColor} on:input={setBtnHoverBgColor} />
-						<code>{btnHoverBgColor}</code>
-						<button
-							class="copy-btn"
-							on:click={() => copy(btnHoverBgColor, 'btn-hover-bg')}
-							title={$_('Kopieren')}
-						>
-							{copiedField === 'btn-hover-bg' ? '✓' : '⧉'}
-						</button>
-					</div>
-				</label>
-			{/if}
-
-			{#if hasPresetFont}
-				<div class="divider"></div>
-				<div class="section-label">{$_('Schriftart')}</div>
-				<div class="row font-cycle-row">
-					<button class="font-cycle-btn" on:click={() => cycleFont(-1)}>&#8592;</button>
-					<span class="font-cycle-name"
-						>{currentFontIndex >= 0 ? presetFontNames[currentFontIndex] : '—'}</span
-					>
-					<button class="font-cycle-btn" on:click={() => cycleFont(1)}>&#8594;</button>
+			<label class="row">
+				<span>{$_('Linkfarbe')}</span>
+				<div class="color-wrap">
+					<input type="color" value={frameLinkColor} on:input={setFrameLinkColor} />
+					<code>{frameLinkColor}</code>
 				</div>
-			{/if}
-
-			{#if isHeroSlice}
-				<div class="divider"></div>
-				<div class="section-label">{$_('Verlauf')}</div>
-
+			</label>
+			<label class="row" use:hoverPreview={activeFrame}>
+				<span>{$_('Linkfarbe wenn Maus darüber')}</span>
+				<div class="color-wrap">
+					<input type="color" value={frameLinkHoverColor} on:input={setFrameLinkHoverColor} />
+					<code>{frameLinkHoverColor}</code>
+				</div>
+			</label>
+			<label class="row">
+				<span
+					>{activeFrame === 'header' ? $_('Untere Kante kurvig') : $_('Obere Kante kurvig')}</span
+				>
+				<input type="checkbox" checked={curveEnabled} on:change={setCurveEnabled} />
+			</label>
+			{#if curveEnabled}
 				<label class="row">
-					<span>{$_('Form')}</span>
-					<select class="studio-select" bind:value={gradType} on:change={reapplyGradient}>
-						<option value="Linear">{$_('Linear')}</option>
-						<option value="Radial">{$_('Radial')}</option>
+					<span>{$_('Kurvenhöhe')} ({curveHeight}px)</span>
+					<input
+						type="range"
+						min="8"
+						max="160"
+						step="1"
+						value={curveHeight}
+						on:input={setCurveHeight}
+					/>
+				</label>
+				<label class="row">
+					<span>{$_('Kurvenamplitude')} ({curveAmplitude}px)</span>
+					<input
+						type="range"
+						min="0"
+						max={curveHeight}
+						step="1"
+						value={curveAmplitude}
+						on:input={setCurveAmplitude}
+					/>
+				</label>
+				<label class="row">
+					<span>{$_('Anzahl Kurven')} ({curveWaves})</span>
+					<input
+						type="range"
+						min="1"
+						max="8"
+						step="1"
+						value={curveWaves}
+						on:input={setCurveWaves}
+					/>
+				</label>
+				<label class="row">
+					<span>{$_('Kurvenstart links')}</span>
+					<select class="studio-select" value={curveStart} on:change={setCurveStart}>
+						<option value="0">0</option>
+						<option value="Maximale Höhe">{$_('Maximale Höhe')}</option>
 					</select>
 				</label>
-
-				{#if gradType === 'Linear'}
-					<label class="row">
-						<span>{$_('Richtung')}</span>
-						<select class="studio-select" bind:value={gradAngle} on:change={reapplyGradient}>
-							{#each ['0deg', '45deg', '90deg', '135deg', '180deg', '225deg', '270deg', '315deg'] as a}
-								<option value={a}>{a.replace('deg', '°')}</option>
-							{/each}
-						</select>
-					</label>
-				{/if}
-
-				<label class="row">
-					<span>{$_('Startfarbe')}</span>
-					<div class="color-wrap">
-						<input type="color" bind:value={gradColor1} on:input={reapplyGradient} />
-						<code>{gradColor1}</code>
-						<button
-							class="copy-btn"
-							on:click={() => copy(gradColor1, 'gc1')}
-							title={$_('Kopieren')}
-						>
-							{copiedField === 'gc1' ? '✓' : '⧉'}
-						</button>
-					</div>
-				</label>
-				<label class="row">
-					<span>{$_('Startfarbe Deckkraft')} ({gradOpacity1.toFixed(2)})</span>
-					<input
-						type="range"
-						min="0"
-						max="1"
-						step="0.01"
-						bind:value={gradOpacity1}
-						on:input={reapplyGradient}
-					/>
-				</label>
-				<label class="row">
-					<span>{$_('Startfarbe Position')} ({gradStop1}%)</span>
-					<input
-						type="range"
-						min="0"
-						max="100"
-						step="1"
-						bind:value={gradStop1}
-						on:input={reapplyGradient}
-					/>
-				</label>
-
-				<label class="row">
-					<span>{$_('Endfarbe')}</span>
-					<div class="color-wrap">
-						<input type="color" bind:value={gradColor2} on:input={reapplyGradient} />
-						<code>{gradColor2}</code>
-						<button
-							class="copy-btn"
-							on:click={() => copy(gradColor2, 'gc2')}
-							title={$_('Kopieren')}
-						>
-							{copiedField === 'gc2' ? '✓' : '⧉'}
-						</button>
-					</div>
-				</label>
-				<label class="row">
-					<span>{$_('Endfarbe Deckkraft')} ({gradOpacity2.toFixed(2)})</span>
-					<input
-						type="range"
-						min="0"
-						max="1"
-						step="0.01"
-						bind:value={gradOpacity2}
-						on:input={reapplyGradient}
-					/>
-				</label>
-				<label class="row">
-					<span>{$_('Endfarbe Position')} ({gradStop2}%)</span>
-					<input
-						type="range"
-						min="0"
-						max="100"
-						step="1"
-						bind:value={gradStop2}
-						on:input={reapplyGradient}
-					/>
-				</label>
 			{/if}
+			<KlapStudioSave state={frameSaveState} on:click={saveFrameTheme} />
 		{/if}
 
-		{#if isAdresseUndMap}
-			<div class="divider"></div>
-			<div class="section-label">{$_('Schriftgrösse')}</div>
-			<label class="row">
-				<span>{$_('Desktop')} ({zoomDesktop}%)</span>
-				<input
-					type="range"
-					min="50"
-					max="300"
-					step="5"
-					value={zoomDesktop}
-					on:input={setZoomDesktop}
+		<!-- Content elements: all design fields from the slice model -->
+		<div class="divider"></div>
+		<div class="section-label">{$_('Inhalts-Elemente')}</div>
+
+		<div class="slice-list">
+			{#each sliceItems as item (item.slice.id)}
+				<button
+					class="slice-btn"
+					class:active={activeSliceId === item.slice.id}
+					on:click={() => (activeSliceId === item.slice.id ? deselectSlice() : selectSlice(item))}
+				>
+					{item.label}
+				</button>
+			{/each}
+			{#if sliceItems.length === 0}
+				<span class="hint-sketch">{$_('Keine Inhalts-Elemente gefunden')}</span>
+			{/if}
+		</div>
+
+		{#if activeItem}
+			{#key activeItem.slice.id}
+				<KlapStudioSliceFields
+					bind:this={sliceFields}
+					slice={activeItem.slice}
+					documentId={pageDocumentId}
+					sketch={sketchActive}
 				/>
-			</label>
-			<label class="row">
-				<span>{$_('Mobile')} ({zoomMobile}%)</span>
-				<input
-					type="range"
-					min="50"
-					max="300"
-					step="5"
-					value={zoomMobile}
-					on:input={setZoomMobile}
-				/>
-			</label>
+			{/key}
 		{/if}
 	</aside>
 {/if}
@@ -1137,7 +811,8 @@
 		position: fixed;
 		bottom: 1.5rem;
 		right: 1.5rem;
-		z-index: 9900;
+		/* Top of everything (header 9999, dev crosshair 1000001) */
+		z-index: 2147483647;
 		width: 260px;
 		background: rgba(20, 20, 25, 0.95);
 		color: #fff;
@@ -1164,6 +839,31 @@
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
+	}
+
+	/* Stays visible while scrolling to the selected element's fields */
+	.sketch-block {
+		position: sticky;
+		top: -0.875rem;
+		z-index: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		margin: 0 -1rem;
+		padding: 0.25rem 1rem 0.5rem;
+		background: rgb(20, 20, 25);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+	}
+
+	.sketch-target {
+		margin: 0;
+		font-size: 0.65rem;
+		text-align: center;
+		color: rgba(255, 255, 255, 0.6);
+	}
+	.sketch-target strong {
+		color: #f0c040;
+		font-weight: 600;
 	}
 
 	.sketch-wrap {
@@ -1360,12 +1060,6 @@
 		color: #fff;
 	}
 
-	.font-cycle-row {
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-		gap: 6px;
-	}
 	.font-cycle-btn {
 		background: #2a2a32;
 		border: 1px solid #444;
@@ -1379,14 +1073,5 @@
 	}
 	.font-cycle-btn:hover {
 		background: #3a3a44;
-	}
-	.font-cycle-name {
-		flex: 1;
-		text-align: center;
-		color: #fff;
-		font-size: 12px;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
 	}
 </style>

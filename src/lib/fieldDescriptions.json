@@ -8,8 +8,8 @@
 		"en-us": "Optional image shown at the top of the offer tile (element «Kacheln», variation «Buchbare Angebote»). Landscape recommended, e.g. 2200 × 1200 pixels."
 	},
 	"angebot.cancel_fee_percent": {
-		"de-ch": "Gebühr in Prozent vom «Preis» des Angebots, wenn nach Ablauf der kostenlosen Frist storniert wird, z.B. 80 (Preis CHF 120 → Gebühr CHF 96). Die Kundin oder der Kunde bestätigt die Gebühr auf der Stornierungs-Seite und erhält eine Rechnung mit QR-Zahlteil. Leer = Standard aus den Einstellungen. Ohne Gebühr (und bei Angeboten ohne Preis) ist nach Ablauf keine Online-Stornierung mehr möglich; die Seite bittet dann, dich direkt zu kontaktieren.",
-		"en-us": "Fee in percent of the offer «Preis» (price) when cancelling after the free period, e.g. 80 (price CHF 120 → fee CHF 96). The customer confirms the fee on the cancellation page and receives an invoice with QR payment part. Empty = default from the settings. Without a fee (and for offers without a price) online cancellation is no longer possible after the deadline; the page then asks to contact you directly."
+		"de-ch": "Gebühr in Prozent vom «Preis» des Angebots, wenn nach Ablauf der kostenlosen Frist storniert wird, z.B. 80 (Preis CHF 120 → Gebühr CHF 96). Die Kundin oder der Kunde bestätigt die Gebühr auf der Stornierungs-Seite und erhält eine Rechnung mit QR-Zahlteil. Leer = Standard aus den Einstellungen. Ohne Gebühr (und bei Angeboten ohne Preis) ist nach Ablauf keine Online-Stornierung mehr möglich; die Seite bittet dann, dich direkt zu kontaktieren. Ohne «Rechnungsstellung» (Einstellungen › Terminbuchung) wird die Gebühr nur in der E-Mail genannt, ohne Rechnung.",
+		"en-us": "Fee in percent of the offer «Preis» (price) when cancelling after the free period, e.g. 80 (price CHF 120 → fee CHF 96). The customer confirms the fee on the cancellation page and receives an invoice with QR payment part. Empty = default from the settings. Without a fee (and for offers without a price) online cancellation is no longer possible after the deadline; the page then asks to contact you directly. Without «Rechnungsstellung» (Settings › Terminbuchung) the fee is only stated in the e-mail, without an invoice."
 	},
 	"angebot.cancel_free_hours": {
 		"de-ch": "Bis wie viele Stunden vor Terminbeginn eine Buchung kostenlos storniert werden kann, z.B. 24 (Termin Montag 09:00 → kostenlos bis Sonntag 09:00). Die Frist steht in der Bestätigungs-Mail (Platzhalter {{Stornofrist}}) und auf der Stornierungs-Seite. Leer = Standard aus den Einstellungen (Tab «Terminbuchung»).",
@@ -22,6 +22,14 @@
 	"angebot.ort": {
 		"de-ch": "Wo das Angebot stattfindet. Verknüpfe hier ein Dokument vom Inhalts-Typ «Ort» (zuerst unter «Ort» anlegen, z. B. «Praxis Zürich City» mit Adresse). Name, Adresse, Wegbeschreibung und Telefon des Orts erscheinen in der Terminbestätigung (in einem eigenen Mailtext über die Platzhalter {{Ort}}, {{Wegbeschreibung}} und {{Ort-Telefon}}); Name und Adresse auch in deiner Benachrichtigung und auf der Bestätigungsseite. Ist beim Ort «Aktiv» ausgeschaltet oder das Feld leer, werden keine Ortsangaben gezeigt – die Buchung funktioniert trotzdem.",
 		"en-us": "Where the offer takes place. Link a document of the content type «Ort» (location) here (create it first under «Ort», e.g. «Praxis Zürich City» with address). Name, address, directions and phone of the location appear in the appointment confirmation (in a custom e-mail text via the placeholders {{Ort}}, {{Wegbeschreibung}} and {{Ort-Telefon}}); name and address also in your notification and on the confirmation page. If «Aktiv» is switched off for the location or the field is empty, no location details are shown – booking still works."
+	},
+	"angebot.video_meeting": {
+		"de-ch": "Schalte «Ja» für Termine, die online stattfinden. Jede Buchung bekommt dann einen eigenen Video-Raum bei Infomaniak kMeet (Schweiz): Der Link steht in der Terminbestätigung, in der Erinnerung, in deiner Benachrichtigung, in der Kalenderdatei und in der Terminverwaltung («Video-Termin öffnen»). In einem eigenen Mailtext setzt du ihn mit {{Meeting-Link}}; fehlt der Platzhalter, wird der Link unten angehängt. Ein verknüpfter Ort wird bei Video-Terminen nicht angezeigt. Kein Konto und keine Installation nötig, weder für dich noch für deine Kundinnen und Kunden.",
+		"en-us": "Switch to «Ja» (yes) for appointments that take place online. Each booking then gets its own video room at Infomaniak kMeet (Switzerland): the link appears in the booking confirmation, the reminder, your notification, the calendar file and the appointment management («Video-Termin öffnen»). In a custom e-mail text, insert it with {{Meeting-Link}}; without the placeholder, the link is appended at the end. A linked location is not shown for video appointments. No account and no installation needed, neither for you nor for your customers."
+	},
+	"angebot.recording_consent": {
+		"de-ch": "Schalte «Ja», wenn du Gespräche zu diesem Angebot aufzeichnen möchtest (z. B. Video-Termin mit Aufnahme auf deinem Rechner). In der Zusammenfassung der Buchung erscheint dann der freiwillige Haken «Ich bin einverstanden, dass das Gespräch aufgezeichnet wird.» Die Antwort siehst du in deiner Benachrichtigung und in der Terminverwaltung («Aufzeichnung: ja / nein»); wer einwilligt, erhält in Bestätigung und Erinnerung einen Hinweis, dass die Einwilligung jederzeit widerrufen werden kann. Ohne Einwilligung bitte nicht aufzeichnen – auch bei Einwilligung zu Beginn des Gesprächs kurz nachfragen. Bei Buchungen im Admin wird nicht gefragt.",
+		"en-us": "Switch to «Ja» (yes) if you want to record conversations for this offer (e.g. a video appointment recorded on your computer). The booking summary then shows the voluntary checkbox «Ich bin einverstanden, dass das Gespräch aufgezeichnet wird.» (I agree that the conversation may be recorded). You see the answer in your notification and in the appointment management («Aufzeichnung: ja / nein»); customers who agree get a note in the confirmation and reminder that consent can be withdrawn at any time. Without consent, do not record – and even with consent, briefly ask again at the start of the conversation. Bookings made in the admin are not asked."
 	},
 	"angebot.puffer_danach": {
 		"de-ch": "Pause nach jedem Termin dieses Angebots in Minuten, z. B. für Notizen, Lüften oder den Weg. Während des Puffers kann nichts anderes gebucht werden, auch kein anderes Angebot. Beispiel: Termin 60 Minuten, Puffer 15, gebucht um 09:00 → belegt bis 10:15; bei Buchungsintervall 30 ist die nächste freie Anfangszeit 10:30. Auch der letzte Termin des Tages muss inklusive Puffer vor der Endzeit fertig sein. Leer oder 0 = kein Puffer.",
@@ -159,6 +167,10 @@
 		"de-ch": "Seite mit dem Formular, das ein Feld «Termin» enthält. «Buchen» öffnet diese Seite und zeigt dort nur die Termine des gewählten Angebots (mit Link «Alle Angebote anzeigen»). Leer = automatisch die erste Seite mit einem Formular der Variante «Mit Termin»; gibt es keine, erscheint keine Schaltfläche «Buchen».",
 		"en-us": "Page with the form containing a «Termin» field. «Buchen» (book) opens this page and shows only the appointments of the chosen offer (with a «Alle Angebote anzeigen» link to show all). Empty = automatically the first page with a form of the «Mit Termin» variation; if there is none, no «Buchen» button is shown."
 	},
+	"Kacheln.cards_clickable": {
+		"de-ch": "Macht jede Kachel als Ganzes zum Link auf die Adresse ihrer Schaltfläche. Die Schaltfläche selbst fällt weg; beim Darüberfahren hebt sich der Rahmen der Kachel hervor. Kacheln ohne Link bleiben unverändert.",
+		"en-us": "Turns each whole tile into a link to the address of its button. The button itself is hidden; on hover the tile's frame is highlighted. Tiles without a link stay unchanged."
+	},
 	"Kacheln.show_price": {
 		"de-ch": "Zeigt den «Preis» des Angebots in CHF in der Kachel. Angebote ohne Preis zeigen keinen Preis.",
 		"en-us": "Shows the offer's «Preis» (price) in CHF on the tile. Offers without a price show none."
@@ -187,6 +199,14 @@
 		"de-ch": "Legt eine eindeutige Kennung fest, die für die Zuordnung und Verlinkung verwendet wird.",
 		"en-us": "Creates a unique name used to connect and link this item."
 	},
+	"P5Grafik.text_flow_drift": {
+		"de-ch": "Überschriften, Absätze und die Schaltfläche bewegen sich um wenige Pixel mit der Strömung der Partikel, wie ein leichtes Schweben. Wirkt nur mit dem Sketch «Particle Flow»; bei «Bewegung reduzieren» im Betriebssystem bleibt der Text still.",
+		"en-us": "Headings, paragraphs and the button move a few pixels with the flow of the particles, like a gentle drift. Only works with the «Particle Flow» sketch; with «reduce motion» in the operating system the text stays still."
+	},
+	"P5Grafik.text_flow_colors": {
+		"de-ch": "Färbt den Text (Überschriften und Absätze) mit einem Farbverlauf in den Farben der Animation, dazu Schrift und Rahmen der Schaltfläche. Die Farben wandern im selben Takt wie die Partikel durch das Farbspektrum, jeder Buchstabe hat ungefähr die Farbe der Partikel darunter. Die Hover-Farben der Schaltfläche bleiben wie eingestellt. Wirkt nur mit dem Sketch «Particle Flow». Die hellen Farben sind auf dunklem Hintergrund gut lesbar, auf hellem Hintergrund nicht verwenden.",
+		"en-us": "Colours the text (headings and paragraphs) with a gradient in the colours of the animation, plus the button text and frame. The colours move through the colour spectrum in step with the particles; each letter roughly has the colour of the particles below it. The button hover colours stay as set. Only works with the «Particle Flow» sketch. The light colours read well on a dark background; do not use on a light background."
+	},
 	"page.hide_legal_bar": {
 		"de-ch": "Nur zusammen mit «Landing Page»: blendet auf dieser Seite auch die Leiste mit Datenschutzerklärung, Impressum und Cookie-Einstellungen aus, die Seite zeigt dann nur noch ihren Inhalt. Achtung: Impressum und Datenschutzerklärung müssen für Besucher leicht erreichbar sein – verlinke sie in diesem Fall selbst auf der Seite.",
 		"en-us": "Only together with «Landing Page»: also hides the bar with privacy policy, legal notice and cookie settings on this page, so the page shows only its content. Note: the legal notice and privacy policy must be easy to reach for visitors – link them on the page yourself in this case."
@@ -200,20 +220,24 @@
 		"en-us": "Creates a unique name used to connect and link this item."
 	},
 	"settings.booking_cancel_fee_percent": {
-		"de-ch": "Standard für alle Angebote ohne eigene Angabe. Gebühr in Prozent vom «Preis» des Angebots, wenn nach Ablauf der kostenlosen Frist storniert wird, z.B. 80 (Preis CHF 120 → Gebühr CHF 96). Die Kundin oder der Kunde bestätigt die Gebühr auf der Stornierungs-Seite und erhält eine Rechnung mit QR-Zahlteil. Leer = nach Ablauf der Frist keine Online-Stornierung (Hinweis, dich direkt zu kontaktieren).",
-		"en-us": "Default for all offers without their own value. Fee in percent of the offer «Preis» (price) when cancelling after the free period, e.g. 80 (price CHF 120 → fee CHF 96). The customer confirms the fee on the cancellation page and receives an invoice with QR payment part. Empty = no online cancellation after the deadline (asks to contact you directly)."
+		"de-ch": "Standard für alle Angebote ohne eigene Angabe. Gebühr in Prozent vom «Preis» des Angebots, wenn nach Ablauf der kostenlosen Frist storniert wird, z.B. 80 (Preis CHF 120 → Gebühr CHF 96). Die Kundin oder der Kunde bestätigt die Gebühr auf der Stornierungs-Seite und erhält eine Rechnung mit QR-Zahlteil. Leer = nach Ablauf der Frist keine Online-Stornierung (Hinweis, dich direkt zu kontaktieren). Ohne «Rechnungsstellung» (Einstellungen › Terminbuchung) wird die Gebühr nur in der E-Mail genannt, ohne Rechnung.",
+		"en-us": "Default for all offers without their own value. Fee in percent of the offer «Preis» (price) when cancelling after the free period, e.g. 80 (price CHF 120 → fee CHF 96). The customer confirms the fee on the cancellation page and receives an invoice with QR payment part. Empty = no online cancellation after the deadline (asks to contact you directly). Without «Rechnungsstellung» (Settings › Terminbuchung) the fee is only stated in the e-mail, without an invoice."
 	},
 	"settings.booking_cancel_free_hours": {
 		"de-ch": "Standard für alle Angebote ohne eigene Angabe. Bis wie viele Stunden vor Terminbeginn eine Buchung kostenlos storniert werden kann, z.B. 24 (Termin Montag 09:00 → kostenlos bis Sonntag 09:00). Die Frist steht in der Bestätigungs-Mail (Platzhalter {{Stornofrist}}) und auf der Stornierungs-Seite. Leer = jederzeit kostenlos stornierbar (bis Terminbeginn).",
 		"en-us": "Default for all offers without their own value. How many hours before the appointment a booking can be cancelled free of charge, e.g. 24 (appointment Monday 09:00 → free until Sunday 09:00). The deadline is shown in the confirmation e-mail (placeholder {{Stornofrist}}) and on the cancellation page. Empty = free cancellation at any time (until the appointment starts)."
 	},
 	"settings.booking_invoice": {
-		"de-ch": "Wenn eingeschaltet, erhält jede Buchung eines Angebots mit «Preis» nach dem Termin automatisch eine Rechnung mit QR-Zahlteil per E-Mail (spätestens etwa eine Stunde nach Terminende). Die Rechnung erscheint im Admin unter «Rechnungen» mit der Quelle «Terminbuchung». Angebote ohne Preis und stornierte Buchungen erhalten keine Rechnung; Buchungen ohne E-Mail-Adresse bekommen die Rechnung nur im Admin.",
-		"en-us": "When on, every booking of an offer with a «Preis» (price) automatically receives an invoice with QR payment part by e-mail after the appointment (at the latest about one hour after it ends). The invoice appears in the admin under «Rechnungen» with source «Terminbuchung». Offers without a price and cancelled bookings get no invoice; bookings without an e-mail address only get the invoice in the admin."
+		"de-ch": "Schaltet die Rechnungen der Terminbuchung ein. Wenn eingeschaltet, erhält jede Buchung eines Angebots mit «Preis» nach dem Termin automatisch eine Rechnung mit QR-Zahlteil per E-Mail (spätestens etwa eine Stunde nach Terminende), und für eine Stornogebühr gibt es ebenfalls eine Rechnung. Die Rechnungen erscheinen im Admin unter «Rechnungen» mit der Quelle «Terminbuchung». Ausgeschaltet: keine Rechnungen. Eine Stornogebühr gilt trotzdem; die Bestätigung der Stornierung nennt sie, aber ohne Rechnung.",
+		"en-us": "Turns on invoicing for appointment bookings. When on, every booking of an offer with a «Preis» (price) automatically receives an invoice with QR payment part by e-mail after the appointment (at the latest about one hour after it ends), and a cancellation fee is invoiced as well. Invoices appear in the admin under «Rechnungen» with source «Terminbuchung». Off: no invoices. A cancellation fee still applies; the cancellation confirmation states it, but without an invoice."
 	},
 	"settings.chat_knowledge_extra": {
 		"de-ch": "Eigene Ergänzungen und Korrekturen für den Chat-Bot, z. B. Begriffe, Sonderregeln oder aktuelle Hinweise («Diese Woche geschlossen»). Widerspricht etwas der «Chat-Bot Wissensbasis», gilt dieses Feld. So kannst du die Wissensbasis komplett ersetzen, ohne deine Ergänzungen zu verlieren. Leer in einer Sprache = die Ergänzungen der Hauptsprache gelten.",
 		"en-us": "Your own additions and corrections for the chat bot, e.g. terms, special rules or current notices («Closed this week»). If something contradicts «Chat-Bot Wissensbasis», this field wins. This lets you replace the knowledge base completely without losing your additions. Empty in a language = the additions of the main language apply."
+	},
+	"settings.chat_notify_email": {
+		"de-ch": "Schickt dir zu jeder Frage an den Chat-Bot eine E-Mail mit Frage, Antwort und Seite. Empfänger ist «Benachrichtigungen an (intern)», sonst die «Verantwortliche E-Mail». Ausschalten, wenn dir die Gespräche im Admin-Bereich unter «Chat-Bot» genügen.",
+		"en-us": "Sends you an e-mail for every question to the chat bot, with question, answer and page. Recipient is «Benachrichtigungen an (intern)» (internal notifications), otherwise «Verantwortliche E-Mail» (responsible e-mail). Switch it off if the conversations in the admin area under «Chat-Bot» are enough for you."
 	},
 	"settings.company_identification_number": {
 		"de-ch": "Unternehmens-Identifikationsnummer, falls vorhanden, z. B. «CHE-123.456.789» oder mit Mehrwertsteuer «CHE-123.456.789 MWST». Erscheint im Impressum und auf Rechnungen. Für eingetragene Firmen und MWST-pflichtige Betriebe nötig; Einzelpersonen ohne Handelsregister-Eintrag lassen das Feld leer. Leer = wird weggelassen.",
@@ -232,12 +256,24 @@
 		"en-us": "Name your e-mails show in the inbox, e.g. «Muster Praxis» instead of just info@muster-praxis.ch. Empty = the website name from the settings, otherwise «Verantwortliche Person/Firma». Applies to all e-mails except the newsletter, which has its own sender name."
 	},
 	"settings.home_redirect_active": {
-		"de-ch": "Leitet Besucher der Startseite auf eine andere Seite um, z.B. solange die Website im Aufbau ist. Das Ziel bestimmt «Umleitungs-Seite»; ist sie leer, erscheint die Standardseite «Website im Aufbau» (mit Kontakt-E-Mail aus «Verantwortliche E-Mail»). Nur die Startseite wird umgeleitet, alle anderen Seiten bleiben erreichbar.",
-		"en-us": "Redirects visitors of the home page to another page, e.g. while the website is under construction. «Umleitungs-Seite» sets the target; if it is empty, the default page «Website im Aufbau» (website under construction, with the contact e-mail from «Verantwortliche E-Mail») is shown. Only the home page is redirected, all other pages stay reachable."
+		"de-ch": "Zeigt auf der Startseite einen Platzhalter statt der echten Startseite, z.B. solange die Website im Aufbau ist. Die Adresse bleibt gleich (keine Weiterleitung). Der Platzhalter ist die «Platzhalter-Seite»; ist sie leer, erscheint die Standardseite «Website im Aufbau» (mit Kontakt-E-Mail aus «Verantwortliche E-Mail»). Nur die Startseite ist betroffen, alle anderen Seiten bleiben erreichbar. Zum Start der Website ausschalten und veröffentlichen.",
+		"en-us": "Shows a placeholder on the home page instead of the real home page, e.g. while the website is under construction. The address stays the same (no redirect). The placeholder is the «Platzhalter-Seite» (placeholder page); if it is empty, the default page «Website im Aufbau» (website under construction, with the contact e-mail from «Verantwortliche E-Mail») is shown. Only the home page is affected, all other pages stay reachable. Switch it off and publish to launch the website."
 	},
 	"settings.home_redirect_url": {
-		"de-ch": "Seite, auf die die Startseite umleitet, wenn «Startseite umleiten» eingeschaltet ist. Leer = Standardseite «Website im Aufbau» mit Standardtext.",
-		"en-us": "Page the home page redirects to when «Startseite umleiten» (redirect home page) is on. Empty = default page «Website im Aufbau» (website under construction) with default text."
+		"de-ch": "Seite, deren Inhalt auf der Startseite erscheint, wenn «Platzhalter statt Startseite» eingeschaltet ist. Gibt es die Seite in der Sprache des Besuchers, erscheint die Übersetzung. Leer = Standardseite «Website im Aufbau» mit Standardtext.",
+		"en-us": "Page whose content appears on the home page while «Platzhalter statt Startseite» (placeholder instead of home page) is on. If the page is translated into the visitor's language, the translation is shown. Empty = default page «Website im Aufbau» (website under construction) with default text."
+	},
+	"settings.invoice_dunning_active": {
+		"de-ch": "Schickt offene Rechnungen nach Ablauf der Zahlungsfrist automatisch als Mahnung an den Kunden (höchstens 2 Mahnungen) und setzt den Zahlungsstatus auf «gemahnt». Du erhältst zu jeder Mahnung eine kurze Info-Mail. Barzahlungen und stornierte Rechnungen werden nie gemahnt.",
+		"en-us": "Automatically sends unpaid invoices to the customer as a payment reminder after the payment period (at most 2 reminders) and sets the payment status to «gemahnt» (reminded). You get a short notice for every reminder. Cash payments and cancelled invoices are never reminded."
+	},
+	"settings.invoice_dunning_days": {
+		"de-ch": "Wie viele Tage nach Ablauf der Zahlungsfrist die Mahnung verschickt wird. Gilt auch für die 2. Mahnung nach Ablauf der neuen Frist. Leer = 10 Tage. Beispiel: Rechnung vom 1.10., Zahlungsfrist 30 Tage, hier 10 → 1. Mahnung am 10.11.",
+		"en-us": "How many days after the payment period the reminder is sent. Also applies to the 2nd reminder after the new deadline. Empty = 10 days. Example: invoice of 1 Oct, payment period 30 days, 10 here → 1st reminder on 10 Nov."
+	},
+	"settings.invoice_dunning_terms_days": {
+		"de-ch": "Neue Zahlungsfrist, die in der Mahnung genannt wird, ab dem Tag der Mahnung. Leer = 10 Tage.",
+		"en-us": "New payment deadline stated in the reminder, counted from the day of the reminder. Empty = 10 days."
 	},
 	"settings.invoice_iban": {
 		"de-ch": "Konto, auf das deine Rechnungen bezahlt werden. Erscheint auf jeder Rechnung und im QR-Zahlteil, z.B. «CH93 0076 2011 6238 5295 7». Für den QR-Zahlteil muss es eine Schweizer oder Liechtensteiner IBAN sein. Eine QR-IBAN deiner Bank funktioniert ebenfalls; die Referenz wird dann automatisch passend erzeugt.",
@@ -246,6 +282,10 @@
 	"settings.invoice_qr_bill": {
 		"de-ch": "Druckt unten auf jede Rechnung einen Schweizer QR-Zahlteil. Deine Kundinnen und Kunden scannen ihn mit der Banking-App, Betrag, Konto und Referenz sind dann schon ausgefüllt. Voraussetzung: gültige Schweizer oder Liechtensteiner «IBAN», Rechnung in CHF oder EUR und in «Verantwortliche Adresse» Strasse mit Nummer und «PLZ Ort» je auf einer eigenen Zeile (z.B. «Musterstrasse 12» / «8000 Zürich»). Fehlt etwas, erscheint die Rechnung ohne QR-Teil und «Inhalte prüfen» meldet es.",
 		"en-us": "Prints a Swiss QR payment part at the bottom of every invoice. Customers scan it with their banking app; amount, account and reference are filled in. Requirements: a valid Swiss or Liechtenstein «IBAN», invoice in CHF or EUR, and in «Verantwortliche Adresse» (address) street + number and «postcode city» each on its own line (e.g. «Musterstrasse 12» / «8000 Zürich»). If something is missing, the invoice is issued without the QR part and «Inhalte prüfen» reports it."
+	},
+	"settings.no_index_site": {
+		"de-ch": "Verhindert, dass Suchmaschinen die Website aufnehmen, z.B. solange sie im Aufbau ist oder nur zum Testen dient. Gilt für alle Seiten und Sprachen; die Sitemap ist dann leer. Bereits aufgenommene Seiten verschwinden erst nach dem nächsten Besuch der Suchmaschine. Vor dem Start der Website wieder ausschalten.",
+		"en-us": "Prevents search engines from indexing the website, e.g. while it is under construction or only used for testing. Applies to all pages and languages; the sitemap is then empty. Pages already indexed disappear only after the search engine's next visit. Switch it off again before the website goes live."
 	},
 	"settings.notification_email": {
 		"de-ch": "An diese Adresse schickt die Website interne Meldungen: neue Buchungen, Formular-Nachrichten, Bestellungen, Check-in und Abrechnung, Rückmeldungen zum Chat-Bot. Besucher sehen sie nie. Leer = «Verantwortliche E-Mail», sonst «Korrespondenz E-Mail». Praktisch, wenn Meldungen an ein anderes Postfach gehen sollen, z. B. buchungen@deine-domain.ch.",
@@ -267,6 +307,22 @@
 		"de-ch": "Legt fest, wo die «Hintergrundfarbe» gilt. «Nein» = über die ganze Bildschirmbreite, als Farbband von Rand zu Rand. «Ja» = nur im Inhaltsbereich (höchstens so breit wie die Seite) als farbiger Kasten mit Innenabstand: Links und rechts davon bleibt die Seitenfarbe, die Abstände oben und unten liegen innerhalb des Kastens, auf dem Smartphone reicht er bis an den Rand. Die «Schriftfarbe» gilt in beiden Fällen.",
 		"en-us": "Sets where the «Hintergrundfarbe» (background colour) applies. «Nein» (no) = across the full screen width, as a colour band from edge to edge. «Ja» (yes) = only within the content area (at most as wide as the page), as a coloured box with inner padding: the page colour stays visible to the left and right, the top and bottom spacing sits inside the box, and on smartphones it reaches the screen edge. The «Schriftfarbe» (text colour) applies either way."
 	},
+	"TextAndCta.wave_bottom": {
+		"de-ch": "Ersetzt die gerade Kante zum nächsten Inhalts-Element durch eine Welle. Die Welle hat die Hintergrundfarbe dieses Elements und ragt in das nächste hinein. Sichtbar nur, wenn sich die Hintergrundfarben der beiden Elemente unterscheiden.",
+		"en-us": "Replaces the straight edge to the next content element with a wave. The wave has this element's background colour and reaches into the next one. Only visible if the two elements have different background colours."
+	},
+	"TextAndCta.wave_height": {
+		"de-ch": "Höhe der Welle in Pixeln, von 8 bis 160. Leer = 32. Die Welle ragt so weit in das nächste Element hinein; bei hohen Werten dort genug Abstand oben einplanen.",
+		"en-us": "Height of the wave in pixels, from 8 to 160. Empty = 32. The wave reaches this far into the next element; with high values plan enough space at its top."
+	},
+	"TextAndCta.wave_count": {
+		"de-ch": "Wie viele Wellen über die ganze Breite laufen, von 1 bis 8. Leer = 1.",
+		"en-us": "How many waves run across the full width, from 1 to 8. Empty = 1."
+	},
+	"TextAndCta.wave_start": {
+		"de-ch": "«0» beginnt am linken Rand an der Kante, «Maximale Höhe» am tiefsten Punkt der Welle. Zwei aufeinanderfolgende Elemente mit unterschiedlichem Start wirken gegenläufig.",
+		"en-us": "«0» starts at the edge on the left, «Maximale Höhe» at the lowest point of the wave. Two consecutive elements with different starts look opposed."
+	},
 	"TextMitBild.inner_apply": {
 		"de-ch": "Legt fest, wo die «Hintergrundfarbe» gilt. «Nein» = über die ganze Bildschirmbreite, als Farbband von Rand zu Rand. «Ja» = nur im Inhaltsbereich (höchstens so breit wie die Seite) als farbiger Kasten: Links und rechts davon bleibt die Seitenfarbe, die Abstände oben und unten liegen innerhalb des Kastens, auf dem Smartphone reicht er bis an den Rand. Die «Schriftfarbe» gilt in beiden Fällen.",
 		"en-us": "Sets where the «Hintergrundfarbe» (background colour) applies. «Nein» (no) = across the full screen width, as a colour band from edge to edge. «Ja» (yes) = only within the content area (at most as wide as the page), as a coloured box: the page colour stays visible to the left and right, the top and bottom spacing sits inside the box, and on smartphones it reaches the screen edge. The «Schriftfarbe» (text colour) applies either way."
@@ -286,5 +342,49 @@
 	"Zitat.inner_apply": {
 		"de-ch": "Legt fest, wo die «Hintergrundfarbe» gilt. «Nein» = über die ganze Bildschirmbreite, als Farbband von Rand zu Rand. «Ja» = nur im Inhaltsbereich (höchstens so breit wie die Seite) als farbiger Kasten mit Innenabstand: Links und rechts davon bleibt die Seitenfarbe, die Abstände oben und unten liegen innerhalb des Kastens, auf dem Smartphone reicht er bis an den Rand. Die «Textfarbe» gilt in beiden Fällen.",
 		"en-us": "Sets where the «Hintergrundfarbe» (background colour) applies. «Nein» (no) = across the full screen width, as a colour band from edge to edge. «Ja» (yes) = only within the content area (at most as wide as the page), as a coloured box with inner padding: the page colour stays visible to the left and right, the top and bottom spacing sits inside the box, and on smartphones it reaches the screen edge. The «Textfarbe» (text colour) applies either way."
+	},
+	"settings.address_form": {
+		"de-ch": "Ob die automatischen Texte die Kundin oder den Kunden mit «Sie» oder «Du» ansprechen, z. B. «Ihre Buchung wurde storniert» oder «Deine Buchung wurde storniert». Gilt für die Meldungen auf der Website und für alle automatischen E-Mails an Kundinnen und Kunden (Terminbuchung, Rechnungen, Aufgaben, Ressourcen-Buchung, Newsletter-Anmeldung, Kundenkonto), jeweils auf Deutsch; andere Sprachen behalten ihre Übersetzung. Eigene Texte aus Prismic bleiben, wie du sie geschrieben hast.",
+		"en-us": "Whether the automatic texts address customers formally («Sie») or informally («Du»), e.g. «Ihre Buchung wurde storniert» or «Deine Buchung wurde storniert». Applies to the messages on the website and to all automatic e-mails to customers (appointment booking, invoices, tasks, resource booking, newsletter sign-up, customer account), in German; other languages keep their translation. Your own texts from Prismic stay as you wrote them."
+	},
+	"settings.sender_form": {
+		"de-ch": "Ob die automatischen Texte im Namen eines Teams («Wir») oder einer einzelnen Person («Ich») sprechen, z. B. «Bei Fragen stehen wir dir gerne zur Verfügung» oder «Bei Fragen stehe ich dir gerne zur Verfügung». Gilt für die Meldungen auf der Website und für alle automatischen E-Mails an Kundinnen und Kunden (Terminbuchung, Rechnungen, Aufgaben, Ressourcen-Buchung, Newsletter-Anmeldung, Kundenkonto), jeweils auf Deutsch; andere Sprachen behalten ihre Übersetzung. Eigene Texte aus Prismic bleiben, wie du sie geschrieben hast.",
+		"en-us": "Whether the automatic texts speak on behalf of a team («Wir», we) or a single person («Ich», I), e.g. «Bei Fragen stehen wir dir gerne zur Verfügung» or «Bei Fragen stehe ich dir gerne zur Verfügung». Applies to the messages on the website and to all automatic e-mails to customers (appointment booking, invoices, tasks, resource booking, newsletter sign-up, customer account), in German; other languages keep their translation. Your own texts from Prismic stay as you wrote them."
+	},
+	"settings.mail_greeting": {
+		"de-ch": "Anrede am Anfang der automatischen E-Mails, z. B. «Hallo» oder «Liebe/r». Dahinter folgt der Name. Leer = «Guten Tag». Gilt für alle automatischen E-Mails an Kundinnen und Kunden auf Deutsch; andere Sprachen behalten ihre Übersetzung.",
+		"en-us": "Greeting at the start of the automatic e-mails, e.g. «Hallo». The name follows. Empty = «Guten Tag». Applies to all automatic e-mails to customers in German; other languages keep their translation."
+	},
+	"settings.mail_closing": {
+		"de-ch": "Schlussformel der automatischen E-Mails, z. B. «Liebe Grüsse» oder «Herzliche Grüsse». Leer = «Freundliche Grüsse». Gilt für alle automatischen E-Mails an Kundinnen und Kunden auf Deutsch; andere Sprachen behalten ihre Übersetzung. Eigene Texte aus Prismic bleiben, wie du sie geschrieben hast.",
+		"en-us": "Closing of the automatic e-mails, e.g. «Liebe Grüsse» or «Herzliche Grüsse». Empty = «Freundliche Grüsse». Applies to all automatic e-mails to customers in German; other languages keep their translation. Your own texts from Prismic stay as you wrote them."
+	},
+	"Text.wave_bottom": {
+		"de-ch": "Ersetzt die gerade Kante zum nächsten Inhalts-Element durch eine Welle. Die Welle hat die Hintergrundfarbe dieses Elements und ragt in das nächste hinein. Sichtbar nur, wenn sich die Hintergrundfarben der beiden Elemente unterscheiden.",
+		"en-us": "Replaces the straight edge to the next content element with a wave. The wave has this element's background colour and reaches into the next one. Only visible if the two elements have different background colours."
+	},
+	"Text.wave_height": {
+		"de-ch": "Höhe der Welle in Pixeln, von 8 bis 160. Leer = 32. Die Welle ragt so weit in das nächste Element hinein; bei hohen Werten dort genug Abstand oben einplanen.",
+		"en-us": "Height of the wave in pixels, from 8 to 160. Empty = 32. The wave reaches this far into the next element; with high values plan enough space at its top."
+	},
+	"Text.wave_count": {
+		"de-ch": "Wie viele Wellen über die ganze Breite laufen, von 1 bis 8. Leer = 1.",
+		"en-us": "How many waves run across the full width, from 1 to 8. Empty = 1."
+	},
+	"Text.wave_start": {
+		"de-ch": "«0» beginnt am linken Rand an der Kante, «Maximale Höhe» am tiefsten Punkt der Welle. Zwei aufeinanderfolgende Elemente mit unterschiedlichem Start wirken gegenläufig.",
+		"en-us": "«0» starts at the edge on the left, «Maximale Höhe» at the lowest point of the wave. Two consecutive elements with different starts look opposed."
+	},
+	"Lighthouse.title": {
+		"de-ch": "Überschrift über den Werten, z.B. «So schnell ist diese Website». Leer = keine Überschrift.",
+		"en-us": "Heading above the scores, e.g. “How fast this website is”. Empty = no heading."
+	},
+	"Lighthouse.text": {
+		"de-ch": "Kurze Einleitung unter der Überschrift (optional), z.B. was die Werte bedeuten.",
+		"en-us": "Short introduction below the heading (optional), e.g. what the scores mean."
+	},
+	"Lighthouse.show_date": {
+		"de-ch": "Zeigt unter den Werten, wann gemessen wurde. Gemessen wird einmal täglich mit Google PageSpeed Insights (Startseite, Mobil).",
+		"en-us": "Shows below the scores when they were measured. The scores are measured once a day with Google PageSpeed Insights (home page, mobile)."
 	}
 }

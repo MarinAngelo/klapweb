@@ -1,12 +1,11 @@
 <script lang="ts">
 	import { page } from '$app/stores';
-	import { SliceZone } from '@prismicio/svelte';
+	import SliceZone from '$lib/components/SliceZone.svelte';
 	import { isFilled } from '@prismicio/client';
 	import Bounded from '$lib/components/Bounded.svelte';
 	import PrismicRichText from '$lib/components/PrismicRichText.svelte';
 	import Button from '$lib/components/Button.svelte';
 	import { _ } from '$lib/stores/i18n';
-	import { components } from '$lib/slices';
 	import { renderableSlices } from '$lib/utils/renderableSlices';
 	import AddToCartButton from '$lib/components/AddToCartButton.svelte';
 	import { formatPrice, parseCurrencyCode } from '$lib/pricing';
@@ -19,6 +18,8 @@
 	$: price = ((leistung?.data as Record<string, unknown>)?.price_chf as number | null) ?? null;
 	$: label = ((leistung?.data as Record<string, unknown>)?.label as string) || leistung?.uid || '';
 	$: currency = parseCurrencyCode($page.data.settings?.data?.invoice_currency) || 'CHF';
+	$: detail = (leistung?.data as any)?.detail_description;
+	$: hasDetail = isFilled.richText(detail);
 </script>
 
 <svelte:head>
@@ -29,7 +30,7 @@
 <article>
 	<!-- Slices -->
 	{#if slices.length > 0}
-		<SliceZone {slices} {components} />
+		<SliceZone {slices} components={data.components} />
 	{:else if isFilled.richText(leistung.data.beschreibung)}
 		<Bounded tag="header" class="py-12">
 			<!-- Full container width: aligned with the page title, same spacing left and right -->
@@ -37,11 +38,18 @@
 				<PrismicRichText field={leistung.data.beschreibung} />
 			</div>
 		</Bounded>
-	{:else}
+	{:else if !hasDetail}
 		<Bounded>
 			<div class="py-12 text-center text-muted-foreground">
 				{$_('Keine weiteren Inhalte verfügbar')}
 			</div>
+		</Bounded>
+	{/if}
+
+	<!-- Detail description: only on this page (tiles and accordions show the short description) -->
+	{#if hasDetail}
+		<Bounded tag="section" class="pb-12">
+			<PrismicRichText field={detail} />
 		</Bounded>
 	{/if}
 

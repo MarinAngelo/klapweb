@@ -198,11 +198,11 @@
 						"label": "Sichtbar für Leistung (Plan)",
 						"options": [
 							"Terminbuchung",
-							"E-Commerce",
+							"Onlinehandel",
 							"P5.js",
 							"Variablen",
-							"Ressourcen-Buchung",
-							"Globale Events"
+							"Ressourcenverwaltung",
+							"Eventmanagement"
 						]
 					}
 				},
@@ -458,7 +458,7 @@
 					"type": "Number",
 					"config": {
 						"label": "Transparenz der Kopfzeile",
-						"placeholder": "0 - 100 %"
+						"placeholder": "100 = Kopfzeile durchsichtig · 0 oder leer = Hintergrund deckend"
 					}
 				},
 				"feature_gate": {
@@ -467,11 +467,11 @@
 						"label": "Sichtbar für Leistung (Plan)",
 						"options": [
 							"Terminbuchung",
-							"E-Commerce",
+							"Onlinehandel",
 							"P5.js",
 							"Variablen",
-							"Ressourcen-Buchung",
-							"Globale Events"
+							"Ressourcenverwaltung",
+							"Eventmanagement"
 						]
 					}
 				},
@@ -673,11 +673,11 @@
 						"label": "Sichtbar für Leistung (Plan)",
 						"options": [
 							"Terminbuchung",
-							"E-Commerce",
+							"Onlinehandel",
 							"P5.js",
 							"Variablen",
-							"Ressourcen-Buchung",
-							"Globale Events"
+							"Ressourcenverwaltung",
+							"Eventmanagement"
 						]
 					}
 				},
@@ -850,11 +850,11 @@
 						"label": "Sichtbar für Leistung (Plan)",
 						"options": [
 							"Terminbuchung",
-							"E-Commerce",
+							"Onlinehandel",
 							"P5.js",
 							"Variablen",
-							"Ressourcen-Buchung",
-							"Globale Events"
+							"Ressourcenverwaltung",
+							"Eventmanagement"
 						]
 					}
 				},

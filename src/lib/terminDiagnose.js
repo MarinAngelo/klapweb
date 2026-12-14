@@ -29,8 +29,13 @@ function lastDay(/** @type {any} */ d) {
 	const count = Number(d.wiederholung_anzahl);
 	if (!count || !d.datum) return '';
 	const date = new Date(`${d.datum}T12:00:00Z`);
-	if (repeat === 'Monatlich') date.setUTCMonth(date.getUTCMonth() + count - 1);
-	else date.setUTCDate(date.getUTCDate() + (STEP_DAYS[repeat] ?? 0) * (count - 1));
+	if (repeat === 'Monatlich') {
+		// Same as terminSlots.ts: day of the month clamped to the last day (31.01. → 28.02.)
+		const [y, m, day] = d.datum.split('-').map(Number);
+		const last = new Date(Date.UTC(y, m - 1 + count, 0)).getUTCDate();
+		return new Date(Date.UTC(y, m - 2 + count, Math.min(day, last), 12)).toISOString().slice(0, 10);
+	}
+	date.setUTCDate(date.getUTCDate() + (STEP_DAYS[repeat] ?? 0) * (count - 1));
 	return date.toISOString().slice(0, 10);
 }
 

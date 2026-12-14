@@ -15,7 +15,8 @@ function getUserStore() {
 	const siteID = env.NETLIFY_SITE_ID;
 	const token = env.NETLIFY_TOKEN;
 	if (!siteID || !token) throw new Error('Netlify Blobs: NETLIFY_SITE_ID oder NETLIFY_TOKEN fehlt');
-	return getStore({ name: 'users', siteID, token });
+	// strong: a password change / new account must be readable immediately
+	return getStore({ name: 'users', siteID, token, consistency: 'strong' });
 }
 
 // Separater Store für kurzlebige Tokens (Verifikation + Passwort-Reset)
@@ -24,7 +25,8 @@ function getTokenStore() {
 	const siteID = env.NETLIFY_SITE_ID;
 	const token = env.NETLIFY_TOKEN;
 	if (!siteID || !token) throw new Error('Netlify Blobs: NETLIFY_SITE_ID oder NETLIFY_TOKEN fehlt');
-	return getStore({ name: 'user_tokens', siteID, token });
+	// strong: the link from the mail is often opened within seconds (eventual = up to 60 s stale)
+	return getStore({ name: 'user_tokens', siteID, token, consistency: 'strong' });
 }
 
 interface TokenRecord {

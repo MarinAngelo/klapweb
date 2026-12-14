@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { claimSliceSpacing } from '$lib/utils/sliceSpacing';
 	import clsx from 'clsx';
 	import { isMobile } from '$lib/stores/isMobile';
 	import { reveal, type RevealOptions } from '$lib/actions/reveal';
@@ -95,10 +96,28 @@
 		}
 	}
 
+	// «Vertikaler innerer Abstand» / «oben / unten gleich» from SliceShell (slices without own
+	// handling): size replaces the default size, «gleich» adds the bottom spacing; otherwise the
+	// default stays (size and shape). Never overrides a deliberate 'none' (fullscreen / banner overlap)
+	const sliceSpacing = claimSliceSpacing();
+	const DEFAULT_SIZE: Record<string, string> = {
+		sm: 'wenig',
+		'sm-top': 'wenig',
+		base: 'mittel',
+		'base-top': 'mittel',
+		lg: 'gross',
+		'lg-top': 'gross'
+	};
+
 	$: resolvedYPadding =
 		yPaddingSize !== undefined || yPaddingSame !== undefined
 			? resolveYPadding(yPaddingSize ?? '', yPaddingSame ?? false)
-			: yPadding;
+			: sliceSpacing && yPadding !== 'none'
+				? resolveYPadding(
+						sliceSpacing.size ?? DEFAULT_SIZE[yPadding] ?? '',
+						sliceSpacing.same || ['sm', 'base', 'lg'].includes(yPadding)
+					)
+				: yPadding;
 
 	$: topClass =
 		paddingTopClass !== undefined
@@ -127,7 +146,7 @@
 	data-collapsible={collapsible}
 	{...$$restProps}
 	class={clsx(
-		!noPadding && !innerBackgroundColor && 'px-6',
+		!noPadding && !innerBackgroundColor && 'px-[var(--page-gutter)]',
 		specialLayout && isMobile && 'px-0',
 		marginTopClass,
 		!innerBackgroundColor && topClass,

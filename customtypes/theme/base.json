@@ -124,6 +124,14 @@
 					"options": ["Schmal", "Normal", "Standard", "Weit", "Sehr weit"]
 				}
 			},
+			"page_gutter": {
+				"type": "Select",
+				"config": {
+					"label": "Seitenrand",
+					"placeholder": "Standard (klein, 24 px)",
+					"options": ["Klein", "Mittel", "Gross"]
+				}
+			},
 			"page_link_color": {
 				"type": "Color",
 				"config": {
@@ -396,13 +404,6 @@
 					"default_value": false
 				}
 			},
-			"header_bottom_curve_color": {
-				"type": "Color",
-				"config": {
-					"label": "Kurvenfarbe",
-					"placeholder": "Leer = Kopfzeilenfarbe"
-				}
-			},
 			"header_bottom_curve_height": {
 				"type": "Number",
 				"config": {
@@ -449,6 +450,15 @@
 				"type": "Boolean",
 				"config": {
 					"label": "Animiertes Menü-Symbol (Mobile)",
+					"placeholder_false": "Nein",
+					"placeholder_true": "Ja",
+					"default_value": false
+				}
+			},
+			"nav_dropdown_blur": {
+				"type": "Boolean",
+				"config": {
+					"label": "Hintergrund unscharf bei offenem Menü",
 					"placeholder_false": "Nein",
 					"placeholder_true": "Ja",
 					"default_value": false

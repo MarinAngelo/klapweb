@@ -228,6 +228,11 @@
 			: primaryText;
 
 	const bannerHeight = createBannerHeight(theme, headerHeight, sliceStore);
+	// Banner under the header → centre the content in the visible part below the header
+	$: contentOffset =
+		((slice.primary as any).banner_overlap ?? $theme.bannerTop) && $headerHeight
+			? `${$headerHeight}px`
+			: undefined;
 
 	onMount(() => addMarginIfLastIsHeading(richTextDiv));
 	afterUpdate(() => addMarginIfLastIsHeading(richTextDiv));
@@ -362,7 +367,10 @@
 			/>
 		{/if}
 	{/if}
-	<div class="absolute inset-0 z-10 flex items-center justify-center">
+	<div
+		class="absolute inset-0 z-10 flex items-center justify-center"
+		style:padding-top={contentOffset}
+	>
 		<!-- Ganzer Bildschirm Mobile: Overlay füllt den gesamten Bereich -->
 		{#if mounted && isFullScreenMobile && !switchOffTextOverlay && !isBlobVariation}
 			<div

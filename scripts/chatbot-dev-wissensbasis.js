@@ -13,6 +13,7 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { effectiveGating } from '../src/lib/gatingOverrides.js';
 
 const OUT = 'src/lib/generated/chatbot-dev-wissensbasis.md';
 const REFERENCE = 'src/lib/generated/prismic-field-reference.json';
@@ -81,13 +82,17 @@ add(
 );
 
 // ── Plans and features ─────────────────────────────────────────────────────────
-const gating = JSON.parse(read('gating.json') || '{}');
+// gating.json + branch features of this branch (slicemachine.config.json «branchFeatures»)
+const gating = effectiveGating(
+	JSON.parse(read('gating.json') || '{}'),
+	JSON.parse(read('slicemachine.config.json') || '{}')
+);
 const planLines = Object.entries(gating.plans ?? {}).map(
 	([id, p]) => `- ${id} («${p.label}»)${p.extends ? `, erweitert ${p.extends}` : ''}`
 );
 const featureLines = Object.entries(gating.features ?? {}).map(
 	([id, f]) =>
-		`- ${id} («${f.label}»): Pläne ${(f.plans ?? []).join(', ') || '–'}; Env-Vars ${(f.env ?? []).join(', ') || 'keine'}`
+		`- ${id} («${f.label}»): ${f.branch ? 'nur dieser Branch' : `Pläne ${(f.plans ?? []).join(', ') || '– (exklusiv)'}`}; Env-Vars ${(f.env ?? []).join(', ') || 'keine'}`
 );
 const sliceLines = Object.entries(gating.slices ?? {})
 	.map(([name, s]) => {

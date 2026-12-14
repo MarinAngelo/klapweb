@@ -4,36 +4,17 @@ import { cancelDeadline, cancelLink, formatDeadline } from '$lib/server/bookingC
 import { createClient } from '$lib/prismicio';
 import { env } from '$env/dynamic/private';
 import { formatDateWithWeekday, SITE_TIME_ZONE, zonedTimeToUtc } from '$lib/utils/formatDate';
-import {
-	osmMarkerUrl,
-	osmSearchUrl,
-	parseMapPoint,
-	resolveGoogleShortLink
-} from '$lib/mapPoint.js';
+import { loadOfferLocation } from '$lib/server/bookingLocation';
 import { expandArbeitstag } from '$lib/server/terminSlots';
+import { loadAllWorkdays } from '$lib/server/adminSlots';
 import { invalidateTermineCache } from '$lib/server/termineCache';
 import { getMailFrom } from '$lib/server/mailFrom';
 import { isAdmin } from '$lib/server/adminAuth';
-
-function fmtDate(datum: string, uhrzeit: string): string {
-	const formatted = formatDateWithWeekday(datum, null, 'de-CH', 'long');
-	return uhrzeit ? `${formatted}, ${uhrzeit} Uhr` : formatted;
-}
-
-function applyTokens(str: string, tokens: Record<string, string>): string {
-	return str.replace(/\{\{([^{}]+)\}\}/g, (match, k) => tokens[k.trim()] ?? match);
-}
-
-function richTextToPlain(
-	blocks: Array<{ text?: string }> | null | undefined,
-	tokens: Record<string, string>
-): string {
-	if (!blocks?.length) return '';
-	return blocks
-		.filter((b) => b.text)
-		.map((b) => applyTokens(b.text!, tokens))
-		.join('\n\n');
-}
+import { confirmationMail, providerBookingMail } from '$lib/server/bookingMails';
+import { textStyleFrom } from '$lib/addressForm';
+import { loadMailTheme, type MailTheme } from '$lib/mailLayout.js';
+import { checkDiscountCode, discountCodesFrom, discountedPrice } from '$lib/server/discountCodes';
+import { newMeetingUrl } from '$lib/meeting';
 
 function buildDatetimeStr(datum: string, uhrzeit: string): string {
 	// Returns floating local datetime string: YYYYMMDDTHHMMSS
@@ -57,7 +38,8 @@ function generateICS(
 	titel: string,
 	datum: string,
 	uhrzeit: string,
-	sessionLaenge: number | null
+	sessionLaenge: number | null,
+	location = ''
 ): string {
 	if (!datum) return '';
 	const now = new Date().toISOString().replace(/[-:.]/g, '').slice(0, 15) + 'Z';
@@ -86,6 +68,7 @@ function generateICS(
 		dtStart,
 		dtEnd,
 		`SUMMARY:${titel.replace(/[\\,;]/g, (c) => '\\' + c)}`,
+		...(location ? [`LOCATION:${location}`, `URL:${location}`] : []),
 		'END:VEVENT',
 		'END:VCALENDAR'
 	].join('\r\n');
@@ -140,6 +123,14 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 		byAdmin?: boolean;
 		/** Admin booking: send the confirmation to the customer (only with e-mail) */
 		sendConfirmation?: boolean;
+		/** Online booking: AGB + privacy policy accepted in the summary step (required) */
+		agbAccepted?: boolean;
+		/** Text of the additional confirmation checkbox, if the customer ticked one */
+		extraConfirmation?: string;
+		/** «Rabatt-Code» from the summary step (offers with «Preis» only) */
+		discountCode?: string;
+		/** Summary checkbox «Aufzeichnung» (offers with «Einwilligung zur Aufzeichnung abfragen») */
+		recordingConsent?: boolean;
 	};
 	try {
 		body = await request.json();
@@ -156,6 +147,10 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 	const byAdmin = !!body.byAdmin;
 	if (byAdmin && !isAdmin(cookies)) {
 		return new Response(JSON.stringify({ error: 'Nicht angemeldet' }), { status: 403 });
+	}
+	// Online bookings only with accepted AGB (summary step of the form)
+	if (!byAdmin && body.agbAccepted !== true) {
+		return new Response(JSON.stringify({ error: 'Bitte die AGB akzeptieren.' }), { status: 400 });
 	}
 
 	// Check if already booked or cancelled
@@ -201,6 +196,12 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 	// Cancellation terms: offer, otherwise default of the settings
 	let cancelHours: number | null = null;
 	let cancelFeePercent: number | null = null;
+	// Offer «Video-Termin (kMeet)»: own room per booking instead of a location
+	let videoMeeting = false;
+	// Offer «Einwilligung zur Aufzeichnung abfragen»
+	let askRecording = false;
+	// Page colours for the HTML confirmation
+	let mailTheme: MailTheme | null = null;
 
 	try {
 		const client = createClient({ fetch });
@@ -217,13 +218,14 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 				: null;
 		}
 
-		const [workdays, offers] = await Promise.all([
-			dynamicClient.getAllByType('arbeitstag'),
-			dynamicClient.getAllByType('angebot')
+		const [{ workdays, offers }, theme] = await Promise.all([
+			loadAllWorkdays(dynamicClient),
+			loadMailTheme(client).catch(() => null)
 		]);
+		mailTheme = theme;
 		const today = new Date().toISOString().slice(0, 10);
 		const slot = workdays
-			.flatMap((doc) => expandArbeitstag(doc, offers, today))
+			.flatMap((doc: any) => expandArbeitstag(doc, offers, today))
 			.find((item) => item.id === terminId);
 		if (!slot) throw new Error('Termin nicht gefunden');
 		datum = slot.datum;
@@ -247,29 +249,15 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 			positive(od.cancel_free_hours) ?? positive(settingsData.booking_cancel_free_hours);
 		cancelFeePercent =
 			positive(od.cancel_fee_percent) ?? positive(settingsData.booking_cancel_fee_percent);
-		const ortLink = (offerDoc?.data as any)?.ort;
-		if (ortLink?.uid) {
-			try {
-				const ortDoc = await dynamicClient.getByUID('ort', ortLink.uid);
-				const o = ortDoc.data as any;
-				// Inactive location («Aktiv» off) → no location details
-				if (o.aktiv !== false) {
-					const lines = (blocks: unknown) =>
-						Array.isArray(blocks) ? blocks.map((b: any) => b?.text ?? '').filter(Boolean) : [];
-					ortName = o.name ?? '';
-					ortAdresse = lines(o.adresse).join(', ');
-					ortWegbeschreibung = lines(o.wegbeschreibung).join('\n');
-					ortTelefon = (o.telefon ?? '').trim();
-					// Map link: exact «Kartenpunkt» of the location, otherwise search for the address
-					const punkt =
-						parseMapPoint(o.geo_koordinaten) ??
-						(await resolveGoogleShortLink(o.geo_koordinaten ?? '', fetch)).point;
-					const suche = [ortName, ortAdresse].filter(Boolean).join(', ');
-					ortKarte = punkt ? osmMarkerUrl(punkt) : suche ? osmSearchUrl(suche) : '';
-				}
-			} catch {
-				/* Ort nicht erreichbar */
-			}
+		videoMeeting = od.video_meeting === true;
+		askRecording = od.recording_consent === true;
+		// Video appointment: no physical location in mails and calendar
+		if (!videoMeeting) {
+			({ ortName, ortAdresse, ortWegbeschreibung, ortTelefon, ortKarte } = await loadOfferLocation(
+				dynamicClient,
+				offerDoc,
+				fetch
+			));
 		}
 	} catch {
 		return new Response(JSON.stringify({ error: 'Termin nicht gefunden' }), { status: 404 });
@@ -298,11 +286,31 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 		);
 	}
 
+	// Discount code: checked here (never trust the browser), only for offers with a price
+	let discount: { code: string; percent: number; before: number } | null = null;
+	if (body.discountCode?.trim() && offerPrice) {
+		const check = checkDiscountCode(discountCodesFrom(settingsData), body.discountCode);
+		if (!check.ok) {
+			return new Response(
+				JSON.stringify({
+					error:
+						check.reason === 'expired' ? 'Abgelaufener Rabatt-Code.' : 'Ungültiger Rabatt-Code.'
+				}),
+				{ status: 400 }
+			);
+		}
+		discount = { code: check.code, percent: check.percent, before: offerPrice };
+		offerPrice = discountedPrice(offerPrice, check.percent);
+	}
+
 	const cancelFreeUntil = cancelDeadline(datum, uhrzeit, zeitzone, cancelHours);
 	const cancelToken = crypto.randomUUID().replace(/-/g, '');
 	const stornoLink = cancelLink(origin, { terminId, cancelToken });
 	// «Kostenlos stornierbar bis …» for the e-mail ({{Stornofrist}}); '' = no deadline
 	const stornoFrist = cancelFreeUntil ? formatDeadline(cancelFreeUntil, zeitzone) : '';
+	const meetingUrl = videoMeeting ? newMeetingUrl() : undefined;
+	// Only asked online (the operator asks in person); voluntary → booking works either way
+	const recordingConsent = askRecording && !byAdmin ? body.recordingConsent === true : undefined;
 
 	await bookSlot({
 		terminId,
@@ -316,9 +324,15 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 		email,
 		telefon: telefon?.trim() || undefined,
 		price: offerPrice ?? undefined,
+		discountCode: discount?.code,
+		discountPercent: discount?.percent,
+		priceBeforeDiscount: discount?.before,
 		cancelFreeUntil,
 		cancelFeePercent: cancelFreeUntil ? (cancelFeePercent ?? undefined) : undefined,
 		cancelToken,
+		meetingUrl,
+		recordingConsent,
+		recordingConsentAt: recordingConsent ? new Date().toISOString() : undefined,
 		zeitzone,
 		// Invoice after the appointment (src/lib/server/bookingInvoices.ts, scheduled)
 		invoicePending: settingsData.booking_invoice === true && !!offerPrice ? true : undefined,
@@ -328,7 +342,14 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 				: undefined,
 		arbeitstagId,
 		angebotId,
-		source: byAdmin ? 'admin' : 'online'
+		source: byAdmin ? 'admin' : 'online',
+		// Proof of the AGB acceptance (online bookings)
+		agbAcceptedAt: byAdmin ? undefined : new Date().toISOString(),
+		// Proof of the additional confirmation (e.g. payment on site)
+		extraConfirmation:
+			!byAdmin && typeof body.extraConfirmation === 'string' && body.extraConfirmation.trim()
+				? body.extraConfirmation.trim().slice(0, 500)
+				: undefined
 	});
 	invalidateTermineCache();
 
@@ -365,80 +386,51 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 	const icsDownloadLink = `${origin}/api/termin-ics?id=${encodeURIComponent(terminId)}`;
 
 	if (resendKey && fromEmail && toEmail) {
-		const dateLabel = fmtDate(datum, uhrzeit);
-		const durationLine = sessionLaenge ? ` (${sessionLaenge} min)` : '';
-		const terminLine = `${titel}${durationLine}\n${dateLabel}`;
-		const customerName = name || 'Kunde/Kundin';
+		const datumLabel = datum ? formatDateWithWeekday(datum, null, 'de-CH', 'long') : '';
+		const confirmation = confirmationMail({
+			titel,
+			datumLabel,
+			uhrzeit,
+			sessionLaenge,
+			name,
+			companyName,
+			ortName,
+			ortAdresse,
+			ortWegbeschreibung,
+			ortTelefon,
+			ortKarte,
+			stornoFrist,
+			cancelFeePercent,
+			offerPrice,
+			customSubject: custEmailSubject,
+			customBody: custEmailBody,
+			customerTimezone,
+			convertedTime: customerTimezone
+				? convertToTimezone(datum, uhrzeit, zeitzone, customerTimezone)
+				: '',
+			icsLink: icsDownloadLink,
+			stornoLink,
+			meetingUrl,
+			recordingConsent,
+			theme: mailTheme,
+			style: textStyleFrom(settingsData)
+		});
 
-		const tokens: Record<string, string> = {
-			Titel: titel,
-			Datum: datum ? formatDateWithWeekday(datum, null, 'de-CH', 'long') : '–',
-			Uhrzeit: uhrzeit || '–',
-			Dauer: sessionLaenge ? `${sessionLaenge} min` : '–',
-			Name: name || '',
-			Firma: companyName,
-			Ort: ortAdresse || ortName,
-			Wegbeschreibung: ortWegbeschreibung,
-			'Ort-Telefon': ortTelefon,
-			'Ort-Karte': ortKarte,
-			Stornofrist: stornoFrist
-		};
-
-		const subject = custEmailSubject
-			? applyTokens(custEmailSubject, tokens)
-			: `Terminbestätigung: ${titel}`;
-
-		// .ics download works with every calendar app (no Google Calendar link)
-		const calendarLine = datum ? `\nZum Kalender hinzufügen: ${icsDownloadLink}` : '';
-
-		const convertedTime = customerTimezone
-			? convertToTimezone(datum, uhrzeit, zeitzone, customerTimezone)
-			: '';
-		const customerTzLine = convertedTime
-			? `\nDer Termin in Ihrer Zeitzone (${customerTimezone}): ${convertedTime}`
-			: '';
-
-		const bodyText =
-			richTextToPlain(custEmailBody, tokens) ||
-			[
-				`Guten Tag${name ? ' ' + name : ''}`,
-				``,
-				`Ihr Termin wurde erfolgreich gebucht.`,
-				``,
-				`Termin: ${terminLine}`,
-				// Location of the offer (if linked and active)
-				...(ortName || ortAdresse
-					? [``, `Ort: ${[ortName, ortAdresse].filter(Boolean).join(', ')}`]
-					: []),
-				...(ortWegbeschreibung ? [``, `Wegbeschreibung:`, ortWegbeschreibung] : []),
-				...(ortTelefon ? [`Telefon: ${ortTelefon}`] : []),
-				...(ortKarte ? [`Karte: ${ortKarte}`] : []),
-				``,
-				...(stornoFrist
-					? [
-							cancelFeePercent && offerPrice
-								? `Kostenlos stornierbar bis ${stornoFrist} Uhr, danach mit einer Stornogebühr von ${cancelFeePercent}%.`
-								: `Online stornierbar bis ${stornoFrist} Uhr, danach bitte direkt bei uns melden.`,
-							``
-						]
-					: []),
-				`Bei Fragen stehen wir Ihnen gerne zur Verfügung.`,
-				``,
-				`Freundliche Grüsse`,
-				companyName
-			].join('\n');
-
-		const stornoLine = `\n\nStornieren: ${stornoLink}`;
-		const stornoHtml = `<p><a href="${stornoLink}" style="color:#1e2d5a;">Buchung stornieren</a></p>`;
-
-		const icsContent = generateICS(terminId, titel, datum, uhrzeit, sessionLaenge);
+		const icsContent = generateICS(terminId, titel, datum, uhrzeit, sessionLaenge, meetingUrl);
 		const icsAttachment = icsContent
 			? [{ filename: 'termin.ics', content: Buffer.from(icsContent).toString('base64') }]
 			: [];
 
 		// Provider ICS includes customer name in title
 		const providerTitel = name ? `${titel} – ${name}` : titel;
-		const providerIcsContent = generateICS(terminId, providerTitel, datum, uhrzeit, sessionLaenge);
+		const providerIcsContent = generateICS(
+			terminId,
+			providerTitel,
+			datum,
+			uhrzeit,
+			sessionLaenge,
+			meetingUrl
+		);
 		const providerIcsAttachment = providerIcsContent
 			? [{ filename: 'termin.ics', content: Buffer.from(providerIcsContent).toString('base64') }]
 			: [];
@@ -449,24 +441,13 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 
 				// E-Mail an Kunden (admin booking: only if requested)
 				if (email && (!byAdmin || body.sendConfirmation)) {
-					const htmlBody =
-						bodyText
-							.split('\n')
-							.map((line) => (line.trim() ? `<p>${line}</p>` : ''))
-							.join('') +
-						(customerTzLine ? `<p>${customerTzLine.replace(/^\n+/, '')}</p>` : '') +
-						(calendarLine
-							? `<p><a href="${calendarLine.replace(/^\nZum Kalender hinzufügen: /, '')}">Zum Kalender hinzufügen</a></p>`
-							: '') +
-						stornoHtml;
-
 					resend.emails
 						.send({
 							from: fromEmail,
 							to: email,
-							subject,
-							text: bodyText + customerTzLine + calendarLine + stornoLine,
-							html: htmlBody,
+							subject: confirmation.subject,
+							text: confirmation.text,
+							html: confirmation.html,
 							attachments: icsAttachment
 						})
 						.then(({ error: e }) => {
@@ -492,25 +473,27 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 								.filter(Boolean)
 						: [];
 
+				const providerMail = providerBookingMail({
+					titel,
+					datumLabel,
+					uhrzeit,
+					endzeit,
+					sessionLaenge,
+					ortName,
+					ortAdresse,
+					name,
+					email,
+					meetingUrl,
+					recordingConsent,
+					extraLines,
+					discount: discount ? { ...discount, price: offerPrice ?? discount.before } : null
+				});
 				resend.emails
 					.send({
 						from: fromEmail,
 						to: toEmail,
-						subject: `Neue Buchung: ${titel}`,
-						text: [
-							`Neue Buchung eingegangen.`,
-							``,
-							`Angebot: ${titel}`,
-							`Datum: ${datum ? formatDateWithWeekday(datum, null, 'de-CH', 'long') : '–'}`,
-							`Zeit: ${uhrzeit || '–'}${endzeit ? ' – ' + endzeit : ''} Uhr`,
-							`Dauer: ${sessionLaenge ? sessionLaenge + ' Minuten' : '–'}`,
-							...(ortName ? [`Ort: ${ortName}`] : []),
-							...(ortAdresse ? [`Adresse: ${ortAdresse}`] : []),
-							``,
-							`Name: ${customerName}`,
-							...(email ? [`E-Mail: ${email}`] : []),
-							...(extraLines.length ? [``, ...extraLines] : [])
-						].join('\n'),
+						subject: providerMail.subject,
+						text: providerMail.text,
 						attachments: providerIcsAttachment
 					})
 					.then(({ error: e }) => {
@@ -537,7 +520,8 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 			storno: stornoLink,
 			ics: icsDownloadLink,
 			ort: ortAdresse || ortName,
-			karte: ortKarte
+			karte: ortKarte,
+			meeting: meetingUrl ?? ''
 		}),
 		{ status: 200 }
 	);

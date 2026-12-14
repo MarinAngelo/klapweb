@@ -78,7 +78,7 @@
 					"type": "Number",
 					"config": {
 						"label": "Transparenz der Kopfzeile",
-						"placeholder": "0 - 100 %"
+						"placeholder": "100 = Kopfzeile durchsichtig · 0 oder leer = Hintergrund deckend"
 					}
 				},
 				"full_bleed": {

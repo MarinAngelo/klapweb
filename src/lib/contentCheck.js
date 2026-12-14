@@ -18,6 +18,12 @@ export const TRANSLATED_TYPES = ['page', 'leistung', 'ressource'];
  * New token in the code → add it here, otherwise "Inhalte prüfen" reports it as unknown.
  */
 export const CODE_TOKENS = [
+	// Shop order confirmation (settings › Online-Handel)
+	'Bestellnummer',
+	// Completion mail of a first package order (order intake, CMS access)
+	'CMS-URL',
+	'CMS-Benutzername',
+	'CMS-Passwort',
 	// Resource bookings (confirmation, reminders)
 	'Name',
 	'Ressource',
@@ -64,7 +70,8 @@ export const CODE_TOKENS = [
 	'Wegbeschreibung',
 	'Ort-Telefon',
 	'Ort-Karte',
-	'Stornofrist'
+	'Stornofrist',
+	'Meeting-Link'
 ];
 
 const TOKEN = /\{\{([^{}]+)\}\}/g;
@@ -203,6 +210,9 @@ const ref = (doc) => ({
 
 /**
  * @param {import('@prismicio/client').Client} client
+ * @param {any[]} [fieldReference]
+ * @param {{ invoicingFeatures?: string[] }} [options] active features that create invoices
+ *   (gating.json › settings › invoice_iban); unknown → every invoicing field counts
  * @returns {Promise<{
  *   langs: string[];
  *   master: string;
@@ -210,7 +220,11 @@ const ref = (doc) => ({
  *   links: LinkProblem[];
  * }>}
  */
-export async function checkContent(client, fieldReference = /** @type {any[]} */ ([])) {
+export async function checkContent(
+	client,
+	fieldReference = /** @type {any[]} */ ([]),
+	options = {}
+) {
 	/** @param {any} doc @param {FieldCtx} ctx */
 	const where = (doc, ctx) => fieldName(fieldReference, doc.type, ctx);
 	const repo = await client.getRepository();
@@ -349,7 +363,13 @@ export async function checkContent(client, fieldReference = /** @type {any[]} */
 	);
 	const invoiceSettings = docs.find((d) => d.type === 'settings' && d.lang === master);
 	const invoiceData = /** @type {any} */ (invoiceSettings?.data) ?? {};
-	if (invoicing && invoiceSettings && invoiceData.invoice_qr_bill !== false) {
+	// Appointment booking alone only sends invoices with «Rechnungsstellung»
+	const features = options.invoicingFeatures;
+	const invoicesSent =
+		!features ||
+		features.some((f) => f !== 'terminbuchung') ||
+		(features.includes('terminbuchung') && invoiceData.booking_invoice === true);
+	if (invoicing && invoicesSent && invoiceSettings && invoiceData.invoice_qr_bill !== false) {
 		const lines = Array.isArray(invoiceData.responsible_address)
 			? invoiceData.responsible_address.map((/** @type {any} */ b) => b?.text ?? '')
 			: [];
