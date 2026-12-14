@@ -73,6 +73,8 @@
 		)
 	}));
 	$: imageRound = !!p.image_round;
+	// «Bildbreite (%)» (Multi), empty = half, limited to 20–80
+	$: imageWidth = Math.min(80, Math.max(20, Number((p as any).image_width) || 50));
 	$: lightbox = !!p.lightbox;
 	$: isFullWidth = !!p.full_width;
 	// Overlapping the header: the section starts behind it and fills the whole viewport
@@ -181,6 +183,7 @@
 						noRound={!imageRound}
 						mobileTextFirst={true}
 						columnGap={columnGapVal}
+						{imageWidth}
 						mobilePadding={textPad}
 						mobilePaddingTop={textPad}
 						desktopPadding={textPad}

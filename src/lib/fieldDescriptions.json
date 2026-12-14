@@ -331,6 +331,10 @@
 		"de-ch": "«0» beginnt am linken Rand an der Kante, «Maximale Höhe» am tiefsten Punkt der Welle. Zwei aufeinanderfolgende Elemente mit unterschiedlichem Start wirken gegenläufig.",
 		"en-us": "«0» starts at the edge on the left, «Maximale Höhe» at the lowest point of the wave. Two consecutive elements with different starts look opposed."
 	},
+	"TextMitBild.image_width": {
+		"de-ch": "Breite des Bildes neben dem Text in Prozent der Inhaltsbreite (nur auf dem Computer), von 20 bis 80. Leer = 50: Bild und Text gleich breit. Kleinere Werte machen das Bild kleiner und den Text breiter, z.B. 33 für ein Porträt als Kreis. Im Design Studio als Schieberegler. Auf dem Smartphone steht das Bild immer in voller Breite über bzw. unter dem Text.",
+		"en-us": "Width of the image next to the text as a percentage of the content width (desktop only), from 20 to 80. Empty = 50: image and text equally wide. Smaller values make the image smaller and the text wider, e.g. 33 for a round portrait. Shown as a slider in the Design Studio. On smartphones the image always spans the full width above or below the text."
+	},
 	"TextMitBild.inner_apply": {
 		"de-ch": "Legt fest, wo die «Hintergrundfarbe» gilt. «Nein» = über die ganze Bildschirmbreite, als Farbband von Rand zu Rand. «Ja» = nur im Inhaltsbereich (höchstens so breit wie die Seite) als farbiger Kasten: Links und rechts davon bleibt die Seitenfarbe, die Abstände oben und unten liegen innerhalb des Kastens, auf dem Smartphone reicht er bis an den Rand. Die «Schriftfarbe» gilt in beiden Fällen.",
 		"en-us": "Sets where the «Hintergrundfarbe» (background colour) applies. «Nein» (no) = across the full screen width, as a colour band from edge to edge. «Ja» (yes) = only within the content area (at most as wide as the page), as a coloured box: the page colour stays visible to the left and right, the top and bottom spacing sits inside the box, and on smartphones it reaches the screen edge. The «Schriftfarbe» (text colour) applies either way."
