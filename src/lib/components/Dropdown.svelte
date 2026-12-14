@@ -5,6 +5,7 @@
 	import SvgIcons from './SvgIcons.svelte';
 	import { createEventDispatcher, onMount, onDestroy } from 'svelte';
 	import { headerHeight } from '$lib/stores/headerHeight';
+	import { openNavDropdowns } from '$lib/stores/navDropdownOpen';
 
 	export let item;
 	export let subItems;
@@ -25,6 +26,20 @@
 	let openSub = '';
 
 	const labelOf = (navItem: any): string => navItem?.label?.[0]?.text ?? '';
+
+	const overflowsRight = (node: HTMLElement) =>
+		window.innerWidth >= 1024 &&
+		node.getBoundingClientRect().right > document.documentElement.clientWidth - 8;
+
+	/** Desktop dropdown (2nd level): aligned to the right of its entry if it would overflow */
+	function fitMenu(node: HTMLElement) {
+		if (overflowsRight(node)) node.classList.add('menu-align-right');
+	}
+
+	/** Desktop flyout (3rd level): opens to the left if it would overflow the right screen edge */
+	function fitFlyout(node: HTMLElement) {
+		if (overflowsRight(node)) node.classList.add('flyout-left');
+	}
 	function childrenOf(navItem: any): any[] {
 		const label = labelOf(navItem);
 		if (!navItem?.dropdown_link || !label) return [];
@@ -35,24 +50,16 @@
 
 	const dispatch = createEventDispatcher();
 	let isOpen = false;
-	let dropdownBg = '';
 	let dropdownTop = 0;
-
-	function resolveHeaderBg(el: HTMLElement): string {
-		const header = el.closest('header');
-		if (header) {
-			const c = getComputedStyle(header).backgroundColor;
-			if (c && c !== 'rgba(0, 0, 0, 0)') return c;
-		}
-		return headerBgColor;
-	}
+	// Inside the header: follow its live background (Header fades it to opaque while scrolling
+	// over a banner via --navbar-current-bg); elsewhere the passed colour
+	$: dropdownBg = `var(--navbar-current-bg, ${headerBgColor || 'transparent'})`;
 
 	let containerEl: HTMLElement;
 
 	function openDropdown() {
 		if (!isOpen && typeof window !== 'undefined') {
 			window.dispatchEvent(new CustomEvent('close-dropdown'));
-			dropdownBg = resolveHeaderBg(containerEl);
 			// Berechne den Abstand zum unteren Rand des Headers
 			const rect = containerEl.getBoundingClientRect();
 			dropdownTop = $headerHeight - rect.bottom;
@@ -70,6 +77,10 @@
 		openSub = '';
 	}
 
+	// Hover opens only with a real mouse: on touch devices a tap fires an emulated mouseenter
+	// right before the click, so the click (toggle) closed the menu again → needed two taps
+	const isMouse = (e: PointerEvent) => e.pointerType === 'mouse';
+
 	function handleGlobalClose() {
 		isOpen = false;
 	}
@@ -79,7 +90,17 @@
 			window.addEventListener('close-dropdown', handleGlobalClose);
 		}
 	});
+	// Count open navigation menus (Header blurs the page while one is open)
+	let counted = false;
+	function setCounted(open: boolean) {
+		if (open === counted) return;
+		counted = open;
+		openNavDropdowns.update((n) => Math.max(0, n + (open ? 1 : -1)));
+	}
+	$: setCounted(isOpen && !selectMode);
+
 	onDestroy(() => {
+		setCounted(false);
 		if (typeof window !== 'undefined') {
 			window.removeEventListener('close-dropdown', handleGlobalClose);
 		}
@@ -128,23 +149,34 @@
 		role="navigation"
 		style:--header-link-hover-color={headerLinkHoverColor}
 		style:--normal-text-color={headerLinkColor}
-		on:mouseenter={openDropdown}
-		on:mouseleave={closeDropdown}
+		on:pointerenter={(e) => isMouse(e) && openDropdown()}
+		on:pointerleave={(e) => isMouse(e) && closeDropdown()}
 	>
-		<DropdownButton
-			{item}
-			{headerLinkColor}
-			{headerLinkFontSize}
-			onClick={toggleDropdown}
-			{isOpen}
-		/>
+		<!-- Slot «trigger»: own button instead of the navigation entry (e.g. account icon) -->
+		<slot name="trigger" toggle={toggleDropdown} {isOpen}>
+			<DropdownButton
+				{item}
+				{headerLinkColor}
+				{headerLinkFontSize}
+				onClick={toggleDropdown}
+				{isOpen}
+			/>
+		</slot>
 
 		{#if isOpen}
 			<ul
+				use:fitMenu
 				class="dropdown-menu left-0 shadow-lg z-40 rounded pt-4 pb-4 [min-width:14rem]"
-				style:background-color={dropdownBg || headerBgColor}
+				style:background-color={dropdownBg}
 				style:--dropdown-top="{dropdownTop}px"
 			>
+				<!-- Default slot: own entries instead of navigation sub items (<li> each) -->
+				<slot
+					close={() => {
+						closeDropdown();
+						dispatch('click');
+					}}
+				/>
 				{#each subItems as dropdownItem}
 					{@const children = childrenOf(dropdownItem)}
 					{#if children.length}
@@ -152,8 +184,8 @@
 						<li
 							class="submenu-item px-5 py-0 font-semibold tracking-tight block text-left [min-width:14rem]"
 							style:font-size="{headerLinkFontSize}rem"
-							on:mouseenter={() => (openSub = labelOf(dropdownItem))}
-							on:mouseleave={() => (openSub = '')}
+							on:pointerenter={(e) => isMouse(e) && (openSub = labelOf(dropdownItem))}
+							on:pointerleave={(e) => isMouse(e) && (openSub = '')}
 						>
 							<button
 								type="button"
@@ -172,8 +204,9 @@
 							</button>
 							{#if openSub === labelOf(dropdownItem)}
 								<ul
+									use:fitFlyout
 									class="dropdown-submenu shadow-lg rounded pt-3 pb-3 [min-width:14rem]"
-									style:background-color={dropdownBg || headerBgColor}
+									style:background-color={dropdownBg}
 								>
 									{#each children as child}
 										<li
@@ -240,6 +273,12 @@
 			top: calc(100% + var(--dropdown-top, 0px));
 		}
 
+		/* Not enough room on the right (last menu items): right-aligned to the entry */
+		.dropdown-menu:global(.menu-align-right) {
+			left: auto;
+			right: 0;
+		}
+
 		/* Unsichtbarer Bereich der die Lücke zwischen Button und Dropdown überbrückt */
 		.dropdown-menu::before {
 			content: '';
@@ -279,9 +318,15 @@
 				0 10px 15px -3px rgb(0 0 0 / 0.1),
 				0 4px 6px -4px rgb(0 0 0 / 0.1);
 		}
+		/* Not enough room on the right (e.g. last menu item): flyout to the left */
+		.dropdown-submenu:global(.flyout-left) {
+			left: auto;
+			right: 100%;
+		}
 	}
 
-	:global(.dropdown-link:hover) {
+	:global(.dropdown-link:hover),
+	:global(.dropdown-link:focus-visible) {
 		color: var(--header-link-hover-color) !important;
 		text-decoration: underline !important;
 	}
@@ -340,6 +385,7 @@
 	}
 
 	.select-dropdown-menu button:hover,
+	.select-dropdown-menu button:focus-visible,
 	.select-dropdown-menu button.active {
 		background-color: color-mix(in srgb, var(--page-color) 8%, var(--page-bg-color));
 	}

@@ -2,6 +2,7 @@
 	import { PrismicText } from '@prismicio/svelte';
 	import PrismicLink from '$lib/components/PrismicLink.svelte';
 	import { theme } from '$lib/stores/theme';
+	import { designPreview } from '$lib/stores/designPreview';
 	import type { Content } from '@prismicio/client';
 	import { page } from '$app/stores';
 	import { _ } from '$lib/stores/i18n';
@@ -23,17 +24,28 @@
 		return l?.link_type === 'Web' && l?.url ? { url: l.url, target: l.target } : null;
 	}
 
-	$: ({ footerColor } = $theme);
-	$: footerCurveEnabled = $theme.footerTopCurve;
+	// Design Studio preview ($designPreview) wins over the saved theme values
+	$: preview = $designPreview;
+	$: footerCurveEnabled = preview.footerCurve ?? $theme.footerTopCurve;
 	$: footerCurveColor =
-		$theme.footerTopCurveColor || $theme.footerBgColor || 'var(--footer-bg-color)';
-	$: footerCurveHeight = Math.max(0, Number($theme.footerTopCurveHeight ?? 32));
+		preview.footerBgColor ||
+		$theme.footerTopCurveColor ||
+		$theme.footerBgColor ||
+		'var(--footer-bg-color)';
+	$: footerCurveHeight = Math.max(
+		0,
+		Number(preview.footerCurveHeight ?? $theme.footerTopCurveHeight ?? 32)
+	);
 	$: footerCurveAmplitude = Math.min(
 		footerCurveHeight,
-		Math.max(0, Number($theme.footerTopCurveAmplitude ?? 16))
+		Math.max(0, Number(preview.footerCurveAmplitude ?? $theme.footerTopCurveAmplitude ?? 16))
 	);
-	$: footerCurveWaves = Math.min(8, Math.max(1, Number($theme.footerTopCurveWaves ?? 1)));
-	$: footerCurveStartAtMax = $theme.footerTopCurveStart === 'Maximale Höhe';
+	$: footerCurveWaves = Math.min(
+		8,
+		Math.max(1, Number(preview.footerCurveWaves ?? $theme.footerTopCurveWaves ?? 1))
+	);
+	$: footerCurveStartAtMax =
+		(preview.footerCurveStart ?? $theme.footerTopCurveStart) === 'Maximale Höhe';
 	$: footerCurvePath = (() => {
 		const points = 32;
 		const values = Array.from({ length: points + 1 }, (_, index) => {
@@ -53,7 +65,14 @@
 </script>
 
 {#if settings && navigation}
-	<div class="footer-shell" class:mt-40={!$theme.noMarginTop}>
+	<footer
+		class="footer-shell"
+		data-design-element="footer"
+		style:--footer-bg-color={preview.footerBgColor}
+		style:--footer-color={preview.footerColor}
+		style:--footer-link-color={preview.footerLinkColor}
+		style:--footer-link-hover-color={preview.footerLinkHoverColor}
+	>
 		{#if footerCurveEnabled && footerCurveHeight > 0}
 			<svg
 				class="footer-top-curve"
@@ -65,7 +84,7 @@
 				<path d={footerCurvePath} fill={footerCurveColor} />
 			</svg>
 		{/if}
-		<Bounded tag="footer" yPadding="none" class="footer-body">
+		<Bounded tag="div" yPadding="none" class="footer-body">
 			<div class="w-full h-full">
 				<div class="flex flex-col sm:flex-row sm:justify-center items-center lg:gap-4">
 					<ul class="flex flex-col items-center gap-0 mb-10">
@@ -116,46 +135,50 @@
 					<FooterLegalLinks {settings} {lang} {mainLang} />
 
 					<p class="footer-buttonbar-p">
-						{$_('Website erstellt mit')}
-						<a
-							href="https://svelte.dev"
-							target="_blank"
-							rel="noopener noreferrer nofollow"
-							class="footer-link hover:underline">Svelte</a
-						>
-						&nbsp;|&nbsp;
-						<a
-							href="https://prismic.io"
-							target="_blank"
-							rel="noopener noreferrer nofollow"
-							class="footer-link hover:underline">Prismic</a
-						>
-					</p>
-					<p class="footer-buttonbar-p">
-						{$_('Gehostet auf')}
-						<a
-							href="https://www.netlify.com/"
-							target="_blank"
-							rel="noopener noreferrer nofollow"
-							class="footer-link hover:underline">Netlify</a
-						>
-						&nbsp;|&nbsp;
-						<a
-							href="https://resend.com/"
-							target="_blank"
-							rel="noopener noreferrer nofollow"
-							class="footer-link hover:underline">Resend</a
-						>
-					</p>
-
-					<p class="footer-buttonbar-p">
 						&copy; {currentYear}
 						{responsiblePersonCompany}. {$_('Alle Rechte vorbehalten.')}
 					</p>
 				</div>
 			</div>
 		</Bounded>
-	</div>
+		<!-- Credits: own band (tinted footer colour), full width -->
+		<Bounded tag="div" yPadding="none" class="footer-credits-bar">
+			<div class="footer-credits">
+				<p class="footer-buttonbar-p">
+					{$_('Website erstellt mit')}
+					<a
+						href="https://svelte.dev"
+						target="_blank"
+						rel="noopener noreferrer nofollow"
+						class="footer-link hover:underline">Svelte</a
+					>
+					&nbsp;|&nbsp;
+					<a
+						href="https://prismic.io"
+						target="_blank"
+						rel="noopener noreferrer nofollow"
+						class="footer-link hover:underline">Prismic</a
+					>
+				</p>
+				<p class="footer-buttonbar-p">
+					{$_('Gehostet auf')}
+					<a
+						href="https://www.netlify.com/"
+						target="_blank"
+						rel="noopener noreferrer nofollow"
+						class="footer-link hover:underline">Netlify</a
+					>
+					&nbsp;|&nbsp;
+					<a
+						href="https://resend.com/"
+						target="_blank"
+						rel="noopener noreferrer nofollow"
+						class="footer-link hover:underline">Resend</a
+					>
+				</p>
+			</div>
+		</Bounded>
+	</footer>
 {/if}
 
 <style>

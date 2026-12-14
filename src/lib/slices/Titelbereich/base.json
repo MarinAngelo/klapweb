@@ -25,7 +25,7 @@
 					"type": "Number",
 					"config": {
 						"label": "Transparenz der Kopfzeile",
-						"placeholder": "0 - 100 %"
+						"placeholder": "100 = Kopfzeile durchsichtig · 0 oder leer = Hintergrund deckend"
 					}
 				},
 				"hide_header_on_load": {
@@ -229,7 +229,7 @@
 					"type": "Number",
 					"config": {
 						"label": "Transparenz der Überlagerungsfarbe",
-						"placeholder": "0 - 100 %"
+						"placeholder": "100 = keine Überlagerung · 0 = Farbe deckt Bild ganz ab · leer = leichte Tönung"
 					}
 				},
 				"banner_height": {
@@ -252,7 +252,7 @@
 					"type": "Number",
 					"config": {
 						"label": "Transparenz Text Überlagerungsfarbe",
-						"placeholder": "0 - 100 %"
+						"placeholder": "100 = kein Text-Hintergrund · 0 = voll deckend · leer = leichte Tönung"
 					}
 				},
 				"switch_off_text_overlay": {
@@ -312,7 +312,7 @@
 					"type": "Number",
 					"config": {
 						"label": "Transparenz der Kopfzeile",
-						"placeholder": "0 - 100 %"
+						"placeholder": "100 = Kopfzeile durchsichtig · 0 oder leer = Hintergrund deckend"
 					}
 				},
 				"hide_header_on_load": {
@@ -523,7 +523,7 @@
 					"type": "Number",
 					"config": {
 						"label": "Startfarbe Transparenz (0–1)",
-						"placeholder": "1"
+						"placeholder": "1 = deckend · 0 = durchsichtig"
 					}
 				},
 				"gradient_color_2": {
@@ -544,7 +544,7 @@
 					"type": "Number",
 					"config": {
 						"label": "Endfarbe Transparenz (0–1)",
-						"placeholder": "1"
+						"placeholder": "1 = deckend · 0 = durchsichtig"
 					}
 				},
 				"gradient_type": {
@@ -576,7 +576,7 @@
 					"type": "Number",
 					"config": {
 						"label": "Transparenz der Überlagerungsfarbe",
-						"placeholder": "0 - 100 %"
+						"placeholder": "100 = keine Überlagerung · 0 = Farbe deckt Bild ganz ab · leer = leichte Tönung"
 					}
 				},
 				"banner_height": {
@@ -599,7 +599,7 @@
 					"type": "Number",
 					"config": {
 						"label": "Transparenz Text Überlagerungsfarbe",
-						"placeholder": "0 - 100 %"
+						"placeholder": "100 = kein Text-Hintergrund · 0 = voll deckend · leer = leichte Tönung"
 					}
 				},
 				"switch_off_text_overlay": {
@@ -659,7 +659,7 @@
 					"type": "Number",
 					"config": {
 						"label": "Transparenz überlagerter Kopfzeile",
-						"placeholder": "0 - 100 %"
+						"placeholder": "100 = Kopfzeile durchsichtig · 0 oder leer = Hintergrund deckend"
 					}
 				},
 				"hide_header_on_load": {
@@ -837,7 +837,7 @@
 					"type": "Number",
 					"config": {
 						"label": "Transparenz der Überlagerungsfarbe",
-						"placeholder": "0 - 100 %"
+						"placeholder": "100 = keine Überlagerung · 0 = Farbe deckt Bild ganz ab · leer = leichte Tönung"
 					}
 				},
 				"banner_height": {
@@ -860,7 +860,7 @@
 					"type": "Number",
 					"config": {
 						"label": "Transparenz Text Überlagerungsfarbe",
-						"placeholder": "0 - 100 %"
+						"placeholder": "100 = kein Text-Hintergrund · 0 = voll deckend · leer = leichte Tönung"
 					}
 				},
 				"switch_off_text_overlay": {

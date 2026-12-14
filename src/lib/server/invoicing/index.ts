@@ -31,13 +31,19 @@ export interface CreateInvoiceInput {
 	source: InvoiceSource;
 	/** Id in the source feature (e.g. booking terminId) */
 	relatedId?: string;
+	/** Checkout: ordered items as cart refs ("page:<uid>", "leistung:<uid>") */
+	orderRefs?: string[];
+	/** Shop order («B-…»): on the PDF and in the invoice list */
+	orderNumber?: string;
 	recipient: InvoiceRecipient;
 	items: InvoiceItem[];
 	currency?: string;
 	notes?: string;
 	invoiceNumber?: string;
+	/** Invoice date (ISO); default now. Admin: backdating possible, never in the future */
+	date?: string;
 	paymentMethod?: 'rechnung' | 'bar';
-	paymentStatus?: 'offen' | 'bezahlt' | 'storniert';
+	paymentStatus?: 'offen' | 'gemahnt' | 'bezahlt' | 'storniert';
 	showQuantity?: boolean;
 	/** Already loaded settings (saves a Prismic request) */
 	settings?: InvoiceSettings;
@@ -62,6 +68,7 @@ export const newInvoiceNumber = (prefix = 'INV') => `${prefix}-${Date.now()}`;
 export function documentFromRecord(record: ManualInvoiceRecord): InvoiceDocument {
 	return {
 		invoiceNumber: record.invoiceNumber,
+		orderNumber: record.orderNumber,
 		date: record.date,
 		currency: record.currency || 'CHF',
 		recipient: {
@@ -72,7 +79,8 @@ export function documentFromRecord(record: ManualInvoiceRecord): InvoiceDocument
 			adresse: record.adresse,
 			plz: record.plz,
 			ort: record.ort,
-			land: record.land
+			land: record.land,
+			extraLines: record.extraLines
 		},
 		items: record.items,
 		notes: record.notes,
@@ -84,9 +92,10 @@ export async function createInvoice(input: CreateInvoiceInput): Promise<CreatedI
 	const settings = input.settings ?? (await loadInvoiceSettings(input.fetch));
 	const invoiceNumber = input.invoiceNumber || newInvoiceNumber();
 	const currency = input.currency || settings.currency;
-	const date = new Date().toISOString();
+	const date = input.date || new Date().toISOString();
 	const document: InvoiceDocument = {
 		invoiceNumber,
+		orderNumber: input.orderNumber,
 		date,
 		currency,
 		recipient: input.recipient,
@@ -107,9 +116,12 @@ export async function createInvoice(input: CreateInvoiceInput): Promise<CreatedI
 				date,
 				status: 'gespeichert',
 				paymentStatus: input.paymentStatus ?? 'offen',
+				...(input.paymentStatus === 'bezahlt' ? { paidAt: date } : {}),
 				paymentMethod: input.paymentMethod ?? 'rechnung',
 				source: input.source,
 				relatedId: input.relatedId,
+				...(input.orderRefs?.length ? { orderRefs: input.orderRefs } : {}),
+				...(input.orderNumber ? { orderNumber: input.orderNumber } : {}),
 				reference: reference || undefined,
 				vorname: r.vorname ?? '',
 				nachname: r.nachname ?? '',
@@ -119,6 +131,8 @@ export async function createInvoice(input: CreateInvoiceInput): Promise<CreatedI
 				plz: r.plz || undefined,
 				ort: r.ort || undefined,
 				land: r.land || undefined,
+				...(r.extraLines?.length ? { extraLines: r.extraLines } : {}),
+				total,
 				items: input.items,
 				notes: input.notes || undefined,
 				currency
@@ -147,6 +161,8 @@ export async function sendInvoiceMail(options: {
 	to: string;
 	subject: string;
 	text: string;
+	/** Optional HTML part (e.g. mail layout in the page colours); text stays as fallback */
+	html?: string;
 	replyTo?: string;
 }): Promise<boolean> {
 	const resendKey = env.RESEND_API_KEY;
@@ -159,6 +175,7 @@ export async function sendInvoiceMail(options: {
 			to: options.to,
 			subject: options.subject,
 			text: options.text,
+			...(options.html ? { html: options.html } : {}),
 			...(options.replyTo ? { replyTo: options.replyTo } : {}),
 			attachments: [invoiceAttachment(options.invoiceNumber, options.pdf)]
 		});

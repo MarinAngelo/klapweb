@@ -95,6 +95,12 @@
 						},
 						"link_liste": {
 							"type": "SharedSlice"
+						},
+						"rezensionen": {
+							"type": "SharedSlice"
+						},
+						"lighthouse": {
+							"type": "SharedSlice"
 						}
 					}
 				}

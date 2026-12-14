@@ -67,7 +67,8 @@ export const load = ({ cookies }) => {
 };
 
 export const actions = {
-	login: ({ request, cookies }) => agencyLogin(request, cookies, SELF),
+	login: ({ request, cookies, getClientAddress }) =>
+		agencyLogin(request, cookies, SELF, getClientAddress()),
 
 	logout: ({ cookies }) => agencyLogout(cookies, SELF),
 

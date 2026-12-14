@@ -123,7 +123,7 @@
 					"type": "Number",
 					"config": {
 						"label": "Transparenz der Kopfzeile",
-						"placeholder": "0 - 100 %"
+						"placeholder": "100 = Kopfzeile durchsichtig · 0 oder leer = Hintergrund deckend"
 					}
 				},
 				"hide_header_on_load": {
@@ -162,7 +162,7 @@
 					"type": "Number",
 					"config": {
 						"label": "Transparenz Canvas-Überlagerung",
-						"placeholder": "0 - 100 %"
+						"placeholder": "100 = keine Überlagerung · 0 = Farbe deckt Grafik ganz ab"
 					}
 				},
 				"text": {
@@ -222,6 +222,24 @@
 					"config": {
 						"label": "Schriftfarbe",
 						"placeholder": ""
+					}
+				},
+				"text_flow_colors": {
+					"type": "Boolean",
+					"config": {
+						"label": "Text in Farben der Animation",
+						"placeholder_false": "Nein",
+						"placeholder_true": "Ja",
+						"default_value": false
+					}
+				},
+				"text_flow_drift": {
+					"type": "Boolean",
+					"config": {
+						"label": "Text schwebt mit der Animation",
+						"placeholder_false": "Nein",
+						"placeholder_true": "Ja",
+						"default_value": false
 					}
 				},
 				"preset_font": {
@@ -323,7 +341,7 @@
 					"type": "Number",
 					"config": {
 						"label": "Transparenz Text Überlagerungsfarbe",
-						"placeholder": "0 - 100 %"
+						"placeholder": "100 = kein Text-Hintergrund · 0 = voll deckend · leer = leichte Tönung"
 					}
 				},
 				"switch_off_text_overlay": {

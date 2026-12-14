@@ -1,0 +1,121 @@
+{
+	"id": "rezensionen",
+	"type": "SharedSlice",
+	"name": "Rezensionen",
+	"description": "Bewertungen von Google (automatisch) und anderen Plattformen (von Hand)",
+	"variations": [
+		{
+			"id": "default",
+			"name": "Standard",
+			"docURL": "...",
+			"version": "initial",
+			"description": "Rezensionen als Karten mit Gesamtbewertung",
+			"primary": {
+				"title": {
+					"type": "StructuredText",
+					"config": {
+						"label": "Titel",
+						"placeholder": "Das sagen unsere Kundinnen und Kunden",
+						"single": "heading2"
+					}
+				},
+				"google_place": {
+					"type": "Text",
+					"config": {
+						"label": "Google-Ort",
+						"placeholder": "Place-ID oder Name + Ort, z.B. «Praxis Muster, Zürich» (leer = keine Google-Rezensionen)"
+					}
+				},
+				"show_summary": {
+					"type": "Boolean",
+					"config": {
+						"label": "Gesamtbewertung anzeigen",
+						"placeholder_false": "Nein",
+						"placeholder_true": "Ja",
+						"default_value": true
+					}
+				},
+				"max_reviews": {
+					"type": "Number",
+					"config": {
+						"label": "Anzahl Google-Rezensionen",
+						"placeholder": "1 – 5 (leer = alle, Google liefert höchstens 5)"
+					}
+				},
+				"bg_color": {
+					"type": "Color",
+					"config": {
+						"label": "Hintergrundfarbe"
+					}
+				},
+				"color": {
+					"type": "Color",
+					"config": {
+						"label": "Textfarbe"
+					}
+				},
+				"card_bg_color": {
+					"type": "Color",
+					"config": {
+						"label": "Karten Hintergrundfarbe"
+					}
+				},
+				"reviews": {
+					"type": "Group",
+					"config": {
+						"label": "Weitere Rezensionen (von Hand)",
+						"repeat": true,
+						"fields": {
+							"platform": {
+								"type": "Select",
+								"config": {
+									"label": "Plattform",
+									"options": ["Google", "Facebook", "Tripadvisor", "Trustpilot", "Andere"],
+									"default_value": "Google"
+								}
+							},
+							"author": {
+								"type": "Text",
+								"config": {
+									"label": "Name",
+									"placeholder": "Vorname N."
+								}
+							},
+							"rating": {
+								"type": "Select",
+								"config": {
+									"label": "Sterne",
+									"options": ["5", "4", "3", "2", "1"],
+									"default_value": "5"
+								}
+							},
+							"text": {
+								"type": "StructuredText",
+								"config": {
+									"label": "Text",
+									"placeholder": "Text der Rezension",
+									"multi": "paragraph"
+								}
+							},
+							"date": {
+								"type": "Date",
+								"config": {
+									"label": "Datum"
+								}
+							},
+							"link": {
+								"type": "Link",
+								"config": {
+									"label": "Link zur Rezension",
+									"placeholder": "https://…",
+									"allowTargetBlank": true
+								}
+							}
+						}
+					}
+				}
+			},
+			"items": {}
+		}
+	]
+}

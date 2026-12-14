@@ -24,6 +24,13 @@ export function isValidQrIban(/** @type {string} */ iban) {
 	return mod97(value.slice(4) + value.slice(0, 4)) === 1;
 }
 
+/** Valid IBAN of any country (structure + mod 97), e.g. for salary payments */
+export function isValidIban(/** @type {string} */ iban) {
+	const value = compact(iban);
+	if (!/^[A-Z]{2}\d{2}[0-9A-Z]{11,30}$/.test(value)) return false;
+	return mod97(value.slice(4) + value.slice(0, 4)) === 1;
+}
+
 /** QR-IBAN (IID 30000–31999): requires a QR reference instead of a creditor reference */
 export function isQrIban(/** @type {string} */ iban) {
 	const iid = Number(compact(iban).slice(4, 9));

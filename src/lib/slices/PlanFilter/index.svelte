@@ -10,11 +10,17 @@
 	export let context: unknown = undefined;
 	export let index: number | undefined = undefined;
 
-	const plans = Object.entries(gating.plans as Record<string, { label: string }>).map(
-		([id, p]) => ({ id, label: p.label })
-	);
+	// Only the customer plans (Basis, Professionell, Individuell) — «klap-web-ch» is the
+	// agency's own plan, not offered to customers
+	const plans = Object.entries(gating.plans as Record<string, { label: string }>)
+		.filter(([id]) => id !== 'klap-web-ch')
+		.map(([id, p]) => ({ id, label: p.label }));
 
 	$: heading = slice.primary?.heading || $_('Inhalte filtern nach Plan:');
+
+	// Default: smallest plan «Basis» — set during init (also SSR/prerender), so the page
+	// is already filtered on first paint
+	planFilter.set('basis');
 
 	onDestroy(() => planFilter.set(null));
 </script>
