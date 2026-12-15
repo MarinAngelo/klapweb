@@ -112,10 +112,16 @@ export function resolveLinkHref(
 }
 
 /**
- * «Open in new tab» from Prismic, ignored for mailto:/tel: links (would only open an empty tab).
+ * Target of a Prismic link: «Open in new tab» as set in Prismic, ignored for mailto:/tel:
+ * (would only open an empty tab). Links to the media library (PDFs, images) always open in a
+ * new tab — Prismic offers no «Open in new tab» for them.
  */
-export function linkTarget(href: string | null | undefined, target: string | null | undefined) {
-	if (!target) return undefined;
+export function linkTarget(
+	href: string | null | undefined,
+	target: string | null | undefined,
+	linkType?: string | null
+) {
 	if (href && /^(mailto|tel):/i.test(href)) return undefined;
-	return target;
+	if (linkType === 'Media') return '_blank';
+	return target || undefined;
 }
