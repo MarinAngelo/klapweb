@@ -29,7 +29,7 @@
 		},
 		{
 			id: 'buchhaltung',
-			title: 'Buchhaltung',
+			title: 'Einfache Buchhaltung',
 			description: 'Einnahmen und Ausgaben mit Belegen, bezahlte Rechnungen automatisch',
 			href: `/admin/buchhaltung`,
 			icon: '📒'
