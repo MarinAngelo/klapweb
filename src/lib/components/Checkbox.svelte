@@ -4,6 +4,7 @@
 	export let name: string | undefined = undefined;
 	export let value: string | undefined = undefined;
 	export let id: string | undefined = undefined;
+	export let required = false;
 </script>
 
 <input
@@ -13,6 +14,7 @@
 	{name}
 	{value}
 	{id}
+	{required}
 	class="checkbox"
 	on:change
 />
