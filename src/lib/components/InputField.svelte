@@ -656,9 +656,17 @@
 		{:else if htmlType === 'checkbox'}
 			<div class="flex items-center">
 				<label class="flex items-center" for={key}>
-					<Checkbox id={key} name={key} checked={false} value="Ausgewählt" />
-					<span class="ml-2 {compact ? 'text-sm font-semibold' : 'text-base font-medium'}"
-						>{field.field_name ?? ''}</span
+					<Checkbox
+						id={key}
+						name={key}
+						checked={false}
+						value="Ausgewählt"
+						required={!!field.required}
+					/>
+					<span
+						class="{compact ? 'ml-2' : 'ml-4'} {compact
+							? 'text-sm font-semibold'
+							: 'text-base font-medium'}">{field.field_name ?? ''}{field.required ? ' *' : ''}</span
 					>
 				</label>
 			</div>
