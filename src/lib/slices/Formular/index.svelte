@@ -145,7 +145,13 @@
 
 	// CMS-Name hat Vorrang; Fallback: per-Seite-Zählung (form_1, form_2 ...)
 	const formIndex = slices.slice(0, index + 1).filter((s) => s.slice_type === 'form').length;
-	const formName = (slice.primary as any)?.form_name?.trim() || `form_${formIndex}`;
+	// «Formularname» → name in Netlify Forms (letters, digits, - and _), empty = form_<n>
+	const formName =
+		String((slice.primary as any)?.form_name ?? '')
+			.trim()
+			.toLowerCase()
+			.replace(/[^a-z0-9_-]+/g, '-')
+			.replace(/^-+|-+$/g, '') || `form_${formIndex}`;
 	const cmsFormFields = (slice.primary?.form_fields ??
 		[]) as FormSliceDefaultPrimaryFormFieldsItem[];
 	// Variation «Mit Termin»: appointment field is built in (first position) unless the editor added one
