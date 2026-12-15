@@ -150,6 +150,12 @@
 		String((slice.primary as any)?.form_name ?? '')
 			.trim()
 			.toLowerCase()
+			.replace(/ä/g, 'ae')
+			.replace(/ö/g, 'oe')
+			.replace(/ü/g, 'ue')
+			.replace(/ß/g, 'ss')
+			.normalize('NFD')
+			.replace(/[̀-ͯ]/g, '')
 			.replace(/[^a-z0-9_-]+/g, '-')
 			.replace(/^-+|-+$/g, '') || `form_${formIndex}`;
 	const cmsFormFields = (slice.primary?.form_fields ??
