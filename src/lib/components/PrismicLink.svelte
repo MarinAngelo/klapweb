@@ -18,8 +18,12 @@
 	});
 	$: resolvedRel = typeof rel === 'string' ? rel : linkAttrs.rel;
 	$: href = $linkHref(field ?? document) ?? linkAttrs.href;
-	// «Open in new tab» (or target prop), not for mailto:/tel:
-	$: target = linkTarget(href, $$restProps.target ?? linkAttrs.target);
+	// «Open in new tab» (or target prop), media links always, never mailto:/tel:
+	$: target = linkTarget(
+		href,
+		$$restProps.target ?? linkAttrs.target,
+		(field ?? document)?.link_type
+	);
 </script>
 
 <a {...linkAttrs} rel={resolvedRel} {href} on:click {...$$restProps} {target}>

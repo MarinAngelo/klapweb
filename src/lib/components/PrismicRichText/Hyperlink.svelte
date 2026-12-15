@@ -10,7 +10,8 @@
 	$: href = $linkHref(node.data) ?? undefined;
 	$: target = linkTarget(
 		href,
-		node.data && 'target' in node.data ? (node.data.target as string | undefined) : undefined
+		node.data && 'target' in node.data ? (node.data.target as string | undefined) : undefined,
+		node.data?.link_type
 	);
 </script>
 
