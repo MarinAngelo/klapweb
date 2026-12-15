@@ -119,6 +119,14 @@
 		"de-ch": "Text, der im leeren Suchfeld steht, z. B. «Wonach suchst du auf dieser Seite?». Leer = «Suchen …». Gilt nur für die Variante «Suche», die den Inhalt dieser Seite durchsucht.",
 		"en-us": "Text shown in the empty search field, e.g. «What are you looking for on this page?». Empty = «Suchen …» (Search …). Only used by the «Suche» variation, which searches the content of this page."
 	},
+	"Button.offer": {
+		"de-ch": "Angebot, das auf der Buchungsseite vorausgewählt ist. Der Kunde sieht dort nur die Termine dieses Angebots (mit Link «Alle Angebote anzeigen»). Hat das Angebot keine freien Termine, erscheint ein Hinweis. Leer = Buchungsseite ohne Vorauswahl.",
+		"en-us": "Offer preselected on the booking page. The customer only sees the appointments of this offer there (with a link «Alle Angebote anzeigen» to show all). If the offer has no free slots, a hint is shown. Empty = booking page without preselection."
+	},
+	"Button.booking_page": {
+		"de-ch": "Seite mit dem Formular, das ein Feld «Termin» enthält. Leer = automatisch die erste Seite mit einem Formular der Variante «Mit Termin»; gibt es keine, erscheint die Schaltfläche nicht.",
+		"en-us": "Page with the form containing a «Termin» field. Empty = automatically the first page with a form of the «Mit Termin» variation; if there is none, the button is not shown."
+	},
 	"event.end_date": {
 		"de-ch": "Datum und Uhrzeit. Prismic übernimmt die Zeitzone deines Computers – in der Schweiz also Schweizer Zeit (Sommerzeit wird automatisch berücksichtigt). Auf der Website erscheint die Uhrzeit immer in Schweizer Zeit, unabhängig davon, wo sich Besucher befinden.",
 		"en-us": "Date and time. Prismic uses your computer’s time zone – in Switzerland, Swiss time (daylight saving time is handled automatically). On the website the time is always shown in Swiss time, wherever visitors are."
