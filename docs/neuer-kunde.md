@@ -12,6 +12,11 @@ Grundregeln zu Branches: `docs/git-strategie.md`.
    project to connect…») **nicht** verwenden. Er ist für neue Projekte gedacht und wartet auf die
    neue Prismic-CLI. Unser Projekt verbindet sich über Slice Machine (Schritt 3). Assistent
    schliessen bzw. direkt `https://<repo>.prismic.io` öffnen.
+   - Lässt sich der Assistent nicht schliessen: ignorieren, das Repository existiert bereits.
+     Direkt `https://<repo>.prismic.io/builder/working` öffnen oder einfach mit Schritt 2 und 3
+     weitermachen; nach dem Push aus Slice Machine verschwindet er.
+   - Findet Slice Machine das Repository nicht: `npx prismic login` mit dem Konto, dem das
+     Repository gehört, danach Slice Machine neu starten.
 
 ## 2. Branch anlegen
 

@@ -163,6 +163,10 @@
 		"de-ch": "Legt eine eindeutige Kennung fest, die für die Zuordnung und Verlinkung verwendet wird.",
 		"en-us": "Creates a unique name used to connect and link this item."
 	},
+	"Formular.form_name": {
+		"de-ch": "Name, unter dem die Einsendungen in Netlify (Forms) erscheinen und für den du dort die E-Mail-Benachrichtigung einrichtest. Nur Kleinbuchstaben, Ziffern, «-» und «_»; andere Zeichen werden ersetzt. Pro Formular einen eigenen Namen wählen, z.B. «anmeldung» oder «kontakt». Leer = automatischer Name nach Position auf der Seite («form_1», «form_2» …), der auf allen Seiten gleich lautet.",
+		"en-us": "Name under which submissions appear in Netlify (Forms) and for which you set up the e-mail notification there. Only lowercase letters, digits, «-» and «_»; other characters are replaced. Use a separate name per form, e.g. «anmeldung» or «kontakt». Empty = automatic name by position on the page («form_1», «form_2» …), which is the same on every page."
+	},
 	"Kacheln.booking_page": {
 		"de-ch": "Seite mit dem Formular, das ein Feld «Termin» enthält. «Buchen» öffnet diese Seite und zeigt dort nur die Termine des gewählten Angebots (mit Link «Alle Angebote anzeigen»). Leer = automatisch die erste Seite mit einem Formular der Variante «Mit Termin»; gibt es keine, erscheint keine Schaltfläche «Buchen».",
 		"en-us": "Page with the form containing a «Termin» field. «Buchen» (book) opens this page and shows only the appointments of the chosen offer (with a «Alle Angebote anzeigen» link to show all). Empty = automatically the first page with a form of the «Mit Termin» variation; if there is none, no «Buchen» button is shown."
@@ -330,6 +334,10 @@
 	"TextAndCta.wave_start": {
 		"de-ch": "«0» beginnt am linken Rand an der Kante, «Maximale Höhe» am tiefsten Punkt der Welle. Zwei aufeinanderfolgende Elemente mit unterschiedlichem Start wirken gegenläufig.",
 		"en-us": "«0» starts at the edge on the left, «Maximale Höhe» at the lowest point of the wave. Two consecutive elements with different starts look opposed."
+	},
+	"TextMitBild.image_width": {
+		"de-ch": "Breite des Bildes neben dem Text in Prozent der Inhaltsbreite (nur auf dem Computer), von 20 bis 80. Leer = 50: Bild und Text gleich breit. Kleinere Werte machen das Bild kleiner und den Text breiter, z.B. 33 für ein Porträt als Kreis. Im Design Studio als Schieberegler. Auf dem Smartphone steht das Bild immer in voller Breite über bzw. unter dem Text.",
+		"en-us": "Width of the image next to the text as a percentage of the content width (desktop only), from 20 to 80. Empty = 50: image and text equally wide. Smaller values make the image smaller and the text wider, e.g. 33 for a round portrait. Shown as a slider in the Design Studio. On smartphones the image always spans the full width above or below the text."
 	},
 	"TextMitBild.inner_apply": {
 		"de-ch": "Legt fest, wo die «Hintergrundfarbe» gilt. «Nein» = über die ganze Bildschirmbreite, als Farbband von Rand zu Rand. «Ja» = nur im Inhaltsbereich (höchstens so breit wie die Seite) als farbiger Kasten: Links und rechts davon bleibt die Seitenfarbe, die Abstände oben und unten liegen innerhalb des Kastens, auf dem Smartphone reicht er bis an den Rand. Die «Schriftfarbe» gilt in beiden Fällen.",

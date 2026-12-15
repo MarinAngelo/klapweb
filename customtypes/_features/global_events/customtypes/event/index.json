@@ -32,7 +32,7 @@
 				"config": {
 					"label": "Kurzbeschreibung",
 					"placeholder": "Kurze Beschreibung für Vorschau und SEO",
-					"allowTargetBlank": false,
+					"allowTargetBlank": true,
 					"multi": "paragraph,strong,em,hyperlink,list-item"
 				}
 			},
@@ -282,7 +282,7 @@
 				"config": {
 					"label": "Weitere Hinweise",
 					"placeholder": "Parkplätze, Kleidungsvorschriften, Mitbringen usw.",
-					"allowTargetBlank": false,
+					"allowTargetBlank": true,
 					"multi": "paragraph,strong,em,list-item"
 				}
 			},

@@ -228,7 +228,7 @@
 			"config": {
 				"label": "Rechnung E-Mail: Text",
 				"placeholder": "Tokens: {{Rechnungsnummer}} {{Firma}} {{Dienstleistung}} {{Kundenname}} {{Vorname}} {{Nachname}} {{Betrag}} {{Waehrung}} {{Zahlungsfrist}}",
-				"allowTargetBlank": false,
+				"allowTargetBlank": true,
 				"multi": "paragraph,strong,em,list-item,o-list-item"
 			}
 		},
@@ -244,7 +244,7 @@
 			"config": {
 				"label": "Bar E-Mail: Text",
 				"placeholder": "Tokens: {{Firma}} {{Dienstleistung}} {{Kundenname}} {{Vorname}} {{Nachname}}",
-				"allowTargetBlank": false,
+				"allowTargetBlank": true,
 				"multi": "paragraph,strong,em,list-item,o-list-item"
 			}
 		},
@@ -260,7 +260,7 @@
 			"config": {
 				"label": "Bestellbestätigung E-Mail: Text",
 				"placeholder": "Tokens: {{Bestellnummer}} {{Firma}} {{Dienstleistung}} {{Kundenname}} {{Vorname}} {{Nachname}} {{Betrag}} {{Waehrung}}",
-				"allowTargetBlank": false,
+				"allowTargetBlank": true,
 				"multi": "paragraph,strong,em,list-item,o-list-item"
 			}
 		},
@@ -276,7 +276,7 @@
 			"config": {
 				"label": "Abschluss E-Mail: Text",
 				"placeholder": "Tokens: {{Bestellnummer}} {{Rechnungsnummer}} {{Dienstleistung}} {{Kundenname}} {{Vorname}} {{Nachname}} {{Betrag}} {{Firma}} {{CMS-URL}} {{CMS-Benutzername}} {{CMS-Passwort}}",
-				"allowTargetBlank": false,
+				"allowTargetBlank": true,
 				"multi": "paragraph,strong,em,list-item,o-list-item"
 			}
 		},
@@ -285,7 +285,7 @@
 			"config": {
 				"label": "Bestätigungstext: Gegen Rechnung",
 				"placeholder": "Text auf der Bestätigungsseite nach Rechnung-Bestellung",
-				"allowTargetBlank": false,
+				"allowTargetBlank": true,
 				"multi": "paragraph,strong,em,list-item,o-list-item"
 			}
 		},
@@ -294,7 +294,7 @@
 			"config": {
 				"label": "Bestätigungstext: Gegen Bar",
 				"placeholder": "Text auf der Bestätigungsseite nach Bar-Bestellung",
-				"allowTargetBlank": false,
+				"allowTargetBlank": true,
 				"multi": "paragraph,strong,em,list-item,o-list-item"
 			}
 		},

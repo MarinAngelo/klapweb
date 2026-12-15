@@ -15,7 +15,7 @@
 			"config": {
 				"label": "Kunden-E-Mail: Text",
 				"placeholder": "Tokens: {{Titel}} {{Datum}} {{Uhrzeit}} {{Dauer}} {{Name}} {{Firma}}",
-				"allowTargetBlank": false,
+				"allowTargetBlank": true,
 				"multi": "paragraph,strong,em,list-item,o-list-item"
 			}
 		},

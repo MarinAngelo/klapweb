@@ -51,7 +51,7 @@
 					"config": {
 						"label": "Text",
 						"placeholder": "",
-						"allowTargetBlank": false,
+						"allowTargetBlank": true,
 						"multi": "paragraph,strong,em,heading1,heading2,heading3,heading4,heading5,heading6",
 						"labels": [
 							"size-xs",
@@ -347,7 +347,7 @@
 					"config": {
 						"label": "Text",
 						"placeholder": "",
-						"allowTargetBlank": false,
+						"allowTargetBlank": true,
 						"multi": "paragraph,strong,em,heading1,heading2,heading3,heading4,heading5,heading6",
 						"labels": [
 							"size-xs",
@@ -703,7 +703,7 @@
 					"config": {
 						"label": "Text",
 						"placeholder": "",
-						"allowTargetBlank": false,
+						"allowTargetBlank": true,
 						"multi": "paragraph,strong,em,heading1,heading2,heading3,heading4,heading5,heading6",
 						"labels": [
 							"size-xs",
@@ -980,7 +980,7 @@
 								"config": {
 									"label": "Text (überschreibt Haupt-Text)",
 									"placeholder": "Leer = Haupt-Text wird verwendet",
-									"allowTargetBlank": false,
+									"allowTargetBlank": true,
 									"multi": "paragraph,strong,em,heading1,heading2,heading3,heading4,heading5,heading6"
 								}
 							}

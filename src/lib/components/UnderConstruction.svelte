@@ -14,8 +14,9 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<Bounded tag="section">
-	<div class="mx-auto max-w-xl py-16 text-center" data-pagefind-ignore data-page-search-ignore>
+<!-- Landing page: <main> is a flex column (+layout.svelte) → fill it and centre vertically above the legal bar -->
+<Bounded tag="section" yPadding="none" fullHeight class="flex-1">
+	<div class="m-auto max-w-xl py-16 text-center" data-pagefind-ignore data-page-search-ignore>
 		<Heading tag="h1">{$_('Website im Aufbau')}</Heading>
 		<p class="mt-6">
 			{$_('Meine neue Website entsteht gerade. Schau bald wieder vorbei.')}

@@ -16,7 +16,7 @@
 					"config": {
 						"label": "Titel",
 						"placeholder": "",
-						"allowTargetBlank": false,
+						"allowTargetBlank": true,
 						"single": "heading2",
 						"labels": [
 							"size-xs",

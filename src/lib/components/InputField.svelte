@@ -327,6 +327,12 @@
 
 	// HTML-Typ basierend auf dem Mapping (reaktiv: aktualisiert sich wenn field.field_type ändert)
 	$: htmlType = typeMapping[field.field_type ?? ''] || field.field_type || 'text';
+	$: choiceOptions = (field.options ?? '')
+		.split(',')
+		.map((o) => o.trim())
+		.filter(Boolean);
+	// «Einzelauswahl» with two options (e.g. Ja / Nein): options on the label's line
+	$: radioBesideLabel = htmlType === 'radio' && choiceOptions.length === 2 && !inline && !compact;
 
 	async function loadTermine(_key: number) {
 		void _key;
@@ -426,7 +432,13 @@
 	}
 </script>
 
-<div class={inline ? 'w-full contents' : 'mb-4'}>
+<div
+	class={inline
+		? 'w-full contents'
+		: radioBesideLabel
+			? 'mb-4 flex flex-wrap items-center gap-x-6 gap-y-2'
+			: 'mb-4'}
+>
 	<!-- Label -->
 	{#if htmlType !== 'checkbox' && showLabel}
 		<label
@@ -611,7 +623,7 @@
 				{/each}
 			</select>
 		{:else if htmlType === 'radio'}
-			<div class="flex flex-col gap-2">
+			<div class={radioBesideLabel ? 'flex flex-wrap gap-x-6 gap-y-2' : 'flex flex-col gap-2 mt-3'}>
 				{#each field.options?.split(',') || [] as option}
 					<label class="inline-flex items-center">
 						<input
@@ -644,9 +656,17 @@
 		{:else if htmlType === 'checkbox'}
 			<div class="flex items-center">
 				<label class="flex items-center" for={key}>
-					<Checkbox id={key} name={key} checked={false} value="Ausgewählt" />
-					<span class="ml-2 {compact ? 'text-sm font-semibold' : 'text-base font-medium'}"
-						>{field.field_name ?? ''}</span
+					<Checkbox
+						id={key}
+						name={key}
+						checked={false}
+						value="Ausgewählt"
+						required={!!field.required}
+					/>
+					<span
+						class="{compact ? 'ml-2' : 'ml-4'} {compact
+							? 'text-sm font-semibold'
+							: 'text-base font-medium'}">{field.field_name ?? ''}{field.required ? ' *' : ''}</span
 					>
 				</label>
 			</div>

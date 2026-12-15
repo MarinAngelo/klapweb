@@ -17,7 +17,7 @@
 					"config": {
 						"label": "HTML Code",
 						"placeholder": "",
-						"allowTargetBlank": false,
+						"allowTargetBlank": true,
 						"single": "preformatted"
 					}
 				},
