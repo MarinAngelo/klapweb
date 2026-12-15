@@ -151,6 +151,13 @@
 						]
 					}
 				},
+				"form_name": {
+					"type": "Text",
+					"config": {
+						"label": "Formularname",
+						"placeholder": "z.B. anmeldung (leer = form_1, form_2 …)"
+					}
+				},
 				"mobile_full_width": {
 					"type": "Boolean",
 					"config": {

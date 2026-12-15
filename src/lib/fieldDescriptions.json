@@ -163,6 +163,10 @@
 		"de-ch": "Legt eine eindeutige Kennung fest, die für die Zuordnung und Verlinkung verwendet wird.",
 		"en-us": "Creates a unique name used to connect and link this item."
 	},
+	"Formular.form_name": {
+		"de-ch": "Name, unter dem die Einsendungen in Netlify (Forms) erscheinen und für den du dort die E-Mail-Benachrichtigung einrichtest. Nur Kleinbuchstaben, Ziffern, «-» und «_»; andere Zeichen werden ersetzt. Pro Formular einen eigenen Namen wählen, z.B. «anmeldung» oder «kontakt». Leer = automatischer Name nach Position auf der Seite («form_1», «form_2» …), der auf allen Seiten gleich lautet.",
+		"en-us": "Name under which submissions appear in Netlify (Forms) and for which you set up the e-mail notification there. Only lowercase letters, digits, «-» and «_»; other characters are replaced. Use a separate name per form, e.g. «anmeldung» or «kontakt». Empty = automatic name by position on the page («form_1», «form_2» …), which is the same on every page."
+	},
 	"Kacheln.booking_page": {
 		"de-ch": "Seite mit dem Formular, das ein Feld «Termin» enthält. «Buchen» öffnet diese Seite und zeigt dort nur die Termine des gewählten Angebots (mit Link «Alle Angebote anzeigen»). Leer = automatisch die erste Seite mit einem Formular der Variante «Mit Termin»; gibt es keine, erscheint keine Schaltfläche «Buchen».",
 		"en-us": "Page with the form containing a «Termin» field. «Buchen» (book) opens this page and shows only the appointments of the chosen offer (with a «Alle Angebote anzeigen» link to show all). Empty = automatically the first page with a form of the «Mit Termin» variation; if there is none, no «Buchen» button is shown."

@@ -88,7 +88,7 @@
 	{
 		"id": "kontaktformular",
 		"title": "Kontaktformular",
-		"stand": "2026-11-11",
+		"stand": "2026-12-15",
 		"sources": ["src/lib/slices/Formular/base.json"]
 	},
 	{
