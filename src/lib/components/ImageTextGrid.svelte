@@ -27,6 +27,8 @@
 	export let noRound: boolean = false;
 	export let mobileTextFirst: boolean = false;
 	export let columnGap: 'kein' | 'klein' | 'mittel' | 'gross' = 'mittel';
+	/** Share of the image column on desktop in percent (default: half) */
+	export let imageWidth: number | undefined = undefined;
 
 	const gapClass: Record<string, string> = {
 		kein: 'gap-0',
@@ -107,16 +109,26 @@
 		if (e.target === dialog) closeLightbox();
 	}
 
+	$: customCols = !stacked && !fullscreen && !!imageWidth && imageWidth !== 50;
+	$: gridCols = customCols
+		? imageLeft
+			? `minmax(0, ${imageWidth}fr) minmax(0, ${100 - imageWidth!}fr)`
+			: `minmax(0, ${100 - imageWidth!}fr) minmax(0, ${imageWidth}fr)`
+		: undefined;
+
 	$: imgClass = `w-full ${noObjectCover ? '' : `${fullscreen ? 'md:h-full ' : ''}md:object-cover`} ${imageRound ? 'rounded-full' : noRound ? '' : noRoundMobile ? 'md:rounded-3xl' : 'rounded-3xl'}`;
 </script>
 
 <div
 	class="grid grid-cols-1 items-stretch {stacked
 		? 'gap-0'
-		: (gapClass[columnGap] ?? 'gap-8')} {stacked ? '' : 'md:grid-cols-2'} {fullscreen
-		? 'md:h-full md:min-h-0 md:grid-rows-1'
-		: ''}"
+		: (gapClass[columnGap] ?? 'gap-8')} {stacked
+		? ''
+		: customCols
+			? 'md:grid-cols-[var(--itg-cols)]'
+			: 'md:grid-cols-2'} {fullscreen ? 'md:h-full md:min-h-0 md:grid-rows-1' : ''}"
 	style:width={fullscreen ? '100vw' : '100%'}
+	style:--itg-cols={gridCols}
 >
 	{#if imageLeft || stacked}
 		<!-- Bild links, Text rechts (stacked: Bild oben, Text unten) -->

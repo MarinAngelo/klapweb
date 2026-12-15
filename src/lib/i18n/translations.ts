@@ -1138,6 +1138,18 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Nur auf dem lokalen Dev-Server möglich',
 		'en-us': 'Only possible on the local dev server'
 	},
+	'öffnet in neuem Tab': {
+		'de-ch': 'öffnet in neuem Tab',
+		'en-us': 'opens in a new tab'
+	},
+	'Formularfeld ohne Optionen': {
+		'de-ch': 'Formularfeld ohne Optionen',
+		'en-us': 'Form field without options'
+	},
+	'Im Feld «Optionen bei Auswahlfeldern» die Möglichkeiten mit Komma getrennt eintragen': {
+		'de-ch': 'Im Feld «Optionen bei Auswahlfeldern» die Möglichkeiten mit Komma getrennt eintragen',
+		'en-us': 'Enter the choices in the field «Optionen bei Auswahlfeldern», separated by commas'
+	},
 	'Inhalts-Element ohne Inhalt': {
 		'de-ch': 'Inhalts-Element ohne Inhalt',
 		'en-us': 'Content element without content'
@@ -2625,6 +2637,13 @@ export const translations: Record<string, Record<string, string>> = {
 				'Voluntary: without consent, the appointment takes place without recording. Consent can be withdrawn at any time.'
 		},
 	'Video-Raum öffnen': { 'de-ch': 'Video-Raum öffnen', 'en-us': 'Open video room' },
+	'Öffnen Sie den Link zur Terminzeit und wählen Sie «Aus dem Browser», eine Installation ist nicht nötig.':
+		{
+			'de-ch':
+				'Öffnen Sie den Link zur Terminzeit und wählen Sie «Aus dem Browser», eine Installation ist nicht nötig.',
+			'en-us':
+				'Open the link at the time of your appointment and choose «Aus dem Browser» (from the browser); no installation needed.'
+		},
 	'Den Link finden Sie auch in der Bestätigungs-Mail.': {
 		'de-ch': 'Den Link finden Sie auch in der Bestätigungs-Mail.',
 		'en-us': 'You will also find the link in the confirmation e-mail.'
@@ -4664,6 +4683,8 @@ export const translations: Record<string, Record<string, string>> = {
  * in Sie form → add the Du form here too.
  */
 export const duForms: Record<string, string> = {
+	'Öffnen Sie den Link zur Terminzeit und wählen Sie «Aus dem Browser», eine Installation ist nicht nötig.':
+		'Öffne den Link zur Terminzeit und wähle «Aus dem Browser», eine Installation ist nicht nötig.',
 	'Den Link finden Sie auch in der Bestätigungs-Mail.':
 		'Den Link findest du auch in der Bestätigungs-Mail.',
 	'Vielen Dank! Ihre Angaben wurden gesendet und werden geprüft.':

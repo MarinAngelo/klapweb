@@ -151,6 +151,13 @@
 						]
 					}
 				},
+				"form_name": {
+					"type": "Text",
+					"config": {
+						"label": "Formularname",
+						"placeholder": "z.B. anmeldung (leer = form_1, form_2 …)"
+					}
+				},
 				"mobile_full_width": {
 					"type": "Boolean",
 					"config": {
@@ -554,6 +561,7 @@
 					"type": "StructuredText",
 					"config": {
 						"label": "Bestätigungstext",
+						"allowTargetBlank": true,
 						"multi": "paragraph,strong,em,heading1,heading2,heading3,heading4,heading5,heading6"
 					}
 				},
@@ -649,6 +657,7 @@
 					"type": "StructuredText",
 					"config": {
 						"label": "Bestätigungstext",
+						"allowTargetBlank": true,
 						"multi": "paragraph,strong,em,heading1,heading2,heading3,heading4,heading5,heading6"
 					}
 				},

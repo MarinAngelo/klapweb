@@ -77,8 +77,10 @@
 
 	const color = p.color || 'var(--text-color)';
 	const bannerTop = p.banner_overlap ?? false;
-	// Banner under the header → centre the content in the visible part below the header
-	$: contentOffset = bannerTop && $headerHeight ? `${$headerHeight}px` : undefined;
+	// Banner under the header → centre the content in the visible part below the header,
+	// unless «Inhalt in der ganzen Höhe zentrieren» is set
+	$: contentOffset =
+		bannerTop && !p.center_full_height && $headerHeight ? `${$headerHeight}px` : undefined;
 
 	$: if (isTitelbereich)
 		theme.update((t) => ({

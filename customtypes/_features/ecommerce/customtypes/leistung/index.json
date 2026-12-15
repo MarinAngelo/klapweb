@@ -25,7 +25,7 @@
 				"config": {
 					"label": "Beschreibung",
 					"placeholder": "Kurze Beschreibung dieser Leistung...",
-					"allowTargetBlank": false,
+					"allowTargetBlank": true,
 					"multi": "paragraph,strong,em,hyperlink"
 				}
 			},

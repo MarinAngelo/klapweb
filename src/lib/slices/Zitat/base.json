@@ -17,7 +17,7 @@
 					"config": {
 						"label": "Zitat",
 						"placeholder": "",
-						"allowTargetBlank": false,
+						"allowTargetBlank": true,
 						"single": "strong,em,paragraph",
 						"labels": [
 							"size-xs",
@@ -182,7 +182,7 @@
 					"config": {
 						"label": "Titel",
 						"placeholder": "",
-						"allowTargetBlank": false,
+						"allowTargetBlank": true,
 						"single": "heading2",
 						"labels": ["copy"]
 					}
@@ -287,7 +287,7 @@
 					"config": {
 						"label": "Zitat",
 						"placeholder": "",
-						"allowTargetBlank": false,
+						"allowTargetBlank": true,
 						"single": "strong,em,paragraph",
 						"labels": ["copy"]
 					}

@@ -817,6 +817,13 @@
 						"default_value": false
 					}
 				},
+				"image_width": {
+					"type": "Number",
+					"config": {
+						"label": "Bildbreite (%)",
+						"placeholder": "50 (Standard), z.B. 33 für ein kleineres Bild"
+					}
+				},
 				"lightbox": {
 					"type": "Boolean",
 					"config": {
