@@ -554,6 +554,7 @@
 					"type": "StructuredText",
 					"config": {
 						"label": "Bestätigungstext",
+						"allowTargetBlank": true,
 						"multi": "paragraph,strong,em,heading1,heading2,heading3,heading4,heading5,heading6"
 					}
 				},
@@ -649,6 +650,7 @@
 					"type": "StructuredText",
 					"config": {
 						"label": "Bestätigungstext",
+						"allowTargetBlank": true,
 						"multi": "paragraph,strong,em,heading1,heading2,heading3,heading4,heading5,heading6"
 					}
 				},

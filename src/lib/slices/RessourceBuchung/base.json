@@ -17,7 +17,7 @@
 					"config": {
 						"label": "Überschrift",
 						"placeholder": "",
-						"allowTargetBlank": false,
+						"allowTargetBlank": true,
 						"single": "heading2"
 					}
 				},
@@ -95,7 +95,7 @@
 					"type": "StructuredText",
 					"config": {
 						"label": "Erfolgsmeldung Text",
-						"allowTargetBlank": false,
+						"allowTargetBlank": true,
 						"multi": "paragraph,strong,heading1,heading2,heading3,heading4,heading5,heading6",
 						"labels": [
 							"highlight",

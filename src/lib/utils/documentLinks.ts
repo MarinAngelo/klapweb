@@ -110,3 +110,12 @@ export function resolveLinkHref(
 	if (!href) return null;
 	return lang && mainLang ? localizedPath(href, lang, mainLang, locales) : href;
 }
+
+/**
+ * «Open in new tab» from Prismic, ignored for mailto:/tel: links (would only open an empty tab).
+ */
+export function linkTarget(href: string | null | undefined, target: string | null | undefined) {
+	if (!target) return undefined;
+	if (href && /^(mailto|tel):/i.test(href)) return undefined;
+	return target;
+}

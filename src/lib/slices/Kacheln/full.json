@@ -16,7 +16,7 @@
 					"config": {
 						"label": "Titel",
 						"placeholder": "",
-						"allowTargetBlank": false,
+						"allowTargetBlank": true,
 						"single": "heading2",
 						"labels": [
 							"size-xs",
@@ -323,7 +323,7 @@
 					"config": {
 						"label": "Titel",
 						"placeholder": "Unsere Pakete",
-						"allowTargetBlank": false,
+						"allowTargetBlank": true,
 						"single": "heading2"
 					}
 				},
@@ -453,7 +453,7 @@
 					"config": {
 						"label": "Titel",
 						"placeholder": "Unser Team",
-						"allowTargetBlank": false,
+						"allowTargetBlank": true,
 						"single": "heading2"
 					}
 				},
@@ -571,7 +571,7 @@
 					"config": {
 						"label": "Kurzbiografie (optional)",
 						"placeholder": "",
-						"allowTargetBlank": false,
+						"allowTargetBlank": true,
 						"multi": "paragraph,strong,em,heading1,heading2,heading3,heading4,heading5,heading6",
 						"labels": [
 							"highlight",
@@ -646,7 +646,7 @@
 					"config": {
 						"label": "Titel",
 						"placeholder": "",
-						"allowTargetBlank": false,
+						"allowTargetBlank": true,
 						"single": "heading2",
 						"labels": [
 							"size-xs",

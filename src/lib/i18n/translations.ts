@@ -1138,6 +1138,10 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Nur auf dem lokalen Dev-Server möglich',
 		'en-us': 'Only possible on the local dev server'
 	},
+	'öffnet in neuem Tab': {
+		'de-ch': 'öffnet in neuem Tab',
+		'en-us': 'opens in a new tab'
+	},
 	'Formularfeld ohne Optionen': {
 		'de-ch': 'Formularfeld ohne Optionen',
 		'en-us': 'Form field without options'
