@@ -16,6 +16,7 @@
 					"config": {
 						"label": "Titel",
 						"placeholder": "Das sagen unsere Kundinnen und Kunden",
+						"allowTargetBlank": true,
 						"single": "heading2"
 					}
 				},
@@ -94,6 +95,7 @@
 								"config": {
 									"label": "Text",
 									"placeholder": "Text der Rezension",
+									"allowTargetBlank": true,
 									"multi": "paragraph"
 								}
 							},
