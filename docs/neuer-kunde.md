@@ -47,13 +47,29 @@ node scripts/build-customtypes.js
 ## 3. Modelle nach Prismic übertragen
 
 1. `.env` Block 2 (branch-spezifisch) auf den neuen Kunden anpassen, siehe `.env.example`.
-   `PRISMIC_WRITE_TOKEN`: Prismic › Settings › API & Security › Write APIs.
+   `PRISMIC_WRITE_TOKEN`: Prismic › Settings › API & Security › Write APIs. Lokal zusätzlich als
+   `PRISMIC_WRITE_TOKEN_<REPO>` in `.env` eintragen (gilt dann auf dem Branch automatisch).
 2. `npm run dev` startet Website (http://localhost:5173) und Slice Machine
    (http://localhost:9999).
 3. In Slice Machine mit dem Prismic-Konto anmelden, das Zugriff auf das neue Repository hat.
 4. **Push** klicken. Alle Inhalts-Typen und Inhalts-Elemente des Plans landen im Repository.
 
 Die Website zeigt bis Schritt 4 einen Fehler («Kritisches Dokument fehlt …»). Das ist normal.
+
+**Ohne Login beim Kunden (Konto gehört dem Kunden allein):** Modelle per Write-Token übertragen,
+statt über Slice Machine:
+
+```sh
+npm run push:models              # zeigt neue/geänderte Modelle, überträgt nichts
+npm run push:models -- --apply   # überträgt sie (Types API, PRISMIC_WRITE_TOKEN aus .env)
+```
+
+- Repository aus `slicemachine.config.json`, Token aus `.env`: `PRISMIC_WRITE_TOKEN_<REPO>` (z.B.
+  `PRISMIC_WRITE_TOKEN_UBS_FITNESSCLUB_NEU`, einmal pro Kunde eintragen), sonst `PRISMIC_WRITE_TOKEN`
+- Löscht nie: Modelle, die nur noch in Prismic existieren, werden nur aufgelistet
+- Screenshots der Inhalts-Elemente bleiben erhalten (neue Elemente haben keinen)
+- Token vor der Übergabe des Kontos erstellen; der Kunde kann danach sein Passwort ändern. Löscht er
+  den Token, sind keine Modell-Updates mehr möglich
 
 ## 4. Pflicht-Dokumente in Prismic anlegen
 
