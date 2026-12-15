@@ -116,6 +116,28 @@ function comparable(remote, local) {
 	return out;
 }
 
+/**
+ * Properties Prismic drops when saving (unknown to its field types). Our models use them
+ * (e.g. Number default_value for the code), so they would count as a change on every run.
+ */
+const DROPPED_BY_PRISMIC = {
+	Number: ['default_value'],
+	Text: ['multiLine'],
+	Slices: ['description']
+};
+
+function withoutDropped(value) {
+	if (Array.isArray(value)) return value.map(withoutDropped);
+	if (!value || typeof value !== 'object') return value;
+	const out = {};
+	for (const [key, child] of Object.entries(value)) out[key] = withoutDropped(child);
+	for (const key of DROPPED_BY_PRISMIC[value.type] ?? []) {
+		delete out[key];
+		if (out.config) delete out.config[key];
+	}
+	return out;
+}
+
 function plan(kind, locals, remotes, prepare = (l) => l) {
 	const byId = new Map(remotes.map((r) => [r.id, r]));
 	const steps = [];
@@ -123,7 +145,9 @@ function plan(kind, locals, remotes, prepare = (l) => l) {
 		const remote = byId.get(local.id);
 		const model = prepare(local, remote);
 		if (!remote) steps.push({ kind, action: 'insert', model });
-		else if (canonical(model) !== canonical(comparable(remote, model)))
+		else if (
+			canonical(withoutDropped(model)) !== canonical(withoutDropped(comparable(remote, model)))
+		)
 			steps.push({ kind, action: 'update', model });
 	}
 	const localIds = new Set(locals.map((l) => l.id));
