@@ -33,6 +33,16 @@ if (!token) {
 	console.error('  Prismic › Settings › API & Security › Write APIs › Token erstellen.');
 	process.exit(1);
 }
+// Placeholder (e.g. «…» from the docs) instead of a real token → fetch would crash on the header
+if (!/^[\x21-\x7e]+$/.test(token)) {
+	console.error(
+		`✗ ${writeTokenVar(repository)} in .env enthält keinen gültigen Token (Platzhalter?).`
+	);
+	console.error(
+		'  Prismic › Settings › API & Security › Write APIs › Token kopieren und eintragen.'
+	);
+	process.exit(1);
+}
 
 const headers = {
 	repository,
