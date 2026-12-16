@@ -978,11 +978,11 @@
 		</section>
 
 		<section id="text-and-cta">
-			<h2>TextAndCta <code class="slice-tag">text_and_cta</code></h2>
+			<h2>Text – «Text und Aktion» <code class="slice-tag">text · textUndAktion</code></h2>
 			<p>
 				Vollbild-fähige Text-Sektion mit integrierter CTA-Schaltfläche und optionalem Scroll-Snap.
 			</p>
-			<div class="pills"><span class="pill">default</span></div>
+			<div class="pills"><span class="pill">textUndAktion</span></div>
 			<table>
 				<thead><tr><th>API-ID</th><th>Typ</th><th>Beschreibung</th></tr></thead>
 				<tbody>
@@ -1012,6 +1012,11 @@
 					<tr
 						><td><code>button_link</code> / <code>button_text</code></td><td>Link / Text</td><td
 							>Schaltfläche</td
+						></tr
+					>
+					<tr
+						><td><code>button_offer</code></td><td>Link (Angebot)</td><td
+							>Statt Link: Buchungsseite mit vorausgewähltem Angebot (Feature terminbuchung)</td
 						></tr
 					>
 					<tr
