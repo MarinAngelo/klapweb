@@ -129,6 +129,7 @@
 		"sources": [
 			"customtypes/_features/terminbuchung",
 			"src/lib/slices/Button",
+			"src/lib/slices/TextAndCta",
 			"src/lib/server/bookings.ts",
 			"src/lib/server/terminSlots.ts",
 			"src/routes/admin/buchungen",

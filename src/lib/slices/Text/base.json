@@ -508,6 +508,15 @@
 						"customtypes": ["page"]
 					}
 				},
+				"button_offer": {
+					"type": "Link",
+					"config": {
+						"label": "Schaltfläche Termin: Buchbares Angebot",
+						"placeholder": "Statt Link: Buchungsseite mit diesem Angebot vorausgewählt",
+						"select": "document",
+						"customtypes": ["angebot"]
+					}
+				},
 				"button_text": {
 					"type": "Text",
 					"config": {

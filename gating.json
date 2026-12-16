@@ -318,6 +318,9 @@
 			"fields": {
 				"feature_gate": {
 					"plan": "individuell"
+				},
+				"button_offer": {
+					"feature": "terminbuchung"
 				}
 			}
 		},
