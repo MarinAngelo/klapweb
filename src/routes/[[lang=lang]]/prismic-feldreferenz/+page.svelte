@@ -1,5 +1,4 @@
 <script lang="ts">
-	import BackButton from '$lib/components/BackButton.svelte';
 	import Bounded from '$lib/components/Bounded.svelte';
 	import Dropdown from '$lib/components/Dropdown.svelte';
 	import FieldGroup from '$lib/components/FieldGroup.svelte';
@@ -120,8 +119,7 @@
 </svelte:head>
 
 <Bounded tag="main" yPadding="sm-top" class="field-reference-page">
-	<BackButton fallback="/admin/dashboard" />
-	<h1 class="tracking-tight mt-6 mb-4">{data.heading}</h1>
+	<h1 class="tracking-tight mb-4">{data.heading}</h1>
 	<div class="table-tools" aria-label={$_('Tabellenwerkzeuge')}>
 		<div class="table-tool table-tool-search">
 			<FieldGroup label={$_('Suche')} forId="table-search">
