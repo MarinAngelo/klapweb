@@ -7,6 +7,10 @@
 	export let locales: string[] = [];
 	export let lang: string = '';
 	export let allAlternates: any[] = [];
+	/** Same size as the menu items (Theme «header_link_font_size», rem); empty → text-lg */
+	export let fontSize: string | number | undefined = undefined;
+	$: sizeStyle = fontSize ? `${fontSize}rem` : undefined;
+	$: sizeClass = fontSize ? '' : 'text-lg';
 
 	// Source of Truth für das URL-Präfix
 	$: dynamicDefaultLang = $page.data.mainLang || 'de-ch';
@@ -62,16 +66,18 @@
 				<a
 					href={item.href}
 					on:click={() => preferredLang.set(item.loc)}
-					class="nav-link text-lg font-bold uppercase transition-all {lang === item.loc
+					class="nav-link {sizeClass} font-bold uppercase transition-all {lang === item.loc
 						? 'underline'
 						: 'text-muted no-underline hover:underline'}"
 					aria-current={lang === item.loc ? 'true' : undefined}
+					style:font-size={sizeStyle}
 				>
 					{item.label}
 				</a>
 			{:else}
 				<span
-					class="text-lg font-bold uppercase text-muted line-through cursor-not-allowed"
+					class="{sizeClass} font-bold uppercase text-muted line-through cursor-not-allowed"
+					style:font-size={sizeStyle}
 					title={t('Diese Seite ist noch nicht übersetzt.', item.loc)}
 					aria-disabled="true">{item.label}</span
 				>
