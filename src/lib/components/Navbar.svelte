@@ -232,7 +232,7 @@
 					style:color={headerLinkColor}
 					style:--hover-text-color={headerLinkHoverColor}
 				>
-					<LanguageSwitcher {lang} {locales} {allAlternates} />
+					<LanguageSwitcher {lang} {locales} {allAlternates} fontSize={headerLinkFontSize} />
 				</li>
 			{/if}
 
