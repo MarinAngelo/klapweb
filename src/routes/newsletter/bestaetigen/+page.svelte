@@ -8,8 +8,8 @@
 	export let form: { done?: boolean; error?: string } | null;
 </script>
 
-<Bounded>
-	<div class="max-w-xl mx-auto py-12">
+<Bounded yPadding="sm">
+	<div class="max-w-xl mx-auto">
 		<h1>{form?.done ? $_('Anmeldung bestätigt') : $_('Anmeldung bestätigen')}</h1>
 
 		{#if form?.done}
