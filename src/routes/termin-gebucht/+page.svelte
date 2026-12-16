@@ -31,7 +31,7 @@
 
 <svelte:head><title>{$_('Termin gebucht')}</title></svelte:head>
 
-<Bounded as="section" yPadding="lg">
+<Bounded as="section" yPadding="sm">
 	<div class="max-w-prose mx-auto text-center">
 		<p class="size-2xl mb-8">{data.successTitle}</p>
 

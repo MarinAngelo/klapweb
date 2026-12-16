@@ -36,7 +36,7 @@
 	<title>{t('Bestellung bestätigt', lang, du, ich)}</title>
 </svelte:head>
 
-<Bounded class="bg-page-bg text-page" as="section">
+<Bounded class="bg-page-bg text-page" as="section" yPadding="sm">
 	<Heading tag="h1"
 		>{data.confirmationHeading ?? t('Vielen Dank für Ihre Bestellung!', lang, du, ich)}</Heading
 	>

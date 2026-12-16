@@ -8,8 +8,8 @@
 	export let form: { done?: boolean; error?: string } | null;
 </script>
 
-<Bounded>
-	<div class="max-w-xl mx-auto py-12">
+<Bounded yPadding="sm">
+	<div class="max-w-xl mx-auto">
 		<h1>{$_('Info-Mails abbestellen')}</h1>
 
 		{#if form?.done}

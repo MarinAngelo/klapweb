@@ -22,7 +22,7 @@
 
 <svelte:head><title>{$_('Lohnabrechnung')}</title></svelte:head>
 
-<Bounded as="section" yPadding="lg">
+<Bounded as="section" yPadding="sm">
 	<div class="mx-auto max-w-prose">
 		{#if !data.valid}
 			<h1>{$_('Lohnabrechnung')}</h1>
