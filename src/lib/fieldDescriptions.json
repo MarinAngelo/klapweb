@@ -399,6 +399,10 @@
 		"de-ch": "«0» beginnt am linken Rand an der Kante, «Maximale Höhe» am tiefsten Punkt der Welle. Zwei aufeinanderfolgende Elemente mit unterschiedlichem Start wirken gegenläufig.",
 		"en-us": "«0» starts at the edge on the left, «Maximale Höhe» at the lowest point of the wave. Two consecutive elements with different starts look opposed."
 	},
+	"Text.button_offer": {
+		"de-ch": "Statt «Schaltfläche Link»: Die Schaltfläche öffnet die Buchungsseite (erste Seite mit einem Formular der Variante «Mit Termin») mit diesem Angebot vorausgewählt. Der Kunde sieht dort nur die Termine dieses Angebots (mit Link «Alle Angebote anzeigen»). Beschriftung leer = «Termin buchen». Leer, oder keine Buchungsseite vorhanden = Schaltfläche mit «Schaltfläche Link» wie bisher.",
+		"en-us": "Instead of «Schaltfläche Link»: the button opens the booking page (first page with a form of the «Mit Termin» variation) with this offer preselected. The customer only sees the appointments of this offer there (with a link «Alle Angebote anzeigen»). Empty label = «Termin buchen». Empty, or no booking page available = button with «Schaltfläche Link» as before."
+	},
 	"Lighthouse.title": {
 		"de-ch": "Überschrift über den Werten, z.B. «So schnell ist diese Website». Leer = keine Überschrift.",
 		"en-us": "Heading above the scores, e.g. “How fast this website is”. Empty = no heading."
