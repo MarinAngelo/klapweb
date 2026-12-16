@@ -3,6 +3,7 @@
 	import { _ } from '$lib/stores/i18n';
 	import Bounded from '$lib/components/Bounded.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import HomeButton from '$lib/components/HomeButton.svelte';
 	import { fmtChf } from '$lib/assistenz';
 	import type { ActionData, PageData } from './$types';
 
@@ -21,7 +22,7 @@
 
 <svelte:head><title>{$_('Lohnabrechnung')}</title></svelte:head>
 
-<Bounded as="section" yPadding="lg">
+<Bounded as="section" yPadding="sm">
 	<div class="mx-auto max-w-prose">
 		{#if !data.valid}
 			<h1>{$_('Lohnabrechnung')}</h1>
@@ -41,7 +42,11 @@
 				{$_('Nettolohn')}: CHF {fmtChf(data.netto)}
 			</p>
 			<div class="mb-8">
-				<Button href="{$page.url.pathname}/pdf" text={$_('Lohnabrechnung herunterladen (PDF)')} />
+				<Button
+					size="responsive"
+					href="{$page.url.pathname}/pdf"
+					text={$_('Lohnabrechnung herunterladen (PDF)')}
+				/>
 			</div>
 
 			{#if bestaetigt}
@@ -76,7 +81,7 @@
 				<h2>{$_('Lohnabrechnung prüfen')}</h2>
 				<p>{$_('Stimmen Stunden, Beträge, Adresse und Bankverbindung?')}</p>
 				<form method="POST" action="?/bestaetigen">
-					<Button text={$_('Ja, die Lohnabrechnung ist korrekt')} />
+					<Button size="responsive" text={$_('Ja, die Lohnabrechnung ist korrekt')} />
 				</form>
 
 				{#if showReport || (form && 'text' in form)}
@@ -93,7 +98,7 @@
 							></textarea>
 						</label>
 						<div class="mt-3">
-							<Button text={$_('Unstimmigkeit melden')} />
+							<Button size="responsive" text={$_('Unstimmigkeit melden')} />
 						</div>
 					</form>
 				{:else}
@@ -103,5 +108,6 @@
 				{/if}
 			{/if}
 		{/if}
+		<div class="mt-8"><HomeButton /></div>
 	</div>
 </Bounded>

@@ -480,7 +480,18 @@
 	// System pages for individual recipients (e.g. payslip confirmation /assistenz/lohn/<token>):
 	// landing-page principle without any bar — no header, footer, legal bar or chat
 	const SYSTEM_PAGE_PREFIXES = ['/assistenz/'];
-	$: isSystemPage = SYSTEM_PAGE_PREFIXES.some((prefix) => $page.url.pathname.startsWith(prefix));
+	// Confirmation pages (after booking, order, newsletter, cancellation): same layout,
+	// the only way back is «Zurück zur Homepage» (HomeButton.svelte)
+	const CONFIRMATION_ROUTES = [
+		'/termin-gebucht',
+		'/termin-stornieren',
+		'/newsletter/bestaetigen',
+		'/newsletter/abmelden',
+		'/[[lang=lang]]/beauftragung/bestaetigung'
+	];
+	$: isSystemPage =
+		SYSTEM_PAGE_PREFIXES.some((prefix) => $page.url.pathname.startsWith(prefix)) ||
+		CONFIRMATION_ROUTES.includes($page.route.id ?? '');
 	// Legal page opened from a landing page (legal bar links with ?landing): landing style too.
 	// Only in the browser — prerendered pages cannot read query parameters on the server;
 	// legalLandingScript (head) hides the navigation before hydration.

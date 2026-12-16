@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { goto } from '$app/navigation';
 	import { _ } from '$lib/stores/i18n';
 	import Bounded from '$lib/components/Bounded.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import HomeButton from '$lib/components/HomeButton.svelte';
 	import { formatPrice } from '$lib/pricing';
 	import type { ActionData, PageData } from './$types';
 
@@ -18,11 +20,29 @@
 	$: terms = data.state === 'ok' ? data.terms : null;
 	$: error = form && 'error' in form ? form.error : null;
 	$: state = error === 'gone' ? 'gone' : data.state;
+	$: cancelled = !!(form && 'cancelled' in form && form.cancelled);
+	// Intermediate step (cancellation not yet confirmed): «Zurück» instead of «Zurück zur Homepage»
+	$: confirming =
+		!cancelled && state === 'ok' && (terms?.status === 'free' || terms?.status === 'fee');
+
+	// Back to the previous page of this site; opened from the mail → homepage
+	function back() {
+		try {
+			const ref = document.referrer ? new URL(document.referrer) : null;
+			if (ref && ref.origin === location.origin && ref.pathname !== location.pathname) {
+				history.back();
+				return;
+			}
+		} catch {
+			/* invalid referrer → homepage */
+		}
+		goto('/');
+	}
 </script>
 
 <svelte:head><title>{$_('Termin stornieren')}</title></svelte:head>
 
-<Bounded as="section" yPadding="lg">
+<Bounded as="section" yPadding="sm">
 	<div class="max-w-prose mx-auto">
 		<h1>{$_('Termin stornieren')}</h1>
 
@@ -31,7 +51,6 @@
 			{#if form.withFee}
 				<p>{$_('Die Rechnung für die Stornogebühr erhalten Sie per E-Mail.')}</p>
 			{/if}
-			<div class="mt-8"><Button href="/" text={$_('Zurück zur Homepage')} /></div>
 		{:else if state === 'gone'}
 			<p>{$_('Diese Buchung wurde bereits storniert oder existiert nicht mehr.')}</p>
 		{:else if state === 'invalid'}
@@ -113,6 +132,7 @@
 					{/if}
 					<div class="mt-6">
 						<Button
+							size="responsive"
 							text={terms.status === 'fee'
 								? $_('Kostenpflichtig stornieren')
 								: $_('Buchung stornieren')}
@@ -122,5 +142,12 @@
 				</form>
 			{/if}
 		{/if}
+		<div class="mt-8">
+			{#if confirming}
+				<Button size="responsive" text={$_('Zurück')} on:click={back} />
+			{:else}
+				<HomeButton />
+			{/if}
+		</div>
 	</div>
 </Bounded>
