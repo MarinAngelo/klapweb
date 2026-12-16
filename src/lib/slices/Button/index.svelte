@@ -11,6 +11,10 @@
 	import AddToCartButton from '$lib/components/AddToCartButton.svelte';
 	import { calcDisplayPrice } from '$lib/pricing';
 	import SearchDialog from '$lib/components/SearchDialog.svelte';
+	import { onMount } from 'svelte';
+	import { createClient } from '$lib/prismicio';
+	import { linkHref } from '$lib/stores/linkContext';
+	import { findBookingPage, bookingHref } from '$lib/utils/bookingPage';
 
 	export let slice: any;
 	export let slices: any;
@@ -106,6 +110,21 @@
 	};
 	$: inputSizeClass = inputSizeMap[p.button_size] ?? inputSizeMap['Mittel'];
 	$: anim = mapAnimation(p.animate, p.anim_direction, p.anim_delay, p.anim_duration);
+
+	// Variation «Termin»: booking page with the chosen offer preselected (?angebot=<uid>).
+	// «Buchungsseite» empty → first page with a form «Mit Termin»; none → no button
+	let detectedBookingPage: any = null;
+	$: bookingPage = isFilled.link(p.booking_page) ? p.booking_page : detectedBookingPage;
+	$: terminHref = bookingHref(
+		bookingPage ? $linkHref(bookingPage) || '' : '',
+		isFilled.link(p.offer) ? p.offer.uid : null
+	);
+	onMount(() => {
+		if (slice.variation !== 'termin' || isFilled.link(slice.primary?.booking_page)) return;
+		findBookingPage(createClient() as any, $page.data.lang).then(
+			(link) => (detectedBookingPage = link)
+		);
+	});
 </script>
 
 <Bounded
@@ -194,6 +213,26 @@
 			</a>
 			{#if cartItem}
 				<AddToCartButton item={cartItem} size={cartButtonSize} />
+			{/if}
+		{:else if slice.variation === 'termin'}
+			{#if terminHref}
+				<a
+					href={terminHref}
+					class="btn-dynamic button-prismic-link font-semibold rounded-full border transition duration-200 ease-in-out {sizeClass} {mobileFullWidth
+						? 'flex w-full items-center justify-center sm:inline-flex sm:items-center sm:w-auto'
+						: 'inline-flex items-center gap-2'}"
+					style:--btn-bg={buttonBgColor}
+					style:--btn-color={buttonColor}
+					style:--hover-text-color={buttonHoverColor}
+					style:--hover-bg-color={buttonHoverBgColor}
+					style:--focus-ring-color={buttonColor}
+				>
+					{p.button_text || $_('Termin buchen')}{#if btnIcon}&nbsp;<SvgIcons
+							name={btnIcon}
+							size="1em"
+							color={btnStyleEntry?.color || 'currentColor'}
+						/>{/if}
+				</a>
 			{/if}
 		{:else if isFilled.link(p.button_link)}
 			{#if beauftragungHref}

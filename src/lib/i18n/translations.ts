@@ -1758,7 +1758,8 @@ export const translations: Record<string, Record<string, string>> = {
 		'en-us': 'No entries selected'
 	},
 	'Unbekannte Aktion': { 'de-ch': 'Unbekannte Aktion', 'en-us': 'Unknown action' },
-	Buchhaltung: { 'de-ch': 'Buchhaltung', 'en-us': 'Accounting' },
+	'Einfache Buchhaltung': { 'de-ch': 'Einfache Buchhaltung', 'en-us': 'Simple accounting' },
+	'Termin buchen': { 'de-ch': 'Termin buchen', 'en-us': 'Book an appointment' },
 	'Einnahmen und Ausgaben. Bezahlte Rechnungen erscheinen automatisch als Einnahme (Datum = Zahlungsdatum).':
 		{
 			'de-ch':

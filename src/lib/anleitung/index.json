@@ -125,9 +125,10 @@
 		"id": "terminbuchung",
 		"title": "Terminbuchung einrichten",
 		"feature": "terminbuchung",
-		"stand": "2026-12-12",
+		"stand": "2026-12-15",
 		"sources": [
 			"customtypes/_features/terminbuchung",
+			"src/lib/slices/Button",
 			"src/lib/server/bookings.ts",
 			"src/lib/server/terminSlots.ts",
 			"src/routes/admin/buchungen",
@@ -169,9 +170,9 @@
 	},
 	{
 		"id": "buchhaltung",
-		"title": "Buchhaltung",
+		"title": "Einfache Buchhaltung",
 		"feature": "buchhaltung",
-		"stand": "2026-12-06",
+		"stand": "2026-12-15",
 		"sources": ["src/lib/server/buchhaltung.ts", "src/routes/admin/buchhaltung"]
 	},
 	{

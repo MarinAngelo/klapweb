@@ -372,6 +372,8 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 3. `git diff` → `slicemachine.config.json` + evtl. `full.json` committen
 4. `slicemachine push`
 
+**Push ohne Slice-Machine-Login:** `npm run push:models` (Trockenlauf) bzw. `npm run push:models -- --apply` überträgt die generierten Modelle per Write-Token über die Types API (`scripts/push-models.js`, löscht nie, behält Slice-Screenshots) — für Kunden, deren Prismic-Konto ihnen allein gehört (Prismic verbietet geteilte Passwörter). Token immer über `prismicWriteToken(env, repositoryName)` (`src/lib/prismicWriteToken.js`): lokal `PRISMIC_WRITE_TOKEN_<REPO>` je Kunde in `.env`, sonst `PRISMIC_WRITE_TOKEN`.
+
 ### Neuen Slice erstellen und allen Branches verfügbar machen
 
 1. Slice via Slice Machine UI erstellen
