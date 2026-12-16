@@ -95,10 +95,10 @@
 	}).filter((m) => m.count > 0);
 </script>
 
-<svelte:head><title>{$_('Buchhaltung')}</title></svelte:head>
+<svelte:head><title>{$_('Einfache Buchhaltung')}</title></svelte:head>
 
 <div class="admin-container">
-	<AdminHeader title={$_('Buchhaltung')} count={data.entries.length}>
+	<AdminHeader title={$_('Einfache Buchhaltung')} count={data.entries.length}>
 		<select
 			class="admin-input w-auto"
 			aria-label={$_('Jahr')}

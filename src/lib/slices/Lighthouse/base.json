@@ -16,6 +16,7 @@
 					"config": {
 						"label": "Titel",
 						"placeholder": "So schnell ist diese Website",
+						"allowTargetBlank": true,
 						"single": "heading2"
 					}
 				},
@@ -24,6 +25,7 @@
 					"config": {
 						"label": "Text",
 						"placeholder": "Kurze Einleitung (optional)",
+						"allowTargetBlank": true,
 						"multi": "paragraph,strong,em,hyperlink"
 					}
 				},

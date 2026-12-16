@@ -9,6 +9,7 @@
  */
 import { json } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
+import { prismicWriteToken } from '$lib/prismicWriteToken.js';
 import { isAdmin } from '$lib/server/adminAuth';
 import * as prismic from '@prismicio/client';
 import { repositoryName } from '$lib/prismicio';
@@ -52,7 +53,8 @@ type Body = { documentId?: unknown; sliceId?: unknown; fields?: unknown };
 export async function POST({ request, cookies }) {
 	// Only for a logged-in admin (session cookie from /admin)
 	if (!isAdmin(cookies)) return json({ error: 'Nicht autorisiert.' }, { status: 401 });
-	if (!env.PRISMIC_WRITE_TOKEN) {
+	const writeToken = prismicWriteToken(env, repositoryName);
+	if (!writeToken) {
 		return json({ error: 'PRISMIC_WRITE_TOKEN ist nicht konfiguriert.' }, { status: 503 });
 	}
 
@@ -71,7 +73,7 @@ export async function POST({ request, cookies }) {
 
 	try {
 		const client = prismic.createWriteClient(repositoryName, {
-			writeToken: env.PRISMIC_WRITE_TOKEN
+			writeToken
 		});
 		const doc = await client.getByID(documentId);
 		const slices = ((doc.data as any)?.slices ?? []) as Array<{

@@ -13,7 +13,7 @@
 
 2. **h1–h6 Labels in allen Slices entfernt**
    - In Prismic können Redakteure keine h1–h6 Labels mehr auswählen.
-   - Betrifft: Titelbereich, Text, TextAndCta.
+   - Betrifft: Titelbereich, Text (inkl. «Text und Aktion»).
 
 3. **Spezial-Label `.rt-title` eingeführt**
    - Für große, nicht-semantische Titel (z.B. p mit Titel-Optik).

@@ -1,5 +1,6 @@
 import { json } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
+import { prismicWriteToken } from '$lib/prismicWriteToken.js';
 import { isAdmin } from '$lib/server/adminAuth';
 import * as prismic from '@prismicio/client';
 import { repositoryName } from '$lib/prismicio';
@@ -84,7 +85,8 @@ export async function POST({ request, cookies }) {
 	if (!isAdmin(cookies)) {
 		return json({ error: 'Nicht autorisiert.' }, { status: 401 });
 	}
-	if (!env.PRISMIC_WRITE_TOKEN) {
+	const writeToken = prismicWriteToken(env, repositoryName);
+	if (!writeToken) {
 		return json({ error: 'PRISMIC_WRITE_TOKEN ist nicht konfiguriert.' }, { status: 503 });
 	}
 
@@ -93,7 +95,7 @@ export async function POST({ request, cookies }) {
 
 	try {
 		const client = prismic.createWriteClient(repositoryName, {
-			writeToken: env.PRISMIC_WRITE_TOKEN
+			writeToken
 		});
 		const themes = await client.getAllByType('theme', { lang: '*' });
 		const activeThemes = themes.filter((theme) => theme.data?.activ === true);

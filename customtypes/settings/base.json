@@ -11,7 +11,7 @@
 				"config": {
 					"label": "Website Titel",
 					"placeholder": "Titel der Website",
-					"allowTargetBlank": false,
+					"allowTargetBlank": true,
 					"single": "heading1"
 				}
 			},
@@ -20,7 +20,7 @@
 				"config": {
 					"label": "Website Untertitel",
 					"placeholder": "",
-					"allowTargetBlank": false,
+					"allowTargetBlank": true,
 					"single": "heading2"
 				}
 			},
@@ -43,7 +43,7 @@
 				"config": {
 					"label": "Verantwortliche Adresse",
 					"placeholder": "",
-					"allowTargetBlank": false,
+					"allowTargetBlank": true,
 					"multi": "paragraph",
 					"labels": [
 						"highlight",
@@ -381,7 +381,7 @@
 							"config": {
 								"label": "Adresse",
 								"placeholder": "",
-								"allowTargetBlank": false,
+								"allowTargetBlank": true,
 								"multi": "paragraph",
 								"labels": [
 									"highlight",
@@ -627,7 +627,7 @@
 				"config": {
 					"label": "Globale Beschreibung",
 					"placeholder": "(150–160 Zeichen) Standard-Suchergebnis-Text für Seiten ohne eigene Beschreibung.",
-					"allowTargetBlank": false,
+					"allowTargetBlank": true,
 					"single": "paragraph"
 				}
 			},
@@ -721,6 +721,7 @@
 				"config": {
 					"label": "Chat-Bot Wissensbasis",
 					"placeholder": "Schreibe hier alles, was der Bot über dein Business wissen soll: Dienstleistungen, Preise, Ablauf, Kontakt, häufige Fragen...",
+					"allowTargetBlank": true,
 					"multi": "paragraph,preformatted,heading2,heading3,heading4,strong,em,hyperlink,list-item,o-list-item",
 					"labels": [
 						"highlight",
@@ -776,6 +777,7 @@
 				"config": {
 					"label": "Chat-Bot Wissensbasis – Ergänzungen",
 					"placeholder": "Eigene Ergänzungen und Korrekturen; haben Vorrang vor der Wissensbasis (z. B. Begriffe, Sonderregeln, aktuelle Hinweise)",
+					"allowTargetBlank": true,
 					"multi": "paragraph,preformatted,heading2,heading3,heading4,strong,em,hyperlink,list-item,o-list-item",
 					"labels": [
 						"highlight",

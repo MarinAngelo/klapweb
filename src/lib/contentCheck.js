@@ -70,7 +70,8 @@ export const CODE_TOKENS = [
 	'Wegbeschreibung',
 	'Ort-Telefon',
 	'Ort-Karte',
-	'Stornofrist'
+	'Stornofrist',
+	'Meeting-Link'
 ];
 
 const TOKEN = /\{\{([^{}]+)\}\}/g;
@@ -117,7 +118,7 @@ const ABSOLUTE_OR_SPECIAL = /^(https?:|mailto:|tel:|\/|#|\{\{)/i;
 /**
  * @typedef {{ link_type?: string; url?: string; id?: string; type?: string; uid?: string; lang?: string }} LinkField
  * @typedef {{ id: string; type: string; uid: string | null; lang: string; title: string }} DocRef
- * @typedef {{ doc: DocRef; kind: 'relative' | 'untranslated_target' | 'unknown_token' | 'map_point' | 'mail_from' | 'mail_domain' | 'termin' | 'stunden_unprotected' | 'empty_slice' | 'legal_missing' | 'invoice_qr'; url?: string; problem?: import('./terminDiagnose.js').TerminProblem; target?: string; suggestion?: string; token?: string; field?: string }} LinkProblem
+ * @typedef {{ doc: DocRef; kind: 'relative' | 'untranslated_target' | 'unknown_token' | 'map_point' | 'mail_from' | 'mail_domain' | 'termin' | 'stunden_unprotected' | 'empty_slice' | 'form_options' | 'legal_missing' | 'invoice_qr'; url?: string; problem?: import('./terminDiagnose.js').TerminProblem; target?: string; suggestion?: string; token?: string; field?: string }} LinkProblem
  */
 
 /** @typedef {{ slice?: string; path: string[]; inText?: boolean }} FieldCtx */
@@ -402,6 +403,26 @@ export async function checkContent(
 					kind: 'empty_slice',
 					token: slice.slice_type,
 					field: fieldName(fieldReference, doc.type, { slice: slice.slice_type, path: [] })
+				});
+			}
+		}
+	}
+
+	// 6b. Form fields «Einzelauswahl» / «Auswahlliste» without options — rendered without any choice
+	for (const doc of docs) {
+		for (const slice of /** @type {any[]} */ (/** @type {any} */ (doc.data)?.slices ?? [])) {
+			for (const f of /** @type {any[]} */ (slice?.primary?.form_fields ?? [])) {
+				const type = f?.field_type;
+				if (type !== 'Einzelauswahl' && type !== 'Auswahlliste') continue;
+				const options = String(f.options ?? '')
+					.split(',')
+					.filter((o) => o.trim());
+				if (options.length) continue;
+				links.push({
+					doc: ref(doc),
+					kind: 'form_options',
+					token: `${f.field_name || '–'} (${type})`,
+					field: 'Optionen bei Auswahlfeldern'
 				});
 			}
 		}

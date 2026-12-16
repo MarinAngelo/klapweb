@@ -24,7 +24,7 @@
 				"type": "StructuredText",
 				"config": {
 					"label": "Beschreibung",
-					"allowTargetBlank": false,
+					"allowTargetBlank": true,
 					"multi": "paragraph,strong,em,list-item"
 				}
 			},

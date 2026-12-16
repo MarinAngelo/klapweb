@@ -16,6 +16,7 @@
 							"config": {
 								"label": "Label",
 								"placeholder": "",
+								"allowTargetBlank": true,
 								"single": "heading3"
 							}
 						},

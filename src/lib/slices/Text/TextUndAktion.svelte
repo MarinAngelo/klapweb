@@ -10,6 +10,9 @@
 	import PrismicRichText from '$lib/components/PrismicRichText.svelte';
 	import { getBeauftragunHref } from '$lib/utils/beauftragungHref';
 	import WaveEdge from '$lib/components/WaveEdge.svelte';
+	import { createClient } from '$lib/prismicio';
+	import { linkHref } from '$lib/stores/linkContext';
+	import { findBookingPage, bookingHref } from '$lib/utils/bookingPage';
 
 	export let slice: any;
 	export let slices: any;
@@ -58,8 +61,20 @@
 	$: buttonHoverBgColor = p.button_hover_bg_color || textColor || get(theme).pageButtonHoverBgColor;
 	$: beauftragungHref = getBeauftragunHref(p.button_link, $page.params.uid);
 
+	// «Schaltfläche Termin: Buchbares Angebot» (variation «Text und Aktion», feature terminbuchung):
+	// instead of the link → booking page with the offer preselected (?angebot=<uid>).
+	// Booking page = first page with a form «Mit Termin»; none found → link as before
+	let bookingPage: any = null;
+	$: terminHref =
+		isFilled.link(p.button_offer) && bookingPage
+			? bookingHref($linkHref(bookingPage) || '', p.button_offer.uid)
+			: '';
+
 	// Scroll-Snap: scroll-snap-type auf html setzen wenn aktiviert
 	onMount(() => {
+		if (isFilled.link(p.button_offer)) {
+			findBookingPage(createClient() as any, $page.data.lang).then((link) => (bookingPage = link));
+		}
 		if (scrollSnap) {
 			document.documentElement.style.scrollSnapType = 'y proximity';
 		}
@@ -89,7 +104,23 @@
 				<PrismicRichText field={p.text} />
 			{/if}
 
-			{#if isFilled.link(p.button_link)}
+			{#if terminHref}
+				<div class={alignClass}>
+					<a
+						href={terminHref}
+						class="btn-dynamic button-prismic-link font-semibold rounded-full border transition duration-200 ease-in-out {sizeClass} {mobileFullWidth
+							? 'block w-full text-center sm:inline-block sm:w-auto'
+							: 'inline-block'}"
+						style:--btn-bg={buttonBgColor}
+						style:--btn-color={buttonColor}
+						style:--hover-text-color={buttonHoverColor}
+						style:--hover-bg-color={buttonHoverBgColor}
+						style:--focus-ring-color={buttonColor}
+					>
+						{p.button_text || $_('Termin buchen')}
+					</a>
+				</div>
+			{:else if isFilled.link(p.button_link)}
 				<div class={alignClass}>
 					{#if beauftragungHref}
 						<a

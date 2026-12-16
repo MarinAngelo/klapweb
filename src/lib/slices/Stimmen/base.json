@@ -16,6 +16,7 @@
 					"config": {
 						"label": "Titel",
 						"placeholder": "Was unsere Kunden sagen",
+						"allowTargetBlank": true,
 						"single": "heading2"
 					}
 				},
@@ -44,6 +45,7 @@
 					"config": {
 						"label": "Zitat",
 						"placeholder": "Das Kundenzitat...",
+						"allowTargetBlank": true,
 						"multi": "paragraph"
 					}
 				},

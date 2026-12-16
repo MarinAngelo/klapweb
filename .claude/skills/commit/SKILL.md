@@ -78,9 +78,17 @@ cp slicemachine.config.json <scratchpad>/smc-backup.json
 git merge --no-ff main
 ```
 
-- **Danach immer:** `git diff <scratchpad>/smc-backup.json slicemachine.config.json` — muss leer
-  sein. Sonst Backup zurückkopieren und in den Merge-Commit aufnehmen (`merge=ours` greift nur,
-  wenn beide Seiten die Datei geändert haben).
+- **Danach immer** Arbeitsverzeichnis **und** Merge-Commit prüfen — beide müssen leer sein:
+  ```sh
+  git diff --no-index <scratchpad>/smc-backup.json slicemachine.config.json
+  git diff --no-index <scratchpad>/smc-backup.json <(git show HEAD:slicemachine.config.json)
+  ```
+  `merge=ours` greift nur, wenn beide Seiten die Datei seit der Merge-Base geändert haben; hat der
+  Ursprungs-Branch sie nie geändert, übernimmt Git die Fassung von `main` (Repo, Plan!). Der
+  post-merge-Hook stellt danach nur das Arbeitsverzeichnis wieder her — der Merge-Commit enthält
+  trotzdem die main-Fassung. Abweichung → Backup zurückkopieren und nachziehen:
+  `cp <scratchpad>/smc-backup.json slicemachine.config.json && git add slicemachine.config.json && git commit --amend --no-edit`
+  (nur der eben erstellte, nicht gepushte Merge-Commit), dem User melden.
 - **Konflikte** lösen nach `docs/git-strategie.md` und dem Abschnitt «3. Mergen» in
   `.claude/skills/kunden-merge/SKILL.md`; generierte Dateien nie von Hand mergen, sondern neu
   erzeugen (`node scripts/build-customtypes.js`). Pro Datei Grund + Lösung notieren.

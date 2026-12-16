@@ -16,6 +16,7 @@
 					"config": {
 						"label": "Titel (optional)",
 						"placeholder": "Unsere Arbeiten",
+						"allowTargetBlank": true,
 						"single": "heading2"
 					}
 				},

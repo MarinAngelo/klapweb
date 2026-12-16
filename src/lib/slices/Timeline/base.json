@@ -16,6 +16,7 @@
 					"config": {
 						"label": "Titel",
 						"placeholder": "z.B. Lebenslauf",
+						"allowTargetBlank": true,
 						"single": "heading2"
 					}
 				},

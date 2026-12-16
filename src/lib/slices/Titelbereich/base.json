@@ -21,6 +21,15 @@
 						"default_value": false
 					}
 				},
+				"center_full_height": {
+					"type": "Boolean",
+					"config": {
+						"label": "Inhalt in der ganzen Höhe zentrieren",
+						"placeholder_false": "Nein",
+						"placeholder_true": "Ja",
+						"default_value": false
+					}
+				},
 				"header_bg_opacity": {
 					"type": "Number",
 					"config": {
@@ -42,7 +51,7 @@
 					"config": {
 						"label": "Text",
 						"placeholder": "",
-						"allowTargetBlank": false,
+						"allowTargetBlank": true,
 						"multi": "paragraph,strong,em,heading1,heading2,heading3,heading4,heading5,heading6",
 						"labels": [
 							"size-xs",
@@ -308,6 +317,15 @@
 						"default_value": false
 					}
 				},
+				"center_full_height": {
+					"type": "Boolean",
+					"config": {
+						"label": "Inhalt in der ganzen Höhe zentrieren",
+						"placeholder_false": "Nein",
+						"placeholder_true": "Ja",
+						"default_value": false
+					}
+				},
 				"header_bg_opacity": {
 					"type": "Number",
 					"config": {
@@ -329,7 +347,7 @@
 					"config": {
 						"label": "Text",
 						"placeholder": "",
-						"allowTargetBlank": false,
+						"allowTargetBlank": true,
 						"multi": "paragraph,strong,em,heading1,heading2,heading3,heading4,heading5,heading6",
 						"labels": [
 							"size-xs",
@@ -655,6 +673,15 @@
 						"default_value": false
 					}
 				},
+				"center_full_height": {
+					"type": "Boolean",
+					"config": {
+						"label": "Inhalt in der ganzen Höhe zentrieren",
+						"placeholder_false": "Nein",
+						"placeholder_true": "Ja",
+						"default_value": false
+					}
+				},
 				"header_bg_opacity": {
 					"type": "Number",
 					"config": {
@@ -676,7 +703,7 @@
 					"config": {
 						"label": "Text",
 						"placeholder": "",
-						"allowTargetBlank": false,
+						"allowTargetBlank": true,
 						"multi": "paragraph,strong,em,heading1,heading2,heading3,heading4,heading5,heading6",
 						"labels": [
 							"size-xs",
@@ -953,7 +980,7 @@
 								"config": {
 									"label": "Text (überschreibt Haupt-Text)",
 									"placeholder": "Leer = Haupt-Text wird verwendet",
-									"allowTargetBlank": false,
+									"allowTargetBlank": true,
 									"multi": "paragraph,strong,em,heading1,heading2,heading3,heading4,heading5,heading6"
 								}
 							}
