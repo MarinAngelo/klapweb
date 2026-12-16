@@ -73,21 +73,22 @@
 			{/if}
 		</div>
 
-		<div class="mt-8 flex flex-wrap justify-center gap-4">
+		<!-- One container: same gap between all buttons (stacked on mobile) -->
+		<div class="mt-8 flex flex-col items-center gap-6 md:flex-row md:flex-wrap md:justify-center">
 			{#if icsLink}
-				<Button href={icsLink} text={$_('Zum Kalender hinzufügen')} />
+				<Button size="responsive" mb={false} href={icsLink} text={$_('Zum Kalender hinzufügen')} />
+			{/if}
+			<Button size="responsive" mb={false} href={returnTo} text={$_('Weitere Termine buchen')} />
+			<HomeButton mb={false} />
+			{#if stornoLink}
+				<Button
+					size="responsive"
+					mb={false}
+					href={stornoLink}
+					text={$_('Buchung stornieren')}
+					color="#dc2626"
+				/>
 			{/if}
 		</div>
-
-		<div class="mt-8 flex flex-wrap justify-center gap-4">
-			<HomeButton />
-			<Button href={returnTo} text={$_('Weitere Termine buchen')} />
-		</div>
-
-		{#if stornoLink}
-			<div class="mt-6">
-				<Button href={stornoLink} text={$_('Buchung stornieren')} color="#dc2626" />
-			</div>
-		{/if}
 	</div>
 </Bounded>

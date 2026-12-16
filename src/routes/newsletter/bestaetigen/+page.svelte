@@ -28,7 +28,7 @@
 				<p role="alert">{$_(form.error)}</p>
 			{/if}
 			<form method="POST">
-				<Button text={$_('Anmeldung bestätigen')} />
+				<Button size="responsive" text={$_('Anmeldung bestätigen')} />
 			</form>
 		{/if}
 		<div class="mt-8"><HomeButton /></div>

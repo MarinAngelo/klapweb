@@ -22,7 +22,8 @@
 	export let styleName: string | undefined = undefined;
 	// Globaler Button-Stil via CSS-Var-Nummer (Legacy, bleibt für Abwärtskompatibilität)
 	export let variant: '1' | '2' | '3' | 'link' | undefined = undefined;
-	export let size: 'sm' | 'md' | 'lg' = 'md';
+	// 'responsive' = slightly smaller on mobile, md from tablet (e.g. confirmation pages)
+	export let size: 'sm' | 'md' | 'lg' | 'responsive' = 'md';
 	// Runde Ecken: true = rounded-full (Standard), false = leicht abgerundet
 	export let rounded: boolean = true;
 	// Abstand unten (mb-6 Standard, false = kein Abstand)
@@ -35,7 +36,9 @@
 			? 'px-3 py-1.5 text-sm'
 			: size === 'lg'
 				? 'px-10 py-4 text-lg'
-				: 'px-6 py-3 text-base';
+				: size === 'responsive'
+					? 'px-5 py-2 text-sm md:px-6 md:py-3 md:text-base'
+					: 'px-6 py-3 text-base';
 
 	$: roundedClass = rounded ? 'rounded-full' : 'rounded';
 	$: mbClass = mb ? 'mb-6' : '';

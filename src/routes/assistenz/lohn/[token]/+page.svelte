@@ -42,7 +42,11 @@
 				{$_('Nettolohn')}: CHF {fmtChf(data.netto)}
 			</p>
 			<div class="mb-8">
-				<Button href="{$page.url.pathname}/pdf" text={$_('Lohnabrechnung herunterladen (PDF)')} />
+				<Button
+					size="responsive"
+					href="{$page.url.pathname}/pdf"
+					text={$_('Lohnabrechnung herunterladen (PDF)')}
+				/>
 			</div>
 
 			{#if bestaetigt}
@@ -77,7 +81,7 @@
 				<h2>{$_('Lohnabrechnung prüfen')}</h2>
 				<p>{$_('Stimmen Stunden, Beträge, Adresse und Bankverbindung?')}</p>
 				<form method="POST" action="?/bestaetigen">
-					<Button text={$_('Ja, die Lohnabrechnung ist korrekt')} />
+					<Button size="responsive" text={$_('Ja, die Lohnabrechnung ist korrekt')} />
 				</form>
 
 				{#if showReport || (form && 'text' in form)}
@@ -94,7 +98,7 @@
 							></textarea>
 						</label>
 						<div class="mt-3">
-							<Button text={$_('Unstimmigkeit melden')} />
+							<Button size="responsive" text={$_('Unstimmigkeit melden')} />
 						</div>
 					</form>
 				{:else}

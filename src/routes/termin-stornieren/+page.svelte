@@ -132,6 +132,7 @@
 					{/if}
 					<div class="mt-6">
 						<Button
+							size="responsive"
 							text={terms.status === 'fee'
 								? $_('Kostenpflichtig stornieren')
 								: $_('Buchung stornieren')}
@@ -143,7 +144,7 @@
 		{/if}
 		<div class="mt-8">
 			{#if confirming}
-				<Button text={$_('Zurück')} on:click={back} />
+				<Button size="responsive" text={$_('Zurück')} on:click={back} />
 			{:else}
 				<HomeButton />
 			{/if}
