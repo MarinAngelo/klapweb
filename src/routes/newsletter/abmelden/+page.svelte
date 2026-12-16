@@ -25,7 +25,7 @@
 				<p role="alert">{$_(form.error)}</p>
 			{/if}
 			<form method="POST">
-				<Button text={$_('Abmelden')} />
+				<Button size="responsive" text={$_('Abmelden')} />
 			</form>
 		{/if}
 		<div class="mt-8"><HomeButton /></div>
