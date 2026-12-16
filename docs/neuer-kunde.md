@@ -12,6 +12,11 @@ Grundregeln zu Branches: `docs/git-strategie.md`.
    project to connect…») **nicht** verwenden. Er ist für neue Projekte gedacht und wartet auf die
    neue Prismic-CLI. Unser Projekt verbindet sich über Slice Machine (Schritt 3). Assistent
    schliessen bzw. direkt `https://<repo>.prismic.io` öffnen.
+   - Lässt sich der Assistent nicht schliessen: ignorieren, das Repository existiert bereits.
+     Direkt `https://<repo>.prismic.io/builder/working` öffnen oder einfach mit Schritt 2 und 3
+     weitermachen; nach dem Push aus Slice Machine verschwindet er.
+   - Findet Slice Machine das Repository nicht: `npx prismic login` mit dem Konto, dem das
+     Repository gehört, danach Slice Machine neu starten.
 
 ## 2. Branch anlegen
 
@@ -41,14 +46,43 @@ node scripts/build-customtypes.js
 
 ## 3. Modelle nach Prismic übertragen
 
-1. `.env` Block 2 (branch-spezifisch) auf den neuen Kunden anpassen, siehe `.env.example`.
-   `PRISMIC_WRITE_TOKEN`: Prismic › Settings › API & Security › Write APIs.
-2. `npm run dev` startet Website (http://localhost:5173) und Slice Machine
-   (http://localhost:9999).
-3. In Slice Machine mit dem Prismic-Konto anmelden, das Zugriff auf das neue Repository hat.
-4. **Push** klicken. Alle Inhalts-Typen und Inhalts-Elemente des Plans landen im Repository.
+1. **Write-Token anlegen:** `https://<repo>.prismic.io` › Settings › API & Security ›
+   **Write APIs** › Application anlegen, Name z.B. «KLAP WEB – Wartung (nicht löschen)» (nur
+   Bezeichnung, der Kunde sieht sie) › **Generate token** › Token kopieren.
+2. **Token in `.env` speichern** (Block 1, einmal pro Kunde, gilt danach auf dem Branch
+   automatisch):
 
-Die Website zeigt bis Schritt 4 einen Fehler («Kritisches Dokument fehlt …»). Das ist normal.
+   ```sh
+   PRISMIC_WRITE_TOKEN_<REPO>=<Token>
+   ```
+
+   `<REPO>` = `repositoryName` aus `slicemachine.config.json`, gross, `-` → `_`
+   (z.B. `ubs-fitnessclub-neu` → `PRISMIC_WRITE_TOKEN_UBS_FITNESSCLUB_NEU`). Prüfen:
+   `npm run push:models` zeigt das Repository und die Modelle; «Kein Write-Token für …» nennt den
+   erwarteten Namen. Denselben Token später auf Netlify als `PRISMIC_WRITE_TOKEN` setzen (Abschnitt 6).
+
+3. Übrige Werte in `.env` Block 2 auf den neuen Kunden anpassen, siehe `.env.example`.
+4. `npm run dev` startet Website (http://localhost:5173) und Slice Machine
+   (http://localhost:9999).
+5. In Slice Machine mit dem Prismic-Konto anmelden, das Zugriff auf das neue Repository hat.
+6. **Push** klicken. Alle Inhalts-Typen und Inhalts-Elemente des Plans landen im Repository.
+
+Die Website zeigt bis Abschnitt 4 einen Fehler («Kritisches Dokument fehlt …»). Das ist normal.
+
+**Ohne Login beim Kunden (Konto gehört dem Kunden allein):** Modelle per Write-Token übertragen,
+statt über Slice Machine:
+
+```sh
+npm run push:models              # zeigt neue/geänderte Modelle, überträgt nichts
+npm run push:models -- --apply   # überträgt sie (Types API, PRISMIC_WRITE_TOKEN aus .env)
+```
+
+- Repository aus `slicemachine.config.json`, Token aus `.env`: `PRISMIC_WRITE_TOKEN_<REPO>` (z.B.
+  `PRISMIC_WRITE_TOKEN_UBS_FITNESSCLUB_NEU`, einmal pro Kunde eintragen), sonst `PRISMIC_WRITE_TOKEN`
+- Löscht nie: Modelle, die nur noch in Prismic existieren, werden nur aufgelistet
+- Screenshots der Inhalts-Elemente bleiben erhalten (neue Elemente haben keinen)
+- Token vor der Übergabe des Kontos erstellen; der Kunde kann danach sein Passwort ändern. Löscht er
+  den Token, sind keine Modell-Updates mehr möglich
 
 ## 4. Pflicht-Dokumente in Prismic anlegen
 
@@ -88,8 +122,8 @@ git push -u origin <kunde>
    - `NETLIFY_SITE_ID` (Site settings › General › Site ID), `NETLIFY_TOKEN`
    - `ADMIN_SECRET` (Admin-Login `/admin`)
    - `RESEND_API_KEY` (E-Mails), Absender-Domain in Resend verifizieren
-   - je nach Plan/Features weitere: `ANTHROPIC_API_KEY` (Chat-Bot), `PRISMIC_WRITE_TOKEN`,
-     `DOOR_CODE` … (`gating.json` › `features.<id>.env`)
+   - `PRISMIC_WRITE_TOKEN` (Token aus Abschnitt 3, Design Studio)
+   - je nach Plan/Features weitere: `ANTHROPIC_API_KEY` (Chat-Bot), `DOOR_CODE` … (`gating.json` › `features.<id>.env`)
 3. Deploy auslösen und die Netlify-URL öffnen.
 
 ## 7. Prismic mit der Website verbinden

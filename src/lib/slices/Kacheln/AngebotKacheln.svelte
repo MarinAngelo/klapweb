@@ -13,6 +13,7 @@
 	import { formatPrice } from '$lib/pricing';
 	import { theme } from '$lib/stores/theme';
 	import { _ } from '$lib/stores/i18n';
+	import { findBookingPage, bookingHref as offerBookingHref } from '$lib/utils/bookingPage';
 
 	export let primary: any;
 	export let gridColumns: 2 | 3 = 2;
@@ -57,9 +58,7 @@
 
 	// Booking page with the offer preselected (InputField «Termin» reads ?angebot=)
 	function bookingHref(offer: Offer): string {
-		if (!bookingBase) return '';
-		const separator = bookingBase.includes('?') ? '&' : '?';
-		return `${bookingBase}${separator}angebot=${encodeURIComponent(offer.uid)}`;
+		return offerBookingHref(bookingBase, offer.uid);
 	}
 
 	// «Reihenfolge (Kacheln)» ascending, empty last; then by title
@@ -82,46 +81,6 @@
 			bild: d.bild,
 			infoPage: isFilled.link(d.info_page) ? d.info_page : null,
 			sortOrder: typeof d.sort_order === 'number' ? d.sort_order : null
-		};
-	}
-
-	// Only slice type + variation of each page (keeps the response small)
-	const bookingFormQuery = `{
-  page {
-    slices {
-      ...on form {
-        variation {
-          ...on mitTermin {
-            primary {
-              zwei_spalten
-            }
-          }
-        }
-      }
-    }
-  }
-}`;
-
-	async function findBookingPage(client: any, lang: string): Promise<any> {
-		const hasBookingForm = (doc: any) =>
-			(doc.data?.slices ?? []).some(
-				(slice: any) => slice.slice_type === 'form' && slice.variation === 'mitTermin'
-			);
-		const load = (params: Record<string, unknown>) =>
-			client
-				.getAllByType('page', { graphQuery: bookingFormQuery, ...params })
-				.catch(() => []) as Promise<any[]>;
-		let doc = (await load({ lang })).find(hasBookingForm);
-		// No translation of the booking page → main language
-		if (!doc) doc = (await load({})).find(hasBookingForm);
-		if (!doc) return null;
-		return {
-			link_type: 'Document',
-			id: doc.id,
-			type: doc.type,
-			uid: doc.uid,
-			lang: doc.lang,
-			url: doc.url
 		};
 	}
 

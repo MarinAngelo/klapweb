@@ -35,7 +35,8 @@
 		gradient_stop_1: [0, 100, 1],
 		gradient_stop_2: [0, 100, 1],
 		wave_height: [8, 160, 1],
-		wave_count: [1, 8, 1]
+		wave_count: [1, 8, 1],
+		image_width: [20, 80, 1]
 	};
 
 	let fields: DesignField[] = [];

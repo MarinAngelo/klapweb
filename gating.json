@@ -67,7 +67,7 @@
 			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "ADMIN_SECRET"]
 		},
 		"buchhaltung": {
-			"label": "Buchhaltung",
+			"label": "Einfache Buchhaltung",
 			"plans": ["professional"],
 			"env": ["NETLIFY_SITE_ID", "NETLIFY_TOKEN", "ADMIN_SECRET"]
 		},
@@ -250,6 +250,9 @@
 				},
 				"suche": {
 					"feature": "suche"
+				},
+				"termin": {
+					"feature": "terminbuchung"
 				}
 			}
 		},
@@ -315,6 +318,9 @@
 			"fields": {
 				"feature_gate": {
 					"plan": "individuell"
+				},
+				"button_offer": {
+					"feature": "terminbuchung"
 				}
 			}
 		},
@@ -387,7 +393,7 @@
 			"feature": "stundenabrechnung"
 		},
 		"buchhaltung": {
-			"label": "Buchhaltung",
+			"label": "Einfache Buchhaltung",
 			"feature": "buchhaltung"
 		},
 		"assistenz": {

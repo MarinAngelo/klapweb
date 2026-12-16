@@ -119,6 +119,14 @@
 		"de-ch": "Text, der im leeren Suchfeld steht, z. B. «Wonach suchst du auf dieser Seite?». Leer = «Suchen …». Gilt nur für die Variante «Suche», die den Inhalt dieser Seite durchsucht.",
 		"en-us": "Text shown in the empty search field, e.g. «What are you looking for on this page?». Empty = «Suchen …» (Search …). Only used by the «Suche» variation, which searches the content of this page."
 	},
+	"Button.offer": {
+		"de-ch": "Angebot, das auf der Buchungsseite vorausgewählt ist. Der Kunde sieht dort nur die Termine dieses Angebots (mit Link «Alle Angebote anzeigen»). Hat das Angebot keine freien Termine, erscheint ein Hinweis. Leer = Buchungsseite ohne Vorauswahl.",
+		"en-us": "Offer preselected on the booking page. The customer only sees the appointments of this offer there (with a link «Alle Angebote anzeigen» to show all). If the offer has no free slots, a hint is shown. Empty = booking page without preselection."
+	},
+	"Button.booking_page": {
+		"de-ch": "Seite mit dem Formular, das ein Feld «Termin» enthält. Leer = automatisch die erste Seite mit einem Formular der Variante «Mit Termin»; gibt es keine, erscheint die Schaltfläche nicht.",
+		"en-us": "Page with the form containing a «Termin» field. Empty = automatically the first page with a form of the «Mit Termin» variation; if there is none, the button is not shown."
+	},
 	"event.end_date": {
 		"de-ch": "Datum und Uhrzeit. Prismic übernimmt die Zeitzone deines Computers – in der Schweiz also Schweizer Zeit (Sommerzeit wird automatisch berücksichtigt). Auf der Website erscheint die Uhrzeit immer in Schweizer Zeit, unabhängig davon, wo sich Besucher befinden.",
 		"en-us": "Date and time. Prismic uses your computer’s time zone – in Switzerland, Swiss time (daylight saving time is handled automatically). On the website the time is always shown in Swiss time, wherever visitors are."
@@ -162,6 +170,10 @@
 	"icon.uid": {
 		"de-ch": "Legt eine eindeutige Kennung fest, die für die Zuordnung und Verlinkung verwendet wird.",
 		"en-us": "Creates a unique name used to connect and link this item."
+	},
+	"Formular.form_name": {
+		"de-ch": "Name, unter dem die Einsendungen in Netlify (Forms) erscheinen und für den du dort die E-Mail-Benachrichtigung einrichtest. Gross-/Kleinschreibung egal, Umlaute werden umgeschrieben (ä → ae), Leerzeichen und andere Zeichen zu «-»: «Anmeldung Pensionäre» ergibt «anmeldung-pensionaere». Pro Formular einen eigenen Namen wählen, z.B. «anmeldung» oder «kontakt». Leer = automatischer Name nach Position auf der Seite («form_1», «form_2» …), der auf allen Seiten gleich lautet.",
+		"en-us": "Name under which submissions appear in Netlify (Forms) and for which you set up the e-mail notification there. Case does not matter, umlauts are transliterated (ä → ae), spaces and other characters become «-»: «Anmeldung Pensionäre» becomes «anmeldung-pensionaere». Use a separate name per form, e.g. «anmeldung» or «kontakt». Empty = automatic name by position on the page («form_1», «form_2» …), which is the same on every page."
 	},
 	"Kacheln.booking_page": {
 		"de-ch": "Seite mit dem Formular, das ein Feld «Termin» enthält. «Buchen» öffnet diese Seite und zeigt dort nur die Termine des gewählten Angebots (mit Link «Alle Angebote anzeigen»). Leer = automatisch die erste Seite mit einem Formular der Variante «Mit Termin»; gibt es keine, erscheint keine Schaltfläche «Buchen».",
@@ -315,21 +327,9 @@
 		"de-ch": "Legt fest, wo die «Hintergrundfarbe» gilt. «Nein» = über die ganze Bildschirmbreite, als Farbband von Rand zu Rand. «Ja» = nur im Inhaltsbereich (höchstens so breit wie die Seite) als farbiger Kasten mit Innenabstand: Links und rechts davon bleibt die Seitenfarbe, die Abstände oben und unten liegen innerhalb des Kastens, auf dem Smartphone reicht er bis an den Rand. Die «Schriftfarbe» gilt in beiden Fällen.",
 		"en-us": "Sets where the «Hintergrundfarbe» (background colour) applies. «Nein» (no) = across the full screen width, as a colour band from edge to edge. «Ja» (yes) = only within the content area (at most as wide as the page), as a coloured box with inner padding: the page colour stays visible to the left and right, the top and bottom spacing sits inside the box, and on smartphones it reaches the screen edge. The «Schriftfarbe» (text colour) applies either way."
 	},
-	"TextAndCta.wave_bottom": {
-		"de-ch": "Ersetzt die gerade Kante zum nächsten Inhalts-Element durch eine Welle. Die Welle hat die Hintergrundfarbe dieses Elements und ragt in das nächste hinein. Sichtbar nur, wenn sich die Hintergrundfarben der beiden Elemente unterscheiden.",
-		"en-us": "Replaces the straight edge to the next content element with a wave. The wave has this element's background colour and reaches into the next one. Only visible if the two elements have different background colours."
-	},
-	"TextAndCta.wave_height": {
-		"de-ch": "Höhe der Welle in Pixeln, von 8 bis 160. Leer = 32. Die Welle ragt so weit in das nächste Element hinein; bei hohen Werten dort genug Abstand oben einplanen.",
-		"en-us": "Height of the wave in pixels, from 8 to 160. Empty = 32. The wave reaches this far into the next element; with high values plan enough space at its top."
-	},
-	"TextAndCta.wave_count": {
-		"de-ch": "Wie viele Wellen über die ganze Breite laufen, von 1 bis 8. Leer = 1.",
-		"en-us": "How many waves run across the full width, from 1 to 8. Empty = 1."
-	},
-	"TextAndCta.wave_start": {
-		"de-ch": "«0» beginnt am linken Rand an der Kante, «Maximale Höhe» am tiefsten Punkt der Welle. Zwei aufeinanderfolgende Elemente mit unterschiedlichem Start wirken gegenläufig.",
-		"en-us": "«0» starts at the edge on the left, «Maximale Höhe» at the lowest point of the wave. Two consecutive elements with different starts look opposed."
+	"TextMitBild.image_width": {
+		"de-ch": "Breite des Bildes neben dem Text in Prozent der Inhaltsbreite (nur auf dem Computer), von 20 bis 80. Leer = 50: Bild und Text gleich breit. Kleinere Werte machen das Bild kleiner und den Text breiter, z.B. 33 für ein Porträt als Kreis. Im Design Studio als Schieberegler. Auf dem Smartphone steht das Bild immer in voller Breite über bzw. unter dem Text.",
+		"en-us": "Width of the image next to the text as a percentage of the content width (desktop only), from 20 to 80. Empty = 50: image and text equally wide. Smaller values make the image smaller and the text wider, e.g. 33 for a round portrait. Shown as a slider in the Design Studio. On smartphones the image always spans the full width above or below the text."
 	},
 	"TextMitBild.inner_apply": {
 		"de-ch": "Legt fest, wo die «Hintergrundfarbe» gilt. «Nein» = über die ganze Bildschirmbreite, als Farbband von Rand zu Rand. «Ja» = nur im Inhaltsbereich (höchstens so breit wie die Seite) als farbiger Kasten: Links und rechts davon bleibt die Seitenfarbe, die Abstände oben und unten liegen innerhalb des Kastens, auf dem Smartphone reicht er bis an den Rand. Die «Schriftfarbe» gilt in beiden Fällen.",
@@ -382,6 +382,10 @@
 	"Text.wave_start": {
 		"de-ch": "«0» beginnt am linken Rand an der Kante, «Maximale Höhe» am tiefsten Punkt der Welle. Zwei aufeinanderfolgende Elemente mit unterschiedlichem Start wirken gegenläufig.",
 		"en-us": "«0» starts at the edge on the left, «Maximale Höhe» at the lowest point of the wave. Two consecutive elements with different starts look opposed."
+	},
+	"Text.button_offer": {
+		"de-ch": "Statt «Schaltfläche Link»: Die Schaltfläche öffnet die Buchungsseite (erste Seite mit einem Formular der Variante «Mit Termin») mit diesem Angebot vorausgewählt. Der Kunde sieht dort nur die Termine dieses Angebots (mit Link «Alle Angebote anzeigen»). Beschriftung leer = «Termin buchen». Leer, oder keine Buchungsseite vorhanden = Schaltfläche mit «Schaltfläche Link» wie bisher.",
+		"en-us": "Instead of «Schaltfläche Link»: the button opens the booking page (first page with a form of the «Mit Termin» variation) with this offer preselected. The customer only sees the appointments of this offer there (with a link «Alle Angebote anzeigen»). Empty label = «Termin buchen». Empty, or no booking page available = button with «Schaltfläche Link» as before."
 	},
 	"Lighthouse.title": {
 		"de-ch": "Überschrift über den Werten, z.B. «So schnell ist diese Website». Leer = keine Überschrift.",

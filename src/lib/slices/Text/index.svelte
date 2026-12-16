@@ -9,8 +9,8 @@
 	import Bounded from '$lib/components/Bounded.svelte';
 	import PrismicRichText from '$lib/components/PrismicRichText.svelte';
 	import { mapAnimationFromPrimary } from '$lib/utils/animationMapper';
-	// Variation «Text und Aktion» = former slice «Text&Aktion» (text_and_cta, kept for old content)
-	import TextAndCta from '../TextAndCta/index.svelte';
+	// Variation «Text und Aktion» (former slice «Text&Aktion», removed after migrating all content)
+	import TextUndAktion from './TextUndAktion.svelte';
 
 	export let slice: Content.TextSlice;
 	export let slices: any[] | undefined = undefined;
@@ -34,7 +34,7 @@
 </script>
 
 {#if withAction}
-	<TextAndCta {slice} {slices} {context} {index} />
+	<TextUndAktion {slice} {slices} {context} {index} />
 {:else if visible}
 	<Bounded
 		as="section"

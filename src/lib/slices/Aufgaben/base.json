@@ -17,7 +17,7 @@
 					"config": {
 						"label": "Überschrift",
 						"placeholder": "Ihre Aufgaben",
-						"allowTargetBlank": false,
+						"allowTargetBlank": true,
 						"single": "heading2"
 					}
 				},

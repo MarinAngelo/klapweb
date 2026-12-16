@@ -27,7 +27,6 @@ import RessourceBuchung from './RessourceBuchung/index.svelte';
 import Rezensionen from './Rezensionen/index.svelte';
 import Stimmen from './Stimmen/index.svelte';
 import Text from './Text/index.svelte';
-import TextAktion from './TextAndCta/index.svelte';
 import TextMitBild from './TextMitBild/index.svelte';
 import Timeline from './Timeline/index.svelte';
 
@@ -59,7 +58,6 @@ export const components = {
 	lighthouse: Lighthouse,
 	stimmen: Stimmen,
 	text: Text,
-	text_and_cta: TextAktion,
 	text_with_image: TextMitBild,
 	timeline: Timeline
 };

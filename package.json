@@ -20,6 +20,7 @@
 		"format": "prettier --write .",
 		"slicemachine": "start-slicemachine",
 		"build-customtypes": "node scripts/build-customtypes.js",
+		"push:models": "node scripts/build-customtypes.js && node scripts/push-models.js",
 		"clean": "rimraf .svelte-kit",
 		"rebuild": "npm run clean && npm run build",
 		"prepare": "npx simple-git-hooks",

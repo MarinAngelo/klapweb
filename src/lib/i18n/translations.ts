@@ -1138,6 +1138,18 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Nur auf dem lokalen Dev-Server möglich',
 		'en-us': 'Only possible on the local dev server'
 	},
+	'öffnet in neuem Tab': {
+		'de-ch': 'öffnet in neuem Tab',
+		'en-us': 'opens in a new tab'
+	},
+	'Formularfeld ohne Optionen': {
+		'de-ch': 'Formularfeld ohne Optionen',
+		'en-us': 'Form field without options'
+	},
+	'Im Feld «Optionen bei Auswahlfeldern» die Möglichkeiten mit Komma getrennt eintragen': {
+		'de-ch': 'Im Feld «Optionen bei Auswahlfeldern» die Möglichkeiten mit Komma getrennt eintragen',
+		'en-us': 'Enter the choices in the field «Optionen bei Auswahlfeldern», separated by commas'
+	},
 	'Inhalts-Element ohne Inhalt': {
 		'de-ch': 'Inhalts-Element ohne Inhalt',
 		'en-us': 'Content element without content'
@@ -1746,7 +1758,8 @@ export const translations: Record<string, Record<string, string>> = {
 		'en-us': 'No entries selected'
 	},
 	'Unbekannte Aktion': { 'de-ch': 'Unbekannte Aktion', 'en-us': 'Unknown action' },
-	Buchhaltung: { 'de-ch': 'Buchhaltung', 'en-us': 'Accounting' },
+	'Einfache Buchhaltung': { 'de-ch': 'Einfache Buchhaltung', 'en-us': 'Simple accounting' },
+	'Termin buchen': { 'de-ch': 'Termin buchen', 'en-us': 'Book an appointment' },
 	'Einnahmen und Ausgaben. Bezahlte Rechnungen erscheinen automatisch als Einnahme (Datum = Zahlungsdatum).':
 		{
 			'de-ch':
