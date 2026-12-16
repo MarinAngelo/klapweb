@@ -3,6 +3,7 @@
 	import { _ } from '$lib/stores/i18n';
 	import Bounded from '$lib/components/Bounded.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import HomeButton from '$lib/components/HomeButton.svelte';
 	import { fmtChf } from '$lib/assistenz';
 	import type { ActionData, PageData } from './$types';
 
@@ -103,5 +104,6 @@
 				{/if}
 			{/if}
 		{/if}
+		<div class="mt-8"><HomeButton /></div>
 	</div>
 </Bounded>

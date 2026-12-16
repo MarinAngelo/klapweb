@@ -4,6 +4,7 @@
 	import Bounded from '$lib/components/Bounded.svelte';
 	import Heading from '$lib/components/Heading.svelte';
 	import Button from '$lib/components/Button.svelte';
+	import HomeButton from '$lib/components/HomeButton.svelte';
 	import { KMEET_BASE } from '$lib/meeting';
 
 	export let data: { successTitle: string };
@@ -79,7 +80,7 @@
 		</div>
 
 		<div class="mt-8 flex flex-wrap justify-center gap-4">
-			<Button href="/" text={$_('Zurück zur Homepage')} />
+			<HomeButton />
 			<Button href={returnTo} text={$_('Weitere Termine buchen')} />
 		</div>
 
