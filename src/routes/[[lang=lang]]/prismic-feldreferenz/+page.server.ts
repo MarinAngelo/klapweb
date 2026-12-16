@@ -34,7 +34,7 @@ export async function load({ fetch, parent, params }) {
 	return {
 		lang,
 		uri: 'prismic-feldreferenz',
-		// Own heading below the back button (not `title`: the layout would render it above)
+		// Own heading in the page (system page, `sm-top` spacing without header)
 		heading: 'Prismic-Feldreferenz',
 		meta_title: 'Prismic-Feldreferenz',
 		fields,
