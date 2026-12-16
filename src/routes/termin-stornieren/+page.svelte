@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { goto } from '$app/navigation';
 	import { _ } from '$lib/stores/i18n';
 	import Bounded from '$lib/components/Bounded.svelte';
 	import Button from '$lib/components/Button.svelte';
 	import HomeButton from '$lib/components/HomeButton.svelte';
+	import BackButton from '$lib/components/BackButton.svelte';
 	import { formatPrice } from '$lib/pricing';
 	import type { ActionData, PageData } from './$types';
 
@@ -24,20 +24,6 @@
 	// Intermediate step (cancellation not yet confirmed): «Zurück» instead of «Zurück zur Homepage»
 	$: confirming =
 		!cancelled && state === 'ok' && (terms?.status === 'free' || terms?.status === 'fee');
-
-	// Back to the previous page of this site; opened from the mail → homepage
-	function back() {
-		try {
-			const ref = document.referrer ? new URL(document.referrer) : null;
-			if (ref && ref.origin === location.origin && ref.pathname !== location.pathname) {
-				history.back();
-				return;
-			}
-		} catch {
-			/* invalid referrer → homepage */
-		}
-		goto('/');
-	}
 </script>
 
 <svelte:head><title>{$_('Termin stornieren')}</title></svelte:head>
@@ -144,7 +130,7 @@
 		{/if}
 		<div class="mt-8">
 			{#if confirming}
-				<Button size="responsive" text={$_('Zurück')} on:click={back} />
+				<BackButton />
 			{:else}
 				<HomeButton />
 			{/if}
