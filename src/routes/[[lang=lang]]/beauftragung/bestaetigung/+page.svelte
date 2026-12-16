@@ -7,6 +7,7 @@
 	import Bounded from '$lib/components/Bounded.svelte';
 	import Heading from '$lib/components/Heading.svelte';
 	import PrismicRichText from '$lib/components/PrismicRichText.svelte';
+	import HomeButton from '$lib/components/HomeButton.svelte';
 
 	export let data: {
 		confirmationTexts: { rechnung: unknown; bar: unknown };
@@ -26,8 +27,6 @@
 
 	$: lang = $page.data.lang || 'de-ch';
 
-	$: returnUrlRaw = $page.url.searchParams.get('return_url') ?? '';
-	$: backHref = returnUrlRaw.startsWith('/') ? returnUrlRaw : '/';
 	// Settings «Anrede» / «Absender in Standardtexten» (layout data) → Du / Ich forms of t()
 	$: du = !!$page.data.addressDu;
 	$: ich = !!$page.data.senderIch;
@@ -102,7 +101,5 @@
 		{/if}
 	</div>
 
-	<a href={backHref} class="underline text-sm opacity-70 hover:opacity-100"
-		>{t('Zurück zur Startseite', lang, du, ich)}</a
-	>
+	<HomeButton />
 </Bounded>

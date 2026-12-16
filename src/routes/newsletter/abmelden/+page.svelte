@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { _ } from '$lib/stores/i18n';
 	import Button from '$lib/components/Button.svelte';
+	import HomeButton from '$lib/components/HomeButton.svelte';
 	import Bounded from '$lib/components/Bounded.svelte';
 
 	export let data: { email: string; valid: boolean };
@@ -27,5 +28,6 @@
 				<Button text={$_('Abmelden')} />
 			</form>
 		{/if}
+		<div class="mt-8"><HomeButton /></div>
 	</div>
 </Bounded>
