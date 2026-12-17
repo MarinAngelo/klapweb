@@ -8,7 +8,7 @@ import { loadOfferLocation } from '$lib/server/bookingLocation';
 import { expandArbeitstag } from '$lib/server/terminSlots';
 import { loadAllWorkdays } from '$lib/server/adminSlots';
 import { invalidateTermineCache } from '$lib/server/termineCache';
-import { getMailFrom } from '$lib/server/mailFrom';
+import { getMailFrom, getNotifyTo } from '$lib/server/mailFrom';
 import { isAdmin } from '$lib/server/adminAuth';
 import { confirmationMail, providerBookingMail } from '$lib/server/bookingMails';
 import { textStyleFrom } from '$lib/addressForm';
@@ -187,7 +187,6 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 	let ortTelefon = '';
 	let ortKarte = '';
 	let companyName = '';
-	let companyEmail = '';
 	let custEmailSubject: string | null = null;
 	let custEmailBody: Array<{ text?: string }> | null = null;
 	// Invoice for offers with «Preis» (setting «Rechnung bei Buchung senden»)
@@ -211,7 +210,6 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 			const s = settings.data as any;
 			settingsData = s;
 			companyName = (s.responsible_person_company as string) ?? '';
-			companyEmail = (s.responsible_email as string) ?? (s.e_mail as string) ?? '';
 			custEmailSubject = (s.booking_customer_email_subject as string) || null;
 			custEmailBody = Array.isArray(s.booking_customer_email_body)
 				? s.booking_customer_email_body
@@ -382,7 +380,8 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 	// unawaited sends then never reach Resend. Failures are logged, the booking stays saved.
 	const resendKey = env.RESEND_API_KEY;
 	const fromEmail = await getMailFrom();
-	const toEmail = companyEmail;
+	// Internal recipient: «Benachrichtigungen an (intern)», else responsible / correspondence e-mail
+	const toEmail = await getNotifyTo();
 
 	const icsDownloadLink = `${origin}/api/termin-ics?id=${encodeURIComponent(terminId)}`;
 

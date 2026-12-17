@@ -11,7 +11,7 @@ import { getBuchungByReferenz } from '$lib/server/ressourceBuchungen';
 import { createClient } from '$lib/prismicio';
 import { env } from '$env/dynamic/private';
 import { adminActionToken } from '$lib/server/adminAuth';
-import { getMailFrom } from '$lib/server/mailFrom';
+import { getMailFrom, getNotifyTo } from '$lib/server/mailFrom';
 
 export const POST: RequestHandler = async ({ request, fetch }) => {
 	let body: any;
@@ -114,17 +114,8 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 		const adminSecret = env.ADMIN_SECRET;
 
 		const emailFrom = await getMailFrom();
-		let adminEmail = '';
-		try {
-			const client = createClient({ fetch });
-			const settings = await client.getSingle('settings').catch(() => null);
-			if (settings) {
-				const s = settings.data as any;
-				adminEmail = (s.responsible_email as string) ?? (s.e_mail as string) ?? '';
-			}
-		} catch {
-			/* non-critical */
-		}
+		// «Benachrichtigungen an (intern)», else responsible / correspondence e-mail
+		const adminEmail = await getNotifyTo(fetch);
 
 		if (resendKey && emailFrom && adminEmail && adminSecret) {
 			// Token only authorises this approval — the admin password is never sent by mail
