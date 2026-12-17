@@ -34,7 +34,9 @@ export async function load({ fetch, parent, params }) {
 	return {
 		lang,
 		uri: 'prismic-feldreferenz',
-		title: 'Prismic-Feldreferenz',
+		// Own heading in the page (system page, `sm-top` spacing without header)
+		heading: 'Prismic-Feldreferenz',
+		meta_title: 'Prismic-Feldreferenz',
 		fields,
 		pageDocument
 	};

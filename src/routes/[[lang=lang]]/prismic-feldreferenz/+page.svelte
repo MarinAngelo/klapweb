@@ -11,7 +11,7 @@
 	type PaginationItem = number | 'ellipsis';
 
 	export let data: {
-		title: string;
+		heading: string;
 		fields: Array<{
 			name: string;
 			elementType: 'Page Type' | 'Custom Type' | 'Slice';
@@ -115,10 +115,11 @@
 </script>
 
 <svelte:head>
-	<title>{data.title}</title>
+	<title>{data.heading}</title>
 </svelte:head>
 
-<Bounded tag="main" yPadding="base-top" class="field-reference-page">
+<Bounded tag="main" yPadding="sm-top" class="field-reference-page">
+	<h1 class="tracking-tight mb-4">{data.heading}</h1>
 	<div class="table-tools" aria-label={$_('Tabellenwerkzeuge')}>
 		<div class="table-tool table-tool-search">
 			<FieldGroup label={$_('Suche')} forId="table-search">
