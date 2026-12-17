@@ -15,7 +15,6 @@
 <ul>
 	<li data-field="settings.invoice_additional_currencies"></li>
 	<li data-field="settings.global_deposit_percent"></li>
-	<li data-field="settings.discount_codes"></li>
 	<li><strong>Zahlungsarten:</strong> <span data-field="settings.payment_rechnung_enabled"></span>, <span data-field="settings.payment_bar_enabled"></span>; keine Online-Zahlung</li>
 	<li>die E-Mail-Texte und Bestätigungstexte pro Zahlungsart</li>
 	<li>die Titel der Bestellseiten</li>
@@ -102,10 +101,14 @@
 </ul>
 
 <h3>Rabatt-Codes</h3>
-<p>Rabatt-Codes erfasst du in den Einstellungen, Tab «Rechnungen» (Code, Rabatt in Prozent, optional ein Ablaufdatum):</p>
+<p>Melde dich im Admin-Bereich an und öffne <strong>Rabatt-Codes</strong>. Klicke auf <strong>Code hinzufügen</strong> und trage pro Zeile ein:</p>
 <ul>
-	<li data-field="settings.discount_codes"></li>
+	<li><strong>Code</strong></li>
+	<li><strong>Rabatt (%)</strong></li>
+	<li><strong>Gültig bis (optional)</strong>: Der Code gilt bis und mit diesem Tag.</li>
 </ul>
+<p>Klicke auf <strong>Speichern</strong>.</p>
+<p><strong>Achtung:</strong> Früher standen die Codes in Prismic in den Einstellungen, Tab «Rechnungen». Dort sind sie öffentlich lesbar. Öffnest du <strong>Rabatt-Codes</strong> im Admin zum ersten Mal, stehen die alten Codes schon in der Liste: Speichere sie und leere danach die Liste in Prismic. «Inhalte prüfen» meldet eine noch ausgefüllte Liste.</p>
 <p>Der Kunde gibt den Code in der Bestellübersicht ein. Gross- und Kleinschreibung spielen keine Rolle, abgelaufene Codes werden abgelehnt. Ohne erfassten Code erscheint das Eingabefeld nicht. Ist auch die Terminbuchung aktiv, gelten dieselben Codes für Termine.</p>
 
 <h3>Einzelne Leistungen nur mit Paket</h3>

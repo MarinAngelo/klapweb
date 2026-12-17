@@ -259,8 +259,8 @@ export async function load({ params, fetch, cookies, url, locals }) {
 		}
 
 		return {
-			// Without the old field «Seiten-Passwort»: layout data ends up in the page HTML
-			settings: withoutPagePassword(settings),
+			// Without «Seiten-Passwort» and «Rabatt-Codes»: layout data ends up in the page HTML
+			settings: withoutSecrets(settings),
 			navigation,
 			prismicTheme,
 			fonts,
@@ -312,10 +312,15 @@ export async function load({ params, fetch, cookies, url, locals }) {
 	}
 }
 
-/** Settings document without the old Prismic field «Seiten-Passwort» (never to the browser) */
-function withoutPagePassword<T extends { data?: unknown }>(doc: T): T {
+/** Old Prismic fields that must never reach the browser (now in the admin) */
+const SECRET_SETTINGS_FIELDS = ['page_password', 'discount_codes'];
+
+/** Settings document without secret fields (layout data ends up in every page's HTML) */
+function withoutSecrets<T extends { data?: unknown }>(doc: T): T {
 	const data = doc?.data as Record<string, unknown> | undefined;
-	if (!data || !('page_password' in data)) return doc;
-	const { page_password: _omit, ...rest } = data;
+	if (!data || !SECRET_SETTINGS_FIELDS.some((key) => key in data)) return doc;
+	const rest = Object.fromEntries(
+		Object.entries(data).filter(([key]) => !SECRET_SETTINGS_FIELDS.includes(key))
+	);
 	return { ...doc, data: rest };
 }
