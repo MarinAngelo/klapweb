@@ -474,8 +474,9 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 		});
 	}
 
-	// Customer (with duplicate check, not awaited like before)
-	void rememberCustomer(
+	// Customer (with duplicate check). Awaited: the function may be frozen right after the
+	// response (serverless), errors are caught inside
+	await rememberCustomer(
 		data,
 		payment,
 		orderLabel,

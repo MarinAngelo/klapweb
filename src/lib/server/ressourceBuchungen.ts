@@ -7,7 +7,7 @@
  *
  * Required env vars: NETLIFY_SITE_ID, NETLIFY_TOKEN
  */
-import { getStore } from '@netlify/blobs';
+import { getBlobStore } from '$lib/server/blobStore';
 import { env } from '$env/dynamic/private';
 import { createClient } from '$lib/prismicio';
 
@@ -62,7 +62,7 @@ function getStore_() {
 			`Netlify Blobs: NETLIFY_SITE_ID=${siteID ? 'gesetzt' : 'fehlt'}, NETLIFY_TOKEN=${token ? 'gesetzt' : 'fehlt'}`
 		);
 	}
-	return getStore({ name: 'ressource_buchungen', siteID, token });
+	return getBlobStore({ name: 'ressource_buchungen', siteID, token });
 }
 
 /** Returns true if [vonA, bisA) overlaps with [vonB, bisB). */

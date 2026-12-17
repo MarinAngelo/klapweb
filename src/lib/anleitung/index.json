@@ -149,7 +149,7 @@
 		"id": "globale-events",
 		"title": "Eventmanagement (Veranstaltungen)",
 		"feature": "global_events",
-		"stand": "2026-12-06",
+		"stand": "2026-12-17",
 		"sources": [
 			"customtypes/_features/global_events",
 			"src/lib/slices/GlobaleEvents",

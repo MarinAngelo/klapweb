@@ -105,14 +105,10 @@ export const POST: RequestHandler = async ({ request, fetch, url }) => {
 	let basispreis = 0;
 	let saisonpreise: Array<{ von: string; bis: string; preis_pro_nacht: number }> = [];
 	let ressourceName = ressourceUid;
-	let companyEmail = '';
 
 	try {
 		const client = createClient({ fetch });
-		const [doc, settings] = await Promise.all([
-			client.getByUID('ressource', ressourceUid),
-			client.getSingle('settings').catch(() => null)
-		]);
+		const doc = await client.getByUID('ressource', ressourceUid);
 
 		const d = doc.data as any;
 		ressourceName = d.name ?? ressourceUid;
@@ -126,11 +122,6 @@ export const POST: RequestHandler = async ({ request, fetch, url }) => {
 				preis_pro_nacht: s.preis_pro_nacht ?? basispreis
 			}))
 			.filter((s: { von: string; bis: string }) => s.von && s.bis);
-
-		if (settings) {
-			const s = settings.data as any;
-			companyEmail = (s.responsible_email as string) ?? (s.e_mail as string) ?? '';
-		}
 	} catch {
 		return new Response(JSON.stringify({ error: 'Ressource nicht gefunden' }), { status: 404 });
 	}
@@ -200,7 +191,7 @@ export const POST: RequestHandler = async ({ request, fetch, url }) => {
 
 	// Vermieter-Benachrichtigung mit Bestätigungslink
 	const resendKey = env.RESEND_API_KEY;
-	const toEmail = (await getNotifyTo(fetch)) || companyEmail;
+	const toEmail = await getNotifyTo(fetch);
 	const emailFrom = await getMailFrom();
 	if (resendKey && emailFrom && toEmail && env.ADMIN_SECRET) {
 		const origin = url.origin;

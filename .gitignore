@@ -46,3 +46,4 @@ static/fonts/
 /test-results/
 /test-mails/
 /playwright-report/
+.playwright-mcp/

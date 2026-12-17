@@ -8,7 +8,7 @@ import { loadOfferLocation } from '$lib/server/bookingLocation';
 import { expandArbeitstag } from '$lib/server/terminSlots';
 import { loadAllWorkdays } from '$lib/server/adminSlots';
 import { invalidateTermineCache } from '$lib/server/termineCache';
-import { getMailFrom } from '$lib/server/mailFrom';
+import { getMailFrom, getNotifyTo } from '$lib/server/mailFrom';
 import { isAdmin } from '$lib/server/adminAuth';
 import { confirmationMail, providerBookingMail } from '$lib/server/bookingMails';
 import { textStyleFrom } from '$lib/addressForm';
@@ -187,7 +187,6 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 	let ortTelefon = '';
 	let ortKarte = '';
 	let companyName = '';
-	let companyEmail = '';
 	let custEmailSubject: string | null = null;
 	let custEmailBody: Array<{ text?: string }> | null = null;
 	// Invoice for offers with «Preis» (setting «Rechnung bei Buchung senden»)
@@ -211,7 +210,6 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 			const s = settings.data as any;
 			settingsData = s;
 			companyName = (s.responsible_person_company as string) ?? '';
-			companyEmail = (s.responsible_email as string) ?? (s.e_mail as string) ?? '';
 			custEmailSubject = (s.booking_customer_email_subject as string) || null;
 			custEmailBody = Array.isArray(s.booking_customer_email_body)
 				? s.booking_customer_email_body
@@ -378,10 +376,12 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 		}
 	}
 
-	// Send emails (fire-and-forget — booking is already saved)
+	// Send emails — awaited: a serverless function may be frozen right after the response,
+	// unawaited sends then never reach Resend. Failures are logged, the booking stays saved.
 	const resendKey = env.RESEND_API_KEY;
 	const fromEmail = await getMailFrom();
-	const toEmail = companyEmail;
+	// Internal recipient: «Benachrichtigungen an (intern)», else responsible / correspondence e-mail
+	const toEmail = await getNotifyTo();
 
 	const icsDownloadLink = `${origin}/api/termin-ics?id=${encodeURIComponent(terminId)}`;
 
@@ -435,12 +435,14 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 			? [{ filename: 'termin.ics', content: Buffer.from(providerIcsContent).toString('base64') }]
 			: [];
 
-		import('resend')
-			.then(({ Resend }) => {
-				const resend = new Resend(resendKey);
+		try {
+			const { Resend } = await import('resend');
+			const resend = new Resend(resendKey);
+			const sends: Promise<void>[] = [];
 
-				// E-Mail an Kunden (admin booking: only if requested)
-				if (email && (!byAdmin || body.sendConfirmation)) {
+			// E-Mail an Kunden (admin booking: only if requested)
+			if (email && (!byAdmin || body.sendConfirmation)) {
+				sends.push(
 					resend.emails
 						.send({
 							from: fromEmail,
@@ -452,11 +454,12 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 						})
 						.then(({ error: e }) => {
 							if (e) console.error('Buchung Kunden-E-Mail fehlgeschlagen:', e);
-						});
-				}
+						})
+				);
+			}
 
-				// Benachrichtigung an Anbieter — not when the operator booked it themselves
-				if (byAdmin) return;
+			// Benachrichtigung an Anbieter — not when the operator booked it themselves
+			if (!byAdmin) {
 				const extraLines =
 					fields && fieldLabels
 						? Object.entries(fields)
@@ -488,19 +491,27 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 					extraLines,
 					discount: discount ? { ...discount, price: offerPrice ?? discount.before } : null
 				});
-				resend.emails
-					.send({
-						from: fromEmail,
-						to: toEmail,
-						subject: providerMail.subject,
-						text: providerMail.text,
-						attachments: providerIcsAttachment
-					})
-					.then(({ error: e }) => {
-						if (e) console.error('Buchung Anbieter-E-Mail fehlgeschlagen:', e);
-					});
-			})
-			.catch((e) => console.error('Resend import fehlgeschlagen:', e));
+				sends.push(
+					resend.emails
+						.send({
+							from: fromEmail,
+							to: toEmail,
+							subject: providerMail.subject,
+							text: providerMail.text,
+							attachments: providerIcsAttachment
+						})
+						.then(({ error: e }) => {
+							if (e) console.error('Buchung Anbieter-E-Mail fehlgeschlagen:', e);
+						})
+				);
+			}
+
+			// allSettled: one failing mail must not hide the other's error
+			for (const r of await Promise.allSettled(sends))
+				if (r.status === 'rejected') console.error('Buchungs-E-Mail fehlgeschlagen:', r.reason);
+		} catch (e) {
+			console.error('Buchungs-E-Mails fehlgeschlagen:', e);
+		}
 	} else {
 		console.warn(
 			'Resend-Konfiguration fehlt (RESEND_API_KEY / Absender-E-Mail in den Einstellungen) — keine Buchungs-E-Mails gesendet'

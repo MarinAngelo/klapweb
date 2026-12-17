@@ -9,7 +9,7 @@ import { getAnnahme, updateAnnahme, berechneCredits } from '$lib/server/aufgaben
 import { getBuchungByReferenz, getRessourceBuchung } from '$lib/server/ressourceBuchungen';
 import { createClient } from '$lib/prismicio';
 import { env } from '$env/dynamic/private';
-import { getMailFrom, getTextStyle } from '$lib/server/mailFrom';
+import { getMailFrom, getNotifyTo, getTextStyle } from '$lib/server/mailFrom';
 import { loadMailTheme } from '$lib/mailLayout.js';
 import {
 	taskSubmittedLines,
@@ -106,17 +106,8 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 	// Abrechnungs-Mail senden
 	const resendKey = env.RESEND_API_KEY;
 	const emailFrom = await getMailFrom();
-	let adminEmail = '';
-	try {
-		const client = createClient({ fetch });
-		const settings = await client.getSingle('settings').catch(() => null);
-		if (settings) {
-			const s = settings.data as any;
-			adminEmail = (s.responsible_email as string) ?? (s.e_mail as string) ?? '';
-		}
-	} catch {
-		/* non-critical */
-	}
+	// «Benachrichtigungen an (intern)», else responsible / correspondence e-mail
+	const adminEmail = await getNotifyTo(fetch);
 
 	if (resendKey && emailFrom) {
 		// Buchungspreis laden für Abrechnung

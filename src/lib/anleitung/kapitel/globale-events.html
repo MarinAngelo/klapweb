@@ -1,4 +1,6 @@
 <h3>Event erfassen Schritt für Schritt</h3>
+<p>Ein einzelnes Event ist ein Dokument vom Inhalts-Typ <strong>Event</strong>.</p>
+<p>Eine Serie (Kurs, Reihe) besteht aus mehreren Event-Dokumenten: einem <strong>Eltern-Event</strong> mit den gemeinsamen Angaben und je einem Event pro Termin oder Terminreihe, das auf das Eltern-Event verweist.</p>
 <h4>1. Event anlegen</h4>
 <p>Klicke auf <strong>Create a new page</strong> und wähle <strong>Event</strong>.</p>
 
@@ -54,12 +56,26 @@
 </ul>
 
 <h4>7. Tab «Serie &amp; Wiederholung»</h4>
-<p>Für Kurse oder Reihen:</p>
+<p>Nur für Kurse oder Reihen mit mehreren Terminen.</p>
+<p>Im Eltern-Event:</p>
 <ul>
-	<li><span data-field="event.is_series"></span> einschalten</li>
-	<li>Rhythmus, Wochentage, Serienende oder Anzahl Termine sowie Ausnahmen angeben</li>
+	<li data-field="event.series_name">optional, sonst gilt der Titel</li>
+</ul>
+<p>Für jeden Termin oder jede Terminreihe ein weiteres Event anlegen (Schritt 1) und darin:</p>
+<ul>
+	<li data-field="event.parent_event">das Eltern-Event wählen</li>
+	<li>im Tab «Datum &amp; Zeit» Beginn und Ende des Termins</li>
+	<li data-field="event.recurrence"></li>
+	<li data-field="event.recurrence_days"></li>
+	<li data-field="event.series_end_date"></li>
+	<li data-field="event.series_total_count"></li>
+	<li data-field="event.series_exceptions"></li>
 	<li data-field="event.individually_bookable">Einzelne Termine können separat gebucht werden.</li>
 </ul>
+<p>Alles, was im Termin leer bleibt (Beschreibung, Ort, Preis, Anmeldung …), übernimmt er vom Eltern-Event.</p>
+<p>Was du im Termin ausfüllst, gilt nur für diesen Termin. So bekommt ein einzelner Termin einen anderen Ort oder Preis, ohne das Eltern-Event zu ändern.</p>
+<p>Mit <span data-field="event.recurrence"></span> erzeugt ein einziger Termin mehrere Daten. Ein weiterer Termin ist nur nötig, wenn sich etwas anderes als das Datum ändert, z. B. Ort, Uhrzeit oder Rhythmus.</p>
+<p><strong>Beispiel:</strong> Ein Kurs findet bis Ende Februar jeden Dienstag in Zürich statt, ab März jeden Donnerstag in Bern. Das Eltern-Event enthält Titel, Beschreibung und den Ort Zürich. Termin 1: Beginn am ersten Dienstag, Wiederholung wöchentlich, Enddatum Ende Februar, Ort leer. Termin 2: Beginn am ersten Donnerstag im März, Wiederholung wöchentlich, Ort Bern.</p>
 
 <h4>8. Tab «SEO»</h4>
 <ul>
@@ -72,10 +88,15 @@
 <p>Veröffentliche das Event.</p>
 
 <h4>10. Events auf einer Seite zeigen</h4>
-<p>Füge auf der gewünschten Seite das Element <strong>Eventmanagement</strong> ein. Es zeigt die Events an.</p>
+<p>Füge auf der gewünschten Seite das Element <strong>Eventmanagement</strong> ein.</p>
 <ul>
-	<li data-field="GlobaleEvents.events">Damit lässt sich die Anzeige auf eine Serie beschränken.</li>
+	<li data-field="GlobaleEvents.events">das Event bzw. das Eltern-Event der Serie wählen</li>
 </ul>
+<p>Das Element zeigt die Angaben dieses Events und darunter alle kommenden Termine, die darauf verweisen. Vergangene Termine erscheinen nicht.</p>
+<p><strong>Achtung:</strong> Ohne gewähltes Event bleibt das Element leer. Pro Event bzw. Serie braucht es ein eigenes Element.</p>
+<p>Alle Events auf einen Blick: Wähle beim Element <strong>Eventmanagement</strong> die Variante <strong>Alle Events (Liste)</strong>. Sie braucht keine Auswahl und zeigt jeden Termin aller veröffentlichten Events in zwei Tabellen: kommende und vergangene, beide nach Datum sortiert. Das Eltern-Event einer Serie erscheint nicht als eigene Zeile, sondern über seine Termine.</p>
+<p>Der Titel jeder Zeile verlinkt auf die Seite, die das Event (bzw. sein Eltern-Event) mit der Variante <strong>Standard</strong> zeigt. Gibt es keine solche Seite, erscheint der Titel ohne Link.</p>
+<p>Für ein einfaches Event ohne Anmeldung gibt es zusätzlich das Element <strong>Event</strong>: Titel, Datum und Ort werden direkt im Element eingetragen, ohne Event-Dokument.</p>
 
 <h3>Kalender und Anmeldungen</h3>
 <p>Besucher können Termine mit einem Klick als Kalenderdatei (.ics) in ihren Kalender übernehmen; das funktioniert mit allen Kalender-Apps.</p>

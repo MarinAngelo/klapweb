@@ -2178,6 +2178,11 @@
 							>Vorberechnete Ziel-URLs aus Prismic <code>alternate_languages</code></td
 						></tr
 					>
+					<tr
+						><td><code>fontSize</code></td><td>Theme <code>header_link_font_size</code></td><td
+							>Schriftgrösse wie die Menüpunkte (rem); leer = <code>text-lg</code></td
+						></tr
+					>
 				</tbody>
 			</table>
 			<div class="callout">
