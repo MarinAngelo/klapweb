@@ -54,13 +54,18 @@ export const GET: RequestHandler = async ({ url, cookies, fetch }) => {
 			theme: await loadMailTheme(createClient({ fetch })).catch(() => null)
 		});
 		const to = annahme.email;
-		import('resend')
-			.then(({ Resend }) =>
-				new Resend(resendKey).emails.send({ from: emailFrom, to, ...mail }).then(({ error: e }) => {
-					if (e) console.error('Freigabe-Mail fehlgeschlagen:', e);
-				})
-			)
-			.catch((e) => console.error('Resend import fehlgeschlagen:', e));
+		// Awaited: the function may be frozen right after the response (serverless)
+		try {
+			const { Resend } = await import('resend');
+			const { error: e } = await new Resend(resendKey).emails.send({
+				from: emailFrom,
+				to,
+				...mail
+			});
+			if (e) console.error('Freigabe-Mail fehlgeschlagen:', e);
+		} catch (e) {
+			console.error('Freigabe-Mail fehlgeschlagen:', e);
+		}
 	}
 
 	return html(
