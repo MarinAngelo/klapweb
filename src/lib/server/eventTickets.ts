@@ -1,8 +1,8 @@
-import { getStore } from '@netlify/blobs';
+import { getBlobStore } from '$lib/server/blobStore';
 import { env } from '$env/dynamic/private';
 
 function getTicketStore() {
-	return getStore({
+	return getBlobStore({
 		name: 'event-tickets',
 		siteID: env.NETLIFY_SITE_ID ?? '',
 		token: env.NETLIFY_TOKEN ?? ''

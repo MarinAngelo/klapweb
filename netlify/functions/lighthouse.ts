@@ -9,6 +9,21 @@
  */
 import type { Config } from '@netlify/functions';
 import { getStore } from '@netlify/blobs';
+import { readFileSync } from 'fs';
+
+/**
+ * Blob region of this branch — same rule as src/lib/blobRegion.js (slicemachine.config.json
+ * «blobRegion», default us-east-2). Read here because functions have no $lib and no JSON import.
+ */
+function blobRegion(): string {
+	try {
+		const region = JSON.parse(readFileSync('slicemachine.config.json', 'utf-8')).blobRegion;
+		return region || 'us-east-2';
+	} catch (e) {
+		console.error('[lighthouse] slicemachine.config.json nicht lesbar — Region us-east-2:', e);
+		return 'us-east-2';
+	}
+}
 
 export const config: Config = {
 	// 04:40 UTC = early morning in Switzerland
@@ -59,6 +74,12 @@ export default async function handler() {
 			seo: score('seo')
 		}
 	};
-	await getStore({ name: 'lighthouse', siteID, token }).setJSON('latest', result);
+	// `region` works at runtime, the type of getStore() lacks it (@netlify/blobs v10)
+	await getStore({
+		name: 'lighthouse',
+		siteID,
+		token,
+		region: blobRegion()
+	} as Parameters<typeof getStore>[0]).setJSON('latest', result);
 	console.log('[lighthouse]', JSON.stringify(result.scores));
 }

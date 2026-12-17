@@ -41,6 +41,20 @@ import * as prismic from '@prismicio/client';
 import { Resend } from 'resend';
 import { readFileSync } from 'fs';
 
+/**
+ * Blob region of this branch — same rule as src/lib/blobRegion.js (slicemachine.config.json
+ * «blobRegion», default us-east-2). Read here because functions have no $lib and no JSON import.
+ */
+function blobRegion(): string {
+	try {
+		const region = JSON.parse(readFileSync('slicemachine.config.json', 'utf-8')).blobRegion;
+		return region || 'us-east-2';
+	} catch (e) {
+		console.error('[send-reminders] slicemachine.config.json nicht lesbar — Region us-east-2:', e);
+		return 'us-east-2';
+	}
+}
+
 export const config: Config = {
 	schedule: '0 8,20 * * *'
 };
@@ -168,7 +182,13 @@ export default async function handler() {
 	const hour = new Date().getUTCHours();
 	const isAbreise = hour >= 18; // 20:00 UTC run
 
-	const store = getStore({ name: 'ressource_buchungen', siteID, token });
+	// `region` works at runtime, the type of getStore() lacks it (@netlify/blobs v10)
+	const store = getStore({
+		name: 'ressource_buchungen',
+		siteID,
+		token,
+		region: blobRegion()
+	} as Parameters<typeof getStore>[0]);
 	const { blobs } = await store.list();
 	const allBookings = (
 		await Promise.all(

@@ -10,6 +10,11 @@
 		type ConsentCategory
 	} from '$lib/consent/services';
 	import { consentSettingsOpen } from '$lib/stores/consent';
+	import { BLOB_REGION } from '$lib/blobRegion.js';
+
+	// Data in Frankfurt: only branches with «blobRegion» eu-central-1, whose Netlify site also runs
+	// its functions in Frankfurt (docs/blobs-region.md) — otherwise the texts say USA
+	const hostedInEu = BLOB_REGION === 'eu-central-1';
 
 	export let data: any;
 
@@ -73,9 +78,13 @@
 		{ type: 'heading2', text: $_('Hosting'), spans: [] },
 		{
 			type: 'paragraph',
-			text: $_(
-				'Diese Website wird bei Netlify, Inc. (San Francisco, USA) betrieben; die Zugriffsdaten und die über die Website übermittelten Angaben werden dabei in den USA verarbeitet. Netlify ist unter dem Swiss-U.S. Data Privacy Framework zertifiziert, für das der Bundesrat einen angemessenen Datenschutz festgestellt hat. Wo dieses nicht greift, gelten die Standardvertragsklauseln der EU-Kommission mit den Anpassungen für die Schweiz.'
-			),
+			text: hostedInEu
+				? $_(
+						'Diese Website wird bei Netlify, Inc. (San Francisco, USA) betrieben. Die über die Website übermittelten Angaben werden in Frankfurt (EU) gespeichert und verarbeitet; für Deutschland anerkennt die Schweiz einen angemessenen Datenschutz. Seiten und Bilder liefert Netlify über ein weltweites Servernetz aus, dabei können Zugriffsdaten auch in anderen Ländern verarbeitet werden, einschliesslich der USA. Dafür gilt das Swiss-U.S. Data Privacy Framework, für das der Bundesrat einen angemessenen Datenschutz festgestellt hat; wo dieses nicht greift, gelten die Standardvertragsklauseln der EU-Kommission mit den Anpassungen für die Schweiz.'
+					)
+				: $_(
+						'Diese Website wird bei Netlify, Inc. (San Francisco, USA) betrieben; die Zugriffsdaten und die über die Website übermittelten Angaben werden dabei in den USA verarbeitet. Netlify ist unter dem Swiss-U.S. Data Privacy Framework zertifiziert, für das der Bundesrat einen angemessenen Datenschutz festgestellt hat. Wo dieses nicht greift, gelten die Standardvertragsklauseln der EU-Kommission mit den Anpassungen für die Schweiz.'
+					),
 			spans: []
 		}
 	];
@@ -159,14 +168,22 @@
 			)}
 		</p>
 		<p>
-			{$_(
-				'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc., USA) gespeichert. AHV-Nummer, Bankverbindung, Arbeitsverträge und Lohnabrechnungen werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung. Arbeitsvertrag und monatliche Lohnabrechnung erhält die Assistenzperson nicht als Anhang, sondern über einen persönlichen Link, der nach 30 Tagen abläuft. Über diesen Link kann sie die Lohnabrechnung bestätigen oder eine Unstimmigkeit melden; die verantwortliche Stelle wird darüber per E-Mail informiert.'
-			)}
+			{hostedInEu
+				? $_(
+						'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc.) in Frankfurt (EU) gespeichert. AHV-Nummer, Bankverbindung, Arbeitsverträge und Lohnabrechnungen werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung. Arbeitsvertrag und monatliche Lohnabrechnung erhält die Assistenzperson nicht als Anhang, sondern über einen persönlichen Link, der nach 30 Tagen abläuft. Über diesen Link kann sie die Lohnabrechnung bestätigen oder eine Unstimmigkeit melden; die verantwortliche Stelle wird darüber per E-Mail informiert.'
+					)
+				: $_(
+						'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc., USA) gespeichert. AHV-Nummer, Bankverbindung, Arbeitsverträge und Lohnabrechnungen werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung. Arbeitsvertrag und monatliche Lohnabrechnung erhält die Assistenzperson nicht als Anhang, sondern über einen persönlichen Link, der nach 30 Tagen abläuft. Über diesen Link kann sie die Lohnabrechnung bestätigen oder eine Unstimmigkeit melden; die verantwortliche Stelle wird darüber per E-Mail informiert.'
+					)}
 		</p>
 		<p>
-			{$_(
-				'Netlify und Resend verarbeiten die Daten in den USA. Grundlage der Übermittlung sind bei beiden Anbietern die Standardvertragsklauseln der EU-Kommission mit den Anpassungen für die Schweiz (Art. 16 Abs. 2 lit. d DSG): Es gilt das Schweizer Datenschutzgesetz, zuständig ist der Eidgenössische Datenschutz- und Öffentlichkeitsbeauftragte (EDÖB).'
-			)}
+			{hostedInEu
+				? $_(
+						'Netlify speichert und verarbeitet die Daten in Frankfurt (EU). Resend versendet die E-Mails aus den USA. Für den Versand durch Resend und für allfällige Zugriffe von Netlify aus den USA (z. B. Support) gelten die Standardvertragsklauseln der EU-Kommission mit den Anpassungen für die Schweiz (Art. 16 Abs. 2 lit. d DSG): Es gilt das Schweizer Datenschutzgesetz, zuständig ist der Eidgenössische Datenschutz- und Öffentlichkeitsbeauftragte (EDÖB).'
+					)
+				: $_(
+						'Netlify und Resend verarbeiten die Daten in den USA. Grundlage der Übermittlung sind bei beiden Anbietern die Standardvertragsklauseln der EU-Kommission mit den Anpassungen für die Schweiz (Art. 16 Abs. 2 lit. d DSG): Es gilt das Schweizer Datenschutzgesetz, zuständig ist der Eidgenössische Datenschutz- und Öffentlichkeitsbeauftragte (EDÖB).'
+					)}
 		</p>
 		<p>
 			{$_(

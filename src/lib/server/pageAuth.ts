@@ -1,9 +1,7 @@
 /**
- * Passwortgeschützte Seiten (Settings → Seiten-Passwort).
- *
- * Das Cookie `klap_auth` enthält nicht mehr das Passwort selbst, sondern Ablaufzeit + Signatur.
- * Das Seiten-Passwort fliesst in die Signatur ein: Wird es in Prismic geändert,
- * sind alle bisherigen Freigaben ungültig.
+ * Passwortgeschützte Seiten: access cookie `klap_auth` = expiry + signature, never the password.
+ * The password (`loadPagePassword()`, src/lib/server/pagePassword.ts) is checked at the login;
+ * its `signKey` goes into the signature: changing the password invalidates all access.
  */
 import { env } from '$env/dynamic/private';
 import { dev } from '$app/environment';
@@ -14,10 +12,10 @@ import { REMEMBER_SECONDS } from '$lib/auth/remember';
 export const PAGE_AUTH_COOKIE = 'klap_auth';
 const MAX_AGE_SECONDS = 24 * 60 * 60;
 
-function sign(exp: string, pagePassword: string): string {
-	// Server secret as key (falls back to the page password if no admin secret is set)
-	const key = `page-auth:${env.ADMIN_SECRET || pagePassword}`;
-	return createHmac('sha256', key).update(`${exp}:${pagePassword}`).digest('base64url');
+function sign(exp: string, signKey: string): string {
+	// Server secret as key (falls back to the sign key if no admin secret is set)
+	const key = `page-auth:${env.ADMIN_SECRET || signKey}`;
+	return createHmac('sha256', key).update(`${exp}:${signKey}`).digest('base64url');
 }
 
 function safeEqual(a: string, b: string): boolean {
@@ -26,21 +24,11 @@ function safeEqual(a: string, b: string): boolean {
 	return bufA.length === bufB.length && timingSafeEqual(bufA, bufB);
 }
 
-/** Password check in constant time */
-export function isValidPagePassword(
-	input: string,
-	pagePassword: string | null | undefined
-): boolean {
-	if (!pagePassword || !input) return false;
-	const digest = (value: string) => createHmac('sha256', 'page-login').update(value).digest();
-	return timingSafeEqual(digest(input), digest(pagePassword));
-}
-
 /** remember = "Angemeldet bleiben" → REMEMBER_DAYS instead of 24 h */
-export function grantPageAccess(cookies: Cookies, pagePassword: string, remember = false): void {
+export function grantPageAccess(cookies: Cookies, signKey: string, remember = false): void {
 	const maxAge = remember ? REMEMBER_SECONDS : MAX_AGE_SECONDS;
 	const exp = String(Date.now() + maxAge * 1000);
-	cookies.set(PAGE_AUTH_COOKIE, `${exp}.${sign(exp, pagePassword)}`, {
+	cookies.set(PAGE_AUTH_COOKIE, `${exp}.${sign(exp, signKey)}`, {
 		path: '/',
 		httpOnly: true,
 		secure: !dev,
@@ -49,11 +37,11 @@ export function grantPageAccess(cookies: Cookies, pagePassword: string, remember
 	});
 }
 
-export function hasPageAccess(cookies: Cookies, pagePassword: string | null | undefined): boolean {
+export function hasPageAccess(cookies: Cookies, signKey: string | null | undefined): boolean {
 	const value = cookies.get(PAGE_AUTH_COOKIE);
-	if (!value || !pagePassword) return false;
+	if (!value || !signKey) return false;
 	const [exp, signature] = value.split('.');
-	if (!exp || !signature || !safeEqual(signature, sign(exp, pagePassword))) return false;
+	if (!exp || !signature || !safeEqual(signature, sign(exp, signKey))) return false;
 	return Number(exp) > Date.now();
 }
 

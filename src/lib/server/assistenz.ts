@@ -4,7 +4,7 @@
  *   `monat-YYYY-MM`  → hours of all persons in that month (MonatsStunden)
  * Calculation: $lib/assistenz.ts. Admin pages: /admin/assistenz (protected in hooks.server.ts).
  */
-import { getStore } from '@netlify/blobs';
+import { getBlobStore } from '$lib/server/blobStore';
 import { env } from '$env/dynamic/private';
 import { randomUUID } from 'crypto';
 import {
@@ -42,7 +42,7 @@ export function getAssistenzStore() {
 			`Netlify Blobs: NETLIFY_SITE_ID=${siteID ? 'gesetzt' : 'fehlt'}, NETLIFY_TOKEN=${token ? 'gesetzt' : 'fehlt'}`
 		);
 	}
-	return getStore({ name: 'assistenz', siteID, token, consistency: 'strong' });
+	return getBlobStore({ name: 'assistenz', siteID, token, consistency: 'strong' });
 }
 
 /** AHV number and IBAN of the persons are stored encrypted (assistenzCrypto.ts) */

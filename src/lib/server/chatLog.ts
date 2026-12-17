@@ -6,7 +6,7 @@
  * estimated cost, optional visitor rating (👍/👎 + comment). No IP address, no name. Entries older than RETENTION_DAYS are deleted
  * (whenever the admin page loads). Mentioned in the cookie banner / privacy page (ai_chat).
  */
-import { getStore } from '@netlify/blobs';
+import { getBlobStore } from '$lib/server/blobStore';
 import { env } from '$env/dynamic/private';
 
 export const RETENTION_DAYS = 90;
@@ -45,7 +45,7 @@ export type ChatConversation = {
 };
 
 function getLogStore() {
-	return getStore({
+	return getBlobStore({
 		name: 'chat_log',
 		siteID: env.NETLIFY_SITE_ID ?? '',
 		token: env.NETLIFY_TOKEN ?? '',

@@ -63,7 +63,7 @@
 	{
 		"id": "einstellungen",
 		"title": "Einstellungen (Settings)",
-		"stand": "2026-12-09",
+		"stand": "2026-12-17",
 		"sources": ["customtypes/settings/base.json"]
 	},
 	{
@@ -100,8 +100,12 @@
 	{
 		"id": "passwortschutz",
 		"title": "Passwortgeschützte Seiten",
-		"stand": "2026-11-11",
-		"sources": ["src/lib/server/pageAuth.ts"]
+		"stand": "2026-12-17",
+		"sources": [
+			"src/lib/server/pageAuth.ts",
+			"src/lib/server/pagePassword.ts",
+			"src/routes/admin/seiten"
+		]
 	},
 	{
 		"id": "mehrsprachigkeit",
@@ -125,7 +129,7 @@
 		"id": "terminbuchung",
 		"title": "Terminbuchung einrichten",
 		"feature": "terminbuchung",
-		"stand": "2026-12-15",
+		"stand": "2026-12-17",
 		"sources": [
 			"customtypes/_features/terminbuchung",
 			"src/lib/slices/Button",
@@ -142,6 +146,8 @@
 			"src/routes/termin-stornieren",
 			"src/lib/slices/Kacheln/AngebotKacheln.svelte",
 			"src/lib/server/discountCodes.ts",
+			"src/lib/server/discountCodeStore.ts",
+			"src/routes/admin/rabatt-codes",
 			"src/lib/components/DiscountCodeInput.svelte"
 		]
 	},
@@ -149,7 +155,7 @@
 		"id": "globale-events",
 		"title": "Eventmanagement (Veranstaltungen)",
 		"feature": "global_events",
-		"stand": "2026-12-06",
+		"stand": "2026-12-17",
 		"sources": [
 			"customtypes/_features/global_events",
 			"src/lib/slices/GlobaleEvents",
@@ -180,7 +186,7 @@
 		"id": "stundenabrechnung",
 		"title": "Stundenabrechnung",
 		"feature": "stundenabrechnung",
-		"stand": "2026-12-06",
+		"stand": "2026-12-17",
 		"sources": [
 			"src/lib/server/stunden.ts",
 			"src/routes/admin/stunden",
@@ -222,7 +228,7 @@
 		"id": "online-handel",
 		"title": "Online-Handel (Produkte und Dienstleistungen verkaufen)",
 		"feature": "ecommerce",
-		"stand": "2026-12-06",
+		"stand": "2026-12-17",
 		"sources": [
 			"customtypes/_features/ecommerce",
 			"src/lib/server/cartLines.ts",
@@ -230,6 +236,8 @@
 			"src/routes/[[lang=lang]]/warenkorb",
 			"src/lib/stores/cart.ts",
 			"src/lib/server/discountCodes.ts",
+			"src/lib/server/discountCodeStore.ts",
+			"src/routes/admin/rabatt-codes",
 			"src/lib/components/DiscountCodeInput.svelte"
 		]
 	},

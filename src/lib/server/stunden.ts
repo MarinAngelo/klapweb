@@ -7,7 +7,7 @@
  * Logged-in customers (Kundenkonto): the entry stores their e-mail → listed in «Mein Konto»
  * (belongsToAccount; older entries without e-mail are matched by the name).
  */
-import { getStore } from '@netlify/blobs';
+import { getBlobStore } from '$lib/server/blobStore';
 import { env } from '$env/dynamic/private';
 import { randomUUID } from 'crypto';
 
@@ -61,7 +61,7 @@ function getStundenStore() {
 			`Netlify Blobs: NETLIFY_SITE_ID=${siteID ? 'gesetzt' : 'fehlt'}, NETLIFY_TOKEN=${token ? 'gesetzt' : 'fehlt'}`
 		);
 	}
-	return getStore({ name: 'stunden', siteID, token, consistency: 'strong' });
+	return getBlobStore({ name: 'stunden', siteID, token, consistency: 'strong' });
 }
 
 /** Minutes between two local times (both in the same time zone → plain difference) */

@@ -1,5 +1,6 @@
 /**
- * Protection against password guessing for logins with one shared secret (admin, agency).
+ * Protection against password guessing for logins with one shared secret (admin, agency,
+ * Seiten-Passwort).
  *
  * Per login (`scope`) and client IP: after MAX_FAILURES failed attempts within WINDOW_MS the
  * login is locked for this IP. Every further lock doubles (15 min → 30 min → … max. 24 h);
@@ -10,11 +11,11 @@
  * requests may count a little less, which does not matter against guessing.
  * Store not reachable → login stays possible (logged): a Blobs outage must not lock the admin out.
  */
-import { getStore } from '@netlify/blobs';
+import { getBlobStore } from '$lib/server/blobStore';
 import { env } from '$env/dynamic/private';
 import { createHash } from 'node:crypto';
 
-export type LoginScope = 'admin' | 'agency';
+export type LoginScope = 'admin' | 'agency' | 'page';
 
 const MAX_FAILURES = 5;
 const WINDOW_MS = 15 * 60_000;
@@ -37,7 +38,7 @@ function getAttemptStore() {
 	const siteID = env.NETLIFY_SITE_ID;
 	const token = env.NETLIFY_TOKEN;
 	if (!siteID || !token) throw new Error('Netlify Blobs: NETLIFY_SITE_ID / NETLIFY_TOKEN fehlt');
-	return getStore({ name: 'login_attempts', siteID, token });
+	return getBlobStore({ name: 'login_attempts', siteID, token });
 }
 
 const keyOf = (scope: LoginScope, ip: string) =>

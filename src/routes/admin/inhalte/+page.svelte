@@ -66,6 +66,20 @@
 										<span class="admin-mono">{p.token}</span>
 									</td>
 									<td>{$_('In den Einstellungen (Tab «Main») ausfüllen und veröffentlichen')}</td>
+								{:else if p.kind === 'discount_codes_prismic'}
+									<td>{$_('Rabatt-Codes stehen in Prismic und sind öffentlich lesbar')}</td>
+									<td
+										>{$_(
+											'Im Admin unter «Rabatt-Codes» speichern, danach die Liste in Prismic leeren und veröffentlichen'
+										)}</td
+									>
+								{:else if p.kind === 'page_password_prismic'}
+									<td>{$_('Seiten-Passwort steht in Prismic und ist öffentlich lesbar')}</td>
+									<td
+										>{$_(
+											'Im Admin unter «Passwortgeschützte Seiten» setzen, danach das Feld in Prismic leeren und veröffentlichen'
+										)}</td
+									>
 								{:else if p.kind === 'invoice_qr' && p.token}
 									<td>{$_('Kein QR-Zahlteil auf Rechnungen')}: {$_(p.token)}</td>
 									<td

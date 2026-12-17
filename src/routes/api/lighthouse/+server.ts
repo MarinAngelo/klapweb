@@ -1,6 +1,6 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { env } from '$env/dynamic/private';
-import { getStore } from '@netlify/blobs';
+import { getBlobStore } from '$lib/server/blobStore';
 import { dev } from '$app/environment';
 import { createClient } from '$lib/prismicio';
 
@@ -18,7 +18,7 @@ export const GET: RequestHandler = async ({ fetch }) => {
 		return json({ error: 'NETLIFY_SITE_ID oder NETLIFY_TOKEN nicht konfiguriert' }, 500);
 	}
 
-	const latest = await getStore({ name: 'lighthouse', siteID, token })
+	const latest = await getBlobStore({ name: 'lighthouse', siteID, token })
 		.get('latest', { type: 'json' })
 		.catch(() => null);
 	if (!latest) {

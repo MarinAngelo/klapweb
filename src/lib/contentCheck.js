@@ -118,7 +118,7 @@ const ABSOLUTE_OR_SPECIAL = /^(https?:|mailto:|tel:|\/|#|\{\{)/i;
 /**
  * @typedef {{ link_type?: string; url?: string; id?: string; type?: string; uid?: string; lang?: string }} LinkField
  * @typedef {{ id: string; type: string; uid: string | null; lang: string; title: string }} DocRef
- * @typedef {{ doc: DocRef; kind: 'relative' | 'untranslated_target' | 'unknown_token' | 'map_point' | 'mail_from' | 'mail_domain' | 'termin' | 'stunden_unprotected' | 'empty_slice' | 'form_options' | 'legal_missing' | 'invoice_qr'; url?: string; problem?: import('./terminDiagnose.js').TerminProblem; target?: string; suggestion?: string; token?: string; field?: string }} LinkProblem
+ * @typedef {{ doc: DocRef; kind: 'relative' | 'untranslated_target' | 'unknown_token' | 'map_point' | 'mail_from' | 'mail_domain' | 'termin' | 'stunden_unprotected' | 'empty_slice' | 'form_options' | 'legal_missing' | 'invoice_qr' | 'page_password_prismic' | 'discount_codes_prismic'; url?: string; problem?: import('./terminDiagnose.js').TerminProblem; target?: string; suggestion?: string; token?: string; field?: string }} LinkProblem
  */
 
 /** @typedef {{ slice?: string; path: string[]; inText?: boolean }} FieldCtx */
@@ -353,6 +353,19 @@ export async function checkContent(
 				token: missingFields.join(', '),
 				field: missingFields.join(', ')
 			});
+		}
+	}
+
+	// 6b2. Old fields «Seiten-Passwort» / «Rabatt-Codes»: the Prismic Content API is public → anyone
+	//      could read them. Both are set in the admin now (/admin/seiten, /admin/rabatt-codes).
+	for (const settings of docs.filter((d) => d.type === 'settings')) {
+		if (String(/** @type {any} */ (settings.data)?.page_password ?? '').trim()) {
+			links.push({ doc: ref(settings), kind: 'page_password_prismic', field: 'Seiten-Passwort' });
+		}
+		// Same for «Rabatt-Codes» (now /admin/rabatt-codes)
+		const codes = /** @type {any} */ (settings.data)?.discount_codes;
+		if (Array.isArray(codes) && codes.some((c) => String(c?.code ?? '').trim())) {
+			links.push({ doc: ref(settings), kind: 'discount_codes_prismic', field: 'Rabatt-Codes' });
 		}
 	}
 

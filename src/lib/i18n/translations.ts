@@ -2638,6 +2638,12 @@ export const translations: Record<string, Record<string, string>> = {
 				'Voluntary: without consent, the appointment takes place without recording. Consent can be withdrawn at any time.'
 		},
 	'Video-Raum öffnen': { 'de-ch': 'Video-Raum öffnen', 'en-us': 'Open video room' },
+	'Kommende Events': { 'de-ch': 'Kommende Events', 'en-us': 'Upcoming events' },
+	'Vergangene Events': { 'de-ch': 'Vergangene Events', 'en-us': 'Past events' },
+	'Keine kommenden Events.': { 'de-ch': 'Keine kommenden Events.', 'en-us': 'No upcoming events.' },
+	'Keine vergangenen Events.': { 'de-ch': 'Keine vergangenen Events.', 'en-us': 'No past events.' },
+	Veranstaltungsort: { 'de-ch': 'Veranstaltungsort', 'en-us': 'Venue' },
+	Online: { 'de-ch': 'Online', 'en-us': 'Online' },
 	'Öffnen Sie den Link zur Terminzeit und wählen Sie «Aus dem Browser», eine Installation ist nicht nötig.':
 		{
 			'de-ch':
@@ -3102,6 +3108,156 @@ export const translations: Record<string, Record<string, string>> = {
 				'Diese Website wird bei Netlify, Inc. (San Francisco, USA) betrieben; die Zugriffsdaten und die über die Website übermittelten Angaben werden dabei in den USA verarbeitet. Netlify ist unter dem Swiss-U.S. Data Privacy Framework zertifiziert, für das der Bundesrat einen angemessenen Datenschutz festgestellt hat. Wo dieses nicht greift, gelten die Standardvertragsklauseln der EU-Kommission mit den Anpassungen für die Schweiz.',
 			'en-us':
 				'This website is operated by Netlify, Inc. (San Francisco, USA); access data and details submitted via the website are processed in the USA. Netlify is certified under the Swiss-U.S. Data Privacy Framework, for which the Swiss Federal Council has found an adequate level of data protection. Where it does not apply, the standard contractual clauses of the European Commission with the adaptations for Switzerland apply.'
+		},
+	// ── Admin: Seiten-Passwort ──
+	'Seiten-Passwort': { 'de-ch': 'Seiten-Passwort', 'en-us': 'Page password' },
+	'Ein Passwort ist gesetzt.': {
+		'de-ch': 'Ein Passwort ist gesetzt.',
+		'en-us': 'A password is set.'
+	},
+	'Geändert am': { 'de-ch': 'Geändert am', 'en-us': 'Changed on' },
+	'Das Passwort steht noch in Prismic (Einstellungen › «Seiten-Passwort»). Dort ist es öffentlich lesbar. Setze es hier neu und leere danach das Feld in Prismic.':
+		{
+			'de-ch':
+				'Das Passwort steht noch in Prismic (Einstellungen › «Seiten-Passwort»). Dort ist es öffentlich lesbar. Setze es hier neu und leere danach das Feld in Prismic.',
+			'en-us':
+				'The password is still stored in Prismic (Settings › «Seiten-Passwort»), where it is publicly readable. Set it here and then empty the field in Prismic.'
+		},
+	'Kein Passwort gesetzt: Geschützte Seiten lassen sich nicht öffnen.': {
+		'de-ch': 'Kein Passwort gesetzt: Geschützte Seiten lassen sich nicht öffnen.',
+		'en-us': 'No password set: protected pages cannot be opened.'
+	},
+	'In Prismic steht noch ein altes Passwort (Einstellungen › «Seiten-Passwort»). Es gilt nicht mehr, ist aber öffentlich lesbar: Leere das Feld und veröffentliche die Einstellungen.':
+		{
+			'de-ch':
+				'In Prismic steht noch ein altes Passwort (Einstellungen › «Seiten-Passwort»). Es gilt nicht mehr, ist aber öffentlich lesbar: Leere das Feld und veröffentliche die Einstellungen.',
+			'en-us':
+				'An old password is still stored in Prismic (Settings › «Seiten-Passwort»). It no longer applies but is publicly readable: empty the field and publish the settings.'
+		},
+	'Passwort gespeichert. Bisherige Freigaben sind ungültig.': {
+		'de-ch': 'Passwort gespeichert. Bisherige Freigaben sind ungültig.',
+		'en-us': 'Password saved. Previous access is no longer valid.'
+	},
+	'Passwort entfernt.': { 'de-ch': 'Passwort entfernt.', 'en-us': 'Password removed.' },
+	'Passwort wiederholen': { 'de-ch': 'Passwort wiederholen', 'en-us': 'Repeat password' },
+	'Mindestens {n} Zeichen. Gilt für alle geschützten Seiten.': {
+		'de-ch': 'Mindestens {n} Zeichen. Gilt für alle geschützten Seiten.',
+		'en-us': 'At least {n} characters. Applies to all protected pages.'
+	},
+	'Passwort entfernen': { 'de-ch': 'Passwort entfernen', 'en-us': 'Remove password' },
+	'Das Passwort ist zu kurz.': {
+		'de-ch': 'Das Passwort ist zu kurz.',
+		'en-us': 'The password is too short.'
+	},
+	'Die Passwörter stimmen nicht überein.': {
+		'de-ch': 'Die Passwörter stimmen nicht überein.',
+		'en-us': 'The passwords do not match.'
+	},
+	'Das Passwort konnte nicht gespeichert werden.': {
+		'de-ch': 'Das Passwort konnte nicht gespeichert werden.',
+		'en-us': 'The password could not be saved.'
+	},
+	'Das Passwort konnte nicht entfernt werden.': {
+		'de-ch': 'Das Passwort konnte nicht entfernt werden.',
+		'en-us': 'The password could not be removed.'
+	},
+	'Seiten-Passwort steht in Prismic und ist öffentlich lesbar': {
+		'de-ch': 'Seiten-Passwort steht in Prismic und ist öffentlich lesbar',
+		'en-us': 'Page password is stored in Prismic and publicly readable'
+	},
+	'Im Admin unter «Passwortgeschützte Seiten» setzen, danach das Feld in Prismic leeren und veröffentlichen':
+		{
+			'de-ch':
+				'Im Admin unter «Passwortgeschützte Seiten» setzen, danach das Feld in Prismic leeren und veröffentlichen',
+			'en-us':
+				'Set it in the admin under «Passwortgeschützte Seiten», then empty the field in Prismic and publish'
+		},
+	// ── Admin: Rabatt-Codes ──
+	'Rabatt-Codes stehen in Prismic und sind öffentlich lesbar': {
+		'de-ch': 'Rabatt-Codes stehen in Prismic und sind öffentlich lesbar',
+		'en-us': 'Discount codes are stored in Prismic and publicly readable'
+	},
+	'Im Admin unter «Rabatt-Codes» speichern, danach die Liste in Prismic leeren und veröffentlichen':
+		{
+			'de-ch':
+				'Im Admin unter «Rabatt-Codes» speichern, danach die Liste in Prismic leeren und veröffentlichen',
+			'en-us':
+				'Save them in the admin under «Rabatt-Codes», then empty the list in Prismic and publish'
+		},
+	'Rabatt-Codes': { 'de-ch': 'Rabatt-Codes', 'en-us': 'Discount codes' },
+	'Die Rabatt-Codes konnten nicht geladen werden.': {
+		'de-ch': 'Die Rabatt-Codes konnten nicht geladen werden.',
+		'en-us': 'The discount codes could not be loaded.'
+	},
+	'Diese Codes stehen noch in Prismic (Einstellungen › Rechnungen › «Rabatt-Codes»), wo sie öffentlich lesbar sind. Speichere sie hier und leere danach die Liste in Prismic.':
+		{
+			'de-ch':
+				'Diese Codes stehen noch in Prismic (Einstellungen › Rechnungen › «Rabatt-Codes»), wo sie öffentlich lesbar sind. Speichere sie hier und leere danach die Liste in Prismic.',
+			'en-us':
+				'These codes are still stored in Prismic (Settings › Invoices › «Rabatt-Codes»), where they are publicly readable. Save them here and then empty the list in Prismic.'
+		},
+	'In Prismic stehen noch alte Rabatt-Codes (Einstellungen › Rechnungen). Sie gelten nicht mehr, sind aber öffentlich lesbar: Leere die Liste und veröffentliche die Einstellungen.':
+		{
+			'de-ch':
+				'In Prismic stehen noch alte Rabatt-Codes (Einstellungen › Rechnungen). Sie gelten nicht mehr, sind aber öffentlich lesbar: Leere die Liste und veröffentliche die Einstellungen.',
+			'en-us':
+				'Old discount codes are still stored in Prismic (Settings › Invoices). They no longer apply but are publicly readable: empty the list and publish the settings.'
+		},
+	'Gelten für den Online-Shop und die Terminbuchung. Gross-/Kleinschreibung spielt keine Rolle; ein Code mit Ablaufdatum gilt bis und mit diesem Tag.':
+		{
+			'de-ch':
+				'Gelten für den Online-Shop und die Terminbuchung. Gross-/Kleinschreibung spielt keine Rolle; ein Code mit Ablaufdatum gilt bis und mit diesem Tag.',
+			'en-us':
+				'Apply to the online shop and appointment booking. Upper/lower case does not matter; a code with an expiry date is valid up to and including that day.'
+		},
+	'Rabatt-Codes gespeichert.': {
+		'de-ch': 'Rabatt-Codes gespeichert.',
+		'en-us': 'Discount codes saved.'
+	},
+	Zeile: { 'de-ch': 'Zeile', 'en-us': 'Row' },
+	'Rabatt (%)': { 'de-ch': 'Rabatt (%)', 'en-us': 'Discount (%)' },
+	'Gültig bis (optional)': { 'de-ch': 'Gültig bis (optional)', 'en-us': 'Valid until (optional)' },
+	'Keine Rabatt-Codes. Ohne Codes erscheint kein Eingabefeld auf der Website.': {
+		'de-ch': 'Keine Rabatt-Codes. Ohne Codes erscheint kein Eingabefeld auf der Website.',
+		'en-us': 'No discount codes. Without codes, no input field appears on the website.'
+	},
+	'Code hinzufügen': { 'de-ch': 'Code hinzufügen', 'en-us': 'Add code' },
+	'Code fehlt': { 'de-ch': 'Code fehlt', 'en-us': 'Code missing' },
+	'Rabatt muss zwischen 1 und 100 % liegen': {
+		'de-ch': 'Rabatt muss zwischen 1 und 100 % liegen',
+		'en-us': 'Discount must be between 1 and 100 %'
+	},
+	'Ungültiges Ablaufdatum': { 'de-ch': 'Ungültiges Ablaufdatum', 'en-us': 'Invalid expiry date' },
+	'Code kommt doppelt vor': { 'de-ch': 'Code kommt doppelt vor', 'en-us': 'Duplicate code' },
+	'Die Rabatt-Codes konnten nicht gespeichert werden.': {
+		'de-ch': 'Die Rabatt-Codes konnten nicht gespeichert werden.',
+		'en-us': 'The discount codes could not be saved.'
+	},
+	'Der Rabatt-Code konnte nicht geprüft werden.': {
+		'de-ch': 'Der Rabatt-Code konnte nicht geprüft werden.',
+		'en-us': 'The discount code could not be checked.'
+	},
+	// ── Datenschutz: Hosting in Frankfurt (blobRegion eu-central-1) ──
+	'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc.) in Frankfurt (EU) gespeichert. AHV-Nummer, Bankverbindung, Arbeitsverträge und Lohnabrechnungen werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung. Arbeitsvertrag und monatliche Lohnabrechnung erhält die Assistenzperson nicht als Anhang, sondern über einen persönlichen Link, der nach 30 Tagen abläuft. Über diesen Link kann sie die Lohnabrechnung bestätigen oder eine Unstimmigkeit melden; die verantwortliche Stelle wird darüber per E-Mail informiert.':
+		{
+			'de-ch':
+				'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc.) in Frankfurt (EU) gespeichert. AHV-Nummer, Bankverbindung, Arbeitsverträge und Lohnabrechnungen werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung. Arbeitsvertrag und monatliche Lohnabrechnung erhält die Assistenzperson nicht als Anhang, sondern über einen persönlichen Link, der nach 30 Tagen abläuft. Über diesen Link kann sie die Lohnabrechnung bestätigen oder eine Unstimmigkeit melden; die verantwortliche Stelle wird darüber per E-Mail informiert.',
+			'en-us':
+				'The details are stored with the hosting provider of this website (Netlify, Inc.) in Frankfurt (EU). AHV number, bank account, employment contracts and payslips are additionally encrypted so that not even the hosting provider can read them. Only the responsible party has access, via a password-protected administration area. A notification about new details is sent by e-mail (Resend, Inc., USA) and contains only the name, never the AHV number or bank account. The assistant receives the employment contract and the monthly payslip not as an attachment but via a personal link that expires after 30 days. Via this link, the assistant can confirm the payslip or report a discrepancy; the responsible party is informed of this by e-mail.'
+		},
+	'Diese Website wird bei Netlify, Inc. (San Francisco, USA) betrieben. Die über die Website übermittelten Angaben werden in Frankfurt (EU) gespeichert und verarbeitet; für Deutschland anerkennt die Schweiz einen angemessenen Datenschutz. Seiten und Bilder liefert Netlify über ein weltweites Servernetz aus, dabei können Zugriffsdaten auch in anderen Ländern verarbeitet werden, einschliesslich der USA. Dafür gilt das Swiss-U.S. Data Privacy Framework, für das der Bundesrat einen angemessenen Datenschutz festgestellt hat; wo dieses nicht greift, gelten die Standardvertragsklauseln der EU-Kommission mit den Anpassungen für die Schweiz.':
+		{
+			'de-ch':
+				'Diese Website wird bei Netlify, Inc. (San Francisco, USA) betrieben. Die über die Website übermittelten Angaben werden in Frankfurt (EU) gespeichert und verarbeitet; für Deutschland anerkennt die Schweiz einen angemessenen Datenschutz. Seiten und Bilder liefert Netlify über ein weltweites Servernetz aus, dabei können Zugriffsdaten auch in anderen Ländern verarbeitet werden, einschliesslich der USA. Dafür gilt das Swiss-U.S. Data Privacy Framework, für das der Bundesrat einen angemessenen Datenschutz festgestellt hat; wo dieses nicht greift, gelten die Standardvertragsklauseln der EU-Kommission mit den Anpassungen für die Schweiz.',
+			'en-us':
+				'This website is operated by Netlify, Inc. (San Francisco, USA). Details submitted via the website are stored and processed in Frankfurt (EU); Switzerland recognises an adequate level of data protection for Germany. Netlify delivers pages and images via a worldwide server network, so access data may also be processed in other countries, including the USA. This is covered by the Swiss-U.S. Data Privacy Framework, for which the Swiss Federal Council has found an adequate level of data protection; where it does not apply, the standard contractual clauses of the European Commission with the adaptations for Switzerland apply.'
+		},
+	'Netlify speichert und verarbeitet die Daten in Frankfurt (EU). Resend versendet die E-Mails aus den USA. Für den Versand durch Resend und für allfällige Zugriffe von Netlify aus den USA (z. B. Support) gelten die Standardvertragsklauseln der EU-Kommission mit den Anpassungen für die Schweiz (Art. 16 Abs. 2 lit. d DSG): Es gilt das Schweizer Datenschutzgesetz, zuständig ist der Eidgenössische Datenschutz- und Öffentlichkeitsbeauftragte (EDÖB).':
+		{
+			'de-ch':
+				'Netlify speichert und verarbeitet die Daten in Frankfurt (EU). Resend versendet die E-Mails aus den USA. Für den Versand durch Resend und für allfällige Zugriffe von Netlify aus den USA (z. B. Support) gelten die Standardvertragsklauseln der EU-Kommission mit den Anpassungen für die Schweiz (Art. 16 Abs. 2 lit. d DSG): Es gilt das Schweizer Datenschutzgesetz, zuständig ist der Eidgenössische Datenschutz- und Öffentlichkeitsbeauftragte (EDÖB).',
+			'en-us':
+				'Netlify stores and processes the data in Frankfurt (EU). Resend sends the e-mails from the USA. For sending via Resend and for any access by Netlify from the USA (e.g. support), the standard contractual clauses of the European Commission with the adaptations for Switzerland apply (Art. 16 para. 2 let. d FADP): the Swiss Federal Act on Data Protection applies, and the Federal Data Protection and Information Commissioner (FDPIC) is the competent authority.'
 		},
 	// ── Assistenz: Arbeitsvertrag ──
 	'Ferienentschädigung Standard (%)': {

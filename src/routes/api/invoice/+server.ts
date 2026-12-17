@@ -1,5 +1,6 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { checkDiscountCode, discountCodesFrom, type DiscountCode } from '$lib/server/discountCodes';
+import { checkDiscountCode, type DiscountCode } from '$lib/server/discountCodes';
+import { loadDiscountCodes } from '$lib/server/discountCodeStore';
 import { createClient } from '$lib/prismicio';
 import { calcDisplayPrice } from '$lib/pricing';
 import { fetchExchangeRates } from '$lib/utils/exchangeRates.server';
@@ -52,7 +53,8 @@ interface EmailTemplate {
 
 interface CompanyInfo extends InvoiceSettings {
 	globalDepositPct: number | null;
-	discountCodes: DiscountCode[];
+	/** Loaded only when a code is entered (admin «Rabatt-Codes», transition: Prismic field) */
+	discountCodes: () => Promise<DiscountCode[]>;
 	emailTemplates: {
 		rechnung: EmailTemplate;
 		bar: EmailTemplate;
@@ -79,7 +81,7 @@ async function fetchCompanyInfo(fetch: typeof globalThis.fetch): Promise<Company
 		// Issuer, bank, VAT, QR bill: shared invoice module
 		...invoiceSettingsFrom(d),
 		globalDepositPct: (d.global_deposit_percent as number) ?? null,
-		discountCodes: discountCodesFrom(d),
+		discountCodes: () => loadDiscountCodes(d).then((r) => r.codes),
 		emailTemplates: {
 			rechnung: template(d.payment_rechnung_email_subject, d.payment_rechnung_email_body),
 			bar: template(d.payment_bar_email_subject, d.payment_bar_email_body),
@@ -289,7 +291,17 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 	// Rabatt-Code validieren (shared check incl. expiry date: discountCodes.ts)
 	let codeDiscountInfo: { code: string; pct: number } | null = null;
 	if (discountCode?.trim() && lines.some((line) => line.discountable && line.price !== null)) {
-		const check = checkDiscountCode(co.discountCodes, discountCode);
+		let codes: DiscountCode[];
+		try {
+			codes = await co.discountCodes();
+		} catch (error) {
+			console.error('[invoice] Rabatt-Codes nicht verfügbar:', error);
+			return new Response(
+				JSON.stringify({ error: 'Der Rabatt-Code konnte nicht geprüft werden.' }),
+				{ status: 503 }
+			);
+		}
+		const check = checkDiscountCode(codes, discountCode);
 		if (check.ok) codeDiscountInfo = { code: check.code, pct: check.percent };
 	}
 	// Amount for e-mail tokens / customer list: single product = main price after discount

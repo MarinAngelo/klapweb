@@ -13,7 +13,8 @@ import { isAdmin } from '$lib/server/adminAuth';
 import { confirmationMail, providerBookingMail } from '$lib/server/bookingMails';
 import { textStyleFrom } from '$lib/addressForm';
 import { loadMailTheme, type MailTheme } from '$lib/mailLayout.js';
-import { checkDiscountCode, discountCodesFrom, discountedPrice } from '$lib/server/discountCodes';
+import { checkDiscountCode, discountedPrice } from '$lib/server/discountCodes';
+import { loadDiscountCodes } from '$lib/server/discountCodeStore';
 import { newMeetingUrl } from '$lib/meeting';
 
 function buildDatetimeStr(datum: string, uhrzeit: string): string {
@@ -287,7 +288,17 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 	// Discount code: checked here (never trust the browser), only for offers with a price
 	let discount: { code: string; percent: number; before: number } | null = null;
 	if (body.discountCode?.trim() && offerPrice) {
-		const check = checkDiscountCode(discountCodesFrom(settingsData), body.discountCode);
+		let codes;
+		try {
+			codes = (await loadDiscountCodes(settingsData)).codes;
+		} catch (error) {
+			console.error('[buche-termin] Rabatt-Codes nicht verfügbar:', error);
+			return new Response(
+				JSON.stringify({ error: 'Der Rabatt-Code konnte nicht geprüft werden.' }),
+				{ status: 503 }
+			);
+		}
+		const check = checkDiscountCode(codes, body.discountCode);
 		if (!check.ok) {
 			return new Response(
 				JSON.stringify({
