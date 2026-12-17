@@ -14,7 +14,7 @@
  * Admin view: /admin/kunden (Login unter /admin)
  *
  * Called from:
- *   - src/routes/api/invoice/+server.ts      (Rechnung, fire-and-forget after email)
+ *   - src/routes/api/invoice/+server.ts      (Rechnung, before the e-mail)
  *   - src/routes/api/save-customer/+server.ts (Bar, called from zusammenfassung page)
  */
 import { getStore } from '@netlify/blobs';
