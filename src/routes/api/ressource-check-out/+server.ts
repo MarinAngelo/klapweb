@@ -2,7 +2,6 @@ import { json } from '@sveltejs/kit';
 import { checkoutBillingMail } from '$lib/server/ressourceMail';
 import { checkOutBuchung, updateRessourceBuchung } from '$lib/server/ressourceBuchungen';
 import { listAnnahmenFuerBuchung, berechneCredits } from '$lib/server/aufgaben';
-import { createClient } from '$lib/prismicio';
 import { env } from '$env/dynamic/private';
 import { adminActionToken } from '$lib/server/adminAuth';
 import { getMailFrom, getNotifyTo } from '$lib/server/mailFrom';
@@ -33,17 +32,8 @@ export async function POST({ request, fetch, url }) {
 	// ── Betreiber-Mail mit Abrechnung + Freigabe-Link ──────────────────────
 	const resendKey = env.RESEND_API_KEY;
 	const emailFrom = await getMailFrom();
-	let toEmail = await getNotifyTo(fetch);
-	if (!toEmail) {
-		try {
-			const client = createClient({ fetch });
-			const settings = await client.getSingle('settings');
-			const s = settings.data as any;
-			toEmail = (s.responsible_email as string) || (s.e_mail as string) || '';
-		} catch {
-			/* ignore */
-		}
-	}
+	// «Benachrichtigungen an (intern)», else responsible / correspondence e-mail
+	const toEmail = await getNotifyTo(fetch);
 
 	if (resendKey && toEmail && emailFrom && env.ADMIN_SECRET) {
 		// Token only authorises this approval — the admin password is never sent by mail
