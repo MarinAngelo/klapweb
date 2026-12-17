@@ -2,7 +2,7 @@
 	import type { ActionData, PageData } from './$types';
 	import { enhance } from '$app/forms';
 	import AdminHeader from '$lib/components/admin/AdminHeader.svelte';
-	import AdminPasswordField from '$lib/components/admin/AdminPasswordField.svelte';
+	import AdminInput from '$lib/components/admin/AdminInput.svelte';
 	import { _ } from '$lib/stores/i18n';
 	export let data: PageData;
 	export let form: ActionData;
@@ -65,14 +65,18 @@
 		{/if}
 
 		<form method="POST" action="?/save" use:enhance class="grid gap-4 sm:grid-cols-2">
-			<AdminPasswordField
+			<AdminInput
+				type="password"
+				autocomplete="new-password"
 				id="page-password"
 				name="password"
 				label={$_('Neues Passwort')}
 				minlength={data.minLength}
 				required
 			/>
-			<AdminPasswordField
+			<AdminInput
+				type="password"
+				autocomplete="new-password"
 				id="page-password-repeat"
 				name="repeat"
 				label={$_('Passwort wiederholen')}

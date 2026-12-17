@@ -129,7 +129,7 @@
 		"id": "terminbuchung",
 		"title": "Terminbuchung einrichten",
 		"feature": "terminbuchung",
-		"stand": "2026-12-15",
+		"stand": "2026-12-17",
 		"sources": [
 			"customtypes/_features/terminbuchung",
 			"src/lib/slices/Button",
@@ -146,6 +146,8 @@
 			"src/routes/termin-stornieren",
 			"src/lib/slices/Kacheln/AngebotKacheln.svelte",
 			"src/lib/server/discountCodes.ts",
+			"src/lib/server/discountCodeStore.ts",
+			"src/routes/admin/rabatt-codes",
 			"src/lib/components/DiscountCodeInput.svelte"
 		]
 	},
@@ -226,7 +228,7 @@
 		"id": "online-handel",
 		"title": "Online-Handel (Produkte und Dienstleistungen verkaufen)",
 		"feature": "ecommerce",
-		"stand": "2026-12-06",
+		"stand": "2026-12-17",
 		"sources": [
 			"customtypes/_features/ecommerce",
 			"src/lib/server/cartLines.ts",
@@ -234,6 +236,8 @@
 			"src/routes/[[lang=lang]]/warenkorb",
 			"src/lib/stores/cart.ts",
 			"src/lib/server/discountCodes.ts",
+			"src/lib/server/discountCodeStore.ts",
+			"src/routes/admin/rabatt-codes",
 			"src/lib/components/DiscountCodeInput.svelte"
 		]
 	},

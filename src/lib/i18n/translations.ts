@@ -3172,6 +3172,71 @@ export const translations: Record<string, Record<string, string>> = {
 			'en-us':
 				'Set it in the admin under «Passwortgeschützte Seiten», then empty the field in Prismic and publish'
 		},
+	// ── Admin: Rabatt-Codes ──
+	'Rabatt-Codes stehen in Prismic und sind öffentlich lesbar': {
+		'de-ch': 'Rabatt-Codes stehen in Prismic und sind öffentlich lesbar',
+		'en-us': 'Discount codes are stored in Prismic and publicly readable'
+	},
+	'Im Admin unter «Rabatt-Codes» speichern, danach die Liste in Prismic leeren und veröffentlichen':
+		{
+			'de-ch':
+				'Im Admin unter «Rabatt-Codes» speichern, danach die Liste in Prismic leeren und veröffentlichen',
+			'en-us':
+				'Save them in the admin under «Rabatt-Codes», then empty the list in Prismic and publish'
+		},
+	'Rabatt-Codes': { 'de-ch': 'Rabatt-Codes', 'en-us': 'Discount codes' },
+	'Die Rabatt-Codes konnten nicht geladen werden.': {
+		'de-ch': 'Die Rabatt-Codes konnten nicht geladen werden.',
+		'en-us': 'The discount codes could not be loaded.'
+	},
+	'Diese Codes stehen noch in Prismic (Einstellungen › Rechnungen › «Rabatt-Codes»), wo sie öffentlich lesbar sind. Speichere sie hier und leere danach die Liste in Prismic.':
+		{
+			'de-ch':
+				'Diese Codes stehen noch in Prismic (Einstellungen › Rechnungen › «Rabatt-Codes»), wo sie öffentlich lesbar sind. Speichere sie hier und leere danach die Liste in Prismic.',
+			'en-us':
+				'These codes are still stored in Prismic (Settings › Invoices › «Rabatt-Codes»), where they are publicly readable. Save them here and then empty the list in Prismic.'
+		},
+	'In Prismic stehen noch alte Rabatt-Codes (Einstellungen › Rechnungen). Sie gelten nicht mehr, sind aber öffentlich lesbar: Leere die Liste und veröffentliche die Einstellungen.':
+		{
+			'de-ch':
+				'In Prismic stehen noch alte Rabatt-Codes (Einstellungen › Rechnungen). Sie gelten nicht mehr, sind aber öffentlich lesbar: Leere die Liste und veröffentliche die Einstellungen.',
+			'en-us':
+				'Old discount codes are still stored in Prismic (Settings › Invoices). They no longer apply but are publicly readable: empty the list and publish the settings.'
+		},
+	'Gelten für den Online-Shop und die Terminbuchung. Gross-/Kleinschreibung spielt keine Rolle; ein Code mit Ablaufdatum gilt bis und mit diesem Tag.':
+		{
+			'de-ch':
+				'Gelten für den Online-Shop und die Terminbuchung. Gross-/Kleinschreibung spielt keine Rolle; ein Code mit Ablaufdatum gilt bis und mit diesem Tag.',
+			'en-us':
+				'Apply to the online shop and appointment booking. Upper/lower case does not matter; a code with an expiry date is valid up to and including that day.'
+		},
+	'Rabatt-Codes gespeichert.': {
+		'de-ch': 'Rabatt-Codes gespeichert.',
+		'en-us': 'Discount codes saved.'
+	},
+	Zeile: { 'de-ch': 'Zeile', 'en-us': 'Row' },
+	'Rabatt (%)': { 'de-ch': 'Rabatt (%)', 'en-us': 'Discount (%)' },
+	'Gültig bis (optional)': { 'de-ch': 'Gültig bis (optional)', 'en-us': 'Valid until (optional)' },
+	'Keine Rabatt-Codes. Ohne Codes erscheint kein Eingabefeld auf der Website.': {
+		'de-ch': 'Keine Rabatt-Codes. Ohne Codes erscheint kein Eingabefeld auf der Website.',
+		'en-us': 'No discount codes. Without codes, no input field appears on the website.'
+	},
+	'Code hinzufügen': { 'de-ch': 'Code hinzufügen', 'en-us': 'Add code' },
+	'Code fehlt': { 'de-ch': 'Code fehlt', 'en-us': 'Code missing' },
+	'Rabatt muss zwischen 1 und 100 % liegen': {
+		'de-ch': 'Rabatt muss zwischen 1 und 100 % liegen',
+		'en-us': 'Discount must be between 1 and 100 %'
+	},
+	'Ungültiges Ablaufdatum': { 'de-ch': 'Ungültiges Ablaufdatum', 'en-us': 'Invalid expiry date' },
+	'Code kommt doppelt vor': { 'de-ch': 'Code kommt doppelt vor', 'en-us': 'Duplicate code' },
+	'Die Rabatt-Codes konnten nicht gespeichert werden.': {
+		'de-ch': 'Die Rabatt-Codes konnten nicht gespeichert werden.',
+		'en-us': 'The discount codes could not be saved.'
+	},
+	'Der Rabatt-Code konnte nicht geprüft werden.': {
+		'de-ch': 'Der Rabatt-Code konnte nicht geprüft werden.',
+		'en-us': 'The discount code could not be checked.'
+	},
 	// ── Datenschutz: Hosting in Frankfurt (blobRegion eu-central-1) ──
 	'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc.) in Frankfurt (EU) gespeichert. AHV-Nummer, Bankverbindung, Arbeitsverträge und Lohnabrechnungen werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung. Arbeitsvertrag und monatliche Lohnabrechnung erhält die Assistenzperson nicht als Anhang, sondern über einen persönlichen Link, der nach 30 Tagen abläuft. Über diesen Link kann sie die Lohnabrechnung bestätigen oder eine Unstimmigkeit melden; die verantwortliche Stelle wird darüber per E-Mail informiert.':
 		{

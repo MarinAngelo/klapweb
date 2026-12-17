@@ -1,15 +1,19 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { createClient } from '$lib/prismicio';
-import { checkDiscountCode, discountCodesFrom } from '$lib/server/discountCodes';
+import { checkDiscountCode } from '$lib/server/discountCodes';
+import { loadDiscountCodes } from '$lib/server/discountCodeStore';
 
 /**
- * Discount codes («Rabatt-Codes», settings › Rechnungen) for the input in the checkout and the
+ * Discount codes («Rabatt-Codes», admin /admin/rabatt-codes) for the input in the checkout and the
  * appointment booking (DiscountCodeInput.svelte). Prices are always recalculated by the server
  * that books / invoices — this endpoint only answers for the display.
  */
 async function loadCodes(fetch: typeof globalThis.fetch) {
-	const settings = await createClient({ fetch }).getSingle('settings');
-	return discountCodesFrom(settings.data as Record<string, unknown>);
+	// Prismic settings only for the transition (old group «Rabatt-Codes»)
+	const settings = await createClient({ fetch })
+		.getSingle('settings')
+		.catch(() => null);
+	return (await loadDiscountCodes(settings?.data as Record<string, unknown>)).codes;
 }
 
 const json = (body: unknown, status = 200) =>

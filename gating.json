@@ -360,6 +360,7 @@
 			"label": "Rechnungen",
 			"features": ["manuelle_rechnungen", "ecommerce", "global_events", "terminbuchung"]
 		},
+		"rabatt-codes": { "label": "Rabatt-Codes", "features": ["ecommerce", "terminbuchung"] },
 		"kunden": {
 			"label": "Kunden",
 			"feature": "kundenverwaltung"
