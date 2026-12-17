@@ -1,4 +1,4 @@
-import { getStore } from '@netlify/blobs';
+import { getBlobStore } from '$lib/server/blobStore';
 import { env } from '$env/dynamic/private';
 import bcrypt from 'bcryptjs';
 
@@ -16,7 +16,7 @@ function getUserStore() {
 	const token = env.NETLIFY_TOKEN;
 	if (!siteID || !token) throw new Error('Netlify Blobs: NETLIFY_SITE_ID oder NETLIFY_TOKEN fehlt');
 	// strong: a password change / new account must be readable immediately
-	return getStore({ name: 'users', siteID, token, consistency: 'strong' });
+	return getBlobStore({ name: 'users', siteID, token, consistency: 'strong' });
 }
 
 // Separater Store für kurzlebige Tokens (Verifikation + Passwort-Reset)
@@ -26,7 +26,7 @@ function getTokenStore() {
 	const token = env.NETLIFY_TOKEN;
 	if (!siteID || !token) throw new Error('Netlify Blobs: NETLIFY_SITE_ID oder NETLIFY_TOKEN fehlt');
 	// strong: the link from the mail is often opened within seconds (eventual = up to 60 s stale)
-	return getStore({ name: 'user_tokens', siteID, token, consistency: 'strong' });
+	return getBlobStore({ name: 'user_tokens', siteID, token, consistency: 'strong' });
 }
 
 interface TokenRecord {

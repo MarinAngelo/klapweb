@@ -10,7 +10,7 @@
  * requests may count a little less, which does not matter against guessing.
  * Store not reachable → login stays possible (logged): a Blobs outage must not lock the admin out.
  */
-import { getStore } from '@netlify/blobs';
+import { getBlobStore } from '$lib/server/blobStore';
 import { env } from '$env/dynamic/private';
 import { createHash } from 'node:crypto';
 
@@ -37,7 +37,7 @@ function getAttemptStore() {
 	const siteID = env.NETLIFY_SITE_ID;
 	const token = env.NETLIFY_TOKEN;
 	if (!siteID || !token) throw new Error('Netlify Blobs: NETLIFY_SITE_ID / NETLIFY_TOKEN fehlt');
-	return getStore({ name: 'login_attempts', siteID, token });
+	return getBlobStore({ name: 'login_attempts', siteID, token });
 }
 
 const keyOf = (scope: LoginScope, ip: string) =>

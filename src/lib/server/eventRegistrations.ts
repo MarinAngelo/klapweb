@@ -1,4 +1,4 @@
-import { getStore } from '@netlify/blobs';
+import { getBlobStore } from '$lib/server/blobStore';
 import { env } from '$env/dynamic/private';
 import { randomUUID } from 'crypto';
 
@@ -18,7 +18,7 @@ export interface EventRegistration {
 }
 
 function getRegistrationStore() {
-	return getStore({
+	return getBlobStore({
 		name: 'event-registrations',
 		siteID: env.NETLIFY_SITE_ID ?? '',
 		token: env.NETLIFY_TOKEN ?? ''

@@ -190,6 +190,7 @@ Regeln:
 
 - Package `@netlify/blobs` v10: Auto-Detection funktioniert nicht mit `adapter-auto`
 - `siteID` + `token` immer explizit via `$env/dynamic/private` übergeben (nie `process.env`)
+- **Region:** jeder Store nur über `getBlobStore()` (`src/lib/server/blobStore.ts`), nie `getStore()` direkt — Region pro Branch aus `slicemachine.config.json` `"blobRegion"` (fehlt = `us-east-2`, Netlify-Standard). Ein Aufruf ohne Region sieht Daten einer anderen Region nicht. Region wechseln = Daten migrieren: `scripts/migrate-blobs-region.mjs`, Ablauf `docs/blobs-region.md`
 
 ## Teilen-Bild (`meta_image`)
 

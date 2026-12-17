@@ -9,7 +9,7 @@
  * Once «Erledigt» with invoice, the order can only become «Storniert» (the open invoice is cancelled too).
  * Event tickets and appointment bookings have their own admin areas.
  */
-import { getStore } from '@netlify/blobs';
+import { getBlobStore } from '$lib/server/blobStore';
 import { env } from '$env/dynamic/private';
 import {
 	createInvoice,
@@ -72,7 +72,7 @@ function getOrderStore() {
 			`Netlify Blobs: NETLIFY_SITE_ID=${siteID ? 'gesetzt' : 'fehlt'}, NETLIFY_TOKEN=${token ? 'gesetzt' : 'fehlt'}`
 		);
 	}
-	return getStore({ name: 'bestellungen', siteID, token });
+	return getBlobStore({ name: 'bestellungen', siteID, token });
 }
 
 export async function saveOrder(record: Omit<OrderRecord, 'id'>): Promise<string> {

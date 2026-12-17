@@ -13,7 +13,7 @@
  * Create invoices only via src/lib/server/invoicing (createInvoice: PDF incl. QR bill + storage);
  * this file is the storage layer.
  */
-import { getStore } from '@netlify/blobs';
+import { getBlobStore } from '$lib/server/blobStore';
 import { env } from '$env/dynamic/private';
 
 export interface InvoiceLineItem {
@@ -97,7 +97,7 @@ function getInvoiceStore() {
 			`Netlify Blobs: NETLIFY_SITE_ID=${siteID ? 'gesetzt' : 'fehlt'}, NETLIFY_TOKEN=${token ? 'gesetzt' : 'fehlt'}`
 		);
 	}
-	return getStore({ name: 'manuelle_rechnungen', siteID, token });
+	return getBlobStore({ name: 'manuelle_rechnungen', siteID, token });
 }
 
 export async function saveManualInvoice(record: Omit<ManualInvoiceRecord, 'id'>): Promise<string> {

@@ -8,7 +8,7 @@
  *   via siteID + token, so a shared counter would lose parallel updates.
  * - `month/YYYY-MM`: summary of a closed month, written once when the overview is opened.
  */
-import { getStore } from '@netlify/blobs';
+import { getBlobStore } from '$lib/server/blobStore';
 import { env } from '$env/dynamic/private';
 import { randomUUID } from 'crypto';
 
@@ -46,7 +46,7 @@ const empty = (): UsageTotals => ({
 });
 
 function getUsageStore() {
-	return getStore({
+	return getBlobStore({
 		name: 'chat_usage',
 		siteID: env.NETLIFY_SITE_ID ?? '',
 		token: env.NETLIFY_TOKEN ?? '',
