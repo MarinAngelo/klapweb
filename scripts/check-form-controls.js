@@ -4,7 +4,9 @@ import { existsSync } from 'node:fs';
 const allowedFiles = new Set([
 	'src/lib/components/InputField.svelte',
 	'src/lib/components/Checkbox.svelte',
-	'src/lib/components/FileField.svelte'
+	'src/lib/components/FileField.svelte',
+	// Admin password field (InputField has no password type and is styled for the website)
+	'src/lib/components/admin/AdminPasswordField.svelte'
 ]);
 const controlPattern = /<\s*(input|select|textarea)\b/i;
 const technicalPattern = /type\s*=\s*["'](?:hidden|color)["']/i;

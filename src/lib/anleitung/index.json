@@ -63,7 +63,7 @@
 	{
 		"id": "einstellungen",
 		"title": "Einstellungen (Settings)",
-		"stand": "2026-12-09",
+		"stand": "2026-12-17",
 		"sources": ["customtypes/settings/base.json"]
 	},
 	{
@@ -100,8 +100,12 @@
 	{
 		"id": "passwortschutz",
 		"title": "Passwortgeschützte Seiten",
-		"stand": "2026-11-11",
-		"sources": ["src/lib/server/pageAuth.ts"]
+		"stand": "2026-12-17",
+		"sources": [
+			"src/lib/server/pageAuth.ts",
+			"src/lib/server/pagePassword.ts",
+			"src/routes/admin/seiten"
+		]
 	},
 	{
 		"id": "mehrsprachigkeit",
@@ -180,7 +184,7 @@
 		"id": "stundenabrechnung",
 		"title": "Stundenabrechnung",
 		"feature": "stundenabrechnung",
-		"stand": "2026-12-06",
+		"stand": "2026-12-17",
 		"sources": [
 			"src/lib/server/stunden.ts",
 			"src/routes/admin/stunden",

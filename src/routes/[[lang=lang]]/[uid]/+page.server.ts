@@ -7,6 +7,7 @@ import { fetchExchangeRates } from '$lib/utils/exchangeRates.server';
 import { parseCurrencyCode, calcDisplayPrice } from '$lib/pricing';
 import { FEATURE_ECOMMERCE } from '$lib/server/features';
 import { isAdmin } from '$lib/server/adminAuth';
+import { loadPagePassword } from '$lib/server/pagePassword';
 import { hasPageAccess } from '$lib/server/pageAuth';
 import { guideChaptersFor } from '$lib/server/anleitung';
 
@@ -56,8 +57,10 @@ export async function load({ params, parent, fetch, cookies }) {
 			const isAdminBypass = isAdmin(cookies);
 
 			if (!isAdminBypass) {
-				const pagePassword = (settings.data as any).page_password as string | null;
-				if (!hasPageAccess(cookies, pagePassword)) {
+				// Layout settings come without «Seiten-Passwort» → load them for the transition
+				const rawSettings = await client.getSingle('settings', { lang: '*' }).catch(() => null);
+				const { signKey } = await loadPagePassword(rawSettings?.data as Record<string, unknown>);
+				if (!hasPageAccess(cookies, signKey)) {
 					const redirectPath = params.lang ? `/${params.lang}/${params.uid}` : `/${params.uid}`;
 					throw redirect(303, `/login?redirect=${encodeURIComponent(redirectPath)}`);
 				}

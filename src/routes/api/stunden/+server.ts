@@ -2,6 +2,7 @@ import { json } from '@sveltejs/kit';
 import { createClient } from '$lib/prismicio';
 import { FEATURE_STUNDENABRECHNUNG } from '$lib/server/features';
 import { hasPageAccess } from '$lib/server/pageAuth';
+import { loadPagePassword } from '$lib/server/pagePassword';
 import { isAdmin } from '$lib/server/adminAuth';
 import { addStunden, parseStundenInput } from '$lib/server/stunden';
 
@@ -22,8 +23,8 @@ export async function POST({ request, cookies, fetch, locals }) {
 		const settings = await createClient({ fetch })
 			.getSingle('settings')
 			.catch(() => null);
-		const pagePassword = (settings?.data as any)?.page_password as string | null;
-		if (!hasPageAccess(cookies, pagePassword)) {
+		const { signKey } = await loadPagePassword(settings?.data as Record<string, unknown>);
+		if (!hasPageAccess(cookies, signKey)) {
 			return json(
 				{ error: 'Bitte melde dich zuerst mit dem Seiten-Passwort an.' },
 				{ status: 403 }
