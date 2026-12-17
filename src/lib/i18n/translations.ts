@@ -2638,6 +2638,12 @@ export const translations: Record<string, Record<string, string>> = {
 				'Voluntary: without consent, the appointment takes place without recording. Consent can be withdrawn at any time.'
 		},
 	'Video-Raum öffnen': { 'de-ch': 'Video-Raum öffnen', 'en-us': 'Open video room' },
+	'Kommende Events': { 'de-ch': 'Kommende Events', 'en-us': 'Upcoming events' },
+	'Vergangene Events': { 'de-ch': 'Vergangene Events', 'en-us': 'Past events' },
+	'Keine kommenden Events.': { 'de-ch': 'Keine kommenden Events.', 'en-us': 'No upcoming events.' },
+	'Keine vergangenen Events.': { 'de-ch': 'Keine vergangenen Events.', 'en-us': 'No past events.' },
+	Veranstaltungsort: { 'de-ch': 'Veranstaltungsort', 'en-us': 'Venue' },
+	Online: { 'de-ch': 'Online', 'en-us': 'Online' },
 	'Öffnen Sie den Link zur Terminzeit und wählen Sie «Aus dem Browser», eine Installation ist nicht nötig.':
 		{
 			'de-ch':
