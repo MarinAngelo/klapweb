@@ -3109,6 +3109,69 @@ export const translations: Record<string, Record<string, string>> = {
 			'en-us':
 				'This website is operated by Netlify, Inc. (San Francisco, USA); access data and details submitted via the website are processed in the USA. Netlify is certified under the Swiss-U.S. Data Privacy Framework, for which the Swiss Federal Council has found an adequate level of data protection. Where it does not apply, the standard contractual clauses of the European Commission with the adaptations for Switzerland apply.'
 		},
+	// ── Admin: Seiten-Passwort ──
+	'Seiten-Passwort': { 'de-ch': 'Seiten-Passwort', 'en-us': 'Page password' },
+	'Ein Passwort ist gesetzt.': {
+		'de-ch': 'Ein Passwort ist gesetzt.',
+		'en-us': 'A password is set.'
+	},
+	'Geändert am': { 'de-ch': 'Geändert am', 'en-us': 'Changed on' },
+	'Das Passwort steht noch in Prismic (Einstellungen › «Seiten-Passwort»). Dort ist es öffentlich lesbar. Setze es hier neu und leere danach das Feld in Prismic.':
+		{
+			'de-ch':
+				'Das Passwort steht noch in Prismic (Einstellungen › «Seiten-Passwort»). Dort ist es öffentlich lesbar. Setze es hier neu und leere danach das Feld in Prismic.',
+			'en-us':
+				'The password is still stored in Prismic (Settings › «Seiten-Passwort»), where it is publicly readable. Set it here and then empty the field in Prismic.'
+		},
+	'Kein Passwort gesetzt: Geschützte Seiten lassen sich nicht öffnen.': {
+		'de-ch': 'Kein Passwort gesetzt: Geschützte Seiten lassen sich nicht öffnen.',
+		'en-us': 'No password set: protected pages cannot be opened.'
+	},
+	'In Prismic steht noch ein altes Passwort (Einstellungen › «Seiten-Passwort»). Es gilt nicht mehr, ist aber öffentlich lesbar: Leere das Feld und veröffentliche die Einstellungen.':
+		{
+			'de-ch':
+				'In Prismic steht noch ein altes Passwort (Einstellungen › «Seiten-Passwort»). Es gilt nicht mehr, ist aber öffentlich lesbar: Leere das Feld und veröffentliche die Einstellungen.',
+			'en-us':
+				'An old password is still stored in Prismic (Settings › «Seiten-Passwort»). It no longer applies but is publicly readable: empty the field and publish the settings.'
+		},
+	'Passwort gespeichert. Bisherige Freigaben sind ungültig.': {
+		'de-ch': 'Passwort gespeichert. Bisherige Freigaben sind ungültig.',
+		'en-us': 'Password saved. Previous access is no longer valid.'
+	},
+	'Passwort entfernt.': { 'de-ch': 'Passwort entfernt.', 'en-us': 'Password removed.' },
+	'Passwort wiederholen': { 'de-ch': 'Passwort wiederholen', 'en-us': 'Repeat password' },
+	'Mindestens {n} Zeichen. Gilt für alle geschützten Seiten.': {
+		'de-ch': 'Mindestens {n} Zeichen. Gilt für alle geschützten Seiten.',
+		'en-us': 'At least {n} characters. Applies to all protected pages.'
+	},
+	'Passwort entfernen': { 'de-ch': 'Passwort entfernen', 'en-us': 'Remove password' },
+	'Das Passwort ist zu kurz.': {
+		'de-ch': 'Das Passwort ist zu kurz.',
+		'en-us': 'The password is too short.'
+	},
+	'Die Passwörter stimmen nicht überein.': {
+		'de-ch': 'Die Passwörter stimmen nicht überein.',
+		'en-us': 'The passwords do not match.'
+	},
+	'Das Passwort konnte nicht gespeichert werden.': {
+		'de-ch': 'Das Passwort konnte nicht gespeichert werden.',
+		'en-us': 'The password could not be saved.'
+	},
+	'Das Passwort konnte nicht entfernt werden.': {
+		'de-ch': 'Das Passwort konnte nicht entfernt werden.',
+		'en-us': 'The password could not be removed.'
+	},
+	'Seiten-Passwort steht in Prismic und ist öffentlich lesbar': {
+		'de-ch': 'Seiten-Passwort steht in Prismic und ist öffentlich lesbar',
+		'en-us': 'Page password is stored in Prismic and publicly readable'
+	},
+	'Im Admin unter «Passwortgeschützte Seiten» setzen, danach das Feld in Prismic leeren und veröffentlichen':
+		{
+			'de-ch':
+				'Im Admin unter «Passwortgeschützte Seiten» setzen, danach das Feld in Prismic leeren und veröffentlichen',
+			'en-us':
+				'Set it in the admin under «Passwortgeschützte Seiten», then empty the field in Prismic and publish'
+		},
 	// ── Datenschutz: Hosting in Frankfurt (blobRegion eu-central-1) ──
 	'Die Angaben werden beim Hosting-Anbieter dieser Website (Netlify, Inc.) in Frankfurt (EU) gespeichert. AHV-Nummer, Bankverbindung, Arbeitsverträge und Lohnabrechnungen werden zusätzlich verschlüsselt, sodass auch der Hosting-Anbieter sie nicht lesen kann. Zugriff hat nur die verantwortliche Stelle über einen passwortgeschützten Verwaltungsbereich. Eine Benachrichtigung über neue Angaben wird per E-Mail versendet (Resend, Inc., USA) und enthält nur den Namen, nie AHV-Nummer oder Bankverbindung. Arbeitsvertrag und monatliche Lohnabrechnung erhält die Assistenzperson nicht als Anhang, sondern über einen persönlichen Link, der nach 30 Tagen abläuft. Über diesen Link kann sie die Lohnabrechnung bestätigen oder eine Unstimmigkeit melden; die verantwortliche Stelle wird darüber per E-Mail informiert.':
 		{

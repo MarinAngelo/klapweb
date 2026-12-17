@@ -1,4 +1,5 @@
 import { createClient } from '$lib/prismicio';
+import { loadPagePassword } from '$lib/server/pagePassword';
 import { pageGutter } from '$lib/utils/pageGutter';
 import { getFontSize } from '$lib/utils/fontMapper';
 import { addressFormDu, senderFormIch } from '$lib/addressForm';
@@ -138,11 +139,15 @@ export async function load({ params, fetch, cookies, url, locals }) {
 		const chatBotName = (baseSettings.data as any)?.chat_bot_name || '';
 		const chatGreeting = (baseSettings.data as any)?.chat_greeting || '';
 		const klapstudioActive = FEATURE_KLAPSTUDIO;
+		// Seiten-Passwort set (admin, transition: old Prismic field) → cookie klap_auth in use
+		const { active: pagePasswordActive } = await loadPagePassword(
+			baseSettings.data as Record<string, unknown>
+		);
 		// Cookie dialog / privacy page list only services of functions this website uses
 		const consentInUse = (
 			[
 				userBackendActive && 'user_backend',
-				!!(baseSettings.data as any)?.page_password && 'page_password',
+				pagePasswordActive && 'page_password',
 				FEATURE_ECOMMERCE && 'cart',
 				isMultilangActive && 'multilang',
 				// Aufgabenliste belongs to the resource booking (gating.json slices.Aufgaben)
@@ -254,7 +259,8 @@ export async function load({ params, fetch, cookies, url, locals }) {
 		}
 
 		return {
-			settings,
+			// Without the old field «Seiten-Passwort»: layout data ends up in the page HTML
+			settings: withoutPagePassword(settings),
 			navigation,
 			prismicTheme,
 			fonts,
@@ -304,4 +310,12 @@ export async function load({ params, fetch, cookies, url, locals }) {
 		console.error('Layout Load Error:', e);
 		throw error(500, { message: 'Technisches Problem beim Sprach-Setup im Layout.' });
 	}
+}
+
+/** Settings document without the old Prismic field «Seiten-Passwort» (never to the browser) */
+function withoutPagePassword<T extends { data?: unknown }>(doc: T): T {
+	const data = doc?.data as Record<string, unknown> | undefined;
+	if (!data || !('page_password' in data)) return doc;
+	const { page_password: _omit, ...rest } = data;
+	return { ...doc, data: rest };
 }

@@ -118,7 +118,7 @@ const ABSOLUTE_OR_SPECIAL = /^(https?:|mailto:|tel:|\/|#|\{\{)/i;
 /**
  * @typedef {{ link_type?: string; url?: string; id?: string; type?: string; uid?: string; lang?: string }} LinkField
  * @typedef {{ id: string; type: string; uid: string | null; lang: string; title: string }} DocRef
- * @typedef {{ doc: DocRef; kind: 'relative' | 'untranslated_target' | 'unknown_token' | 'map_point' | 'mail_from' | 'mail_domain' | 'termin' | 'stunden_unprotected' | 'empty_slice' | 'form_options' | 'legal_missing' | 'invoice_qr'; url?: string; problem?: import('./terminDiagnose.js').TerminProblem; target?: string; suggestion?: string; token?: string; field?: string }} LinkProblem
+ * @typedef {{ doc: DocRef; kind: 'relative' | 'untranslated_target' | 'unknown_token' | 'map_point' | 'mail_from' | 'mail_domain' | 'termin' | 'stunden_unprotected' | 'empty_slice' | 'form_options' | 'legal_missing' | 'invoice_qr' | 'page_password_prismic'; url?: string; problem?: import('./terminDiagnose.js').TerminProblem; target?: string; suggestion?: string; token?: string; field?: string }} LinkProblem
  */
 
 /** @typedef {{ slice?: string; path: string[]; inText?: boolean }} FieldCtx */
@@ -353,6 +353,14 @@ export async function checkContent(
 				token: missingFields.join(', '),
 				field: missingFields.join(', ')
 			});
+		}
+	}
+
+	// 6b2. Old field «Seiten-Passwort»: the Prismic Content API is public → the password could be
+	//      read by anyone. The password is set in the admin (/admin/seiten), the field must be empty.
+	for (const settings of docs.filter((d) => d.type === 'settings')) {
+		if (String(/** @type {any} */ (settings.data)?.page_password ?? '').trim()) {
+			links.push({ doc: ref(settings), kind: 'page_password_prismic', field: 'Seiten-Passwort' });
 		}
 	}
 
