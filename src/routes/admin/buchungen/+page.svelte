@@ -631,131 +631,7 @@
 		{/if}
 	</section>
 
-	<!-- Gesperrte Termine -->
-	{#if data.cancelledSlots.length > 0}
-		<section class="admin-card">
-			<details bind:open={openBlocked}>
-				<summary class="cursor-pointer">
-					<h2 class="admin-card-title admin-muted inline">
-						{$_('Gesperrte Termine')}
-						<span class="admin-count">({data.cancelledSlots.length})</span>
-					</h2>
-				</summary>
-				<div class="admin-table-wrap mt-3">
-					<table class="admin-table admin-table-muted">
-						<thead>
-							<tr>
-								{#each ['Datum', 'Von–Bis', 'Titel', 'Dauer', ''] as col}
-									<th>{col}</th>
-								{/each}
-							</tr>
-						</thead>
-						<tbody>
-							{#each data.cancelledSlots as s}
-								<tr>
-									<td class="nowrap line-through">{formatDateWithWeekday(s.datum, null)}</td>
-									<td class="nowrap line-through">{fmtTimeRange(s.uhrzeit, s.endzeit)}</td>
-									<td class="line-through">{s.titel}</td>
-									<td class="nowrap">{s.sessionLaenge ? s.sessionLaenge + ' min' : '–'}</td>
-									<td>
-										<form method="POST" action="?/uncancel">
-											<input type="hidden" name="id" value={s.id} />
-											<button type="submit" class="admin-link-success text-xs">Freigeben</button>
-										</form>
-									</td>
-								</tr>
-							{/each}
-						</tbody>
-					</table>
-				</div>
-			</details>
-		</section>
-	{/if}
-
-	<!-- Vergangene Buchungen: closed, loads its first block when opened -->
-	{#if data.pastBookingCount > 0}
-		<section class="admin-card">
-			<details bind:open={openPast} on:toggle={onPastToggle}>
-				<summary class="cursor-pointer">
-					<h2 class="admin-card-title admin-muted inline">
-						{$_('Vergangene Buchungen')}
-						<span class="admin-count">({data.pastBookingCount})</span>
-					</h2>
-				</summary>
-				<p class="admin-hint mb-4 mt-3">
-					{$_(
-						'Termine, die vorbei sind, der letzte zuoberst. Abgesagte und stornierte Buchungen sind nicht enthalten.'
-					)}
-				</p>
-				{#if pastBookings.length}
-					<div class="admin-table-wrap">
-						<table class="admin-table">
-							<thead>
-								<tr>
-									{#each ['Termin', 'Titel', 'Ort', 'Name', 'E-Mail', 'Quelle', 'Rechnung'] as col}
-										<th>{$_(col)}</th>
-									{/each}
-								</tr>
-							</thead>
-							<tbody>
-								{#each pastBookings as b (b.terminId)}
-									<tr>
-										<td class="nowrap">{fmtDate(b.datum, b.uhrzeit, b.endzeit)}</td>
-										<td>{b.titel || b.terminId}</td>
-										<td class="admin-muted">{b.video ? $_('Video-Termin') : b.ortName || '–'}</td>
-										<td>
-											{b.name ?? '–'}
-											{#if b.telefon}<br /><span class="admin-muted text-xs">{b.telefon}</span>{/if}
-										</td>
-										<td>{b.email ?? '–'}</td>
-										<td class="nowrap">
-											{#if b.source === 'admin'}
-												<span class="admin-badge admin-badge-purple">{$_('Betreiber')}</span>
-											{:else}
-												<span class="admin-muted text-xs">{$_('Online')}</span>
-											{/if}
-										</td>
-										<td class="nowrap">
-											{#if b.invoiceNumber}
-												<span class="admin-mono text-xs">{b.invoiceNumber}</span>
-											{:else if b.invoicePending}
-												<span class="admin-badge admin-badge-yellow text-xs"
-													>{$_('Wird nach dem Termin gesendet')}</span
-												>
-											{:else}
-												<span class="admin-muted">–</span>
-											{/if}
-										</td>
-									</tr>
-								{/each}
-							</tbody>
-						</table>
-					</div>
-				{/if}
-				<div class="mt-3 text-center">
-					{#if pastLoading}
-						<p class="admin-muted text-xs" role="status">{$_('Buchungen werden geladen…')}</p>
-					{:else if pastError}
-						<p class="admin-notice admin-notice-error">
-							{$_('Buchungen konnten nicht geladen werden.')}
-						</p>
-						<button type="button" class="admin-btn admin-btn-sm" on:click={loadPastBookings}
-							>{$_('Erneut versuchen')}</button
-						>
-					{:else if pastHasMore && pastBookings.length}
-						<button type="button" class="admin-btn admin-btn-sm" on:click={loadPastBookings}
-							>{formatProblem($_('Weitere Buchungen laden ({n} von {total})'), {
-								n: pastBookings.length,
-								total: data.pastBookingCount
-							})}</button
-						>
-					{/if}
-				</div>
-			</details>
-		</section>
-	{/if}
-
-	<!-- Freie Termine: last section, more rows load while scrolling to its end -->
+	<!-- Freie Termine: more rows load while scrolling to the end of the table -->
 	<section class="admin-card">
 		<details bind:open={openFree}>
 			<summary class="cursor-pointer">
@@ -1044,6 +920,130 @@
 			{/if}
 		</details>
 	</section>
+
+	<!-- Gesperrte Termine -->
+	{#if data.cancelledSlots.length > 0}
+		<section class="admin-card">
+			<details bind:open={openBlocked}>
+				<summary class="cursor-pointer">
+					<h2 class="admin-card-title admin-muted inline">
+						{$_('Gesperrte Termine')}
+						<span class="admin-count">({data.cancelledSlots.length})</span>
+					</h2>
+				</summary>
+				<div class="admin-table-wrap mt-3">
+					<table class="admin-table admin-table-muted">
+						<thead>
+							<tr>
+								{#each ['Datum', 'Von–Bis', 'Titel', 'Dauer', ''] as col}
+									<th>{col}</th>
+								{/each}
+							</tr>
+						</thead>
+						<tbody>
+							{#each data.cancelledSlots as s}
+								<tr>
+									<td class="nowrap line-through">{formatDateWithWeekday(s.datum, null)}</td>
+									<td class="nowrap line-through">{fmtTimeRange(s.uhrzeit, s.endzeit)}</td>
+									<td class="line-through">{s.titel}</td>
+									<td class="nowrap">{s.sessionLaenge ? s.sessionLaenge + ' min' : '–'}</td>
+									<td>
+										<form method="POST" action="?/uncancel">
+											<input type="hidden" name="id" value={s.id} />
+											<button type="submit" class="admin-link-success text-xs">Freigeben</button>
+										</form>
+									</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+			</details>
+		</section>
+	{/if}
+
+	<!-- Vergangene Buchungen: closed, loads its first block when opened -->
+	{#if data.pastBookingCount > 0}
+		<section class="admin-card">
+			<details bind:open={openPast} on:toggle={onPastToggle}>
+				<summary class="cursor-pointer">
+					<h2 class="admin-card-title admin-muted inline">
+						{$_('Vergangene Buchungen')}
+						<span class="admin-count">({data.pastBookingCount})</span>
+					</h2>
+				</summary>
+				<p class="admin-hint mb-4 mt-3">
+					{$_(
+						'Termine, die vorbei sind, der letzte zuoberst. Abgesagte und stornierte Buchungen sind nicht enthalten.'
+					)}
+				</p>
+				{#if pastBookings.length}
+					<div class="admin-table-wrap">
+						<table class="admin-table">
+							<thead>
+								<tr>
+									{#each ['Termin', 'Titel', 'Ort', 'Name', 'E-Mail', 'Quelle', 'Rechnung'] as col}
+										<th>{$_(col)}</th>
+									{/each}
+								</tr>
+							</thead>
+							<tbody>
+								{#each pastBookings as b (b.terminId)}
+									<tr>
+										<td class="nowrap">{fmtDate(b.datum, b.uhrzeit, b.endzeit)}</td>
+										<td>{b.titel || b.terminId}</td>
+										<td class="admin-muted">{b.video ? $_('Video-Termin') : b.ortName || '–'}</td>
+										<td>
+											{b.name ?? '–'}
+											{#if b.telefon}<br /><span class="admin-muted text-xs">{b.telefon}</span>{/if}
+										</td>
+										<td>{b.email ?? '–'}</td>
+										<td class="nowrap">
+											{#if b.source === 'admin'}
+												<span class="admin-badge admin-badge-purple">{$_('Betreiber')}</span>
+											{:else}
+												<span class="admin-muted text-xs">{$_('Online')}</span>
+											{/if}
+										</td>
+										<td class="nowrap">
+											{#if b.invoiceNumber}
+												<span class="admin-mono text-xs">{b.invoiceNumber}</span>
+											{:else if b.invoicePending}
+												<span class="admin-badge admin-badge-yellow text-xs"
+													>{$_('Wird nach dem Termin gesendet')}</span
+												>
+											{:else}
+												<span class="admin-muted">–</span>
+											{/if}
+										</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
+				{/if}
+				<div class="mt-3 text-center">
+					{#if pastLoading}
+						<p class="admin-muted text-xs" role="status">{$_('Buchungen werden geladen…')}</p>
+					{:else if pastError}
+						<p class="admin-notice admin-notice-error">
+							{$_('Buchungen konnten nicht geladen werden.')}
+						</p>
+						<button type="button" class="admin-btn admin-btn-sm" on:click={loadPastBookings}
+							>{$_('Erneut versuchen')}</button
+						>
+					{:else if pastHasMore && pastBookings.length}
+						<button type="button" class="admin-btn admin-btn-sm" on:click={loadPastBookings}
+							>{formatProblem($_('Weitere Buchungen laden ({n} von {total})'), {
+								n: pastBookings.length,
+								total: data.pastBookingCount
+							})}</button
+						>
+					{/if}
+				</div>
+			</details>
+		</section>
+	{/if}
 
 	{#if bookingSlot}
 		<!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
