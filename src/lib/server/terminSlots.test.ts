@@ -1,8 +1,9 @@
 /**
  * Testplan Terminbuchung, section A (Einrichtung): working days + offers → bookable slots.
+ * L1–L5: «Lücken füllen».
  */
 import { describe, expect, it } from 'vitest';
-import { expandArbeitstag } from './terminSlots';
+import { expandArbeitstag, fillGaps } from './terminSlots';
 
 const offer = (uid: string, data: Record<string, unknown> = {}) => ({
 	uid,
@@ -166,5 +167,100 @@ describe('expandArbeitstag', () => {
 		for (const day of ['2027-03-27', '2027-03-28', '2027-03-29']) {
 			expect(slots.filter((s) => s.datum === day)[0].uhrzeit).toBe('08:00');
 		}
+	});
+});
+
+describe('fillGaps («Lücken füllen»)', () => {
+	// 09:00–18:00, interval 15, 50 + 10 min
+	const day = (data: Record<string, unknown> = {}) =>
+		workday({
+			startzeit: '09:00',
+			endzeit: '18:00',
+			buchungsintervall: '15',
+			fill_gaps: true,
+			...data
+		});
+	const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+	// Free slots after bookings [start, end) in minutes (like overlapsBooking)
+	const freeAfter = (
+		slots: ReturnType<typeof expandArbeitstag>,
+		bookings: [string, string][] = []
+	) =>
+		slots.filter(
+			(s) =>
+				!bookings.some(([b, e]) => toMin(s.uhrzeit) < toMin(e) && toMin(s.blockedUntil!) > toMin(b))
+		);
+	const expand = (
+		data: Record<string, unknown> = {},
+		offers = [offer('massage', { puffer_danach: 10 })]
+	) => expandArbeitstag(day(data), offers, '2027-01-01');
+
+	it('L1: Schalter aus → alle freien Zeiten', () => {
+		const slots = expand({ fill_gaps: false });
+		expect(fillGaps(slots)).toHaveLength(33);
+	});
+
+	it('L2: leerer Tag → nur volle Stunden (Raster der Belegung 60 Min.)', () => {
+		expect(times(fillGaps(expand()))).toEqual([
+			'09:00',
+			'10:00',
+			'11:00',
+			'12:00',
+			'13:00',
+			'14:00',
+			'15:00',
+			'16:00',
+			'17:00'
+		]);
+	});
+
+	it('L3: Buchung 10:15–11:15 → direkt davor und danach, sonst im Raster ab den Abschnittsenden', () => {
+		const result = times(fillGaps(freeAfter(expand(), [['10:15', '11:15']])));
+		expect(result).toContain('09:15'); // ends at the booking
+		expect(result).toContain('11:15'); // starts at the end of the booking
+		expect(result).toContain('12:15');
+		expect(result).toContain('17:00'); // end of the day
+		expect(result).not.toContain('11:30');
+		expect(result).not.toContain('11:45');
+	});
+
+	it('L4: Pause teilt den Tag in zwei Abschnitte', () => {
+		const result = times(fillGaps(expand({ pause_von: '12:30', pause_bis: '13:30' })));
+		expect(result).toContain('11:30'); // ends at the break
+		expect(result).toContain('13:30'); // starts after the break
+		expect(result).not.toContain('11:45');
+	});
+
+	it('L5: pro Angebot getrennt; Arbeitstag ohne Schalter unverändert', () => {
+		const offers = [offer('massage', { puffer_danach: 10 }), offer('kurz', { dauer: 30 })];
+		const withGaps = expandArbeitstag(
+			day({ angebote: [{ angebot: { uid: 'massage' } }, { angebot: { uid: 'kurz' } }] }),
+			offers,
+			'2027-01-01'
+		);
+		const other = expandArbeitstag(workday({}, 'anderer'), offers, '2027-01-01');
+		const result = fillGaps([...withGaps, ...other]);
+		const kurz = times(result.filter((s) => s.baseUid === 'tag' && s.angebotId === 'kurz'));
+		expect(kurz).toEqual([
+			'09:00',
+			'09:30',
+			'10:00',
+			'10:30',
+			'11:00',
+			'11:30',
+			'12:00',
+			'12:30',
+			'13:00',
+			'13:30',
+			'14:00',
+			'14:30',
+			'15:00',
+			'15:30',
+			'16:00',
+			'16:30',
+			'17:00',
+			'17:30'
+		]);
+		expect(result.filter((s) => s.baseUid === 'anderer')).toHaveLength(other.length);
 	});
 });

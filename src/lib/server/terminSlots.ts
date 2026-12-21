@@ -23,6 +23,8 @@ export interface TerminSlot {
 	preis?: number;
 	/** Offer «Einwilligung zur Aufzeichnung abfragen»: optional checkbox in the summary */
 	recordingConsent?: true;
+	/** Working day «Lücken füllen»: interval in minutes (see fillGaps); missing = off */
+	fillGaps?: number;
 }
 
 import { formatDateWithWeekday } from '$lib/utils/formatDate';
@@ -90,6 +92,7 @@ export function expandArbeitstag(doc: any, offers: any[], fromDate: string): Ter
 		.filter((offer: any) => offer && offer.data?.aktiv !== false);
 	if (configuredOffers.length === 0) return [];
 
+	const fillGaps = d.fill_gaps === true ? interval : undefined;
 	const repeat = d.wiederholung ?? 'Keine';
 	const until: string | null = d.wiederholung_bis || null;
 	// «Wiederholen bis (Datum)» has priority: if it is set, «Anzahl Wiederholungen» is ignored
@@ -142,7 +145,8 @@ export function expandArbeitstag(doc: any, offers: any[], fromDate: string): Ter
 						vorlaufzeit: Math.max(0, Number(offerData.vorlaufzeit ?? 0)),
 						preis: Number(offerData.preis) > 0 ? Number(offerData.preis) : undefined,
 						// Booking form summary: optional checkbox «Aufzeichnung» (offer setting)
-						recordingConsent: offerData.recording_consent === true || undefined
+						recordingConsent: offerData.recording_consent === true || undefined,
+						fillGaps
 					});
 				}
 			}
@@ -157,4 +161,49 @@ export function expandArbeitstag(doc: any, offers: any[], fromDate: string): Ter
 	}
 
 	return slots;
+}
+
+/**
+ * Working days with «Lücken füllen»: of the free start times, keep only those that leave no gap
+ * nobody can book. Per working day, date and offer the free start times form runs (each one
+ * interval after the previous); a run ends at a booking, the break, a blocked slot or the end of
+ * the day. Allowed: the start times a whole number of occupations (duration + buffer, rounded up
+ * to the interval) after the start of the run or before its last start time — the time before
+ * resp. after the booking then fits further bookings exactly. Empty day with 50 + 10 min →
+ * full hours only; next to a booking → directly before or after it.
+ * Slots without `fillGaps` are kept unchanged. Input: free slots only.
+ */
+export function fillGaps<T extends TerminSlot>(free: T[]): T[] {
+	const groups = new Map<string, { slot: T; start: number }[]>();
+	for (const slot of free) {
+		const start = minutes(slot.uhrzeit);
+		if (!slot.fillGaps || start === null) continue;
+		const key = `${slot.baseUid}|${slot.datum}|${slot.angebotId}`;
+		const list = groups.get(key) ?? [];
+		list.push({ slot, start });
+		groups.set(key, list);
+	}
+	if (groups.size === 0) return free;
+
+	const keep = new Set<T>();
+	for (const list of groups.values()) {
+		list.sort((a, b) => a.start - b.start);
+		const interval = list[0].slot.fillGaps as number;
+		const blockedUntil = minutes(list[0].slot.blockedUntil ?? list[0].slot.endzeit ?? '');
+		const occupy = blockedUntil !== null ? blockedUntil - list[0].start : interval;
+		const step = Math.max(1, Math.ceil(occupy / interval)) * interval;
+		let runStart = 0;
+		for (let i = 1; i <= list.length; i++) {
+			if (i < list.length && list[i].start - list[i - 1].start === interval) continue;
+			// Run list[runStart .. i-1]
+			const first = list[runStart].start;
+			const last = list[i - 1].start;
+			for (let j = runStart; j < i; j++) {
+				const t = list[j].start;
+				if ((t - first) % step === 0 || (last - t) % step === 0) keep.add(list[j].slot);
+			}
+			runStart = i;
+		}
+	}
+	return free.filter((slot) => !slot.fillGaps || keep.has(slot));
 }

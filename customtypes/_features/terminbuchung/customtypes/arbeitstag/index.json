@@ -50,6 +50,15 @@
 					"default_value": "15"
 				}
 			},
+			"fill_gaps": {
+				"type": "Boolean",
+				"config": {
+					"label": "Lücken füllen",
+					"placeholder_false": "Nein",
+					"placeholder_true": "Ja",
+					"default_value": false
+				}
+			},
 			"angebote": {
 				"type": "Group",
 				"config": {

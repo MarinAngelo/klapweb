@@ -322,6 +322,8 @@ export function intervalHints(workdays, offers, today) {
 	/** @type {Map<string, IntervalHint>} */
 	const byKey = new Map();
 	for (const doc of workdays) {
+		// «Lücken füllen» already avoids the gaps (fillGaps in terminSlots.ts)
+		if (doc?.data?.fill_gaps === true) continue;
 		const parsed = parseWorkday(doc, offers, today);
 		if (!parsed) continue;
 		const { workday, day, dayOffers } = parsed;

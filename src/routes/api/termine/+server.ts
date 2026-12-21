@@ -1,7 +1,7 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { createClient } from '$lib/prismicio';
 import { listBookings, listCancelled } from '$lib/server/bookings';
-import { expandArbeitstag } from '$lib/server/terminSlots';
+import { expandArbeitstag, fillGaps } from '$lib/server/terminSlots';
 import { loadAllWorkdays } from '$lib/server/adminSlots';
 import { getCachedTermine, setCachedTermine } from '$lib/server/termineCache';
 import { SITE_TIME_ZONE, zonedTimeToUtc } from '$lib/utils/formatDate';
@@ -46,7 +46,7 @@ export const GET: RequestHandler = async () => {
 		}
 
 		const now = Date.now();
-		const available = allSlots.filter((slot) => {
+		const free = allSlots.filter((slot) => {
 			if (bookedIds.has(slot.id)) return false;
 			if (cancelledIds.has(slot.id)) return false;
 			// Vergangen inkl. Vorlaufzeit: ab Startzeit minus Vorlaufzeit nicht mehr buchbar
@@ -75,6 +75,9 @@ export const GET: RequestHandler = async () => {
 			}
 			return true;
 		});
+
+		// Working days with «Lücken füllen»: only start times without gaps nobody can book
+		const available = fillGaps(free);
 
 		available.sort((a, b) => {
 			const aStr = a.datum + 'T' + (a.uhrzeit || '00:00');

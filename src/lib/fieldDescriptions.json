@@ -75,6 +75,10 @@
 		"de-ch": "Ende des Arbeitstags im Format HH:MM (24 Stunden), z. B. 18:00. Der letzte Termin wird so gelegt, dass er inklusive Puffer bis zu dieser Uhrzeit fertig ist. Es gilt dieselbe Zeitzone wie bei der Startzeit.",
 		"en-us": "End of the working day in HH:MM format (24-hour clock), e.g. 18:00. The last appointment is placed so that it ends, including buffer, by this time. The same time zone as for the start time applies."
 	},
+	"arbeitstag.fill_gaps": {
+		"de-ch": "Bietet im Buchungsformular nur Anfangszeiten an, die keine Lücken hinterlassen: direkt vor oder nach einer bestehenden Buchung, an den Rändern des Tages bzw. der Pause und dazwischen im Takt der Termindauer inklusive Puffer. Beispiel: Termin 50 Minuten, Puffer 10, Buchungsintervall 15. An einem leeren Tag sind nur volle Stunden buchbar; ist 10:15–11:15 gebucht, auch 09:15 und 11:15. So passen mehr Termine in den Tag, die Kundschaft hat aber weniger Auswahl. In der Terminverwaltung siehst und buchst du weiterhin alle freien Zeiten. Nein = alle freien Anfangszeiten.",
+		"en-us": "Shows only start times in the booking form that leave no gaps: right before or after an existing booking, at the edges of the day or the break, and in between at the pace of the appointment length including buffer. Example: appointment 50 minutes, buffer 10, booking interval 15. On an empty day only full hours can be booked; if 10:15–11:15 is booked, also 09:15 and 11:15. More appointments fit into the day, but customers have less choice. In the appointment management you still see and book all free times. No = all free start times."
+	},
 	"arbeitstag.pause_bis": {
 		"de-ch": "Entsprechend Endzeit",
 		"en-us": "Corresponding end time"
