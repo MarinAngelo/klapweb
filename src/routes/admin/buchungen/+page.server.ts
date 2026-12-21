@@ -18,6 +18,7 @@ import {
 } from '$lib/server/adminFreeSlots';
 import { diagnoseArbeitstag } from '$lib/terminDiagnose.js';
 import { intervalHints, optimizationHints } from '$lib/terminOptimierung.js';
+import { isPastBooking } from '$lib/server/adminPastBookings';
 import { invalidateTermineCache } from '$lib/server/termineCache';
 import { sendDueBookingInvoices } from '$lib/server/bookingInvoices';
 import { cancelBookingByProvider } from '$lib/server/bookingCancel';
@@ -57,8 +58,10 @@ export const load: PageServerLoad = async ({ fetch }) => {
 	const nowMs = Date.now();
 	const zoned = (b: (typeof bookings)[number], time: string) =>
 		zonedTimeToUtc(b.datum, time, b.zeitzone || SITE_TIME_ZONE);
+	// Past ones: section «Vergangene Buchungen», loaded when opened (vergangene/+server.ts)
+	const pastBookingCount = bookings.filter((b) => isPastBooking(b, nowMs)).length;
 	const bookingsWithOrt = bookings
-		.filter((b) => !b.datum || zoned(b, b.endzeit || b.uhrzeit || '23:59') > nowMs)
+		.filter((b) => !isPastBooking(b, nowMs))
 		.sort((a, b) => zoned(a, a.uhrzeit || '00:00') - zoned(b, b.uhrzeit || '00:00'))
 		.map((b) => ({
 			...b,
@@ -116,6 +119,7 @@ export const load: PageServerLoad = async ({ fetch }) => {
 	return {
 		bookableOffers,
 		bookings: bookingsWithOrt,
+		pastBookingCount,
 		freeSlots,
 		freeUntil,
 		freeHasMore,

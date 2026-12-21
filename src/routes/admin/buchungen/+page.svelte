@@ -290,6 +290,50 @@
 	$: if (form?.addError) showAddSlot = true;
 	const todayIso = new Date().toISOString().slice(0, 10);
 
+	// «Vergangene Buchungen»: loaded when the section is opened, newest first, in blocks
+	type PastBooking = {
+		terminId: string;
+		datum: string;
+		uhrzeit: string;
+		endzeit?: string;
+		titel: string;
+		ortName: string;
+		video: boolean;
+		name?: string;
+		email?: string;
+		telefon?: string;
+		source?: 'online' | 'admin';
+		invoiceNumber?: string;
+		invoicePending?: boolean;
+		price?: number;
+	};
+	let pastBookings: PastBooking[] = [];
+	let pastHasMore = true;
+	let pastLoading = false;
+	let pastError = false;
+	async function loadPastBookings() {
+		if (pastLoading || !pastHasMore) return;
+		pastLoading = true;
+		pastError = false;
+		try {
+			const response = await fetch(`/admin/buchungen/vergangene?ab=${pastBookings.length}`);
+			if (!response.ok) throw new Error(String(response.status));
+			const result: { bookings: PastBooking[]; hasMore: boolean } = await response.json();
+			const known = new Set(pastBookings.map((b) => b.terminId));
+			pastBookings = [...pastBookings, ...result.bookings.filter((b) => !known.has(b.terminId))];
+			pastHasMore = result.hasMore;
+		} catch {
+			pastError = true;
+		} finally {
+			pastLoading = false;
+		}
+	}
+	function onPastToggle(event: Event) {
+		if ((event.currentTarget as HTMLDetailsElement).open && pastBookings.length === 0) {
+			loadPastBookings();
+		}
+	}
+
 	// Hints «Mehr Termine pro Tag möglich» (src/lib/terminOptimierung.js)
 	type SettingsHint = PageData['settingsHints'][number];
 	const editorHref = (id: string) =>
@@ -450,7 +494,8 @@
 			Gebuchte Termine <span class="admin-count">({data.bookings.length})</span>
 		</h2>
 		<p class="admin-hint mb-4">
-			Anstehende und laufende Termine, der nächste zuoberst. Vergangene Termine sind ausgeblendet.
+			Anstehende und laufende Termine, der nächste zuoberst. Vergangene stehen unter «Vergangene
+			Buchungen».
 		</p>
 		{#if data.bookings.length === 0}
 			<p class="admin-empty">Keine anstehenden Buchungen.</p>
@@ -588,6 +633,89 @@
 					</tbody>
 				</table>
 			</div>
+		</section>
+	{/if}
+
+	<!-- Vergangene Buchungen: closed, loads its first block when opened -->
+	{#if data.pastBookingCount > 0}
+		<section class="admin-card">
+			<details on:toggle={onPastToggle}>
+				<summary class="cursor-pointer">
+					<h2 class="admin-card-title admin-muted inline">
+						{$_('Vergangene Buchungen')}
+						<span class="admin-count">({data.pastBookingCount})</span>
+					</h2>
+				</summary>
+				<p class="admin-hint mb-4 mt-3">
+					{$_(
+						'Termine, die vorbei sind, der letzte zuoberst. Abgesagte und stornierte Buchungen sind nicht enthalten.'
+					)}
+				</p>
+				{#if pastBookings.length}
+					<div class="admin-table-wrap">
+						<table class="admin-table">
+							<thead>
+								<tr>
+									{#each ['Termin', 'Titel', 'Ort', 'Name', 'E-Mail', 'Quelle', 'Rechnung'] as col}
+										<th>{$_(col)}</th>
+									{/each}
+								</tr>
+							</thead>
+							<tbody>
+								{#each pastBookings as b (b.terminId)}
+									<tr>
+										<td class="nowrap">{fmtDate(b.datum, b.uhrzeit, b.endzeit)}</td>
+										<td>{b.titel || b.terminId}</td>
+										<td class="admin-muted">{b.video ? $_('Video-Termin') : b.ortName || '–'}</td>
+										<td>
+											{b.name ?? '–'}
+											{#if b.telefon}<br /><span class="admin-muted text-xs">{b.telefon}</span>{/if}
+										</td>
+										<td>{b.email ?? '–'}</td>
+										<td class="nowrap">
+											{#if b.source === 'admin'}
+												<span class="admin-badge admin-badge-purple">{$_('Betreiber')}</span>
+											{:else}
+												<span class="admin-muted text-xs">{$_('Online')}</span>
+											{/if}
+										</td>
+										<td class="nowrap">
+											{#if b.invoiceNumber}
+												<span class="admin-mono text-xs">{b.invoiceNumber}</span>
+											{:else if b.invoicePending}
+												<span class="admin-badge admin-badge-yellow text-xs"
+													>{$_('Wird nach dem Termin gesendet')}</span
+												>
+											{:else}
+												<span class="admin-muted">–</span>
+											{/if}
+										</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
+				{/if}
+				<div class="mt-3 text-center">
+					{#if pastLoading}
+						<p class="admin-muted text-xs" role="status">{$_('Buchungen werden geladen…')}</p>
+					{:else if pastError}
+						<p class="admin-notice admin-notice-error">
+							{$_('Buchungen konnten nicht geladen werden.')}
+						</p>
+						<button type="button" class="admin-btn admin-btn-sm" on:click={loadPastBookings}
+							>{$_('Erneut versuchen')}</button
+						>
+					{:else if pastHasMore && pastBookings.length}
+						<button type="button" class="admin-btn admin-btn-sm" on:click={loadPastBookings}
+							>{formatProblem($_('Weitere Buchungen laden ({n} von {total})'), {
+								n: pastBookings.length,
+								total: data.pastBookingCount
+							})}</button
+						>
+					{/if}
+				</div>
+			</details>
 		</section>
 	{/if}
 

@@ -1051,6 +1051,37 @@ export const translations: Record<string, Record<string, string>> = {
 				'Ist das Intervall kleiner als die Einheit, entstehen zwischen Buchungen Lücken, die niemand buchen kann.',
 			'en-us': 'If the interval is smaller than the unit, bookings leave gaps nobody can book.'
 		},
+	'Vergangene Buchungen': {
+		'de-ch': 'Vergangene Buchungen',
+		'en-us': 'Past bookings'
+	},
+	'Termine, die vorbei sind, der letzte zuoberst. Abgesagte und stornierte Buchungen sind nicht enthalten.':
+		{
+			'de-ch':
+				'Termine, die vorbei sind, der letzte zuoberst. Abgesagte und stornierte Buchungen sind nicht enthalten.',
+			'en-us':
+				'Appointments that are over, the latest first. Bookings cancelled by you or the customer are not included.'
+		},
+	Betreiber: {
+		'de-ch': 'Betreiber',
+		'en-us': 'Operator'
+	},
+	'Wird nach dem Termin gesendet': {
+		'de-ch': 'Wird nach dem Termin gesendet',
+		'en-us': 'Sent after the appointment'
+	},
+	'Buchungen werden geladen…': {
+		'de-ch': 'Buchungen werden geladen…',
+		'en-us': 'Loading bookings…'
+	},
+	'Buchungen konnten nicht geladen werden.': {
+		'de-ch': 'Buchungen konnten nicht geladen werden.',
+		'en-us': 'Bookings could not be loaded.'
+	},
+	'Weitere Buchungen laden ({n} von {total})': {
+		'de-ch': 'Weitere Buchungen laden ({n} von {total})',
+		'en-us': 'Load more bookings ({n} of {total})'
+	},
 	'Kein «Arbeitstag» veröffentlicht': {
 		'de-ch': 'Kein «Arbeitstag» veröffentlicht',
 		'en-us': 'No «Arbeitstag» (working day) published'
