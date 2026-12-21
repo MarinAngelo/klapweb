@@ -4958,7 +4958,145 @@ export const translations: Record<string, Record<string, string>> = {
 	'Sozialabzüge CHF': { 'de-ch': 'Sozialabzüge CHF', 'en-us': 'Social insurance deductions CHF' },
 	'Quellensteuer CHF': { 'de-ch': 'Quellensteuer CHF', 'en-us': 'Withholding tax CHF' },
 	'Helles Design': { 'de-ch': 'Helles Design', 'en-us': 'Light theme' },
-	'Dunkles Design': { 'de-ch': 'Dunkles Design', 'en-us': 'Dark theme' }
+	'Dunkles Design': { 'de-ch': 'Dunkles Design', 'en-us': 'Dark theme' },
+	'Buchung «{titel}» wirklich löschen (Termin wird wieder frei)?': {
+		'de-ch': 'Buchung «{titel}» wirklich löschen (Termin wird wieder frei)?',
+		'en-us': 'Really delete booking «{titel}» (the slot becomes free again)?'
+	},
+	'Termin «{titel}» absagen? Die Kundin / der Kunde erhält eine E-Mail, der Termin wird nicht wieder buchbar.':
+		{
+			'de-ch':
+				'Termin «{titel}» absagen? Die Kundin / der Kunde erhält eine E-Mail, der Termin wird nicht wieder buchbar.',
+			'en-us':
+				'Cancel appointment «{titel}»? The customer receives an e-mail, the slot will not become bookable again.'
+		},
+	'Termin «{titel}» absagen? Es ist keine E-Mail hinterlegt — bitte die Kundin / den Kunden selbst informieren. Der Termin wird nicht wieder buchbar.':
+		{
+			'de-ch':
+				'Termin «{titel}» absagen? Es ist keine E-Mail hinterlegt — bitte die Kundin / den Kunden selbst informieren. Der Termin wird nicht wieder buchbar.',
+			'en-us':
+				'Cancel appointment «{titel}»? No e-mail address on file — please inform the customer yourself. The slot will not become bookable again.'
+		},
+	'Optionale Nachricht an die Kundin / den Kunden (z. B. Grund):': {
+		'de-ch': 'Optionale Nachricht an die Kundin / den Kunden (z. B. Grund):',
+		'en-us': 'Optional message to the customer (e.g. reason):'
+	},
+	'Termin «{titel}» sperren (wird nicht mehr buchbar)?': {
+		'de-ch': 'Termin «{titel}» sperren (wird nicht mehr buchbar)?',
+		'en-us': 'Block appointment «{titel}» (no longer bookable)?'
+	},
+	'{n} Termine sperren (werden nicht mehr buchbar)?': {
+		'de-ch': '{n} Termine sperren (werden nicht mehr buchbar)?',
+		'en-us': 'Block {n} appointments (no longer bookable)?'
+	},
+	'Termin «{titel}» von {name} abgesagt, E-Mail gesendet. Der Termin bleibt gesperrt.': {
+		'de-ch': 'Termin «{titel}» von {name} abgesagt, E-Mail gesendet. Der Termin bleibt gesperrt.',
+		'en-us': 'Appointment «{titel}» of {name} cancelled, e-mail sent. The slot stays blocked.'
+	},
+	'Termin «{titel}» abgesagt, E-Mail gesendet. Der Termin bleibt gesperrt.': {
+		'de-ch': 'Termin «{titel}» abgesagt, E-Mail gesendet. Der Termin bleibt gesperrt.',
+		'en-us': 'Appointment «{titel}» cancelled, e-mail sent. The slot stays blocked.'
+	},
+	'Termin «{titel}» von {name} abgesagt. Der Termin bleibt gesperrt.': {
+		'de-ch': 'Termin «{titel}» von {name} abgesagt. Der Termin bleibt gesperrt.',
+		'en-us': 'Appointment «{titel}» of {name} cancelled. The slot stays blocked.'
+	},
+	'Termin «{titel}» abgesagt. Der Termin bleibt gesperrt.': {
+		'de-ch': 'Termin «{titel}» abgesagt. Der Termin bleibt gesperrt.',
+		'en-us': 'Appointment «{titel}» cancelled. The slot stays blocked.'
+	},
+	'Termin für {name} gebucht.': {
+		'de-ch': 'Termin für {name} gebucht.',
+		'en-us': 'Appointment booked for {name}.'
+	},
+	'Gebuchte Termine': { 'de-ch': 'Gebuchte Termine', 'en-us': 'Booked appointments' },
+	'Anstehende und laufende Termine, der nächste zuoberst. Vergangene stehen unter «Vergangene Buchungen».':
+		{
+			'de-ch':
+				'Anstehende und laufende Termine, der nächste zuoberst. Vergangene stehen unter «Vergangene Buchungen».',
+			'en-us':
+				'Upcoming and ongoing appointments, the next one at the top. Past ones are under «Past bookings».'
+		},
+	'Keine anstehenden Buchungen.': {
+		'de-ch': 'Keine anstehenden Buchungen.',
+		'en-us': 'No upcoming bookings.'
+	},
+	'Gebucht am': { 'de-ch': 'Gebucht am', 'en-us': 'Booked on' },
+	'Von–Bis': { 'de-ch': 'Von–Bis', 'en-us': 'From–To' },
+	Zeitzone: { 'de-ch': 'Zeitzone', 'en-us': 'Time zone' },
+	'kMeet-Raum dieser Buchung in einem neuen Tab öffnen': {
+		'de-ch': 'kMeet-Raum dieser Buchung in einem neuen Tab öffnen',
+		'en-us': 'Open the kMeet room of this booking in a new tab'
+	},
+	'Video-Termin öffnen': { 'de-ch': 'Video-Termin öffnen', 'en-us': 'Open video appointment' },
+	'Einwilligung zur Aufzeichnung erteilt am {datum} (jederzeit widerrufbar)': {
+		'de-ch': 'Einwilligung zur Aufzeichnung erteilt am {datum} (jederzeit widerrufbar)',
+		'en-us': 'Consent to recording given on {datum} (revocable at any time)'
+	},
+	'Einwilligung zur Aufzeichnung erteilt (jederzeit widerrufbar)': {
+		'de-ch': 'Einwilligung zur Aufzeichnung erteilt (jederzeit widerrufbar)',
+		'en-us': 'Consent to recording given (revocable at any time)'
+	},
+	'Keine Einwilligung zur Aufzeichnung – bitte nicht aufzeichnen': {
+		'de-ch': 'Keine Einwilligung zur Aufzeichnung – bitte nicht aufzeichnen',
+		'en-us': 'No consent to recording – please do not record'
+	},
+	'Aufzeichnung: ja': { 'de-ch': 'Aufzeichnung: ja', 'en-us': 'Recording: yes' },
+	'Aufzeichnung: nein': { 'de-ch': 'Aufzeichnung: nein', 'en-us': 'Recording: no' },
+	'Absagen: Die Kundin / der Kunde erhält eine E-Mail, eine offene Rechnung wird storniert. Der Termin bleibt gesperrt (nicht wieder buchbar).':
+		{
+			'de-ch':
+				'Absagen: Die Kundin / der Kunde erhält eine E-Mail, eine offene Rechnung wird storniert. Der Termin bleibt gesperrt (nicht wieder buchbar).',
+			'en-us':
+				'Cancel: the customer receives an e-mail, an open invoice is cancelled. The slot stays blocked (not bookable again).'
+		},
+	Absagen: { 'de-ch': 'Absagen', 'en-us': 'Cancel' },
+	'Löschen: Entfernt die Buchung still, ohne E-Mail und ohne Rechnungsänderung. Der Termin wird wieder frei buchbar. Für Test- oder Fehlbuchungen.':
+		{
+			'de-ch':
+				'Löschen: Entfernt die Buchung still, ohne E-Mail und ohne Rechnungsänderung. Der Termin wird wieder frei buchbar. Für Test- oder Fehlbuchungen.',
+			'en-us':
+				'Delete: removes the booking silently, without e-mail and without changing invoices. The slot becomes bookable again. For test or wrong bookings.'
+		},
+	'Keine freien Termine.': { 'de-ch': 'Keine freien Termine.', 'en-us': 'No free appointments.' },
+	'Ausgewählte sperren': { 'de-ch': 'Ausgewählte sperren', 'en-us': 'Block selected' },
+	'Auswahlmodus beenden': { 'de-ch': 'Auswahlmodus beenden', 'en-us': 'End selection mode' },
+	'Bereich auswählen': { 'de-ch': 'Bereich auswählen', 'en-us': 'Select range' },
+	'Startpunkt antippen': { 'de-ch': 'Startpunkt antippen', 'en-us': 'Tap the start point' },
+	'Endpunkt antippen': { 'de-ch': 'Endpunkt antippen', 'en-us': 'Tap the end point' },
+	'Keine Auswahl': { 'de-ch': 'Keine Auswahl', 'en-us': 'No selection' },
+	'Alle freien Termine auswählen': {
+		'de-ch': 'Alle freien Termine auswählen',
+		'en-us': 'Select all free appointments'
+	},
+	'Filter zurücksetzen': { 'de-ch': 'Filter zurücksetzen', 'en-us': 'Reset filters' },
+	'Nach Datum filtern': { 'de-ch': 'Nach Datum filtern', 'en-us': 'Filter by date' },
+	'Nach Titel filtern': { 'de-ch': 'Nach Titel filtern', 'en-us': 'Filter by title' },
+	'Keine Termine für diesen Filter.': {
+		'de-ch': 'Keine Termine für diesen Filter.',
+		'en-us': 'No appointments for this filter.'
+	},
+	'Termin {titel} auswählen': {
+		'de-ch': 'Termin {titel} auswählen',
+		'en-us': 'Select appointment {titel}'
+	},
+	'Für Kunde buchen': { 'de-ch': 'Für Kunde buchen', 'en-us': 'Book for customer' },
+	Sperren: { 'de-ch': 'Sperren', 'en-us': 'Block' },
+	Freigeben: { 'de-ch': 'Freigeben', 'en-us': 'Release' },
+	'Für Bestätigung und Erinnerung; leer = keine E-Mails': {
+		'de-ch': 'Für Bestätigung und Erinnerung; leer = keine E-Mails',
+		'en-us': 'For confirmation and reminder; empty = no e-mails'
+	},
+	'Bestätigung per E-Mail senden': {
+		'de-ch': 'Bestätigung per E-Mail senden',
+		'en-us': 'Send confirmation by e-mail'
+	},
+	'Buchung fehlt.': { 'de-ch': 'Buchung fehlt.', 'en-us': 'Booking missing.' },
+	'Buchung nicht gefunden.': { 'de-ch': 'Buchung nicht gefunden.', 'en-us': 'Booking not found.' },
+	'Termin fehlt': { 'de-ch': 'Termin fehlt', 'en-us': 'Appointment missing' },
+	'Name fehlt': { 'de-ch': 'Name fehlt', 'en-us': 'Name missing' },
+	'E-Mail ist ungültig': { 'de-ch': 'E-Mail ist ungültig', 'en-us': 'E-mail is invalid' },
+	'Buchung fehlgeschlagen': { 'de-ch': 'Buchung fehlgeschlagen', 'en-us': 'Booking failed' }
 };
 
 /**
