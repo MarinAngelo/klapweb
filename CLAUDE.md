@@ -205,6 +205,12 @@ Regeln:
 - **Hinweis «Vorschau aktiv – Vorschau beenden»** (`PreviewNotice.svelte` im Root-Layout, Popover API): erscheint nur, wenn das Cookie gesetzt ist und die Prismic-Leiste nach 5 s fehlt (Brave/Safari/private Fenster blockieren sie: Script von prismic.io, Drittanbieter-Cookies). «Vorschau beenden» löscht das Cookie und öffnet die Seite ohne `/preview`. **Nie bei sichtbarer Leiste anzeigen:** Die Vorschau ist auch eine Sitzung bei prismic.io; die Leiste setzt ein gelöschtes Cookie aus dieser Sitzung neu — beenden kann sie nur das Kreuz der Leiste (`closeSession`)
 - Diagnose bei altem Stand: privates Fenster bzw. `curl` gegen die Seite. Redakteurs-Anleitung: Kapitel «Vorschau»
 
+## Prismic nicht erreichbar
+
+- **Nur ein fehlendes Dokument ist ein 404.** In Loads Prismic-Fehler mit `rethrowUnlessNotFound(e, kontext)` (`src/lib/server/prismicErrors.ts`) prüfen, erst danach das eigene 404 werfen: Netzwerkfehler, Zeitüberschreitung, Prismic-Störung → 503 «Prismic nicht erreichbar» (sonst «Seite nicht gefunden» bzw. in Zweitsprachen das Fenster «Übersetzung fehlt» mit Umleitung)
+- Zeitgrenze 15 s pro Anfrage in `createClient()` (`src/lib/prismicio.ts`, eigener `AbortController` + Timer — `AbortSignal.timeout()` hält SvelteKits `Request` nur schwach)
+- Fällt das Root-Layout aus, zeigt SvelteKit `src/error.html` (statisch, DE + EN, ohne Theme); Fehler einzelner Seiten `+error.svelte` (503 = «Website vorübergehend nicht erreichbar»)
+
 ## Prismic Link-Felder in Custom Types
 
 - **NIEMALS `"select": "document"` setzen** auf Link-Feldern — das blockiert externe URLs (Web Links) komplett!

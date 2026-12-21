@@ -29,6 +29,27 @@ const routes: prismic.ClientConfig['routes'] = [
 	{ type: 'theme', path: '/' }
 ];
 
+/** Longest wait per Prismic request: a hanging connection becomes an error instead of a page
+ * that loads forever (layout/pages then show «Prismic nicht erreichbar», prismicErrors.ts) */
+const PRISMIC_TIMEOUT_MS = 15_000;
+
+function withTimeout(fetchFn: typeof globalThis.fetch | undefined): typeof globalThis.fetch {
+	const base = fetchFn ?? globalThis.fetch.bind(globalThis);
+	return (input, init) => {
+		if (init?.signal) return base(input, init);
+		// Own controller + timer instead of AbortSignal.timeout(): SvelteKit wraps the call in a
+		// Request that holds the signal only weakly (undici) → it was garbage collected and
+		// never fired. The timer keeps the controller alive until the request settles.
+		const controller = new AbortController();
+		const timer = setTimeout(
+			() =>
+				controller.abort(new Error(`Prismic: keine Antwort nach ${PRISMIC_TIMEOUT_MS / 1000} s`)),
+			PRISMIC_TIMEOUT_MS
+		);
+		return base(input, { ...init, signal: controller.signal }).finally(() => clearTimeout(timer));
+	};
+}
+
 /**
  * Creates a Prismic client for the project's repository. The client is used to
  * query content from the Prismic API.
@@ -43,7 +64,8 @@ export const createClient = ({ cookies, ...config }: CreateClientConfig = {}) =>
 				cache: 'no-store'
 			}
 		},
-		...config
+		...config,
+		fetch: withTimeout(config.fetch as typeof globalThis.fetch | undefined)
 	});
 
 	enableAutoPreviews({ client, cookies });

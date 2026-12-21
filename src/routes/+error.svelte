@@ -35,6 +35,8 @@
 		);
 	})();
 	$: missingTranslation = $page.status === 404 && !!pathLang;
+	// 503: no connection to Prismic (prismicErrors.ts) → no content at all, reloading helps
+	$: unavailable = $page.status === 503;
 	// url.search is not available while prerendering → only in the browser
 	$: defaultHref = '/' + segments.slice(1).join('/') + (browser ? $page.url.search : '');
 
@@ -59,21 +61,33 @@
 {:else if !missingTranslation}
 	<Bounded as="section" class="text-center">
 		<div class="error-content">
-			<h1>
-				{$page.status === 404 ? $_('Seite nicht gefunden') : $_('Etwas ist schiefgelaufen')}
-			</h1>
-			<p class="error-text">
-				{$page.status === 404
-					? $_('Diese Seite gibt es nicht oder sie wurde verschoben.')
-					: $_('Bitte versuche es später noch einmal.')}
-				{$_('Hier geht es zurück zur Startseite oder direkt zum Kontakt.')}
-			</p>
-			<div class="error-actions">
-				<Button href={homeHref} text={$_('Zur Startseite')} mb={false} />
-				{#if contactEmail}
-					<Button href={`mailto:${contactEmail}`} text={$_('Kontakt aufnehmen')} mb={false} />
-				{/if}
-			</div>
+			{#if unavailable}
+				<h1>{$_('Website vorübergehend nicht erreichbar')}</h1>
+				<p class="error-text">
+					{$_(
+						'Die Inhalte dieser Website konnten gerade nicht geladen werden. Bitte in ein paar Minuten erneut versuchen.'
+					)}
+				</p>
+				<div class="error-actions">
+					<Button href={$page.url.pathname} text={$_('Seite neu laden')} mb={false} />
+				</div>
+			{:else}
+				<h1>
+					{$page.status === 404 ? $_('Seite nicht gefunden') : $_('Etwas ist schiefgelaufen')}
+				</h1>
+				<p class="error-text">
+					{$page.status === 404
+						? $_('Diese Seite gibt es nicht oder sie wurde verschoben.')
+						: $_('Bitte versuche es später noch einmal.')}
+					{$_('Hier geht es zurück zur Startseite oder direkt zum Kontakt.')}
+				</p>
+				<div class="error-actions">
+					<Button href={homeHref} text={$_('Zur Startseite')} mb={false} />
+					{#if contactEmail}
+						<Button href={`mailto:${contactEmail}`} text={$_('Kontakt aufnehmen')} mb={false} />
+					{/if}
+				</div>
+			{/if}
 		</div>
 	</Bounded>
 {/if}

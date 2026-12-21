@@ -5374,7 +5374,19 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Links öffnen die Seite direkt ohne Passwortabfrage (Admin-Bypass).',
 		'en-us': 'Links open the page directly without a password prompt (admin bypass).'
 	},
-	'Öffnen (bypass)': { 'de-ch': 'Öffnen (bypass)', 'en-us': 'Open (bypass)' }
+	'Öffnen (bypass)': { 'de-ch': 'Öffnen (bypass)', 'en-us': 'Open (bypass)' },
+	'Website vorübergehend nicht erreichbar': {
+		'de-ch': 'Website vorübergehend nicht erreichbar',
+		'en-us': 'Website temporarily unavailable'
+	},
+	'Die Inhalte dieser Website konnten gerade nicht geladen werden. Bitte in ein paar Minuten erneut versuchen.':
+		{
+			'de-ch':
+				'Die Inhalte dieser Website konnten gerade nicht geladen werden. Bitte in ein paar Minuten erneut versuchen.',
+			'en-us':
+				'The content of this website could not be loaded just now. Please try again in a few minutes.'
+		},
+	'Seite neu laden': { 'de-ch': 'Seite neu laden', 'en-us': 'Reload page' }
 };
 
 /**
