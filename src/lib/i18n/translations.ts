@@ -5338,7 +5338,43 @@ export const translations: Record<string, Record<string, string>> = {
 	Reminder: { 'de-ch': 'Reminder', 'en-us': 'Reminder' },
 	Aktionen: { 'de-ch': 'Aktionen', 'en-us': 'Actions' },
 	Aufgabe: { 'de-ch': 'Aufgabe', 'en-us': 'Task' },
-	'Erledigt am': { 'de-ch': 'Erledigt am', 'en-us': 'Completed on' }
+	'Erledigt am': { 'de-ch': 'Erledigt am', 'en-us': 'Completed on' },
+	'Annahme von {name} wirklich löschen?': {
+		'de-ch': 'Annahme von {name} wirklich löschen?',
+		'en-us': 'Really delete the acceptance of {name}?'
+	},
+	'Noch keine Annahmen vorhanden.': {
+		'de-ch': 'Noch keine Annahmen vorhanden.',
+		'en-us': 'No acceptances yet.'
+	},
+	Bonus: { 'de-ch': 'Bonus', 'en-us': 'Bonus' },
+	'Annahme bestätigen': { 'de-ch': 'Annahme bestätigen', 'en-us': 'Confirm acceptance' },
+	'Credits (anpassen)': { 'de-ch': 'Credits (anpassen)', 'en-us': 'Credits (adjust)' },
+	'Antwort an Mieter (optional)': {
+		'de-ch': 'Antwort an Mieter (optional)',
+		'en-us': 'Reply to tenant (optional)'
+	},
+	'Freigeben & Erledigt': { 'de-ch': 'Freigeben & Erledigt', 'en-us': 'Approve & done' },
+	'Als erledigt markieren': { 'de-ch': 'Als erledigt markieren', 'en-us': 'Mark as done' },
+	Buchung: { 'de-ch': 'Buchung', 'en-us': 'Booking' },
+	'Angenommen am': { 'de-ch': 'Angenommen am', 'en-us': 'Accepted on' },
+	'Event-Anmeldungen': { 'de-ch': 'Event-Anmeldungen', 'en-us': 'Event registrations' },
+	'Noch keine Anmeldungen vorhanden.': {
+		'de-ch': 'Noch keine Anmeldungen vorhanden.',
+		'en-us': 'No registrations yet.'
+	},
+	'{n} Anmeldung': { 'de-ch': '{n} Anmeldung', 'en-us': '{n} registration' },
+	'{n} Anmeldungen': { 'de-ch': '{n} Anmeldungen', 'en-us': '{n} registrations' },
+	Betrag: { 'de-ch': 'Betrag', 'en-us': 'Amount' },
+	'Keine passwortgeschützten Seiten gefunden.': {
+		'de-ch': 'Keine passwortgeschützten Seiten gefunden.',
+		'en-us': 'No password-protected pages found.'
+	},
+	'Links öffnen die Seite direkt ohne Passwortabfrage (Admin-Bypass).': {
+		'de-ch': 'Links öffnen die Seite direkt ohne Passwortabfrage (Admin-Bypass).',
+		'en-us': 'Links open the page directly without a password prompt (admin bypass).'
+	},
+	'Öffnen (bypass)': { 'de-ch': 'Öffnen (bypass)', 'en-us': 'Open (bypass)' }
 };
 
 /**

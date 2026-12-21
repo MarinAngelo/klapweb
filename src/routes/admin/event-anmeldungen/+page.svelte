@@ -2,6 +2,7 @@
 	import type { PageData } from './$types';
 	import AdminHeader from '$lib/components/admin/AdminHeader.svelte';
 	import type { EventRegistration } from '$lib/server/eventRegistrations';
+	import { _ } from '$lib/stores/i18n';
 
 	export let data: PageData;
 
@@ -94,13 +95,13 @@
 	}
 </script>
 
-<svelte:head><title>Event Anmeldungen – Admin</title></svelte:head>
+<svelte:head><title>{$_('Event-Anmeldungen')} – Admin</title></svelte:head>
 
 <div class="admin-container">
-	<AdminHeader title="Event Anmeldungen" count={data.registrations.length}></AdminHeader>
+	<AdminHeader title={$_('Event-Anmeldungen')} count={data.registrations.length}></AdminHeader>
 
 	{#if data.registrations.length === 0}
-		<p class="admin-empty">Noch keine Anmeldungen vorhanden.</p>
+		<p class="admin-empty">{$_('Noch keine Anmeldungen vorhanden.')}</p>
 	{:else}
 		{#each groups as group}
 			<section class="admin-card">
@@ -113,9 +114,10 @@
 					{/if}
 					<div class="ml-auto flex items-center gap-2">
 						<span class="admin-muted text-sm"
-							>{group.registrations.length} Anmeldung{group.registrations.length !== 1
-								? 'en'
-								: ''}</span
+							>{$_(group.registrations.length === 1 ? '{n} Anmeldung' : '{n} Anmeldungen').replace(
+								'{n}',
+								String(group.registrations.length)
+							)}</span
 						>
 						<button type="button" class="admin-btn admin-btn-sm" on:click={() => downloadCsv(group)}
 							>↓ CSV</button
@@ -131,12 +133,9 @@
 					<table class="admin-table">
 						<thead>
 							<tr>
-								<th>Datum</th>
-								<th>Name</th>
-								<th>E-Mail</th>
-								<th>Betrag</th>
-								<th>Zahlung</th>
-								<th>Rechnung</th>
+								{#each ['Datum', 'Name', 'E-Mail', 'Betrag', 'Zahlung', 'Rechnung'] as col}
+									<th>{$_(col)}</th>
+								{/each}
 								<th></th>
 							</tr>
 						</thead>
@@ -153,7 +152,7 @@
 												? 'admin-badge-blue'
 												: 'admin-badge-green'}"
 										>
-											{r.paymentMethod === 'rechnung' ? 'Rechnung' : 'Bar'}
+											{$_(r.paymentMethod === 'rechnung' ? 'Rechnung' : 'Bar')}
 										</span>
 									</td>
 									<td class="nowrap admin-muted text-xs">{r.invoiceNumber}</td>
@@ -162,11 +161,13 @@
 											method="POST"
 											action="?/delete"
 											on:submit={(e) => {
-												if (!confirm('Eintrag löschen?')) e.preventDefault();
+												if (!confirm($_('Eintrag löschen?'))) e.preventDefault();
 											}}
 										>
 											<input type="hidden" name="id" value={r.id} />
-											<button type="submit" class="admin-link-danger text-xs">Löschen</button>
+											<button type="submit" class="admin-link-danger text-xs"
+												>{$_('Löschen')}</button
+											>
 										</form>
 									</td>
 								</tr>

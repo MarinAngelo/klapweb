@@ -22,10 +22,10 @@
 	}
 </script>
 
-<svelte:head><title>Passwortgeschützte Seiten</title></svelte:head>
+<svelte:head><title>{$_('Passwortgeschützte Seiten')}</title></svelte:head>
 
 <div class="admin-container">
-	<AdminHeader title="🔒 Passwortgeschützte Seiten" count={data.pages.length} />
+	<AdminHeader title="🔒 {$_('Passwortgeschützte Seiten')}" count={data.pages.length} />
 
 	<section class="admin-card">
 		<h2 class="admin-card-title">{$_('Seiten-Passwort')}</h2>
@@ -105,17 +105,19 @@
 
 	<section class="admin-card">
 		{#if data.pages.length === 0}
-			<p class="admin-empty">Keine passwortgeschützten Seiten gefunden.</p>
+			<p class="admin-empty">{$_('Keine passwortgeschützten Seiten gefunden.')}</p>
 		{:else}
-			<p class="admin-intro">Links öffnen die Seite direkt ohne Passwortabfrage (Admin-Bypass).</p>
+			<p class="admin-intro">
+				{$_('Links öffnen die Seite direkt ohne Passwortabfrage (Admin-Bypass).')}
+			</p>
 			<div class="admin-table-wrap">
 				<table class="admin-table">
 					<thead>
 						<tr>
-							<th>Titel</th>
+							<th>{$_('Titel')}</th>
 							<th>UID</th>
-							<th>Sprache</th>
-							<th>Aktion</th>
+							<th>{$_('Sprache')}</th>
+							<th>{$_('Aktion')}</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -131,7 +133,7 @@
 										rel="noopener"
 										class="admin-btn admin-btn-dark admin-btn-sm"
 									>
-										Öffnen (bypass) ↗
+										{$_('Öffnen (bypass)')} ↗
 									</a>
 								</td>
 							</tr>

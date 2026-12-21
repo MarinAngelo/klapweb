@@ -42,23 +42,24 @@
 	let erledigtMinuten: Record<string, string> = {};
 
 	function confirmLoeschen(e: SubmitEvent, name: string) {
-		if (!confirm(`Annahme von ${name} wirklich löschen?`)) e.preventDefault();
+		if (!confirm($_('Annahme von {name} wirklich löschen?').replace('{name}', name)))
+			e.preventDefault();
 	}
 </script>
 
-<svelte:head><title>Aufgaben-Annahmen</title></svelte:head>
+<svelte:head><title>{$_('Aufgaben-Annahmen')}</title></svelte:head>
 
 <div class="admin-container">
-	<AdminHeader title="Aufgaben-Annahmen" count={data.annahmen.length}>
+	<AdminHeader title={$_('Aufgaben-Annahmen')} count={data.annahmen.length}>
 		<a href="/admin/aufgaben/e-mails" class="admin-btn">{$_('E-Mail-Vorschau')}</a>
 	</AdminHeader>
 
 	{#if data.blobError}
-		<p class="admin-notice admin-notice-error admin-mono">Fehler: {data.blobError}</p>
+		<p class="admin-notice admin-notice-error admin-mono">{$_('Fehler')}: {data.blobError}</p>
 	{/if}
 
 	{#if data.annahmen.length === 0}
-		<p class="admin-empty">Noch keine Annahmen vorhanden.</p>
+		<p class="admin-empty">{$_('Noch keine Annahmen vorhanden.')}</p>
 	{:else}
 		{#each grouped as [aufgabeUid, annahmen]}
 			{@const prio = !annahmen[0]?.bonus ? data.prioritaeten[annahmen[0]?.aufgabeUid] : undefined}
@@ -66,7 +67,7 @@
 				<h2 class="admin-card-title">
 					{groupTitle(annahmen[0]) || aufgabeUid}
 					{#if prio}
-						<span class="admin-badge {prioBadge[prio] ?? ''}">Priorität: {prio}</span>
+						<span class="admin-badge {prioBadge[prio] ?? ''}">{$_('Priorität')}: {prio}</span>
 					{/if}
 					<span class="admin-count">({annahmen.length})</span>
 				</h2>
@@ -75,7 +76,7 @@
 						<thead>
 							<tr>
 								{#each ['Status', 'Name', 'E-Mail', 'Buchung', 'Credit-Typ', 'Credits', 'Minuten', 'Kommentar', 'Angenommen am', 'Erledigt am', 'Aktionen'] as col}
-									<th>{col}</th>
+									<th>{$_(col)}</th>
 								{/each}
 							</tr>
 						</thead>
@@ -84,17 +85,17 @@
 								<tr>
 									<td class="nowrap">
 										<span class="admin-badge {statusBadge[a.status] ?? ''}">
-											{statusLabels[a.status] ?? a.status}
+											{statusLabels[a.status] ? $_(statusLabels[a.status]) : a.status}
 										</span>
 									</td>
 									<td class="nowrap">{a.name}</td>
 									<td class="nowrap">{a.email}</td>
 									<td class="text-xs">
-										<span class="admin-muted">Buchungs-ID:</span><br />
+										<span class="admin-muted">{$_('Buchungs-ID')}:</span><br />
 										<span class="admin-mono select-all">{a.buchungId}</span>
 									</td>
 									<td class="nowrap"
-										>{a.bonus ? 'Bonus' : a.creditTyp === 'fest' ? 'Fest' : 'Zeitbasiert'}</td
+										>{$_(a.bonus ? 'Bonus' : a.creditTyp === 'fest' ? 'Fest' : 'Zeitbasiert')}</td
 									>
 									<td class="nowrap"
 										>{a.credits != null
@@ -116,7 +117,7 @@
 														type="submit"
 														class="admin-btn admin-btn-primary admin-btn-sm admin-btn-block"
 													>
-														Annahme bestätigen
+														{$_('Annahme bestätigen')}
 													</button>
 												</form>
 											{/if}
@@ -129,7 +130,7 @@
 												>
 													<input type="hidden" name="id" value={a.id} />
 													<label for="credits-{a.id}" class="admin-hint mt-0"
-														>Credits (anpassen)</label
+														>{$_('Credits (anpassen)')}</label
 													>
 													<input
 														id="credits-{a.id}"
@@ -142,14 +143,14 @@
 													<textarea
 														name="betreiber_antwort"
 														rows="3"
-														placeholder="Antwort an Mieter (optional)"
+														placeholder={$_('Antwort an Mieter (optional)')}
 														class="admin-input admin-input-sm resize-y"
 													></textarea>
 													<button
 														type="submit"
 														class="admin-btn admin-btn-success admin-btn-sm admin-btn-block"
 													>
-														✓ Freigeben &amp; Erledigt
+														✓ {$_('Freigeben & Erledigt')}
 													</button>
 												</form>
 											{/if}
@@ -166,7 +167,7 @@
 															type="number"
 															name="minuten"
 															min="1"
-															placeholder="Minuten"
+															placeholder={$_('Minuten')}
 															bind:value={erledigtMinuten[a.id]}
 															class="admin-input admin-input-sm"
 														/>
@@ -175,7 +176,7 @@
 														type="submit"
 														class="admin-btn admin-btn-success admin-btn-sm admin-btn-block"
 													>
-														Als erledigt markieren
+														{$_('Als erledigt markieren')}
 													</button>
 												</form>
 											{/if}
@@ -183,7 +184,7 @@
 												<form method="POST" action="?/zuruecksetzen" use:enhance>
 													<input type="hidden" name="id" value={a.id} />
 													<button type="submit" class="admin-btn admin-btn-sm admin-btn-block">
-														↺ Zurücksetzen
+														↺ {$_('Zurücksetzen')}
 													</button>
 												</form>
 											{/if}
@@ -198,7 +199,7 @@
 													type="submit"
 													class="admin-btn admin-btn-danger-outline admin-btn-sm admin-btn-block"
 												>
-													Löschen
+													{$_('Löschen')}
 												</button>
 											</form>
 										</div>
