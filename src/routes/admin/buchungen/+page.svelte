@@ -777,6 +777,13 @@
 							{/if}
 						</span>
 					</div>
+					{#if freeSlots.some((s) => s.online !== undefined)}
+						<p class="admin-muted mb-2 text-xs">
+							{$_(
+								'Arbeitstage mit «Lücken füllen»: Die Website bietet nur die Zeiten mit «online» an, die blassen kannst du hier für Kunden buchen. Zeiten ohne Markierung (Arbeitstage ohne «Lücken füllen») werden alle online angeboten.'
+							)}
+						</p>
+					{/if}
 					<div class="admin-table-wrap">
 						<table class="admin-table">
 							<thead>
@@ -891,7 +898,16 @@
 											{/if}
 										</td>
 										<td class="nowrap">{formatDateWithWeekday(s.datum, null)}</td>
-										<td class="nowrap">{fmtTimeRange(s.uhrzeit, s.endzeit)}</td>
+										<td class="nowrap" class:admin-muted={s.online === false}>
+											{fmtTimeRange(s.uhrzeit, s.endzeit)}
+											{#if s.online}
+												<span
+													class="admin-badge admin-badge-green ml-1 text-xs"
+													title={$_('Wird auf der Website angeboten (Lücken füllen)')}
+													>{$_('online')}</span
+												>
+											{/if}
+										</td>
 										<td>{s.titel}</td>
 										<td class="nowrap">{s.sessionLaenge ? s.sessionLaenge + ' min' : '–'}</td>
 										<td class="admin-muted">{s.zeitzone}</td>

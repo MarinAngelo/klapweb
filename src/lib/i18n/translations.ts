@@ -1053,6 +1053,18 @@ export const translations: Record<string, Record<string, string>> = {
 		},
 	'Gesperrte Termine': { 'de-ch': 'Gesperrte Termine', 'en-us': 'Blocked appointments' },
 	'Freie Termine': { 'de-ch': 'Freie Termine', 'en-us': 'Free appointments' },
+	online: { 'de-ch': 'online', 'en-us': 'online' },
+	'Wird auf der Website angeboten (Lücken füllen)': {
+		'de-ch': 'Wird auf der Website angeboten (Lücken füllen)',
+		'en-us': 'Offered on the website (fill gaps)'
+	},
+	'Arbeitstage mit «Lücken füllen»: Die Website bietet nur die Zeiten mit «online» an, die blassen kannst du hier für Kunden buchen. Zeiten ohne Markierung (Arbeitstage ohne «Lücken füllen») werden alle online angeboten.':
+		{
+			'de-ch':
+				'Arbeitstage mit «Lücken füllen»: Die Website bietet nur die Zeiten mit «online» an, die blassen kannst du hier für Kunden buchen. Zeiten ohne Markierung (Arbeitstage ohne «Lücken füllen») werden alle online angeboten.',
+			'en-us':
+				'Working days with «fill gaps»: the website only offers the times marked «online», you can book the faded ones here for customers. Times without a mark (working days without «fill gaps») are all offered online.'
+		},
 	'Vergangene Buchungen': {
 		'de-ch': 'Vergangene Buchungen',
 		'en-us': 'Past bookings'
