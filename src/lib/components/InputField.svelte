@@ -78,6 +78,8 @@
 	let preselectedOffer = '';
 	let offerWithoutSlots = false;
 	let termineLoading = false;
+	// Empty-state hint only after the first load (prerendered HTML has no slots yet)
+	let termineLoaded = false;
 	let termineError = false;
 	let selectedTermin = '';
 	// Steps from the customer's view: offer → day → time
@@ -361,6 +363,7 @@
 			termineError = true;
 		} finally {
 			termineLoading = false;
+			termineLoaded = true;
 		}
 	}
 
@@ -689,7 +692,9 @@
 					{/if}
 				</p>
 			{:else if termine.length === 0}
-				<p class="text-sm opacity-60">{$_('Keine verfügbaren Termine.')}</p>
+				{#if termineLoaded}
+					<p class="text-sm text-muted">{$_('Keine verfügbaren Termine.')}</p>
+				{/if}
 			{:else}
 				{#if preselectedOffer}
 					<p class="termin-offer-hint text-sm">
