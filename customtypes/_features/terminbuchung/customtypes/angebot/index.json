@@ -24,11 +24,11 @@
 			},
 			"dauer": {
 				"type": "Number",
-				"config": { "label": "Dauer (Minuten)", "placeholder": "60" }
+				"config": { "label": "Dauer (Minuten)", "placeholder": "50" }
 			},
 			"puffer_danach": {
 				"type": "Number",
-				"config": { "label": "Puffer danach (Minuten)", "placeholder": "0" }
+				"config": { "label": "Puffer danach (Minuten)", "placeholder": "10" }
 			},
 			"vorlaufzeit": {
 				"type": "Number",
