@@ -17,10 +17,11 @@ import {
 	toClientSlot
 } from '$lib/server/adminFreeSlots';
 import { diagnoseArbeitstag } from '$lib/terminDiagnose.js';
+import { intervalHints, optimizationHints } from '$lib/terminOptimierung.js';
 import { invalidateTermineCache } from '$lib/server/termineCache';
 import { sendDueBookingInvoices } from '$lib/server/bookingInvoices';
 import { cancelBookingByProvider } from '$lib/server/bookingCancel';
-import { createClient } from '$lib/prismicio';
+import { createClient, repositoryName } from '$lib/prismicio';
 import {
 	ADMIN_SLOT_PREFIX,
 	addAdminSlot,
@@ -94,6 +95,14 @@ export const load: PageServerLoad = async ({ fetch }) => {
 						.filter((h) => h.problems.length > 0);
 	}
 
+	// Unfavourable settings: more appointments per day possible (src/lib/terminOptimierung.js)
+	const prismicWorkdays = (slotSources?.workdays ?? []).filter(
+		(doc) => !String(doc.uid).startsWith(ADMIN_SLOT_PREFIX)
+	);
+	const offers = slotSources?.offers ?? [];
+	const settingsHints = optimizationHints(prismicWorkdays, offers, today);
+	const gapHints = intervalHints(prismicWorkdays, offers, today);
+
 	// Offers for «Termin hinzufügen» (active, with duration)
 	const bookableOffers = (slotSources?.offers ?? [])
 		.filter((o: any) => o.data?.aktiv !== false && Number(o.data?.dauer) > 0)
@@ -113,6 +122,9 @@ export const load: PageServerLoad = async ({ fetch }) => {
 		freeTotal: allFreeSlots.length,
 		cancelledSlots,
 		freeSlotHints,
+		settingsHints,
+		gapHints,
+		repositoryName,
 		blobError
 	};
 };

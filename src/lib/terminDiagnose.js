@@ -21,7 +21,7 @@ const STEP_DAYS = /** @type {Record<string, number>} */ ({
 });
 
 /** Last day of the series ('' = no end) */
-function lastDay(/** @type {any} */ d) {
+export function lastDay(/** @type {any} */ d) {
 	const repeat = d.wiederholung ?? 'Keine';
 	if (!repeat || repeat === 'Keine') return d.datum ?? '';
 	// «Wiederholen bis (Datum)» has priority over «Anzahl Wiederholungen» (terminSlots.ts)

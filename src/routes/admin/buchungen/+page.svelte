@@ -290,6 +290,52 @@
 	$: if (form?.addError) showAddSlot = true;
 	const todayIso = new Date().toISOString().slice(0, 10);
 
+	// Hints «Mehr Termine pro Tag möglich» (src/lib/terminOptimierung.js)
+	type SettingsHint = PageData['settingsHints'][number];
+	const editorHref = (id: string) =>
+		`https://${data.repositoryName}.prismic.io/builder/pages/${id}`;
+	const clock = (value: number) =>
+		`${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`;
+	function hintSummary(hint: SettingsHint): string {
+		const s = hint.settings;
+		let text = formatProblem(
+			$_(
+				'{dauer} + {puffer} Min., Intervall {intervall} Min., {von}–{bis}: höchstens {n} Termine pro Tag.'
+			),
+			{
+				dauer: s.duration,
+				puffer: s.buffer,
+				intervall: s.interval,
+				von: clock(s.start),
+				bis: clock(s.end),
+				n: hint.capacity
+			}
+		);
+		if (s.pauseStart !== null && s.pauseEnd !== null && s.pauseEnd > s.pauseStart) {
+			text += ` ${formatProblem($_('Pause {von}–{bis}.'), { von: clock(s.pauseStart), bis: clock(s.pauseEnd) })}`;
+		}
+		if (hint.idle > 0) {
+			text += ` ${formatProblem($_('Nach jedem Termin bleiben {minuten} Min. ungenutzt.'), { minuten: hint.idle })}`;
+		}
+		return text;
+	}
+
+	function gapSummary(hint: PageData['gapHints'][number]): string {
+		const offers = hint.offers
+			.map((o) =>
+				formatProblem($_('{titel} ({minuten} Min.)'), { titel: o.titel, minuten: o.occupy })
+			)
+			.join(', ');
+		let text = formatProblem(
+			$_('Mit Puffer: {angebote}. Gemeinsame Einheit {einheit} Min., Intervall {intervall} Min.'),
+			{ angebote: offers, einheit: hint.unit, intervall: hint.settings.interval }
+		);
+		if (hint.settings.interval < hint.unit) {
+			text += ` ${$_('Ist das Intervall kleiner als die Einheit, entstehen zwischen Buchungen Lücken, die niemand buchen kann.')}`;
+		}
+		return text;
+	}
+
 	function confirmRemove(e: SubmitEvent, titel: string) {
 		if (!confirm($_('Freien Termin «{titel}» entfernen?').replace('{titel}', titel))) return;
 		actionLoading = true;
@@ -325,6 +371,77 @@
 
 	{#if data.blobError}
 		<p class="admin-notice admin-notice-error admin-mono">Fehler: {data.blobError}</p>
+	{/if}
+
+	{#if data.settingsHints.length || data.gapHints.length}
+		<!-- Unfavourable settings in Prismic: more appointments per day possible -->
+		<details class="admin-notice admin-notice-warn">
+			<summary class="cursor-pointer font-semibold">
+				{formatProblem($_('Mehr Termine pro Tag möglich ({n})'), {
+					n: data.settingsHints.length + data.gapHints.length
+				})}
+			</summary>
+			<p class="m-0 mt-2">
+				{$_(
+					'Mit diesen Einstellungen bleibt Zeit ungenutzt. Kleine Änderungen in Prismic ergeben mehr buchbare Termine pro Tag:'
+				)}
+			</p>
+			<ul class="m-0 mt-3 flex list-none flex-col gap-4 p-0">
+				{#each data.settingsHints as hint}
+					<li>
+						<p class="m-0 font-semibold">
+							<a href={editorHref(hint.offer.id)} target="_blank" rel="noopener"
+								>{hint.offer.titel} ↗</a
+							>
+							·
+							{#each hint.workdays as workday, i}{#if i},
+								{/if}<a href={editorHref(workday.id)} target="_blank" rel="noopener"
+									>{workday.label} ↗</a
+								>{/each}
+						</p>
+						<p class="m-0">{hintSummary(hint)}</p>
+						<ul class="m-0 pl-5">
+							{#each hint.suggestions as suggestion}
+								<li>
+									{formatProblem($_(suggestion.key), suggestion.params)}
+									({suggestion.target === 'angebot' ? $_('Angebot') : $_('Arbeitstag')}) → {formatProblem(
+										$_('{n} Termine pro Tag (+{mehr})'),
+										{
+											n: suggestion.capacity,
+											mehr: suggestion.gain
+										}
+									)}
+								</li>
+							{/each}
+						</ul>
+					</li>
+				{/each}
+				{#each data.gapHints as hint}
+					<li>
+						<p class="m-0 font-semibold">
+							{#each hint.offers as offer, i}{#if i},
+								{/if}<a href={editorHref(offer.id)} target="_blank" rel="noopener"
+									>{offer.titel} ↗</a
+								>{/each}
+							·
+							{#each hint.workdays as workday, i}{#if i},
+								{/if}<a href={editorHref(workday.id)} target="_blank" rel="noopener"
+									>{workday.label} ↗</a
+								>{/each}
+						</p>
+						<p class="m-0">{gapSummary(hint)}</p>
+						<ul class="m-0 pl-5">
+							{#each hint.suggestions as suggestion}
+								<li>
+									{formatProblem($_(suggestion.key), suggestion.params)}
+									({suggestion.target === 'angebot' ? $_('Angebot') : $_('Arbeitstag')})
+								</li>
+							{/each}
+						</ul>
+					</li>
+				{/each}
+			</ul>
+		</details>
 	{/if}
 
 	<!-- Gebuchte Termine -->

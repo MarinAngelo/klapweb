@@ -971,6 +971,86 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Mögliche Ursachen in Prismic',
 		'en-us': 'Possible causes in Prismic'
 	},
+	'Mehr Termine pro Tag möglich ({n})': {
+		'de-ch': 'Mehr Termine pro Tag möglich ({n})',
+		'en-us': 'More appointments per day possible ({n})'
+	},
+	'Mit diesen Einstellungen bleibt Zeit ungenutzt. Kleine Änderungen in Prismic ergeben mehr buchbare Termine pro Tag:':
+		{
+			'de-ch':
+				'Mit diesen Einstellungen bleibt Zeit ungenutzt. Kleine Änderungen in Prismic ergeben mehr buchbare Termine pro Tag:',
+			'en-us':
+				'These settings leave time unused. Small changes in Prismic give more bookable appointments per day:'
+		},
+	'{dauer} + {puffer} Min., Intervall {intervall} Min., {von}–{bis}: höchstens {n} Termine pro Tag.':
+		{
+			'de-ch':
+				'{dauer} + {puffer} Min., Intervall {intervall} Min., {von}–{bis}: höchstens {n} Termine pro Tag.',
+			'en-us':
+				'{dauer} + {puffer} min, interval {intervall} min, {von}–{bis}: at most {n} appointments per day.'
+		},
+	'Pause {von}–{bis}.': {
+		'de-ch': 'Pause {von}–{bis}.',
+		'en-us': 'Break {von}–{bis}.'
+	},
+	'Nach jedem Termin bleiben {minuten} Min. ungenutzt.': {
+		'de-ch': 'Nach jedem Termin bleiben {minuten} Min. ungenutzt.',
+		'en-us': '{minuten} min stay unused after every appointment.'
+	},
+	'{n} Termine pro Tag (+{mehr})': {
+		'de-ch': '{n} Termine pro Tag (+{mehr})',
+		'en-us': '{n} appointments per day (+{mehr})'
+	},
+	'«Puffer danach» {neu} statt {alt} Min.': {
+		'de-ch': '«Puffer danach» {neu} statt {alt} Min.',
+		'en-us': '«Puffer danach» (buffer) {neu} instead of {alt} min'
+	},
+	'«Dauer» {neu} statt {alt} Min.': {
+		'de-ch': '«Dauer» {neu} statt {alt} Min.',
+		'en-us': '«Dauer» (duration) {neu} instead of {alt} min'
+	},
+	'«Buchungsintervall» {neu} statt {alt} Min.': {
+		'de-ch': '«Buchungsintervall» {neu} statt {alt} Min.',
+		'en-us': '«Buchungsintervall» (interval) {neu} instead of {alt} min'
+	},
+	'«Pause» {neu} statt {alt}': {
+		'de-ch': '«Pause» {neu} statt {alt}',
+		'en-us': '«Pause» (break) {neu} instead of {alt}'
+	},
+	'«Endzeit» {neu} statt {alt}': {
+		'de-ch': '«Endzeit» {neu} statt {alt}',
+		'en-us': '«Endzeit» (end time) {neu} instead of {alt}'
+	},
+	Arbeitstag: {
+		'de-ch': 'Arbeitstag',
+		'en-us': 'Working day'
+	},
+	'«Buchungsintervall» {neu} statt {alt} Min.: keine Lücken zwischen Buchungen': {
+		'de-ch': '«Buchungsintervall» {neu} statt {alt} Min.: keine Lücken zwischen Buchungen',
+		'en-us': '«Buchungsintervall» (interval) {neu} instead of {alt} min: no gaps between bookings'
+	},
+	'Angebot «{titel}» ({minuten} Min. mit Puffer) verhindert Intervall {intervall} Min.: z. B. «Dauer» {neu} statt {alt} Min.':
+		{
+			'de-ch':
+				'Angebot «{titel}» ({minuten} Min. mit Puffer) verhindert Intervall {intervall} Min.: z. B. «Dauer» {neu} statt {alt} Min.',
+			'en-us':
+				'Offer «{titel}» ({minuten} min incl. buffer) prevents interval {intervall} min: e.g. «Dauer» (duration) {neu} instead of {alt} min'
+		},
+	'{titel} ({minuten} Min.)': {
+		'de-ch': '{titel} ({minuten} Min.)',
+		'en-us': '{titel} ({minuten} min)'
+	},
+	'Mit Puffer: {angebote}. Gemeinsame Einheit {einheit} Min., Intervall {intervall} Min.': {
+		'de-ch':
+			'Mit Puffer: {angebote}. Gemeinsame Einheit {einheit} Min., Intervall {intervall} Min.',
+		'en-us': 'Incl. buffer: {angebote}. Common unit {einheit} min, interval {intervall} min.'
+	},
+	'Ist das Intervall kleiner als die Einheit, entstehen zwischen Buchungen Lücken, die niemand buchen kann.':
+		{
+			'de-ch':
+				'Ist das Intervall kleiner als die Einheit, entstehen zwischen Buchungen Lücken, die niemand buchen kann.',
+			'en-us': 'If the interval is smaller than the unit, bookings leave gaps nobody can book.'
+		},
 	'Kein «Arbeitstag» veröffentlicht': {
 		'de-ch': 'Kein «Arbeitstag» veröffentlicht',
 		'en-us': 'No «Arbeitstag» (working day) published'
