@@ -401,21 +401,15 @@ test('E9: Filter + «Alle» wählt nur Sichtbares, Filterwechsel leert die Auswa
 	await expect(async () => {
 		await admin.getByLabel('Nach Datum filtern').fill(DATE);
 		await title.selectOption('Massage 90 Minuten');
-		await expect(tv.section('Freie Termine').locator('tbody tr')).toHaveCount(1, { timeout: 1000 });
+		await expect(tv.section('Freie Termine').locator('tr[data-slot-date]')).toHaveCount(1, {
+			timeout: 1000
+		});
 	}).toPass({ timeout: 20_000 });
 	await admin.getByLabel('Alle freien Termine auswählen').check();
 	await expect(bulk).toHaveText(/\(1\)/);
 	await title.selectOption('');
 	await expect(bulk).toHaveText(/\(0\)/);
 	await openAdmin();
-});
-
-test('E14: vergangene Termine nur zum Lesen', async () => {
-	await openAdmin();
-	const past = tv.section('Vergangene Termine');
-	test.skip(!(await past.count()), 'keine vergangenen Termine im Repo');
-	await expect(past.locator('tbody tr').first()).toBeVisible();
-	await expect(past.locator('button, input, a')).toHaveCount(0);
 });
 
 test('A5: zwei Angebote zur selben Zeit – nach Buchung des einen ist das andere gesperrt', async ({

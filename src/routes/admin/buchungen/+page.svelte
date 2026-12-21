@@ -4,16 +4,115 @@
 	import { formatDateWithWeekday } from '$lib/utils/formatDate';
 	import { _ } from '$lib/stores/i18n';
 	import { formatProblem } from '$lib/terminDiagnose.js';
+	import { onMount, tick } from 'svelte';
 	export let data: PageData;
 	export let form: ActionData;
 
-	// «Für Kunde buchen»: slot the operator books for a customer (modal)
 	type FreeSlot = PageData['freeSlots'][number];
+
+	// Free slots: the page brings the first block, further blocks load while scrolling
+	// (IntersectionObserver on the end of the table) or for the day chosen in the date filter
+	let freeSlots: FreeSlot[] = [];
+	let freeUntil = '';
+	let freeHasMore = false;
+	let freeLoading = false;
+	let freeError = false;
+	// New page data (e.g. after an action) → start again with its first block
+	$: resetFreeSlots(data);
+	function resetFreeSlots(d: PageData) {
+		freeSlots = d.freeSlots;
+		freeUntil = d.freeUntil;
+		freeHasMore = d.freeHasMore;
+	}
+
+	const addDays = (date: string, days: number) => {
+		const d = new Date(date + 'T12:00:00Z');
+		d.setUTCDate(d.getUTCDate() + days);
+		return d.toISOString().slice(0, 10);
+	};
+
+	/** Loads the next block (or up to `until`) */
+	async function loadFreeSlots(until?: string) {
+		if (freeLoading || !freeHasMore) return;
+		freeLoading = true;
+		freeError = false;
+		try {
+			const params = new URLSearchParams({ von: freeUntil });
+			if (until) params.set('bis', until);
+			const response = await fetch(`/admin/buchungen/freie-termine?${params}`);
+			if (!response.ok) throw new Error(String(response.status));
+			const result: { slots: FreeSlot[]; until: string; hasMore: boolean } = await response.json();
+			const known = new Set(freeSlots.map((s) => s.id));
+			freeSlots = [...freeSlots, ...result.slots.filter((s) => !known.has(s.id))];
+			freeUntil = result.until;
+			freeHasMore = result.hasMore;
+		} catch {
+			freeError = true;
+		} finally {
+			freeLoading = false;
+		}
+		// End of the table still visible (short block) → next one
+		await tick();
+		if (!until && !filterDate && freeHasMore && !freeError && sentinelVisible()) loadFreeSlots();
+	}
+
+	let sentinel: HTMLElement | undefined;
+	let observer: IntersectionObserver | undefined;
+	const sentinelVisible = () =>
+		!!sentinel && sentinel.getBoundingClientRect().top < window.innerHeight + 600;
+	$: if (observer && sentinel) observer.observe(sentinel);
+
+	// Actions reload the page (native form submit): keep loaded blocks + scroll position
+	const VIEW_KEY = 'klap_admin_buchungen_view';
+	function rememberView() {
+		try {
+			sessionStorage.setItem(
+				VIEW_KEY,
+				JSON.stringify({ until: freeUntil, scrollY: window.scrollY, at: Date.now() })
+			);
+		} catch {
+			/* storage blocked: start at the top */
+		}
+	}
+	async function restoreView() {
+		let view: { until?: string; scrollY?: number; at?: number } | null = null;
+		try {
+			view = JSON.parse(sessionStorage.getItem(VIEW_KEY) ?? 'null');
+			sessionStorage.removeItem(VIEW_KEY);
+		} catch {
+			return;
+		}
+		if (!view?.at || Date.now() - view.at > 60_000) return;
+		if (view.until && view.until > freeUntil) await loadFreeSlots(view.until);
+		await tick();
+		window.scrollTo(0, view.scrollY ?? 0);
+	}
+
+	onMount(() => {
+		observer = new IntersectionObserver(
+			(entries) => {
+				// Day filter: its slots are loaded already (onDateFilterChange)
+				if (!filterDate && entries.some((e) => e.isIntersecting)) loadFreeSlots();
+			},
+			{ rootMargin: '600px' }
+		);
+		restoreView();
+		return () => observer?.disconnect();
+	});
+
+	const monthLabel = (datum: string) =>
+		new Date(datum + 'T12:00:00Z').toLocaleDateString('de-CH', {
+			month: 'long',
+			year: 'numeric',
+			timeZone: 'UTC'
+		});
+
+	// «Für Kunde buchen»: slot the operator books for a customer (modal)
 	let bookingSlot: FreeSlot | null = null;
 	let bookingEmail = '';
 	// Error from the action → reopen the modal with the message
 	$: if (form?.bookId && !bookingSlot) {
-		bookingSlot = data.freeSlots.find((s) => s.id === form?.bookId) ?? null;
+		bookingSlot = freeSlots.find((s) => s.id === form?.bookId) ?? null;
 	}
 
 	function openBooking(slot: FreeSlot) {
@@ -153,18 +252,24 @@
 
 	$: allFreeSelected = visibleSlots.length > 0 && selectedFreeSlots.length === visibleSlots.length;
 
-	// Column filters for the free slots (Datum, Titel) — client-side
+	// Column filters for the free slots (Datum, Titel) — client-side on the loaded rows
 	let filterDate = '';
 	let filterOffer = '';
-	$: offerTitles = [...new Set(data.freeSlots.map((s) => s.titel))].sort((a, b) =>
-		a.localeCompare(b, 'de')
-	);
-	$: visibleSlots = data.freeSlots.filter((s) => {
+	$: offerTitles = [
+		...new Set([...data.bookableOffers.map((o) => o.titel), ...freeSlots.map((s) => s.titel)])
+	].sort((a, b) => a.localeCompare(b, 'de'));
+	$: visibleSlots = freeSlots.filter((s) => {
 		if (filterDate && s.datum !== filterDate) return false;
 		if (filterOffer && s.titel !== filterOffer) return false;
 		return true;
 	});
 	$: isFiltered = !!(filterDate || filterOffer);
+
+	// Day not loaded yet → load up to and including it (e.g. to block a whole day in March)
+	function onDateFilterChange() {
+		onFilterChange();
+		if (filterDate && filterDate >= freeUntil) loadFreeSlots(addDays(filterDate, 1));
+	}
 
 	// Selection refers to the visible rows → reset when the filter changes
 	function onFilterChange() {
@@ -194,7 +299,8 @@
 
 <svelte:head><title>Buchungen</title></svelte:head>
 
-<div class="admin-container">
+<!-- Capture: runs before the confirm handlers, which reload the page via form.submit() -->
+<div class="admin-container" on:submit|capture={rememberView}>
 	<AdminHeader title="Terminverwaltung">
 		<a href="/admin/buchungen/e-mails" class="admin-btn">{$_('E-Mail-Vorschau')}</a>
 	</AdminHeader>
@@ -332,13 +438,51 @@
 		{/if}
 	</section>
 
-	<!-- Freie Termine -->
+	<!-- Gesperrte Termine -->
+	{#if data.cancelledSlots.length > 0}
+		<section class="admin-card">
+			<h2 class="admin-card-title admin-muted">
+				Gesperrte Termine <span class="admin-count">({data.cancelledSlots.length})</span>
+			</h2>
+			<div class="admin-table-wrap">
+				<table class="admin-table admin-table-muted">
+					<thead>
+						<tr>
+							{#each ['Datum', 'Von–Bis', 'Titel', 'Dauer', ''] as col}
+								<th>{col}</th>
+							{/each}
+						</tr>
+					</thead>
+					<tbody>
+						{#each data.cancelledSlots as s}
+							<tr>
+								<td class="nowrap line-through">{formatDateWithWeekday(s.datum, null)}</td>
+								<td class="nowrap line-through">{fmtTimeRange(s.uhrzeit, s.endzeit)}</td>
+								<td class="line-through">{s.titel}</td>
+								<td class="nowrap">{s.sessionLaenge ? s.sessionLaenge + ' min' : '–'}</td>
+								<td>
+									<form method="POST" action="?/uncancel">
+										<input type="hidden" name="id" value={s.id} />
+										<button type="submit" class="admin-link-success text-xs">Freigeben</button>
+									</form>
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		</section>
+	{/if}
+
+	<!-- Freie Termine: last section, more rows load while scrolling to its end -->
 	<section class="admin-card">
 		<h2 class="admin-card-title">
 			Freie Termine <span class="admin-count"
-				>({isFiltered
-					? `${visibleSlots.length} von ${data.freeSlots.length}`
-					: data.freeSlots.length})</span
+				>({data.freeTotal}{isFiltered
+					? ` · ${$_('{n} angezeigt').replace('{n}', String(visibleSlots.length))}`
+					: freeSlots.length < data.freeTotal
+						? ` · ${$_('{n} geladen').replace('{n}', String(freeSlots.length))}`
+						: ''})</span
 			>
 		</h2>
 		<div class="mb-4">
@@ -426,7 +570,7 @@
 				</div>
 			</form>
 		{/if}
-		{#if data.freeSlots.length === 0}
+		{#if data.freeTotal === 0}
 			<p class="admin-empty">Keine freien Termine.</p>
 			{#if data.freeSlotHints.length}
 				<!-- Why: missing or contradictory entries in Prismic (src/lib/terminDiagnose.js) -->
@@ -503,9 +647,10 @@
 									<input
 										type="date"
 										class="admin-input admin-input-sm"
+										min={todayIso}
 										aria-label="Nach Datum filtern"
 										bind:value={filterDate}
-										on:change={onFilterChange}
+										on:change={onDateFilterChange}
 									/>
 								</th>
 								<th></th>
@@ -530,8 +675,16 @@
 							{#if visibleSlots.length === 0}
 								<tr><td colspan="7" class="admin-empty">Keine Termine für diesen Filter.</td></tr>
 							{/if}
-							{#each visibleSlots as s, i}
-								<tr class:admin-row-selected={mobileSelectionMode && mobileRangeStartIndex === i}>
+							{#each visibleSlots as s, i (s.id)}
+								{#if i === 0 || visibleSlots[i - 1].datum.slice(0, 7) !== s.datum.slice(0, 7)}
+									<tr class="admin-group-row">
+										<th colspan="7" scope="colgroup">{monthLabel(s.datum)}</th>
+									</tr>
+								{/if}
+								<tr
+									data-slot-date={s.datum}
+									class:admin-row-selected={mobileSelectionMode && mobileRangeStartIndex === i}
+								>
 									<td class="nowrap">
 										<input
 											type="checkbox"
@@ -584,75 +737,25 @@
 						</tbody>
 					</table>
 				</div>
+				<div bind:this={sentinel} class="mt-3 text-center">
+					{#if freeLoading}
+						<p class="admin-muted text-xs" role="status">{$_('Termine werden geladen…')}</p>
+					{:else if freeHasMore}
+						{#if freeError}
+							<p class="admin-notice admin-notice-error">
+								{$_('Termine konnten nicht geladen werden.')}
+							</p>
+						{/if}
+						<button type="button" class="admin-btn admin-btn-sm" on:click={() => loadFreeSlots()}
+							>{$_('Weitere Termine laden')}</button
+						>
+					{:else}
+						<p class="admin-empty">{$_('Keine weiteren Termine.')}</p>
+					{/if}
+				</div>
 			</form>
 		{/if}
 	</section>
-
-	<!-- Vergangene Termine -->
-	{#if data.pastSlots?.length > 0}
-		<section class="admin-card">
-			<h2 class="admin-card-title admin-muted">
-				Vergangene Termine <span class="admin-count">({data.pastSlots.length})</span>
-			</h2>
-			<div class="admin-table-wrap">
-				<table class="admin-table admin-table-muted">
-					<thead>
-						<tr>
-							{#each ['Datum', 'Von–Bis', 'Titel', 'Dauer'] as col}
-								<th>{col}</th>
-							{/each}
-						</tr>
-					</thead>
-					<tbody>
-						{#each data.pastSlots as s}
-							<tr>
-								<td class="nowrap">{formatDateWithWeekday(s.datum, null)}</td>
-								<td class="nowrap">{fmtTimeRange(s.uhrzeit, s.endzeit)}</td>
-								<td>{s.titel}</td>
-								<td class="nowrap">{s.sessionLaenge ? s.sessionLaenge + ' min' : '–'}</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
-		</section>
-	{/if}
-
-	<!-- Gesperrte Termine -->
-	{#if data.cancelledSlots.length > 0}
-		<section class="admin-card">
-			<h2 class="admin-card-title admin-muted">
-				Gesperrte Termine <span class="admin-count">({data.cancelledSlots.length})</span>
-			</h2>
-			<div class="admin-table-wrap">
-				<table class="admin-table admin-table-muted">
-					<thead>
-						<tr>
-							{#each ['Datum', 'Von–Bis', 'Titel', 'Dauer', ''] as col}
-								<th>{col}</th>
-							{/each}
-						</tr>
-					</thead>
-					<tbody>
-						{#each data.cancelledSlots as s}
-							<tr>
-								<td class="nowrap line-through">{formatDateWithWeekday(s.datum, null)}</td>
-								<td class="nowrap line-through">{fmtTimeRange(s.uhrzeit, s.endzeit)}</td>
-								<td class="line-through">{s.titel}</td>
-								<td class="nowrap">{s.sessionLaenge ? s.sessionLaenge + ' min' : '–'}</td>
-								<td>
-									<form method="POST" action="?/uncancel">
-										<input type="hidden" name="id" value={s.id} />
-										<button type="submit" class="admin-link-success text-xs">Freigeben</button>
-									</form>
-								</td>
-							</tr>
-						{/each}
-					</tbody>
-				</table>
-			</div>
-		</section>
-	{/if}
 
 	{#if bookingSlot}
 		<!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->

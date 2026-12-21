@@ -1568,6 +1568,13 @@ export const translations: Record<string, Record<string, string>> = {
 		'en-us': 'Before/after comparison'
 	},
 	'Bitte auswählen': { 'de-ch': 'Bitte auswählen', 'en-us': 'Please select' },
+	'Weitere Termine laden': { 'de-ch': 'Weitere Termine laden', 'en-us': 'Load more appointments' },
+	'Keine weiteren Termine.': {
+		'de-ch': 'Keine weiteren Termine.',
+		'en-us': 'No further appointments.'
+	},
+	'{n} geladen': { 'de-ch': '{n} geladen', 'en-us': '{n} loaded' },
+	'{n} angezeigt': { 'de-ch': '{n} angezeigt', 'en-us': '{n} shown' },
 	'Termine werden geladen…': {
 		'de-ch': 'Termine werden geladen…',
 		'en-us': 'Loading appointments…'

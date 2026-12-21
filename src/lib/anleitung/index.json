@@ -129,7 +129,7 @@
 		"id": "terminbuchung",
 		"title": "Terminbuchung einrichten",
 		"feature": "terminbuchung",
-		"stand": "2026-12-17",
+		"stand": "2026-12-21",
 		"sources": [
 			"customtypes/_features/terminbuchung",
 			"src/lib/slices/Button",
