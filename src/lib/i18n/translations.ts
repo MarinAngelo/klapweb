@@ -1051,6 +1051,8 @@ export const translations: Record<string, Record<string, string>> = {
 				'Ist das Intervall kleiner als die Einheit, entstehen zwischen Buchungen Lücken, die niemand buchen kann.',
 			'en-us': 'If the interval is smaller than the unit, bookings leave gaps nobody can book.'
 		},
+	'Gesperrte Termine': { 'de-ch': 'Gesperrte Termine', 'en-us': 'Blocked appointments' },
+	'Freie Termine': { 'de-ch': 'Freie Termine', 'en-us': 'Free appointments' },
 	'Vergangene Buchungen': {
 		'de-ch': 'Vergangene Buchungen',
 		'en-us': 'Past bookings'
