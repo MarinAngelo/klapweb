@@ -13,13 +13,16 @@ import {
 	FREE_SLOT_BLOCK_DAYS,
 	addDays,
 	freeSlotsOf,
-	loadSlotSources
+	loadSlotSources,
+	toClientSlot
 } from '$lib/server/adminFreeSlots';
 import { diagnoseArbeitstag } from '$lib/terminDiagnose.js';
+import { intervalHints, optimizationHints } from '$lib/terminOptimierung.js';
+import { isPastBooking } from '$lib/server/adminPastBookings';
 import { invalidateTermineCache } from '$lib/server/termineCache';
 import { sendDueBookingInvoices } from '$lib/server/bookingInvoices';
 import { cancelBookingByProvider } from '$lib/server/bookingCancel';
-import { createClient } from '$lib/prismicio';
+import { createClient, repositoryName } from '$lib/prismicio';
 import {
 	ADMIN_SLOT_PREFIX,
 	addAdminSlot,
@@ -30,14 +33,15 @@ import {
 export const prerender = false;
 
 export const load: PageServerLoad = async ({ fetch }) => {
-	// Due invoices of past appointments (same job as the hourly Netlify function)
-	await sendDueBookingInvoices().catch((e) => console.error('Termin-Rechnungen:', e));
 	const today = new Date().toISOString().slice(0, 10);
 
 	const [bookingsResult, slotsResult, cancelledResult] = await Promise.allSettled([
 		listBookings(),
 		loadSlotSources(fetch),
-		listCancelled()
+		listCancelled(),
+		// Due invoices of past appointments (same job as the hourly Netlify function); in
+		// parallel: the page only shows upcoming bookings, which the job does not change
+		sendDueBookingInvoices().catch((e) => console.error('Termin-Rechnungen:', e))
 	]);
 
 	const bookings = bookingsResult.status === 'fulfilled' ? bookingsResult.value : [];
@@ -54,8 +58,10 @@ export const load: PageServerLoad = async ({ fetch }) => {
 	const nowMs = Date.now();
 	const zoned = (b: (typeof bookings)[number], time: string) =>
 		zonedTimeToUtc(b.datum, time, b.zeitzone || SITE_TIME_ZONE);
+	// Past ones: section «Vergangene Buchungen», loaded when opened (vergangene/+server.ts)
+	const pastBookingCount = bookings.filter((b) => isPastBooking(b, nowMs)).length;
 	const bookingsWithOrt = bookings
-		.filter((b) => !b.datum || zoned(b, b.endzeit || b.uhrzeit || '23:59') > nowMs)
+		.filter((b) => !isPastBooking(b, nowMs))
 		.sort((a, b) => zoned(a, a.uhrzeit || '00:00') - zoned(b, b.uhrzeit || '00:00'))
 		.map((b) => ({
 			...b,
@@ -66,12 +72,20 @@ export const load: PageServerLoad = async ({ fetch }) => {
 	// Free slots: only the first block, more are loaded while scrolling (freie-termine/+server.ts)
 	const allFreeSlots = freeSlotsOf(allSlots, bookings, cancelledIds);
 	const freeUntil = addDays(today, FREE_SLOT_BLOCK_DAYS);
-	const freeSlots = allFreeSlots.filter((s) => s.datum < freeUntil);
+	const freeSlots = allFreeSlots.filter((s) => s.datum < freeUntil).map(toClientSlot);
 	const freeHasMore = allFreeSlots.length > freeSlots.length;
 
+	// Only upcoming or running ones (until their end): past blocks no longer matter
 	const cancelledSlots = allSlots
 		.filter((s) => cancelledIds.has(s.id))
-		.sort((a, b) => (a.datum + a.uhrzeit).localeCompare(b.datum + b.uhrzeit));
+		.filter(
+			(s) =>
+				!s.datum ||
+				zonedTimeToUtc(s.datum, s.endzeit || s.uhrzeit || '23:59', s.zeitzone || SITE_TIME_ZONE) >
+					nowMs
+		)
+		.sort((a, b) => (a.datum + a.uhrzeit).localeCompare(b.datum + b.uhrzeit))
+		.map(toClientSlot);
 
 	// Hints when there are no free slots: what is missing in Prismic
 	let freeSlotHints: {
@@ -91,6 +105,14 @@ export const load: PageServerLoad = async ({ fetch }) => {
 						.filter((h) => h.problems.length > 0);
 	}
 
+	// Unfavourable settings: more appointments per day possible (src/lib/terminOptimierung.js)
+	const prismicWorkdays = (slotSources?.workdays ?? []).filter(
+		(doc) => !String(doc.uid).startsWith(ADMIN_SLOT_PREFIX)
+	);
+	const offers = slotSources?.offers ?? [];
+	const settingsHints = optimizationHints(prismicWorkdays, offers, today);
+	const gapHints = intervalHints(prismicWorkdays, offers, today);
+
 	// Offers for «Termin hinzufügen» (active, with duration)
 	const bookableOffers = (slotSources?.offers ?? [])
 		.filter((o: any) => o.data?.aktiv !== false && Number(o.data?.dauer) > 0)
@@ -104,12 +126,16 @@ export const load: PageServerLoad = async ({ fetch }) => {
 	return {
 		bookableOffers,
 		bookings: bookingsWithOrt,
+		pastBookingCount,
 		freeSlots,
 		freeUntil,
 		freeHasMore,
 		freeTotal: allFreeSlots.length,
 		cancelledSlots,
 		freeSlotHints,
+		settingsHints,
+		gapHints,
+		repositoryName,
 		blobError
 	};
 };

@@ -2,7 +2,7 @@
 // endpoint that loads further blocks while scrolling (/admin/buchungen/freie-termine)
 import { SITE_TIME_ZONE, zonedTimeToUtc } from '$lib/utils/formatDate';
 import { listBookings, listCancelled, overlapsBooking } from '$lib/server/bookings';
-import { expandArbeitstag } from '$lib/server/terminSlots';
+import { expandArbeitstag, fillGaps } from '$lib/server/terminSlots';
 import { createClient } from '$lib/prismicio';
 import { ADMIN_SLOT_PREFIX, loadAllWorkdays } from '$lib/server/adminSlots';
 
@@ -25,11 +25,12 @@ export async function loadSlotSources(fetch: typeof globalThis.fetch) {
 	const { workdays, offers } = await loadAllWorkdays(client);
 	const orte = await client.getAllByType('ort').catch(() => []);
 	const ortByUid = new Map(orte.map((o: any) => [o.uid, o]));
+	const offerByUid = new Map(offers.map((o: any) => [o.uid, o]));
 
 	const slots = workdays
 		.flatMap((doc: any) => expandArbeitstag(doc, offers, '2000-01-01'))
 		.map((slot) => {
-			const offerDoc = offers.find((o: any) => o.uid === slot.angebotId);
+			const offerDoc: any = offerByUid.get(slot.angebotId);
 			const ortLink = (offerDoc?.data as any)?.ort;
 			const ortDoc: any = ortLink?.uid ? ortByUid.get(ortLink.uid) : null;
 			return {
@@ -46,12 +47,36 @@ export async function loadSlotSources(fetch: typeof globalThis.fetch) {
 
 export type AdminSlot = Awaited<ReturnType<typeof loadSlotSources>>['slots'][number];
 
-/** Bookable slots: not booked, not blocked, not overlapping a booking, lead time not passed */
-export function freeSlotsOf(slots: AdminSlot[], bookings: Bookings, cancelledIds: Set<string>) {
+/** Fields the Terminverwaltung shows (the full slot made the page ~1.8 MB with many slots) */
+export function toClientSlot(s: AdminSlot & { online?: boolean }) {
+	return {
+		id: s.id,
+		titel: s.titel,
+		datum: s.datum,
+		uhrzeit: s.uhrzeit,
+		endzeit: s.endzeit,
+		sessionLaenge: s.sessionLaenge,
+		zeitzone: s.zeitzone,
+		adminSlotId: s.adminSlotId,
+		// Only on working days with «Lücken füllen»: offered on the website or not
+		online: s.online
+	};
+}
+
+/**
+ * Bookable slots: not booked, not blocked, not overlapping a booking, lead time not passed.
+ * Slots of working days with «Lücken füllen» get `online`: offered on the website
+ * (same fillGaps as /api/termine) — the admin may still book all of them.
+ */
+export function freeSlotsOf(
+	slots: AdminSlot[],
+	bookings: Bookings,
+	cancelledIds: Set<string>
+): (AdminSlot & { online?: boolean })[] {
 	const bookedIds = new Set(bookings.map((b) => b.terminId));
 	const now = Date.now();
 	const today = new Date().toISOString().slice(0, 10);
-	return slots
+	const free = slots
 		.filter((s) => !bookedIds.has(s.id) && !cancelledIds.has(s.id))
 		.filter((s) => {
 			const leadMs = (s.vorlaufzeit ?? 0) * 60000;
@@ -68,6 +93,8 @@ export function freeSlotsOf(slots: AdminSlot[], bookings: Bookings, cancelledIds
 			return !past && !blocked;
 		})
 		.sort((a, b) => (a.datum + a.uhrzeit).localeCompare(b.datum + b.uhrzeit));
+	const offered = new Set(fillGaps(free));
+	return free.map((s) => (s.fillGaps ? { ...s, online: offered.has(s) } : s));
 }
 
 /** Free slots from `from` up to (excluding) `until`; `hasMore` = free slots after the range */
@@ -83,7 +110,7 @@ export async function loadFreeSlotRange(
 	]);
 	const free = freeSlotsOf(sources.slots, bookings, new Set(cancelled));
 	return {
-		slots: free.filter((s) => s.datum >= from && s.datum < until),
+		slots: free.filter((s) => s.datum >= from && s.datum < until).map(toClientSlot),
 		until,
 		hasMore: free.some((s) => s.datum >= until)
 	};

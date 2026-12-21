@@ -136,6 +136,7 @@
 			"src/lib/slices/Text/TextUndAktion.svelte",
 			"src/lib/server/bookings.ts",
 			"src/lib/server/terminSlots.ts",
+			"src/lib/terminOptimierung.js",
 			"src/routes/admin/buchungen",
 			"src/routes/api/buche-termin",
 			"src/lib/server/bookingCancel.ts",

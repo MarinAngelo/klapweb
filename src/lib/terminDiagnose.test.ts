@@ -50,7 +50,7 @@ describe('diagnoseArbeitstag', () => {
 	});
 
 	it('A11: wrong time format / end before start / no date', () => {
-		expect(keys(workday({ startzeit: '9.00' }), [offer('massage')])).toEqual([
+		expect(keys(workday({ startzeit: '9 Uhr' }), [offer('massage')])).toEqual([
 			'«Startzeit» oder «Endzeit» fehlt oder ist nicht im Format HH:MM'
 		]);
 		expect(keys(workday({ startzeit: '12:00', endzeit: '08:00' }), [offer('massage')])).toEqual([
