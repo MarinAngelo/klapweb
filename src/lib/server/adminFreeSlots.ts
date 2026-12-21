@@ -25,11 +25,12 @@ export async function loadSlotSources(fetch: typeof globalThis.fetch) {
 	const { workdays, offers } = await loadAllWorkdays(client);
 	const orte = await client.getAllByType('ort').catch(() => []);
 	const ortByUid = new Map(orte.map((o: any) => [o.uid, o]));
+	const offerByUid = new Map(offers.map((o: any) => [o.uid, o]));
 
 	const slots = workdays
 		.flatMap((doc: any) => expandArbeitstag(doc, offers, '2000-01-01'))
 		.map((slot) => {
-			const offerDoc = offers.find((o: any) => o.uid === slot.angebotId);
+			const offerDoc: any = offerByUid.get(slot.angebotId);
 			const ortLink = (offerDoc?.data as any)?.ort;
 			const ortDoc: any = ortLink?.uid ? ortByUid.get(ortLink.uid) : null;
 			return {
@@ -45,6 +46,20 @@ export async function loadSlotSources(fetch: typeof globalThis.fetch) {
 }
 
 export type AdminSlot = Awaited<ReturnType<typeof loadSlotSources>>['slots'][number];
+
+/** Fields the Terminverwaltung shows (the full slot made the page ~1.8 MB with many slots) */
+export function toClientSlot(s: AdminSlot) {
+	return {
+		id: s.id,
+		titel: s.titel,
+		datum: s.datum,
+		uhrzeit: s.uhrzeit,
+		endzeit: s.endzeit,
+		sessionLaenge: s.sessionLaenge,
+		zeitzone: s.zeitzone,
+		adminSlotId: s.adminSlotId
+	};
+}
 
 /** Bookable slots: not booked, not blocked, not overlapping a booking, lead time not passed */
 export function freeSlotsOf(slots: AdminSlot[], bookings: Bookings, cancelledIds: Set<string>) {
@@ -83,7 +98,7 @@ export async function loadFreeSlotRange(
 	]);
 	const free = freeSlotsOf(sources.slots, bookings, new Set(cancelled));
 	return {
-		slots: free.filter((s) => s.datum >= from && s.datum < until),
+		slots: free.filter((s) => s.datum >= from && s.datum < until).map(toClientSlot),
 		until,
 		hasMore: free.some((s) => s.datum >= until)
 	};

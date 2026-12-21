@@ -27,16 +27,15 @@ export interface TerminSlot {
 
 import { formatDateWithWeekday } from '$lib/utils/formatDate';
 
+/** `dayLabel` = formatDateWithWeekday(datum), computed once per day by the caller */
 function makeLabel(
-	datum: string,
+	dayLabel: string,
 	uhrzeit: string,
 	titel: string,
 	sessionLaenge: number | null,
 	endzeit?: string
 ): string {
-	if (!datum) return titel;
-	const formatted = formatDateWithWeekday(datum, uhrzeit || null);
-	let label = formatted;
+	let label = uhrzeit ? `${dayLabel}, ${uhrzeit}` : dayLabel;
 	if (titel) label += ` – ${titel}`;
 	if (sessionLaenge) label += ` (${sessionLaenge} min${endzeit ? `, bis ${endzeit}` : ''})`;
 	return label;
@@ -105,6 +104,9 @@ export function expandArbeitstag(doc: any, offers: any[], fromDate: string): Ter
 		if (count !== null && occurrence >= count) break;
 
 		if (dateStr >= fromDate) {
+			// Same for every slot of the day (Intl formatting per slot was a hot spot)
+			const dayLabel = formatDateWithWeekday(dateStr, null);
+			const arbeitstagLabel = d.bezeichnung ? `${dayLabel} – ${d.bezeichnung}` : dayLabel;
 			for (const offer of configuredOffers) {
 				const offerData = offer.data as any;
 				const duration = Number(offerData.dauer ?? 0);
@@ -133,11 +135,9 @@ export function expandArbeitstag(doc: any, offers: any[], fromDate: string): Ter
 						blockedUntil: timeLabel(slotEnd),
 						sessionLaenge: duration,
 						zeitzone: d.zeitzone ?? 'Europe/Zurich',
-						label: makeLabel(dateStr, time, title, duration, endTime),
+						label: makeLabel(dayLabel, time, title, duration, endTime),
 						arbeitstagId: doc.uid,
-						arbeitstagLabel: d.bezeichnung
-							? `${formatDateWithWeekday(dateStr, null)} – ${d.bezeichnung}`
-							: formatDateWithWeekday(dateStr, null),
+						arbeitstagLabel,
 						angebotId: offer.uid,
 						vorlaufzeit: Math.max(0, Number(offerData.vorlaufzeit ?? 0)),
 						preis: Number(offerData.preis) > 0 ? Number(offerData.preis) : undefined,

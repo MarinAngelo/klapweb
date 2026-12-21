@@ -13,7 +13,8 @@ import {
 	FREE_SLOT_BLOCK_DAYS,
 	addDays,
 	freeSlotsOf,
-	loadSlotSources
+	loadSlotSources,
+	toClientSlot
 } from '$lib/server/adminFreeSlots';
 import { diagnoseArbeitstag } from '$lib/terminDiagnose.js';
 import { invalidateTermineCache } from '$lib/server/termineCache';
@@ -30,14 +31,15 @@ import {
 export const prerender = false;
 
 export const load: PageServerLoad = async ({ fetch }) => {
-	// Due invoices of past appointments (same job as the hourly Netlify function)
-	await sendDueBookingInvoices().catch((e) => console.error('Termin-Rechnungen:', e));
 	const today = new Date().toISOString().slice(0, 10);
 
 	const [bookingsResult, slotsResult, cancelledResult] = await Promise.allSettled([
 		listBookings(),
 		loadSlotSources(fetch),
-		listCancelled()
+		listCancelled(),
+		// Due invoices of past appointments (same job as the hourly Netlify function); in
+		// parallel: the page only shows upcoming bookings, which the job does not change
+		sendDueBookingInvoices().catch((e) => console.error('Termin-Rechnungen:', e))
 	]);
 
 	const bookings = bookingsResult.status === 'fulfilled' ? bookingsResult.value : [];
@@ -66,12 +68,13 @@ export const load: PageServerLoad = async ({ fetch }) => {
 	// Free slots: only the first block, more are loaded while scrolling (freie-termine/+server.ts)
 	const allFreeSlots = freeSlotsOf(allSlots, bookings, cancelledIds);
 	const freeUntil = addDays(today, FREE_SLOT_BLOCK_DAYS);
-	const freeSlots = allFreeSlots.filter((s) => s.datum < freeUntil);
+	const freeSlots = allFreeSlots.filter((s) => s.datum < freeUntil).map(toClientSlot);
 	const freeHasMore = allFreeSlots.length > freeSlots.length;
 
 	const cancelledSlots = allSlots
 		.filter((s) => cancelledIds.has(s.id))
-		.sort((a, b) => (a.datum + a.uhrzeit).localeCompare(b.datum + b.uhrzeit));
+		.sort((a, b) => (a.datum + a.uhrzeit).localeCompare(b.datum + b.uhrzeit))
+		.map(toClientSlot);
 
 	// Hints when there are no free slots: what is missing in Prismic
 	let freeSlotHints: {
