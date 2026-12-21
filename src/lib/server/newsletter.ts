@@ -2,7 +2,8 @@
  * Newsletter / Info-Mails an Kunden (Feature `newsletter`).
  *
  * - Inhalt: Custom Type `newsletter` in Prismic (Betreff, Vorschautext, Rich Text, optionaler Button)
- * - Platzhalter: {{Name}} (Vor- + Nachname, sonst Firma), {{Vorname}}, {{Nachname}}, {{Firma}}, {{Email}}
+ * - Platzhalter: {{Name}} (Vor- + Nachname, sonst Firma), {{Vorname}}, {{Nachname}}, {{Firma}}, {{Email}},
+ *   {{Absender Name}} (Absender der Newsletter-Mail, wie im «Von»)
  * - Empfänger: alle Kunden aus dem Blob-Store `kunden` mit E-Mail + bestätigte Abonnenten
  *   (Formular-Variante "Newsletter abonnieren", Double-Opt-in), dedupliziert, ohne Abgemeldete
  * - Versand: Resend Batch-API (max. 100 pro Aufruf), pro Empfänger eigener Abmelde-Link
@@ -243,7 +244,12 @@ const escapeHtml = (value: string) =>
 		(c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!
 	);
 
-function applyTokens(text: string, recipient?: NewsletterRecipient, html = true): string {
+function applyTokens(
+	text: string,
+	recipient: NewsletterRecipient | undefined,
+	senderName: string,
+	html = true
+): string {
 	const fullName = [recipient?.vorname, recipient?.nachname]
 		.map((part) => part?.trim())
 		.filter(Boolean)
@@ -254,11 +260,14 @@ function applyTokens(text: string, recipient?: NewsletterRecipient, html = true)
 		Vorname: recipient?.vorname ?? '',
 		Nachname: recipient?.nachname ?? '',
 		Firma: recipient?.firma ?? '',
-		Email: recipient?.email ?? ''
+		Email: recipient?.email ?? '',
+		// Same name as the «From» of the newsletter mail
+		'Absender Name': senderName
 	};
-	return text.replace(/\{\{\s*([A-Za-z]+)\s*\}\}/g, (match, key) =>
-		key in tokens ? (html ? escapeHtml(tokens[key]) : tokens[key]) : match
-	);
+	return text.replace(/\{\{\s*([A-Za-z]+(?:\s+[A-Za-z]+)*)\s*\}\}/g, (match, name) => {
+		const key = name.replace(/\s+/g, ' ');
+		return key in tokens ? (html ? escapeHtml(tokens[key]) : tokens[key]) : match;
+	});
 }
 
 export type NewsletterBranding = {
@@ -341,14 +350,16 @@ export function renderNewsletter(
 ): { subject: string; html: string; text: string } {
 	const d = doc.data;
 	const lang = doc.lang || 'de-ch';
-	const subject = applyTokens(d.subject || '', options.recipient, false);
+	const sender = branding.sender || branding.siteName;
+	const subject = applyTokens(d.subject || '', options.recipient, sender, false);
 	const preheader = d.preheader ? escapeHtml(d.preheader) : '';
 	const ctaHref = prismic.isFilled.link(d.cta_link) ? prismic.asLink(d.cta_link) : null;
 	const ctaUrl = ctaHref?.startsWith('/') ? options.linkResolverOrigin + ctaHref : ctaHref;
 	const cta = d.cta_label && ctaUrl ? buttonHtml(ctaUrl, d.cta_label, branding.accent) : '';
 	const body = applyTokens(
 		bodyHtml(d.body, branding, options.linkResolverOrigin),
-		options.recipient
+		options.recipient,
+		sender
 	);
 
 	const st = styledText(lang, branding.style);
@@ -361,12 +372,17 @@ export function renderNewsletter(
 		subject,
 		preheader,
 		content: body + cta,
-		footer: `${escapeHtml(reason)} ${escapeHtml(branding.sender || branding.siteName)}.
+		footer: `${escapeHtml(reason)} ${escapeHtml(sender)}.
 <a href="${options.unsubscribeLink}" style="color:#71717a;">${escapeHtml(t('Keine weiteren Info-Mails erhalten', lang))}</a>`
 	});
 
 	const text = [
-		applyTokens(prismic.asText(d.body, { separator: '\n\n' }) ?? '', options.recipient, false),
+		applyTokens(
+			prismic.asText(d.body, { separator: '\n\n' }) ?? '',
+			options.recipient,
+			sender,
+			false
+		),
 		d.cta_label && ctaUrl ? `${d.cta_label}: ${ctaUrl}` : '',
 		'—',
 		[branding.sender, branding.address].filter(Boolean).join(', '),

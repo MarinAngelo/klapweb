@@ -7,61 +7,41 @@ import {
 	deleteBooking,
 	cancelSlot,
 	uncancelSlot,
-	listCancelled,
-	overlapsBooking
+	listCancelled
 } from '$lib/server/bookings';
-import { expandArbeitstag } from '$lib/server/terminSlots';
+import {
+	FREE_SLOT_BLOCK_DAYS,
+	addDays,
+	freeSlotsOf,
+	loadSlotSources,
+	toClientSlot
+} from '$lib/server/adminFreeSlots';
 import { diagnoseArbeitstag } from '$lib/terminDiagnose.js';
+import { intervalHints, optimizationHints } from '$lib/terminOptimierung.js';
+import { isPastBooking } from '$lib/server/adminPastBookings';
 import { invalidateTermineCache } from '$lib/server/termineCache';
 import { sendDueBookingInvoices } from '$lib/server/bookingInvoices';
 import { cancelBookingByProvider } from '$lib/server/bookingCancel';
-import { createClient } from '$lib/prismicio';
+import { createClient, repositoryName } from '$lib/prismicio';
 import {
 	ADMIN_SLOT_PREFIX,
 	addAdminSlot,
 	deleteAdminSlot,
-	listAdminSlots,
-	loadAllWorkdays
+	listAdminSlots
 } from '$lib/server/adminSlots';
 
 export const prerender = false;
 
 export const load: PageServerLoad = async ({ fetch }) => {
-	// Due invoices of past appointments (same job as the hourly Netlify function)
-	await sendDueBookingInvoices().catch((e) => console.error('Termin-Rechnungen:', e));
 	const today = new Date().toISOString().slice(0, 10);
-	const allSlotsFrom = '2000-01-01'; // Admin sieht alle Termine, auch vergangene
 
 	const [bookingsResult, slotsResult, cancelledResult] = await Promise.allSettled([
 		listBookings(),
-		(async () => {
-			const client = createClient({ fetch });
-			const dynamicClient = client as any;
-			// Prismic working days + single appointments entered here
-			const { workdays, offers } = await loadAllWorkdays(dynamicClient);
-
-			// Orte laden und den Slots zuordnen
-			const orte = await dynamicClient.getAllByType('ort').catch(() => []);
-			const ortByUid = new Map(orte.map((o: any) => [o.uid, o]));
-
-			const slots = workdays.flatMap((doc: any) => expandArbeitstag(doc, offers, allSlotsFrom));
-			const withOrt = slots.map((slot) => {
-				const offerDoc = offers.find((o: any) => o.uid === slot.angebotId);
-				const ortLink = (offerDoc?.data as any)?.ort;
-				const ortDoc = ortLink?.uid ? ortByUid.get(ortLink.uid) : null;
-				return {
-					...slot,
-					ortName: ortDoc ? ((ortDoc.data as any).name ?? '') : '',
-					// Entered in the admin → can be removed here
-					adminSlotId: slot.baseUid.startsWith(ADMIN_SLOT_PREFIX)
-						? slot.baseUid.slice(ADMIN_SLOT_PREFIX.length)
-						: undefined
-				};
-			});
-			// Sources too: no free slots → explain why (per working day)
-			return { slots: withOrt, workdays: workdays as any[], offers: offers as any[] };
-		})(),
-		listCancelled()
+		loadSlotSources(fetch),
+		listCancelled(),
+		// Due invoices of past appointments (same job as the hourly Netlify function); in
+		// parallel: the page only shows upcoming bookings, which the job does not change
+		sendDueBookingInvoices().catch((e) => console.error('Termin-Rechnungen:', e))
 	]);
 
 	const bookings = bookingsResult.status === 'fulfilled' ? bookingsResult.value : [];
@@ -72,65 +52,47 @@ export const load: PageServerLoad = async ({ fetch }) => {
 
 	const allSlots = slotsResult.status === 'fulfilled' ? slotsResult.value.slots : [];
 	const slotSources = slotsResult.status === 'fulfilled' ? slotsResult.value : null;
-	const slotById = new Map(allSlots.map((s: any) => [s.id, s]));
+	const slotById = new Map(allSlots.map((s) => [s.id, s]));
 	// Table «Gebuchte Termine»: only upcoming or running appointments (until their end, without
 	// buffer), next appointment first. The full list stays for overlap checks below
 	const nowMs = Date.now();
 	const zoned = (b: (typeof bookings)[number], time: string) =>
 		zonedTimeToUtc(b.datum, time, b.zeitzone || SITE_TIME_ZONE);
+	// Past ones: section «Vergangene Buchungen», loaded when opened (vergangene/+server.ts)
+	const pastBookingCount = bookings.filter((b) => isPastBooking(b, nowMs)).length;
 	const bookingsWithOrt = bookings
-		.filter((b) => !b.datum || zoned(b, b.endzeit || b.uhrzeit || '23:59') > nowMs)
+		.filter((b) => !isPastBooking(b, nowMs))
 		.sort((a, b) => zoned(a, a.uhrzeit || '00:00') - zoned(b, b.uhrzeit || '00:00'))
 		.map((b) => ({
 			...b,
-			ortName: (slotById.get(b.terminId) as any)?.ortName ?? ''
+			ortName: slotById.get(b.terminId)?.ortName ?? ''
 		}));
 	const cancelledIds = new Set(cancelledResult.status === 'fulfilled' ? cancelledResult.value : []);
-	const bookedIds = new Set(bookings.map((b) => b.terminId));
 
-	const now = Date.now();
+	// Free slots: only the first block, more are loaded while scrolling (freie-termine/+server.ts)
+	const allFreeSlots = freeSlotsOf(allSlots, bookings, cancelledIds);
+	const freeUntil = addDays(today, FREE_SLOT_BLOCK_DAYS);
+	const freeSlots = allFreeSlots.filter((s) => s.datum < freeUntil).map(toClientSlot);
+	const freeHasMore = allFreeSlots.length > freeSlots.length;
 
-	const candidateFreeSlots = allSlots.filter(
-		(s) => !bookedIds.has(s.id) && !cancelledIds.has(s.id)
-	);
-	const freeSlotChecks = await Promise.all(
-		candidateFreeSlots.map(async (s) => {
-			const vorlaufMs = (s.vorlaufzeit ?? 0) * 60000;
-			// Local time of the working day (not the server's, UTC on Netlify)
-			const startTime =
-				s.datum && s.uhrzeit
-					? zonedTimeToUtc(s.datum, s.uhrzeit, s.zeitzone || SITE_TIME_ZONE)
-					: null;
-			return {
-				slot: s,
-				blocked:
-					!!s.endzeit &&
-					// Bookings are loaded once above (one Blob request per slot overloaded Netlify)
-					overlapsBooking(bookings, s.datum, s.uhrzeit, s.blockedUntil ?? s.endzeit, s.id),
-				past: startTime !== null ? startTime - vorlaufMs < now : s.datum < today
-			};
-		})
-	);
-	const freeSlots = freeSlotChecks
-		.filter(({ blocked, past }) => !blocked && !past)
-		.map(({ slot }) => slot)
-		.sort((a, b) => (a.datum + a.uhrzeit).localeCompare(b.datum + b.uhrzeit));
-
-	const pastSlots = freeSlotChecks
-		.filter(({ blocked, past }) => !blocked && past)
-		.map(({ slot }) => slot)
-		.sort((a, b) => (a.datum + a.uhrzeit).localeCompare(b.datum + b.uhrzeit));
-
+	// Only upcoming or running ones (until their end): past blocks no longer matter
 	const cancelledSlots = allSlots
 		.filter((s) => cancelledIds.has(s.id))
-		.sort((a, b) => (a.datum + a.uhrzeit).localeCompare(b.datum + b.uhrzeit));
+		.filter(
+			(s) =>
+				!s.datum ||
+				zonedTimeToUtc(s.datum, s.endzeit || s.uhrzeit || '23:59', s.zeitzone || SITE_TIME_ZONE) >
+					nowMs
+		)
+		.sort((a, b) => (a.datum + a.uhrzeit).localeCompare(b.datum + b.uhrzeit))
+		.map(toClientSlot);
 
 	// Hints when there are no free slots: what is missing in Prismic
 	let freeSlotHints: {
 		label: string;
 		problems: { key: string; params?: Record<string, string | number> }[];
 	}[] = [];
-	if (freeSlots.length === 0 && slotSources) {
+	if (allFreeSlots.length === 0 && slotSources) {
 		const { workdays, offers } = slotSources;
 		freeSlotHints =
 			workdays.length === 0
@@ -142,6 +104,14 @@ export const load: PageServerLoad = async ({ fetch }) => {
 						}))
 						.filter((h) => h.problems.length > 0);
 	}
+
+	// Unfavourable settings: more appointments per day possible (src/lib/terminOptimierung.js)
+	const prismicWorkdays = (slotSources?.workdays ?? []).filter(
+		(doc) => !String(doc.uid).startsWith(ADMIN_SLOT_PREFIX)
+	);
+	const offers = slotSources?.offers ?? [];
+	const settingsHints = optimizationHints(prismicWorkdays, offers, today);
+	const gapHints = intervalHints(prismicWorkdays, offers, today);
 
 	// Offers for «Termin hinzufügen» (active, with duration)
 	const bookableOffers = (slotSources?.offers ?? [])
@@ -156,10 +126,16 @@ export const load: PageServerLoad = async ({ fetch }) => {
 	return {
 		bookableOffers,
 		bookings: bookingsWithOrt,
+		pastBookingCount,
 		freeSlots,
-		pastSlots,
+		freeUntil,
+		freeHasMore,
+		freeTotal: allFreeSlots.length,
 		cancelledSlots,
 		freeSlotHints,
+		settingsHints,
+		gapHints,
+		repositoryName,
 		blobError
 	};
 };

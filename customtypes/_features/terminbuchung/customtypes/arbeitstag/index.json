@@ -36,18 +36,27 @@
 			},
 			"pause_von": {
 				"type": "Text",
-				"config": { "label": "Pause von (optional)", "placeholder": "12:00" }
+				"config": { "label": "Pause von (optional)", "placeholder": "leer = keine Pause" }
 			},
 			"pause_bis": {
 				"type": "Text",
-				"config": { "label": "Pause bis (optional)", "placeholder": "13:00" }
+				"config": { "label": "Pause bis (optional)", "placeholder": "leer = keine Pause" }
 			},
 			"buchungsintervall": {
 				"type": "Select",
 				"config": {
 					"label": "Buchungsintervall",
 					"options": ["15", "30", "60"],
-					"default_value": "30"
+					"default_value": "15"
+				}
+			},
+			"fill_gaps": {
+				"type": "Boolean",
+				"config": {
+					"label": "Lücken füllen",
+					"placeholder_false": "Nein",
+					"placeholder_true": "Ja",
+					"default_value": false
 				}
 			},
 			"angebote": {

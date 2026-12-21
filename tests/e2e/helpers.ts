@@ -48,6 +48,10 @@ export async function waitForMails(since: string, filter: (m: Mail) => boolean, 
 export async function login(browser: Browser) {
 	const page = await browser.newPage();
 	page.on('dialog', (d) => d.accept(d.type() === 'prompt' ? 'Test-Nachricht E2E' : undefined));
+	// Terminverwaltung: accordions «Gesperrte» and «Freie Termine» open (state in localStorage)
+	await page.addInitScript(() =>
+		localStorage.setItem('klap_admin_buchungen_open', JSON.stringify(['gesperrt', 'frei']))
+	);
 	await page.goto('/admin');
 	await page.locator('input[type="password"]').fill(process.env.E2E_ADMIN_SECRET!);
 	await page.locator('input[type="password"]').press('Enter');

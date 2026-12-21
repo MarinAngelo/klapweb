@@ -43,6 +43,7 @@
 	<li data-field="arbeitstag.zeitzone"></li>
 	<li><span data-field="arbeitstag.pause_von"></span> und <span data-field="arbeitstag.pause_bis"></span>: optionale Pause</li>
 	<li data-field="arbeitstag.buchungsintervall"></li>
+	<li data-field="arbeitstag.fill_gaps"></li>
 	<li data-field="arbeitstag.angebote"></li>
 	<li data-field="arbeitstag.wiederholung"></li>
 	<li data-field="arbeitstag.wiederholung_bis"></li>
@@ -61,6 +62,10 @@
 	<li>«Angebot … ist nicht aktiv»</li>
 	<li>«Die Serie ist abgelaufen»</li>
 </ul>
+<p>Bleibt mit deinen Einstellungen Zeit ungenutzt, erscheint oben der Hinweis <strong>Mehr Termine pro Tag möglich</strong>. Klappe ihn auf: Pro Angebot und Arbeitstag steht, wie viele Termine höchstens an einem Tag Platz haben, und welche kleine Änderung mehr ergibt, z. B. «Puffer danach» 5 statt 10 Min. oder eine verschobene Pause. Einen Puffer unter 5 Minuten schlägt der Hinweis nie vor. Die Links öffnen das Angebot bzw. den Arbeitstag in Prismic.</p>
+<p>Günstig ist, wenn Dauer und Puffer zusammen ein Vielfaches des Buchungsintervalls ergeben, z. B. 50 + 10 Minuten bei Intervall 15. Dann beginnt der nächste Termin direkt nach dem Puffer. Bei 60 + 10 Minuten bleiben nach jedem Termin 5 Minuten leer.</p>
+<p>Wähle das Buchungsintervall so gross wie möglich: Es sollte in alle Angebote des Arbeitstags (Dauer + Puffer) aufgehen. Beispiele: nur 50 + 10 Minuten → Intervall 60; 50 + 10 und 80 + 10 Minuten → Intervall 30. Ein kleineres Intervall zeigt mehr Anfangszeiten, lässt aber zwischen den Buchungen Lücken, die niemand buchen kann (z. B. 09:00–09:15, wenn jemand um 09:15 bucht). Auch darauf weist der Hinweis hin, ebenso auf ein Angebot, dessen Länge nicht zu den anderen passt.</p>
+<p>Mit <strong>Lücken füllen</strong> beim Arbeitstag bietet das Buchungsformular nur Anfangszeiten an, die keine Lücken hinterlassen, z. B. direkt nach einer bestehenden Buchung. Die Kundschaft hat weniger Auswahl, dafür passen mehr Termine in den Tag. In der Terminverwaltung siehst du weiterhin alle freien Zeiten; die auf der Website angebotenen sind mit «online» markiert, die übrigen kannst du dort für Kunden buchen.</p>
 
 <h4>5. Buchungsformular einfügen</h4>
 <p>Öffne die Seite oder erstelle eine neue.</p>
@@ -144,23 +149,25 @@
 
 <h3>Buchungen verwalten</h3>
 <p>Öffne im Admin-Bereich die <strong>Terminverwaltung</strong>. Dort siehst du gebuchte, freie und gesperrte Termine. Unter «Gebuchte Termine» stehen nur anstehende und laufende Termine, der nächste zuoberst.</p>
+<p>Die Bereiche «Gesperrte Termine», «Vergangene Buchungen» und «Freie Termine» sind zugeklappt; ein Klick auf den Titel öffnet sie. Welche Bereiche offen sind, merkt sich dein Browser.</p>
 <p>Jede Buchung hat zwei Links:</p>
 <ul>
 	<li><strong>Absagen:</strong> Du sagst den Termin ab. Der Kunde erhält eine E-Mail, auf Wunsch mit deiner Nachricht (z. B. dem Grund). Eine offene Rechnung wird storniert; ist sie schon bezahlt, erhältst du den Hinweis, die Rückerstattung zu prüfen. Der Termin bleibt gesperrt und ist nicht wieder buchbar. Freigeben kannst du ihn bei den gesperrten Terminen.</li>
 	<li><strong>Löschen:</strong> Entfernt die Buchung still, ohne E-Mail und ohne Änderung an Rechnungen. Der Termin wird wieder frei buchbar. Gedacht für Test- oder Fehlbuchungen.</li>
 </ul>
+<p>Termine, die vorbei sind, findest du unter <strong>Vergangene Buchungen</strong>. Der Bereich ist zugeklappt; beim Aufklappen erscheinen die letzten 50 Termine, der jüngste zuoberst, weitere mit «Weitere Buchungen laden». Die Spalte «Rechnung» zeigt die Rechnungsnummer oder «Wird nach dem Termin gesendet». Abgesagte und stornierte Buchungen stehen nicht in der Liste.</p>
 
 <h3>Freie Termine sperren und freigeben</h3>
-<p>Unter <strong>Freie Termine</strong> stehen alle buchbaren Termine. Ein gesperrter Termin ist auf der Website nicht mehr buchbar, z. B. bei Ferien, Krankheit oder einem privaten Termin.</p>
+<p>Unter <strong>Freie Termine</strong> stehen alle buchbaren Termine, nach Monaten gegliedert. Zuerst erscheinen die nächsten vier Wochen; weitere Termine laden, sobald du ans Ende der Tabelle scrollst. Die Zahl im Titel nennt alle freien Termine, auch die noch nicht geladenen. Die Reihenfolge der Bereiche: Gebuchte Termine, Freie Termine, Gesperrte Termine, Vergangene Buchungen. Ein gesperrter Termin ist auf der Website nicht mehr buchbar, z. B. bei Ferien, Krankheit oder einem privaten Termin.</p>
 <ul>
 	<li><strong>Einen Termin sperren:</strong> Link <strong>Sperren</strong> in der Zeile des Termins.</li>
 	<li><strong>Mehrere Termine sperren:</strong> Kästchen der Termine anhaken, dann <strong>Ausgewählte sperren</strong>.</li>
 	<li><strong>Ganzen Bereich auswählen (Maus):</strong> Kästchen des ersten Termins anklicken, Shift-Taste gedrückt halten und das Kästchen des letzten Termins anklicken. Alle Termine dazwischen werden mit ausgewählt. Mit der Tastatur: Shift + Leertaste auf dem letzten Termin.</li>
 	<li><strong>Ganzen Bereich auswählen (Handy, Tablet):</strong> <strong>Bereich auswählen</strong> antippen, dann den ersten und den letzten Termin antippen.</li>
-	<li><strong>Alle auswählen:</strong> Kästchen im Tabellenkopf. Es wählt alle Termine, die gerade angezeigt werden.</li>
-	<li><strong>Filter:</strong> Über den Spalten «Datum» und «Titel» zeigst du nur die Termine eines Tages bzw. eines Angebots. Zusammen mit «Alle auswählen» sperrst du so z. B. einen ganzen Tag auf einmal. <strong>Filter zurücksetzen</strong> zeigt wieder alle.</li>
+	<li><strong>Alle auswählen:</strong> Kästchen im Tabellenkopf. Es wählt alle Termine, die gerade angezeigt werden (nur geladene).</li>
+	<li><strong>Filter:</strong> Über den Spalten «Datum» und «Titel» zeigst du nur die Termine eines Tages bzw. eines Angebots. Ein Tag weiter in der Zukunft wird dabei nachgeladen. Zusammen mit «Alle auswählen» sperrst du so z. B. einen ganzen Tag auf einmal. <strong>Filter zurücksetzen</strong> zeigt wieder alle.</li>
 </ul>
-<p>Gesperrte Termine stehen unter <strong>Gesperrte Termine</strong>. Mit <strong>Freigeben</strong> sind sie wieder buchbar. Termine, die schon vorbei sind, stehen unter <strong>Vergangene Termine</strong>.</p>
+<p>Gesperrte Termine stehen unter <strong>Gesperrte Termine</strong>, nur solche, die noch nicht vorbei sind. Mit <strong>Freigeben</strong> sind sie wieder buchbar.</p>
 <p>Gibt es keine freien Termine, nennt die Terminverwaltung mögliche Ursachen in Prismic (z. B. Arbeitstag ohne Angebot oder Angebot ohne Dauer).</p>
 
 <h3>Einzelnen Termin hinzufügen</h3>

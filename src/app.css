@@ -1621,6 +1621,13 @@ p {
 	.admin-row-muted td {
 		@apply text-[var(--admin-faint)];
 	}
+	/* Group heading inside a table body (e.g. month), spans all columns */
+	.admin-table .admin-group-row th {
+		@apply bg-[var(--admin-subtle)] pt-4;
+	}
+	.admin-table tbody tr.admin-group-row:hover {
+		@apply bg-[var(--admin-subtle)];
+	}
 	/* Expandable detail row below a table row */
 	.admin-subrow-toggle {
 		@apply w-full cursor-pointer border-0 border-t border-green-100 bg-green-50 px-3 py-1.5 text-left text-xs text-green-800 hover:bg-green-100;

@@ -11,8 +11,8 @@ import { login, zurichIn } from './helpers';
 
 const OFFER_TITLE = 'Massage 60 Minuten';
 const LIMIT_MS = 8000;
-/** Admin lists every free slot (~1.7 MB data, 3–5 s measured on 07.12.2026, once 12 s) */
-const ADMIN_LIMIT_MS = 15_000;
+/** Admin loads only the first 4 weeks of free slots (before: all, 3–5 s, once 12 s) */
+const ADMIN_LIMIT_MS = 5000;
 
 test('H7: Formular und Terminverwaltung laden mit ~4000 Terminen flüssig', async ({
 	browser,
@@ -48,17 +48,25 @@ test('H7: Formular und Terminverwaltung laden mit ~4000 Terminen flüssig', asyn
 	await admin.goto('/admin/buchungen');
 	await admin.waitForLoadState('networkidle');
 	await expect(admin.getByRole('heading', { name: /Freie Termine/ })).toBeVisible();
-	const rows = await admin
-		.locator('section.admin-card', { has: admin.locator('h2', { hasText: 'Freie Termine' }) })
-		.locator('tbody tr')
-		.count();
+	const free = admin.locator('section.admin-card', {
+		has: admin.locator('h2', { hasText: 'Freie Termine' })
+	});
+	const rows = await free.locator('tr[data-slot-date]').count();
 	const adminMs = Date.now() - t;
+	// «Freie Termine (3960 · 1300 geladen)»: total of all free slots, rows of the first block
+	const total = Number((await free.locator('h2').innerText()).match(/\((\d+)/)?.[1]);
+	// Scrolling to the end loads the next block
+	await free.getByRole('button', { name: 'Weitere Termine laden' }).scrollIntoViewIfNeeded();
+	await expect(async () => {
+		expect(await free.locator('tr[data-slot-date]').count()).toBeGreaterThan(rows);
+	}).toPass({ timeout: 10_000 });
 	await admin.close();
 
 	console.log(
-		`H7: Formular ${form} ms, Tageswechsel ${switchDay} ms, Admin ${adminMs} ms (${rows} Zeilen)`
+		`H7: Formular ${form} ms, Tageswechsel ${switchDay} ms, Admin ${adminMs} ms (${rows} von ${total} Zeilen)`
 	);
-	expect(rows).toBeGreaterThan(3000);
+	expect(total).toBeGreaterThan(3000);
+	expect(rows).toBeLessThan(total);
 	expect(form).toBeLessThan(LIMIT_MS);
 	expect(switchDay).toBeLessThan(1000);
 	expect(adminMs).toBeLessThan(ADMIN_LIMIT_MS);

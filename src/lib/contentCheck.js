@@ -58,6 +58,8 @@ export const CODE_TOKENS = [
 	'Vorname',
 	'Nachname',
 	'Rechnungsnummer',
+	// Newsletter: sender of the mail
+	'Absender Name',
 	'Waehrung',
 	'Zahlungsfrist',
 	// Appointments / events

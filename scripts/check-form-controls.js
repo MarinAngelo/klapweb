@@ -11,14 +11,21 @@ const allowedFiles = new Set([
 const controlPattern = /<\s*(input|select|textarea)\b/i;
 const technicalPattern = /type\s*=\s*["'](?:hidden|color)["']/i;
 
-/** Form controls on added lines of the staged diff against `base` («file: line») */
+/**
+ * Form controls on added lines of the staged diff against `base` («file: line»). Whitespace is
+ * ignored: re-indenting an existing field (e.g. wrapping a section) does not count as adding it.
+ */
 function addedControls(base) {
 	let diff;
 	try {
-		diff = execFileSync('git', ['diff', '--cached', '--unified=0', base, '--', '*.svelte'], {
-			encoding: 'utf8',
-			maxBuffer: 64 * 1024 * 1024
-		});
+		diff = execFileSync(
+			'git',
+			['diff', '--cached', '--unified=0', '--ignore-all-space', base, '--', '*.svelte'],
+			{
+				encoding: 'utf8',
+				maxBuffer: 64 * 1024 * 1024
+			}
+		);
 	} catch (error) {
 		console.error('Formularfeld-Check konnte git diff nicht lesen.');
 		process.exit(error.status || 1);

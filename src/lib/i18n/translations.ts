@@ -971,6 +971,131 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Mögliche Ursachen in Prismic',
 		'en-us': 'Possible causes in Prismic'
 	},
+	'Mehr Termine pro Tag möglich ({n})': {
+		'de-ch': 'Mehr Termine pro Tag möglich ({n})',
+		'en-us': 'More appointments per day possible ({n})'
+	},
+	'Mit diesen Einstellungen bleibt Zeit ungenutzt. Kleine Änderungen in Prismic ergeben mehr buchbare Termine pro Tag:':
+		{
+			'de-ch':
+				'Mit diesen Einstellungen bleibt Zeit ungenutzt. Kleine Änderungen in Prismic ergeben mehr buchbare Termine pro Tag:',
+			'en-us':
+				'These settings leave time unused. Small changes in Prismic give more bookable appointments per day:'
+		},
+	'{dauer} + {puffer} Min., Intervall {intervall} Min., {von}–{bis}: höchstens {n} Termine pro Tag.':
+		{
+			'de-ch':
+				'{dauer} + {puffer} Min., Intervall {intervall} Min., {von}–{bis}: höchstens {n} Termine pro Tag.',
+			'en-us':
+				'{dauer} + {puffer} min, interval {intervall} min, {von}–{bis}: at most {n} appointments per day.'
+		},
+	'Pause {von}–{bis}.': {
+		'de-ch': 'Pause {von}–{bis}.',
+		'en-us': 'Break {von}–{bis}.'
+	},
+	'Nach jedem Termin bleiben {minuten} Min. ungenutzt.': {
+		'de-ch': 'Nach jedem Termin bleiben {minuten} Min. ungenutzt.',
+		'en-us': '{minuten} min stay unused after every appointment.'
+	},
+	'{n} Termine pro Tag (+{mehr})': {
+		'de-ch': '{n} Termine pro Tag (+{mehr})',
+		'en-us': '{n} appointments per day (+{mehr})'
+	},
+	'«Puffer danach» {neu} statt {alt} Min.': {
+		'de-ch': '«Puffer danach» {neu} statt {alt} Min.',
+		'en-us': '«Puffer danach» (buffer) {neu} instead of {alt} min'
+	},
+	'«Dauer» {neu} statt {alt} Min.': {
+		'de-ch': '«Dauer» {neu} statt {alt} Min.',
+		'en-us': '«Dauer» (duration) {neu} instead of {alt} min'
+	},
+	'«Buchungsintervall» {neu} statt {alt} Min.': {
+		'de-ch': '«Buchungsintervall» {neu} statt {alt} Min.',
+		'en-us': '«Buchungsintervall» (interval) {neu} instead of {alt} min'
+	},
+	'«Pause» {neu} statt {alt}': {
+		'de-ch': '«Pause» {neu} statt {alt}',
+		'en-us': '«Pause» (break) {neu} instead of {alt}'
+	},
+	'«Endzeit» {neu} statt {alt}': {
+		'de-ch': '«Endzeit» {neu} statt {alt}',
+		'en-us': '«Endzeit» (end time) {neu} instead of {alt}'
+	},
+	Arbeitstag: {
+		'de-ch': 'Arbeitstag',
+		'en-us': 'Working day'
+	},
+	'«Buchungsintervall» {neu} statt {alt} Min.: keine Lücken zwischen Buchungen': {
+		'de-ch': '«Buchungsintervall» {neu} statt {alt} Min.: keine Lücken zwischen Buchungen',
+		'en-us': '«Buchungsintervall» (interval) {neu} instead of {alt} min: no gaps between bookings'
+	},
+	'Angebot «{titel}» ({minuten} Min. mit Puffer) verhindert Intervall {intervall} Min.: z. B. «Dauer» {neu} statt {alt} Min.':
+		{
+			'de-ch':
+				'Angebot «{titel}» ({minuten} Min. mit Puffer) verhindert Intervall {intervall} Min.: z. B. «Dauer» {neu} statt {alt} Min.',
+			'en-us':
+				'Offer «{titel}» ({minuten} min incl. buffer) prevents interval {intervall} min: e.g. «Dauer» (duration) {neu} instead of {alt} min'
+		},
+	'{titel} ({minuten} Min.)': {
+		'de-ch': '{titel} ({minuten} Min.)',
+		'en-us': '{titel} ({minuten} min)'
+	},
+	'Mit Puffer: {angebote}. Gemeinsame Einheit {einheit} Min., Intervall {intervall} Min.': {
+		'de-ch':
+			'Mit Puffer: {angebote}. Gemeinsame Einheit {einheit} Min., Intervall {intervall} Min.',
+		'en-us': 'Incl. buffer: {angebote}. Common unit {einheit} min, interval {intervall} min.'
+	},
+	'Ist das Intervall kleiner als die Einheit, entstehen zwischen Buchungen Lücken, die niemand buchen kann.':
+		{
+			'de-ch':
+				'Ist das Intervall kleiner als die Einheit, entstehen zwischen Buchungen Lücken, die niemand buchen kann.',
+			'en-us': 'If the interval is smaller than the unit, bookings leave gaps nobody can book.'
+		},
+	'Gesperrte Termine': { 'de-ch': 'Gesperrte Termine', 'en-us': 'Blocked appointments' },
+	'Freie Termine': { 'de-ch': 'Freie Termine', 'en-us': 'Free appointments' },
+	online: { 'de-ch': 'online', 'en-us': 'online' },
+	'Wird auf der Website angeboten (Lücken füllen)': {
+		'de-ch': 'Wird auf der Website angeboten (Lücken füllen)',
+		'en-us': 'Offered on the website (fill gaps)'
+	},
+	'Arbeitstage mit «Lücken füllen»: Die Website bietet nur die Zeiten mit «online» an, die blassen kannst du hier für Kunden buchen. Zeiten ohne Markierung (Arbeitstage ohne «Lücken füllen») werden alle online angeboten.':
+		{
+			'de-ch':
+				'Arbeitstage mit «Lücken füllen»: Die Website bietet nur die Zeiten mit «online» an, die blassen kannst du hier für Kunden buchen. Zeiten ohne Markierung (Arbeitstage ohne «Lücken füllen») werden alle online angeboten.',
+			'en-us':
+				'Working days with «fill gaps»: the website only offers the times marked «online», you can book the faded ones here for customers. Times without a mark (working days without «fill gaps») are all offered online.'
+		},
+	'Vergangene Buchungen': {
+		'de-ch': 'Vergangene Buchungen',
+		'en-us': 'Past bookings'
+	},
+	'Termine, die vorbei sind, der letzte zuoberst. Abgesagte und stornierte Buchungen sind nicht enthalten.':
+		{
+			'de-ch':
+				'Termine, die vorbei sind, der letzte zuoberst. Abgesagte und stornierte Buchungen sind nicht enthalten.',
+			'en-us':
+				'Appointments that are over, the latest first. Bookings cancelled by you or the customer are not included.'
+		},
+	Betreiber: {
+		'de-ch': 'Betreiber',
+		'en-us': 'Operator'
+	},
+	'Wird nach dem Termin gesendet': {
+		'de-ch': 'Wird nach dem Termin gesendet',
+		'en-us': 'Sent after the appointment'
+	},
+	'Buchungen werden geladen…': {
+		'de-ch': 'Buchungen werden geladen…',
+		'en-us': 'Loading bookings…'
+	},
+	'Buchungen konnten nicht geladen werden.': {
+		'de-ch': 'Buchungen konnten nicht geladen werden.',
+		'en-us': 'Bookings could not be loaded.'
+	},
+	'Weitere Buchungen laden ({n} von {total})': {
+		'de-ch': 'Weitere Buchungen laden ({n} von {total})',
+		'en-us': 'Load more bookings ({n} of {total})'
+	},
 	'Kein «Arbeitstag» veröffentlicht': {
 		'de-ch': 'Kein «Arbeitstag» veröffentlicht',
 		'en-us': 'No «Arbeitstag» (working day) published'
@@ -1568,6 +1693,13 @@ export const translations: Record<string, Record<string, string>> = {
 		'en-us': 'Before/after comparison'
 	},
 	'Bitte auswählen': { 'de-ch': 'Bitte auswählen', 'en-us': 'Please select' },
+	'Weitere Termine laden': { 'de-ch': 'Weitere Termine laden', 'en-us': 'Load more appointments' },
+	'Keine weiteren Termine.': {
+		'de-ch': 'Keine weiteren Termine.',
+		'en-us': 'No further appointments.'
+	},
+	'{n} geladen': { 'de-ch': '{n} geladen', 'en-us': '{n} loaded' },
+	'{n} angezeigt': { 'de-ch': '{n} angezeigt', 'en-us': '{n} shown' },
 	'Termine werden geladen…': {
 		'de-ch': 'Termine werden geladen…',
 		'en-us': 'Loading appointments…'

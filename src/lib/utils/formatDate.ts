@@ -25,13 +25,12 @@ export const SITE_TIME_ZONE = 'Europe/Zurich';
  * Local date + time in a time zone → UTC milliseconds (correct across daylight saving changes).
  * "2026-07-10", "10:00", "Europe/Zurich" → 2026-07-10T08:00:00Z
  */
-export function zonedTimeToUtc(datum: string, uhrzeit: string, timeZone = SITE_TIME_ZONE): number {
-	const [y, mo, d] = datum.split('-').map(Number);
-	const [h, mi] = uhrzeit.split(':').map(Number);
-	const wallClock = Date.UTC(y, mo - 1, d, h, mi);
-	// Offset of the zone at a given instant (zone wall clock minus UTC)
-	const offsetAt = (ms: number) => {
-		const parts = new Intl.DateTimeFormat('en-US', {
+// Intl formatters are expensive to create (~0.1 ms each) — one per time zone / locale, reused
+const offsetFormatters = new Map<string, Intl.DateTimeFormat>();
+function offsetFormatter(timeZone: string): Intl.DateTimeFormat {
+	let formatter = offsetFormatters.get(timeZone);
+	if (!formatter) {
+		formatter = new Intl.DateTimeFormat('en-US', {
 			timeZone,
 			hourCycle: 'h23',
 			year: 'numeric',
@@ -39,7 +38,20 @@ export function zonedTimeToUtc(datum: string, uhrzeit: string, timeZone = SITE_T
 			day: 'numeric',
 			hour: 'numeric',
 			minute: 'numeric'
-		}).formatToParts(new Date(ms));
+		});
+		offsetFormatters.set(timeZone, formatter);
+	}
+	return formatter;
+}
+
+export function zonedTimeToUtc(datum: string, uhrzeit: string, timeZone = SITE_TIME_ZONE): number {
+	const [y, mo, d] = datum.split('-').map(Number);
+	const [h, mi] = uhrzeit.split(':').map(Number);
+	const wallClock = Date.UTC(y, mo - 1, d, h, mi);
+	const formatter = offsetFormatter(timeZone);
+	// Offset of the zone at a given instant (zone wall clock minus UTC)
+	const offsetAt = (ms: number) => {
+		const parts = formatter.formatToParts(new Date(ms));
 		const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
 		return Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute')) - ms;
 	};
@@ -48,14 +60,17 @@ export function zonedTimeToUtc(datum: string, uhrzeit: string, timeZone = SITE_T
 	return wallClock - offsetAt(first);
 }
 
+let zonedDayFormatter: Intl.DateTimeFormat | undefined;
+
 /** Calendar day of an instant in SITE_TIME_ZONE */
 function zonedDay(d: Date): { year: number; month: number; day: number } {
-	const parts = new Intl.DateTimeFormat('en-CA', {
+	zonedDayFormatter ??= new Intl.DateTimeFormat('en-CA', {
 		timeZone: SITE_TIME_ZONE,
 		year: 'numeric',
 		month: 'numeric',
 		day: 'numeric'
-	}).formatToParts(d);
+	});
+	const parts = zonedDayFormatter.formatToParts(d);
 	const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
 	return { year: get('year'), month: get('month'), day: get('day') };
 }
@@ -71,6 +86,8 @@ export function formatDateShort(dateStr: string | null | undefined): string {
 	if (parts.length < 3) return dateStr;
 	return `${parts[2]}.${parts[1]}.${parts[0]}`;
 }
+
+const weekdayFormatters = new Map<string, Intl.DateTimeFormat>();
 
 /**
  * Für Buchungs- und Slot-Kontexte. Fügt mittags UTC hinzu (T12:00:00Z)
@@ -89,13 +106,19 @@ export function formatDateWithWeekday(
 	if (!dateStr) return '–';
 	const d = new Date(dateStr + 'T12:00:00Z');
 	if (isNaN(d.getTime())) return '–';
-	const formatted = d.toLocaleDateString(locale, {
-		weekday,
-		day: '2-digit',
-		month: '2-digit',
-		year: 'numeric',
-		timeZone: 'UTC'
-	});
+	const key = `${locale}|${weekday}`;
+	let formatter = weekdayFormatters.get(key);
+	if (!formatter) {
+		formatter = new Intl.DateTimeFormat(locale, {
+			weekday,
+			day: '2-digit',
+			month: '2-digit',
+			year: 'numeric',
+			timeZone: 'UTC'
+		});
+		weekdayFormatters.set(key, formatter);
+	}
+	const formatted = formatter.format(d);
 	return uhrzeit ? `${formatted}, ${uhrzeit}` : formatted;
 }
 
