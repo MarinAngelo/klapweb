@@ -5268,7 +5268,77 @@ export const translations: Record<string, Record<string, string>> = {
 	'✓ auf bezahlt gesetzt': { 'de-ch': '✓ auf bezahlt gesetzt', 'en-us': '✓ set to paid' },
 	'⚠ Betrag stimmt nicht': { 'de-ch': '⚠ Betrag stimmt nicht', 'en-us': '⚠ amount does not match' },
 	'bereits bezahlt': { 'de-ch': 'bereits bezahlt', 'en-us': 'already paid' },
-	'? Referenz unbekannt': { 'de-ch': '? Referenz unbekannt', 'en-us': '? reference unknown' }
+	'? Referenz unbekannt': { 'de-ch': '? Referenz unbekannt', 'en-us': '? reference unknown' },
+	'Buchung «{label}» wirklich löschen?': {
+		'de-ch': 'Buchung «{label}» wirklich löschen?',
+		'en-us': 'Really delete booking «{label}»?'
+	},
+	'✉ Vor Abreise → Abreise-Mail an Mieter': {
+		'de-ch': '✉ Vor Abreise → Abreise-Mail an Mieter',
+		'en-us': '✉ Before departure → departure mail to tenant'
+	},
+	'✉ Bestätigen → Bestätigungsmail an Mieter (+ ggf. Ankunftserinnerung)': {
+		'de-ch': '✉ Bestätigen → Bestätigungsmail an Mieter (+ ggf. Ankunftserinnerung)',
+		'en-us': '✉ Confirm → confirmation mail to tenant (+ arrival reminder if applicable)'
+	},
+	'✉ Check-in → Benachrichtigung an Betreiber': {
+		'de-ch': '✉ Check-in → Benachrichtigung an Betreiber',
+		'en-us': '✉ Check-in → notification to operator'
+	},
+	'✉ Check-out → Abrechnungsmail an Betreiber (Freigabe-Link)': {
+		'de-ch': '✉ Check-out → Abrechnungsmail an Betreiber (Freigabe-Link)',
+		'en-us': '✉ Check-out → statement mail to operator (approval link)'
+	},
+	'✉ Abrechnung freigeben → Definitive Abrechnung an Mieter': {
+		'de-ch': '✉ Abrechnung freigeben → Definitive Abrechnung an Mieter',
+		'en-us': '✉ Approve statement → final statement to tenant'
+	},
+	'Neue Buchung': { 'de-ch': 'Neue Buchung', 'en-us': 'New booking' },
+	'Neue Buchung erfassen': { 'de-ch': 'Neue Buchung erfassen', 'en-us': 'Add new booking' },
+	Ausstehend: { 'de-ch': 'Ausstehend', 'en-us': 'Pending' },
+	Eingecheckt: { 'de-ch': 'Eingecheckt', 'en-us': 'Checked in' },
+	Ausgecheckt: { 'de-ch': 'Ausgecheckt', 'en-us': 'Checked out' },
+	'Ressource UID': { 'de-ch': 'Ressource UID', 'en-us': 'Resource UID' },
+	'Preis CHF': { 'de-ch': 'Preis CHF', 'en-us': 'Price CHF' },
+	'Noch keine Buchungen vorhanden.': {
+		'de-ch': 'Noch keine Buchungen vorhanden.',
+		'en-us': 'No bookings yet.'
+	},
+	'{n} Buchung': { 'de-ch': '{n} Buchung', 'en-us': '{n} booking' },
+	'{n} Buchungen': { 'de-ch': '{n} Buchungen', 'en-us': '{n} bookings' },
+	'Klicken zum Kopieren': { 'de-ch': 'Klicken zum Kopieren', 'en-us': 'Click to copy' },
+	'Einen Schritt zurück (kein Mail)': {
+		'de-ch': 'Einen Schritt zurück (kein Mail)',
+		'en-us': 'One step back (no mail)'
+	},
+	'Einen Schritt voraus (kein Mail)': {
+		'de-ch': 'Einen Schritt voraus (kein Mail)',
+		'en-us': 'One step forward (no mail)'
+	},
+	'Ankunfts-Reminder jetzt senden (erneut)': {
+		'de-ch': 'Ankunfts-Reminder jetzt senden (erneut)',
+		'en-us': 'Send arrival reminder now (again)'
+	},
+	'Ankunfts-Reminder jetzt senden': {
+		'de-ch': 'Ankunfts-Reminder jetzt senden',
+		'en-us': 'Send arrival reminder now'
+	},
+	'Abreise-Reminder jetzt senden (erneut)': {
+		'de-ch': 'Abreise-Reminder jetzt senden (erneut)',
+		'en-us': 'Send departure reminder now (again)'
+	},
+	'Abreise-Reminder jetzt senden': {
+		'de-ch': 'Abreise-Reminder jetzt senden',
+		'en-us': 'Send departure reminder now'
+	},
+	'{n} Aufgabe': { 'de-ch': '{n} Aufgabe', 'en-us': '{n} task' },
+	'{n} Aufgaben': { 'de-ch': '{n} Aufgaben', 'en-us': '{n} tasks' },
+	'Credits erledigt': { 'de-ch': 'Credits erledigt', 'en-us': 'Credits completed' },
+	Restbetrag: { 'de-ch': 'Restbetrag', 'en-us': 'Remaining amount' },
+	Reminder: { 'de-ch': 'Reminder', 'en-us': 'Reminder' },
+	Aktionen: { 'de-ch': 'Aktionen', 'en-us': 'Actions' },
+	Aufgabe: { 'de-ch': 'Aufgabe', 'en-us': 'Task' },
+	'Erledigt am': { 'de-ch': 'Erledigt am', 'en-us': 'Completed on' }
 };
 
 /**
