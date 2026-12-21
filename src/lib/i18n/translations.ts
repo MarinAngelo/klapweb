@@ -5096,7 +5096,179 @@ export const translations: Record<string, Record<string, string>> = {
 	'Termin fehlt': { 'de-ch': 'Termin fehlt', 'en-us': 'Appointment missing' },
 	'Name fehlt': { 'de-ch': 'Name fehlt', 'en-us': 'Name missing' },
 	'E-Mail ist ungültig': { 'de-ch': 'E-Mail ist ungültig', 'en-us': 'E-mail is invalid' },
-	'Buchung fehlgeschlagen': { 'de-ch': 'Buchung fehlgeschlagen', 'en-us': 'Booking failed' }
+	'Buchung fehlgeschlagen': { 'de-ch': 'Buchung fehlgeschlagen', 'en-us': 'Booking failed' },
+	'Als bezahlt markieren': { 'de-ch': 'Als bezahlt markieren', 'en-us': 'Mark as paid' },
+	'Als offen markieren': { 'de-ch': 'Als offen markieren', 'en-us': 'Mark as open' },
+	'Als storniert markieren': { 'de-ch': 'Als storniert markieren', 'en-us': 'Mark as cancelled' },
+	'{n} Rechnungen als storniert markieren?': {
+		'de-ch': '{n} Rechnungen als storniert markieren?',
+		'en-us': 'Mark {n} invoices as cancelled?'
+	},
+	'{n} Rechnungen löschen?': {
+		'de-ch': '{n} Rechnungen löschen?',
+		'en-us': 'Delete {n} invoices?'
+	},
+	'Abgleich fehlgeschlagen': {
+		'de-ch': 'Abgleich fehlgeschlagen',
+		'en-us': 'Reconciliation failed'
+	},
+	'Bitte wähle einen Kunden': {
+		'de-ch': 'Bitte wähle einen Kunden',
+		'en-us': 'Please choose a customer'
+	},
+	'Kunde nicht gefunden': { 'de-ch': 'Kunde nicht gefunden', 'en-us': 'Customer not found' },
+	'Das Rechnungsdatum darf nicht in der Zukunft liegen': {
+		'de-ch': 'Das Rechnungsdatum darf nicht in der Zukunft liegen',
+		'en-us': 'The invoice date must not be in the future'
+	},
+	'Fehler bei PDF-Generierung': {
+		'de-ch': 'Fehler bei PDF-Generierung',
+		'en-us': 'Error generating the PDF'
+	},
+	'Rechnung {nummer} gespeichert und E-Mail gesendet.': {
+		'de-ch': 'Rechnung {nummer} gespeichert und E-Mail gesendet.',
+		'en-us': 'Invoice {nummer} saved and e-mail sent.'
+	},
+	'Rechnung {nummer} gespeichert.': {
+		'de-ch': 'Rechnung {nummer} gespeichert.',
+		'en-us': 'Invoice {nummer} saved.'
+	},
+	'Fehler beim Speichern': { 'de-ch': 'Fehler beim Speichern', 'en-us': 'Error while saving' },
+	'Rechnung nicht gefunden': { 'de-ch': 'Rechnung nicht gefunden', 'en-us': 'Invoice not found' },
+	'PDF konnte nicht generiert werden': {
+		'de-ch': 'PDF konnte nicht generiert werden',
+		'en-us': 'PDF could not be generated'
+	},
+	'Keine E-Mail-Adresse vorhanden': {
+		'de-ch': 'Keine E-Mail-Adresse vorhanden',
+		'en-us': 'No e-mail address available'
+	},
+	'Rechnung an {email} versenden?': {
+		'de-ch': 'Rechnung an {email} versenden?',
+		'en-us': 'Send invoice to {email}?'
+	},
+	'Rechnung versendet und Status aktualisiert': {
+		'de-ch': 'Rechnung versendet und Status aktualisiert',
+		'en-us': 'Invoice sent and status updated'
+	},
+	'Fehler beim Versenden': { 'de-ch': 'Fehler beim Versenden', 'en-us': 'Error while sending' },
+	'Rechnung aktualisiert': { 'de-ch': 'Rechnung aktualisiert', 'en-us': 'Invoice updated' },
+	'Vorname und Nachname erforderlich': {
+		'de-ch': 'Vorname und Nachname erforderlich',
+		'en-us': 'First and last name required'
+	},
+	'Kunde existiert bereits': {
+		'de-ch': 'Kunde existiert bereits',
+		'en-us': 'Customer already exists'
+	},
+	'Gespeicherte Rechnungen': { 'de-ch': 'Gespeicherte Rechnungen', 'en-us': 'Saved invoices' },
+	'Noch keine Rechnungen vorhanden.': {
+		'de-ch': 'Noch keine Rechnungen vorhanden.',
+		'en-us': 'No invoices yet.'
+	},
+	'Rechnung {nummer} auswählen': {
+		'de-ch': 'Rechnung {nummer} auswählen',
+		'en-us': 'Select invoice {nummer}'
+	},
+	gesendet: { 'de-ch': 'gesendet', 'en-us': 'sent' },
+	gespeichert: { 'de-ch': 'gespeichert', 'en-us': 'saved' },
+	'{n}. Mahnung': { 'de-ch': '{n}. Mahnung', 'en-us': '{n}. reminder' },
+	'jährlich, nächste {datum}': {
+		'de-ch': 'jährlich, nächste {datum}',
+		'en-us': 'yearly, next {datum}'
+	},
+	Zahlungsabgleich: { 'de-ch': 'Zahlungsabgleich', 'en-us': 'Payment reconciliation' },
+	'Bank-Export (CSV) hochladen: Offene und gemahnte Rechnungen, deren Referenz im Export steht und deren Betrag in derselben Zeile stimmt, werden auf «bezahlt» gesetzt (Zahlungsdatum aus der Zeile).':
+		{
+			'de-ch':
+				'Bank-Export (CSV) hochladen: Offene und gemahnte Rechnungen, deren Referenz im Export steht und deren Betrag in derselben Zeile stimmt, werden auf «bezahlt» gesetzt (Zahlungsdatum aus der Zeile).',
+			'en-us':
+				'Upload a bank export (CSV): open and reminded invoices whose reference is in the export and whose amount matches in the same row are set to «paid» (payment date from the row).'
+		},
+	'Nur prüfen (nichts verbuchen)': {
+		'de-ch': 'Nur prüfen (nichts verbuchen)',
+		'en-us': 'Check only (book nothing)'
+	},
+	'Wird abgeglichen …': { 'de-ch': 'Wird abgeglichen …', 'en-us': 'Reconciling …' },
+	Abgleichen: { 'de-ch': 'Abgleichen', 'en-us': 'Reconcile' },
+	'Keine Referenzen von Rechnungen im Export gefunden.': {
+		'de-ch': 'Keine Referenzen von Rechnungen im Export gefunden.',
+		'en-us': 'No invoice references found in the export.'
+	},
+	'würden auf bezahlt gesetzt (nur geprüft)': {
+		'de-ch': 'würden auf bezahlt gesetzt (nur geprüft)',
+		'en-us': 'would be set to paid (checked only)'
+	},
+	'auf bezahlt gesetzt': { 'de-ch': 'auf bezahlt gesetzt', 'en-us': 'set to paid' },
+	'Betrag Rechnung': { 'de-ch': 'Betrag Rechnung', 'en-us': 'Invoice amount' },
+	'Betrag Export': { 'de-ch': 'Betrag Export', 'en-us': 'Export amount' },
+	'würde auf bezahlt gesetzt': {
+		'de-ch': 'würde auf bezahlt gesetzt',
+		'en-us': 'would be set to paid'
+	},
+	'Neue Rechnung': { 'de-ch': 'Neue Rechnung', 'en-us': 'New invoice' },
+	'Kunde wählen': { 'de-ch': 'Kunde wählen', 'en-us': 'Choose customer' },
+	'Bestehender Kunde': { 'de-ch': 'Bestehender Kunde', 'en-us': 'Existing customer' },
+	'Kunde auswählen': { 'de-ch': 'Kunde auswählen', 'en-us': 'Select customer' },
+	Leistungsposten: { 'de-ch': 'Leistungsposten', 'en-us': 'Line items' },
+	'Leistung wählen': { 'de-ch': 'Leistung wählen', 'en-us': 'Choose service' },
+	'Leistung wählen …': { 'de-ch': 'Leistung wählen …', 'en-us': 'Choose service …' },
+	Menge: { 'de-ch': 'Menge', 'en-us': 'Quantity' },
+	'Posten hinzufügen': { 'de-ch': 'Posten hinzufügen', 'en-us': 'Add item' },
+	Rechnungsdatum: { 'de-ch': 'Rechnungsdatum', 'en-us': 'Invoice date' },
+	'Heute oder früher (rückdatieren möglich).': {
+		'de-ch': 'Heute oder früher (rückdatieren möglich).',
+		'en-us': 'Today or earlier (backdating possible).'
+	},
+	'Notizen (optional)': { 'de-ch': 'Notizen (optional)', 'en-us': 'Notes (optional)' },
+	'Z.B. Zahlungsweiterleitung, Referenz, etc.': {
+		'de-ch': 'Z.B. Zahlungsweiterleitung, Referenz, etc.',
+		'en-us': 'E.g. payment forwarding, reference, etc.'
+	},
+	'Wird generiert …': { 'de-ch': 'Wird generiert …', 'en-us': 'Generating …' },
+	'PDF-Vorschau': { 'de-ch': 'PDF-Vorschau', 'en-us': 'PDF preview' },
+	'wird geladen …': { 'de-ch': 'wird geladen …', 'en-us': 'loading …' },
+	Kundenangaben: { 'de-ch': 'Kundenangaben', 'en-us': 'Customer details' },
+	Notizen: { 'de-ch': 'Notizen', 'en-us': 'Notes' },
+	Zahlungsstatus: { 'de-ch': 'Zahlungsstatus', 'en-us': 'Payment status' },
+	'Bezahlt am': { 'de-ch': 'Bezahlt am', 'en-us': 'Paid on' },
+	Mahnungen: { 'de-ch': 'Mahnungen', 'en-us': 'Reminders' },
+	'{n}. Mahnung am {datum}, neue Frist {frist}': {
+		'de-ch': '{n}. Mahnung am {datum}, neue Frist {frist}',
+		'en-us': '{n}. reminder on {datum}, new due date {frist}'
+	},
+	gemailt: { 'de-ch': 'gemailt', 'en-us': 'e-mailed' },
+	'nicht gemailt': { 'de-ch': 'nicht gemailt', 'en-us': 'not e-mailed' },
+	Wiederholung: { 'de-ch': 'Wiederholung', 'en-us': 'Recurrence' },
+	'Jährlich wiederholen': { 'de-ch': 'Jährlich wiederholen', 'en-us': 'Repeat yearly' },
+	'Nächste Rechnung am': { 'de-ch': 'Nächste Rechnung am', 'en-us': 'Next invoice on' },
+	'An diesem Tag wird eine Kopie mit neuer Nummer erstellt und an den Kunden gemailt, danach jedes Jahr.':
+		{
+			'de-ch':
+				'An diesem Tag wird eine Kopie mit neuer Nummer erstellt und an den Kunden gemailt, danach jedes Jahr.',
+			'en-us':
+				'On this day a copy with a new number is created and e-mailed to the customer, then every year.'
+		},
+	'Wird versendet …': { 'de-ch': 'Wird versendet …', 'en-us': 'Sending …' },
+	Versenden: { 'de-ch': 'Versenden', 'en-us': 'Send' },
+	Versendet: { 'de-ch': 'Versendet', 'en-us': 'Sent' },
+	'E-Mail an Kunde senden': {
+		'de-ch': 'E-Mail an Kunde senden',
+		'en-us': 'Send e-mail to customer'
+	},
+	'Jährlich wiederholen (nächste Rechnung am {datum}, automatisch gemailt)': {
+		'de-ch': 'Jährlich wiederholen (nächste Rechnung am {datum}, automatisch gemailt)',
+		'en-us': 'Repeat yearly (next invoice on {datum}, e-mailed automatically)'
+	},
+	'Speichern & Download': { 'de-ch': 'Speichern & Download', 'en-us': 'Save & download' },
+	Nummer: { 'de-ch': 'Nummer', 'en-us': 'Number' },
+	Versand: { 'de-ch': 'Versand', 'en-us': 'Delivery' },
+	Manuell: { 'de-ch': 'Manuell', 'en-us': 'Manual' },
+	Wiederkehrend: { 'de-ch': 'Wiederkehrend', 'en-us': 'Recurring' },
+	'✓ auf bezahlt gesetzt': { 'de-ch': '✓ auf bezahlt gesetzt', 'en-us': '✓ set to paid' },
+	'⚠ Betrag stimmt nicht': { 'de-ch': '⚠ Betrag stimmt nicht', 'en-us': '⚠ amount does not match' },
+	'bereits bezahlt': { 'de-ch': 'bereits bezahlt', 'en-us': 'already paid' },
+	'? Referenz unbekannt': { 'de-ch': '? Referenz unbekannt', 'en-us': '? reference unknown' }
 };
 
 /**
