@@ -168,7 +168,7 @@
 		"id": "newsletter",
 		"title": "Newsletter / Info-Mails",
 		"feature": "newsletter",
-		"stand": "2026-12-06",
+		"stand": "2026-12-21",
 		"sources": [
 			"customtypes/_features/newsletter",
 			"src/lib/server/newsletter.ts",
