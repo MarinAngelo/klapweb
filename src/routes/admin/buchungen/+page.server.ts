@@ -75,8 +75,15 @@ export const load: PageServerLoad = async ({ fetch }) => {
 	const freeSlots = allFreeSlots.filter((s) => s.datum < freeUntil).map(toClientSlot);
 	const freeHasMore = allFreeSlots.length > freeSlots.length;
 
+	// Only upcoming or running ones (until their end): past blocks no longer matter
 	const cancelledSlots = allSlots
 		.filter((s) => cancelledIds.has(s.id))
+		.filter(
+			(s) =>
+				!s.datum ||
+				zonedTimeToUtc(s.datum, s.endzeit || s.uhrzeit || '23:59', s.zeitzone || SITE_TIME_ZONE) >
+					nowMs
+		)
 		.sort((a, b) => (a.datum + a.uhrzeit).localeCompare(b.datum + b.uhrzeit))
 		.map(toClientSlot);
 
