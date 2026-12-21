@@ -15,6 +15,8 @@ import { timeToMinutes } from './terminTime.js';
 
 /** Options of the select «Buchungsintervall» (arbeitstag) */
 export const INTERVALS = [15, 30, 60];
+/** Shortest «Puffer danach» the hints suggest (minutes) */
+export const MIN_BUFFER = 5;
 /** Hints per offer and working day, best first */
 const MAX_SUGGESTIONS = 3;
 
@@ -84,8 +86,9 @@ export function suggestImprovements(s) {
 		if (capacity > base) all.push({ key, params, target, capacity, gain: capacity - base });
 	};
 
-	// Buffer: largest shorter buffer that fills whole intervals
-	for (let buffer = s.buffer - 1; buffer >= 0; buffer--) {
+	// Buffer: largest shorter buffer that fills whole intervals, at least MIN_BUFFER (time to
+	// change rooms, take notes … — a buffer of 0 is not realistic)
+	for (let buffer = s.buffer - 1; buffer >= MIN_BUFFER; buffer--) {
 		if ((s.duration + buffer) % s.interval === 0) {
 			add(
 				{ ...s, buffer },

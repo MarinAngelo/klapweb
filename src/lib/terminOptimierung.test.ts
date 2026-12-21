@@ -46,12 +46,16 @@ describe('suggestImprovements', () => {
 		expect(suggestImprovements(day())).toEqual([]);
 	});
 
-	it('O5: 60 + 10 → Puffer 0 oder Dauer 50 bringen je 2 Termine mehr', () => {
+	it('O5: 60 + 10 → Dauer 50 bringt 2 Termine mehr; Puffer unter 5 Min. nie vorgeschlagen', () => {
 		const result = suggestImprovements(day({ duration: 60 }));
 		expect(result.map((r) => [r.key, r.params.neu, r.gain])).toEqual([
-			['«Puffer danach» {neu} statt {alt} Min.', 0, 2],
 			['«Dauer» {neu} statt {alt} Min.', 50, 2]
 		]);
+		// 55 + 15 at interval 15 → buffer 5 fills whole intervals (60)
+		expect(suggestImprovements(day({ duration: 55, buffer: 15 }))[0]).toMatchObject({
+			key: '«Puffer danach» {neu} statt {alt} Min.',
+			params: { neu: 5, alt: 15 }
+		});
 	});
 
 	it('O6: Intervall 60 bei 30-Min.-Angebot → Intervall 30 (gleich viele wie 15, weniger Lücken)', () => {
