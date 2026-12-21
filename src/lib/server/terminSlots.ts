@@ -28,6 +28,7 @@ export interface TerminSlot {
 }
 
 import { formatDateWithWeekday } from '$lib/utils/formatDate';
+import { timeToMinutes } from '$lib/terminTime.js';
 
 /** `dayLabel` = formatDateWithWeekday(datum), computed once per day by the caller */
 function makeLabel(
@@ -43,12 +44,8 @@ function makeLabel(
 	return label;
 }
 
-function minutes(value: string): number | null {
-	const match = /^(\d{1,2}):(\d{2})$/.exec(value ?? '');
-	if (!match) return null;
-	const result = Number(match[1]) * 60 + Number(match[2]);
-	return result >= 0 && result < 24 * 60 ? result : null;
-}
+// Prismic times trimmed, «18» = 18:00 (terminTime.js)
+const minutes = (value: string): number | null => timeToMinutes(value);
 
 function timeLabel(value: number): string {
 	return `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`;

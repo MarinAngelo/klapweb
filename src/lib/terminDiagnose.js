@@ -6,12 +6,12 @@
  * Each problem: { key, params } — `key` is an i18n key (translations.ts) with {placeholders}.
  */
 
+import { timeToMinutes } from './terminTime.js';
+
 /** @typedef {{ key: string; params?: Record<string, string | number> }} TerminProblem */
 
-const minutes = (/** @type {string} */ value) => {
-	const m = /^(\d{1,2}):(\d{2})$/.exec(value ?? '');
-	return m ? Number(m[1]) * 60 + Number(m[2]) : null;
-};
+// Prismic times trimmed, «18» = 18:00
+const minutes = timeToMinutes;
 const uidOf = (/** @type {any} */ link) => link?.uid ?? link?.id ?? '';
 
 const STEP_DAYS = /** @type {Record<string, number>} */ ({

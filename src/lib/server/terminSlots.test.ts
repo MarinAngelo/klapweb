@@ -128,7 +128,7 @@ describe('expandArbeitstag', () => {
 
 	it('A11: invalid or reversed times → no slots', () => {
 		expect(
-			expandArbeitstag(workday({ startzeit: '9.00' }), [offer('massage')], '2027-01-01')
+			expandArbeitstag(workday({ startzeit: '9 Uhr' }), [offer('massage')], '2027-01-01')
 		).toEqual([]);
 		expect(
 			expandArbeitstag(
@@ -166,6 +166,25 @@ describe('expandArbeitstag', () => {
 		);
 		for (const day of ['2027-03-27', '2027-03-28', '2027-03-29']) {
 			expect(slots.filter((s) => s.datum === day)[0].uhrzeit).toBe('08:00');
+		}
+	});
+});
+
+describe('Zeitfelder (Startzeit, Endzeit, Pause)', () => {
+	it('A14: Leerzeichen, nur Stunde und Punkt werden akzeptiert', () => {
+		const slots = expandArbeitstag(
+			workday({ startzeit: ' 8 ', endzeit: '12 ', pause_von: '9.30', pause_bis: ' 10:00' }),
+			[offer('massage')],
+			'2027-01-01'
+		);
+		expect(times(slots)).toEqual(['08:00', '08:30', '10:00', '10:30', '11:00']);
+	});
+
+	it('A15: ungültige Zeiten bleiben ungültig', () => {
+		for (const startzeit of ['24', '8:7', '8 Uhr', '']) {
+			expect(expandArbeitstag(workday({ startzeit }), [offer('massage')], '2027-01-01')).toEqual(
+				[]
+			);
 		}
 	});
 });

@@ -11,18 +11,15 @@
  * Texts are i18n keys (translations.ts) with {placeholders}, like terminDiagnose.js.
  */
 import { lastDay } from './terminDiagnose.js';
+import { timeToMinutes } from './terminTime.js';
 
 /** Options of the select «Buchungsintervall» (arbeitstag) */
 export const INTERVALS = [15, 30, 60];
 /** Hints per offer and working day, best first */
 const MAX_SUGGESTIONS = 3;
 
-const minutes = (/** @type {string} */ value) => {
-	const m = /^(\d{1,2}):(\d{2})$/.exec(value ?? '');
-	if (!m) return null;
-	const result = Number(m[1]) * 60 + Number(m[2]);
-	return result >= 0 && result < 24 * 60 ? result : null;
-};
+// Prismic times trimmed, «18» = 18:00
+const minutes = timeToMinutes;
 const timeLabel = (/** @type {number} */ value) =>
 	`${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`;
 const uidOf = (/** @type {any} */ link) => link?.uid ?? link?.id ?? '';
