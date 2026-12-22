@@ -170,6 +170,50 @@ export const actions: Actions = {
 		return { success: true };
 	},
 
+	/**
+	 * Bulk actions (AdminBulkActions): action + ids (JSON). Actions: delete, lang:<locale>
+	 * («–» = lang:), package:on / package:off (online shop only)
+	 */
+	bulk: async ({ request, fetch }) => {
+		if (!FEATURE_KUNDENVERWALTUNG) throw error(404, 'Nicht gefunden');
+		const form = await request.formData();
+		let ids: unknown = [];
+		try {
+			ids = JSON.parse(String(form.get('ids') ?? '[]'));
+		} catch {
+			return fail(400, { bulkError: 'Ungültige Auswahl' });
+		}
+		const known = new Set((await listCustomers()).map((c) => c.id));
+		const valid = Array.isArray(ids)
+			? [...new Set(ids.filter((id): id is string => typeof id === 'string' && known.has(id)))]
+			: [];
+		if (!valid.length) return fail(400, { bulkError: 'Keine Einträge ausgewählt' });
+		const action = String(form.get('action') ?? '');
+		try {
+			if (action === 'delete') {
+				await Promise.all(valid.map((id) => deleteCustomer(id)));
+				return { bulkDone: { action: 'delete', count: valid.length } };
+			}
+			if (action.startsWith('lang:')) {
+				const lang = action.slice('lang:'.length);
+				if (lang && !(await loadLanguages(fetch)).some((l) => l.id === lang)) {
+					return fail(400, { bulkError: 'Unbekannte Sprache' });
+				}
+				await Promise.all(valid.map((id) => updateCustomer(id, { lang: lang || undefined })));
+				return { bulkDone: { action: 'lang', count: valid.length } };
+			}
+			if (FEATURE_ECOMMERCE && (action === 'package:on' || action === 'package:off')) {
+				const hasPackage = action === 'package:on';
+				await Promise.all(valid.map((id) => updateCustomer(id, { hasPackage })));
+				return { bulkDone: { action: 'package', count: valid.length } };
+			}
+		} catch (e) {
+			console.error('Mehrfach-Aktion Kunden fehlgeschlagen:', e);
+			return fail(500, { bulkError: 'Konnte nicht gespeichert werden' });
+		}
+		return fail(400, { bulkError: 'Unbekannte Aktion' });
+	},
+
 	delete: async ({ request }) => {
 		if (!FEATURE_KUNDENVERWALTUNG) throw error(404, 'Nicht gefunden');
 

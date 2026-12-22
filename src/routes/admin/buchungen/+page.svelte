@@ -3,6 +3,7 @@
 	import AdminHeader from '$lib/components/admin/AdminHeader.svelte';
 	import AdminBulkActions from '$lib/components/admin/AdminBulkActions.svelte';
 	import AdminSelectBox from '$lib/components/admin/AdminSelectBox.svelte';
+	import { createSelection } from '$lib/components/admin/selection';
 	import { formatDateWithWeekday } from '$lib/utils/formatDate';
 	import { _ } from '$lib/stores/i18n';
 	import { formatProblem } from '$lib/terminDiagnose.js';
@@ -214,16 +215,23 @@
 
 	const getOrtName = (b: unknown) => (b as { ortName?: string }).ortName || '–';
 
-	let selectedFreeSlots: string[] = [];
-	let lastFreeSlotIndex: number | null = null;
-	let mobileSelectionMode = false;
-	let mobileRangeStartIndex: number | null = null;
+	// Free appointments: selection over the visible (filtered, loaded) rows, action «Sperren»
+	const freeSelection = createSelection();
+	$: freeIds = visibleSlots.map((s) => s.id);
+	$: freeSelection.retain(freeIds);
+	$: freeBulkActions = [
+		{
+			value: 'cancel',
+			label: $_('Sperren'),
+			confirm: $_('{n} Termine sperren (werden nicht mehr buchbar)?')
+		}
+	];
 	let actionLoading = false;
 
 	// Bulk actions: booked appointments (terminId) and blocked appointments (slot id)
-	let selectedBookings: string[] = [];
+	const bookingSelection = createSelection();
 	$: bookingIds = data.bookings.map((b) => b.terminId);
-	$: selectedBookings = selectedBookings.filter((id) => bookingIds.includes(id));
+	$: bookingSelection.retain(bookingIds);
 	$: bookingBulkActions = [
 		{
 			value: 'absagen',
@@ -240,9 +248,9 @@
 			)
 		}
 	];
-	let selectedCancelled: string[] = [];
+	const cancelledSelection = createSelection();
 	$: cancelledIds = data.cancelledSlots.map((s) => s.id);
-	$: selectedCancelled = selectedCancelled.filter((id) => cancelledIds.includes(id));
+	$: cancelledSelection.retain(cancelledIds);
 	$: cancelledBulkActions = [
 		{
 			value: 'uncancel',
@@ -250,89 +258,6 @@
 			confirm: $_('{n} gesperrte Termine wieder freigeben (werden wieder buchbar)?')
 		}
 	];
-
-	function isFreeSlotSelected(index: number): boolean {
-		const id = visibleSlots[index]?.id;
-		return !!id && selectedFreeSlots.includes(id);
-	}
-
-	function setFreeSlotRange(startIndex: number, endIndex: number, checked: boolean) {
-		const start = Math.min(startIndex, endIndex);
-		const end = Math.max(startIndex, endIndex);
-		const next = new Set(selectedFreeSlots);
-		for (let i = start; i <= end; i++) {
-			const id = visibleSlots[i]?.id;
-			if (!id) continue;
-			if (checked) next.add(id);
-			else next.delete(id);
-		}
-		selectedFreeSlots = [...next];
-	}
-
-	function onFreeSlotChange(index: number) {
-		if (mobileSelectionMode) {
-			if (mobileRangeStartIndex === null) {
-				mobileRangeStartIndex = index;
-				lastFreeSlotIndex = index;
-				return;
-			}
-			const checked = isFreeSlotSelected(mobileRangeStartIndex);
-			setFreeSlotRange(mobileRangeStartIndex, index, checked);
-			lastFreeSlotIndex = index;
-			mobileRangeStartIndex = null;
-			mobileSelectionMode = false;
-			return;
-		}
-		lastFreeSlotIndex = index;
-	}
-
-	function onFreeSlotClick(e: MouseEvent, index: number) {
-		if (!e.shiftKey || mobileSelectionMode || lastFreeSlotIndex === null) return;
-		e.preventDefault();
-		e.stopPropagation();
-		const checked = isFreeSlotSelected(lastFreeSlotIndex);
-		setFreeSlotRange(lastFreeSlotIndex, index, checked);
-		lastFreeSlotIndex = index;
-		// preventDefault makes the browser restore the clicked box after the event,
-		// overriding the bound state → set it again once the click is done
-		const box = e.currentTarget as HTMLInputElement;
-		setTimeout(() => (box.checked = checked));
-	}
-
-	function onFreeSlotKeydown(e: KeyboardEvent, index: number) {
-		if (e.key !== ' ' || !e.shiftKey || mobileSelectionMode || lastFreeSlotIndex === null) return;
-		e.preventDefault();
-		const checked = isFreeSlotSelected(lastFreeSlotIndex);
-		setFreeSlotRange(lastFreeSlotIndex, index, checked);
-		lastFreeSlotIndex = index;
-	}
-
-	function toggleMobileSelectionMode() {
-		mobileSelectionMode = !mobileSelectionMode;
-		mobileRangeStartIndex = null;
-	}
-
-	function toggleAllFreeSlots(checked: boolean) {
-		selectedFreeSlots = checked ? visibleSlots.map((s) => s.id) : [];
-		lastFreeSlotIndex = null;
-		mobileRangeStartIndex = null;
-	}
-
-	function confirmBulkCancel(e: SubmitEvent) {
-		if (!selectedFreeSlots.length) {
-			e.preventDefault();
-			return;
-		}
-		if (
-			!confirm(
-				tr('{n} Termine sperren (werden nicht mehr buchbar)?', { n: selectedFreeSlots.length })
-			)
-		) {
-			e.preventDefault();
-		}
-	}
-
-	$: allFreeSelected = visibleSlots.length > 0 && selectedFreeSlots.length === visibleSlots.length;
 
 	// Column filters for the free slots (Datum, Titel) — client-side on the loaded rows
 	let filterDate = '';
@@ -355,9 +280,7 @@
 
 	// Selection refers to the visible rows → reset when the filter changes
 	function onFilterChange() {
-		selectedFreeSlots = [];
-		lastFreeSlotIndex = null;
-		mobileRangeStartIndex = null;
+		freeSelection.clear();
 	}
 
 	function resetFilters() {
@@ -365,7 +288,6 @@
 		filterOffer = '';
 		onFilterChange();
 	}
-	$: someFreeSelected = selectedFreeSlots.length > 0;
 
 	// «Termin hinzufügen»: single free appointment without Prismic
 	let showAddSlot = false;
@@ -510,6 +432,11 @@
 			{tr('Buchungen gelöscht: {n}', { n: form.bulkDeleted })}
 		</p>
 	{/if}
+	{#if form?.bulkCancelled}
+		<p class="admin-notice admin-notice-ok">
+			{tr('Termine gesperrt: {n}', { n: form.bulkCancelled })}
+		</p>
+	{/if}
 	{#if form?.bulkUncancelled}
 		<p class="admin-notice admin-notice-ok">
 			{tr('Termine freigegeben: {n}', { n: form.bulkUncancelled })}
@@ -616,17 +543,16 @@
 			<p class="admin-empty">{$_('Keine anstehenden Buchungen.')}</p>
 		{:else}
 			<AdminBulkActions
-				selectedIds={selectedBookings}
+				selection={bookingSelection}
 				actions={bookingBulkActions}
 				formAction="?/bulk"
-				on:done={() => (selectedBookings = [])}
 			/>
 			<div class="admin-table-wrap">
 				<table class="admin-table">
 					<thead>
 						<tr>
 							<th class="w-8">
-								<AdminSelectBox bind:selected={selectedBookings} ids={bookingIds} />
+								<AdminSelectBox selection={bookingSelection} ids={bookingIds} />
 							</th>
 							{#each ['Termin', 'Titel', 'Ort', 'Name', 'E-Mail', 'Gebucht am', 'Quelle', ''] as col}
 								<th>{col ? $_(col) : ''}</th>
@@ -635,9 +561,13 @@
 					</thead>
 					<tbody>
 						{#each data.bookings as b}
-							<tr>
+							<tr class:admin-row-selected={$bookingSelection.rangeStart === b.terminId}>
 								<td>
-									<AdminSelectBox bind:selected={selectedBookings} value={b.terminId} />
+									<AdminSelectBox
+										selection={bookingSelection}
+										value={b.terminId}
+										ids={bookingIds}
+									/>
 								</td>
 								<td class="nowrap">{fmtDate(b.datum, b.uhrzeit, b.endzeit)}</td>
 								<td>{b.titel || b.terminId}</td>
@@ -853,35 +783,12 @@
 					</div>
 				{/if}
 			{:else}
-				<form method="POST" action="?/cancelSelected" on:submit={confirmBulkCancel}>
-					<div class="mb-3 flex flex-wrap items-center gap-3">
-						<button
-							type="submit"
-							disabled={!someFreeSelected}
-							class="admin-btn admin-btn-warn admin-btn-sm"
-						>
-							{$_('Ausgewählte sperren')} ({selectedFreeSlots.length})
-						</button>
-						<button
-							type="button"
-							on:click={toggleMobileSelectionMode}
-							class="admin-btn admin-btn-sm"
-							class:admin-btn-toggle-on={mobileSelectionMode}
-						>
-							{$_(mobileSelectionMode ? 'Auswahlmodus beenden' : 'Bereich auswählen')}
-						</button>
-						<span class="admin-muted text-xs">
-							{#if mobileSelectionMode && mobileRangeStartIndex === null}
-								{$_('Startpunkt antippen')}
-							{:else if mobileSelectionMode}
-								{$_('Endpunkt antippen')}
-							{:else}
-								{someFreeSelected
-									? `${selectedFreeSlots.length} ${$_('ausgewählt')}`
-									: $_('Keine Auswahl')}
-							{/if}
-						</span>
-					</div>
+				<div>
+					<AdminBulkActions
+						selection={freeSelection}
+						actions={freeBulkActions}
+						formAction="?/bulk"
+					/>
 					{#if freeSlots.some((s) => s.online !== undefined)}
 						<p class="admin-muted mb-2 text-xs">
 							{$_(
@@ -894,12 +801,10 @@
 							<thead>
 								<tr>
 									<th>
-										<input
-											type="checkbox"
-											class="admin-checkbox"
-											aria-label={$_('Alle freien Termine auswählen')}
-											checked={allFreeSelected}
-											on:change={(e) => toggleAllFreeSlots(e.currentTarget.checked)}
+										<AdminSelectBox
+											selection={freeSelection}
+											ids={freeIds}
+											label={$_('Alle freien Termine auswählen')}
 										/>
 									</th>
 									{#each ['', 'Datum', 'Von–Bis', 'Titel', 'Dauer', 'Zeitzone'] as col}
@@ -959,19 +864,15 @@
 									{/if}
 									<tr
 										data-slot-date={s.datum}
-										class:admin-row-selected={mobileSelectionMode && mobileRangeStartIndex === i}
+										class:admin-row-selected={$freeSelection.rangeStart === s.id}
 									>
 										<td class="nowrap">
-											<input
-												type="checkbox"
-												class="admin-checkbox"
-												name="slotId"
+											<AdminSelectBox
+												selection={freeSelection}
 												value={s.id}
-												aria-label={tr('Termin {titel} auswählen', { titel: s.titel })}
-												bind:group={selectedFreeSlots}
-												on:click={(e) => onFreeSlotClick(e, i)}
-												on:keydown={(e) => onFreeSlotKeydown(e, i)}
-												on:change={() => onFreeSlotChange(i)}
+												ids={freeIds}
+												name="slotId"
+												label={tr('Termin {titel} auswählen', { titel: s.titel })}
 											/>
 										</td>
 										<td class="nowrap">
@@ -1042,7 +943,7 @@
 							<p class="admin-empty">{$_('Keine weiteren Termine.')}</p>
 						{/if}
 					</div>
-				</form>
+				</div>
 			{/if}
 		</details>
 	</section>
@@ -1059,10 +960,9 @@
 				</summary>
 				<div class="mt-3">
 					<AdminBulkActions
-						selectedIds={selectedCancelled}
+						selection={cancelledSelection}
 						actions={cancelledBulkActions}
 						formAction="?/bulk"
-						on:done={() => (selectedCancelled = [])}
 					/>
 				</div>
 				<div class="admin-table-wrap">
@@ -1070,7 +970,7 @@
 						<thead>
 							<tr>
 								<th class="w-8">
-									<AdminSelectBox bind:selected={selectedCancelled} ids={cancelledIds} />
+									<AdminSelectBox selection={cancelledSelection} ids={cancelledIds} />
 								</th>
 								{#each ['Datum', 'Von–Bis', 'Titel', 'Dauer', ''] as col}
 									<th>{col ? $_(col) : ''}</th>
@@ -1079,9 +979,13 @@
 						</thead>
 						<tbody>
 							{#each data.cancelledSlots as s}
-								<tr>
+								<tr class:admin-row-selected={$cancelledSelection.rangeStart === s.id}>
 									<td>
-										<AdminSelectBox bind:selected={selectedCancelled} value={s.id} />
+										<AdminSelectBox
+											selection={cancelledSelection}
+											value={s.id}
+											ids={cancelledIds}
+										/>
 									</td>
 									<td class="nowrap line-through">{formatDateWithWeekday(s.datum, null)}</td>
 									<td class="nowrap line-through">{fmtTimeRange(s.uhrzeit, s.endzeit)}</td>

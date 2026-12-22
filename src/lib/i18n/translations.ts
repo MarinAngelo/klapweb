@@ -5430,6 +5430,24 @@ export const translations: Record<string, Record<string, string>> = {
 	'Termine freigegeben: {n}': {
 		'de-ch': 'Termine freigegeben: {n}',
 		'en-us': 'Appointments released: {n}'
+	},
+	'{n} Kunden wirklich löschen? Rechnungen und Bestellungen bleiben erhalten.': {
+		'de-ch': '{n} Kunden wirklich löschen? Rechnungen und Bestellungen bleiben erhalten.',
+		'en-us': 'Really delete {n} customers? Invoices and orders are kept.'
+	},
+	'Kunden gelöscht: {n}': { 'de-ch': 'Kunden gelöscht: {n}', 'en-us': 'Customers deleted: {n}' },
+	'Sprache gesetzt: {n}': { 'de-ch': 'Sprache gesetzt: {n}', 'en-us': 'Language set: {n}' },
+	'«Hat ein Paket» gesetzt: {n}': {
+		'de-ch': '«Hat ein Paket» gesetzt: {n}',
+		'en-us': '«Has a package» set: {n}'
+	},
+	'Termine gesperrt: {n}': {
+		'de-ch': 'Termine gesperrt: {n}',
+		'en-us': 'Appointments blocked: {n}'
+	},
+	'Bereich ohne Shift-Taste auswählen: ersten und letzten Eintrag antippen': {
+		'de-ch': 'Bereich ohne Shift-Taste auswählen: ersten und letzten Eintrag antippen',
+		'en-us': 'Select a range without the Shift key: tap the first and the last entry'
 	}
 };
 

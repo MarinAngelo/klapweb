@@ -4,6 +4,8 @@
 	import { goto } from '$app/navigation';
 	import AdminHeader from '$lib/components/admin/AdminHeader.svelte';
 	import AdminBulkActions from '$lib/components/admin/AdminBulkActions.svelte';
+	import AdminSelectBox from '$lib/components/admin/AdminSelectBox.svelte';
+	import { createSelection } from '$lib/components/admin/selection';
 	import { _ } from '$lib/stores/i18n';
 	import { formatDateShort } from '$lib/utils/formatDate';
 
@@ -51,11 +53,9 @@
 	let saving = false;
 
 	// Selection for bulk actions; only manual entries (paid invoices are changed in «Rechnungen»)
-	let selectedIds: string[] = [];
+	const selection = createSelection();
 	$: selectable = data.entries.filter((b) => !b.rechnungId).map((b) => b.id);
-	$: selectedIds = selectedIds.filter((id) => selectable.includes(id));
-	$: allSelected = selectable.length > 0 && selectedIds.length === selectable.length;
-	$: someSelected = selectedIds.length > 0 && !allSelected;
+	$: selection.retain(selectable);
 	$: bulkActions = [
 		{ value: 'delete', label: $_('Löschen'), confirm: $_('{n} Einträge löschen?') }
 	];
@@ -279,26 +279,13 @@
 		{#if !data.entries.length}
 			<p class="admin-empty">{$_('Keine Buchungen in diesem Jahr.')}</p>
 		{:else}
-			<AdminBulkActions
-				{selectedIds}
-				actions={bulkActions}
-				formAction="?/bulk"
-				on:done={() => (selectedIds = [])}
-			/>
+			<AdminBulkActions {selection} actions={bulkActions} formAction="?/bulk" />
 			<div class="admin-table-wrap">
 				<table class="admin-table">
 					<thead>
 						<tr>
 							<th class="w-8">
-								<input
-									type="checkbox"
-									class="admin-checkbox"
-									aria-label={$_('Alle auswählen')}
-									checked={allSelected}
-									indeterminate={someSelected}
-									disabled={!selectable.length}
-									on:change={(e) => (selectedIds = e.currentTarget.checked ? [...selectable] : [])}
-								/>
+								<AdminSelectBox {selection} ids={selectable} />
 							</th>
 							<th>{$_('Datum')}</th>
 							<th>{$_('Kategorie')}</th>
@@ -311,16 +298,10 @@
 					</thead>
 					<tbody>
 						{#each data.entries as b (b.id)}
-							<tr>
+							<tr class:admin-row-selected={$selection.rangeStart === b.id}>
 								<td>
 									{#if !b.rechnungId}
-										<input
-											type="checkbox"
-											class="admin-checkbox"
-											aria-label={$_('Auswählen')}
-											bind:group={selectedIds}
-											value={b.id}
-										/>
+										<AdminSelectBox {selection} value={b.id} ids={selectable} />
 									{/if}
 								</td>
 								<td class="nowrap">{formatDateShort(b.datum)}</td>

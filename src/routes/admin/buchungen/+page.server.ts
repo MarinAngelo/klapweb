@@ -219,13 +219,6 @@ export const actions: Actions = {
 		}
 	},
 
-	cancelSelected: async ({ request }) => {
-		const form = await request.formData();
-		const ids = form.getAll('slotId').filter((id): id is string => typeof id === 'string' && !!id);
-		await Promise.all(ids.map(cancelSlot));
-		invalidateTermineCache();
-	},
-
 	uncancel: async ({ request }) => {
 		const form = await request.formData();
 		const id = form.get('id');
@@ -269,6 +262,10 @@ export const actions: Actions = {
 				await Promise.all(valid.map((id) => deleteBooking(id)));
 				invalidateTermineCache();
 				return { bulkDeleted: valid.length };
+			case 'cancel':
+				await Promise.all(valid.map((id) => cancelSlot(id)));
+				invalidateTermineCache();
+				return { bulkCancelled: valid.length };
 			case 'uncancel':
 				await Promise.all(valid.map((id) => uncancelSlot(id)));
 				invalidateTermineCache();

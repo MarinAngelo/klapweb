@@ -5,6 +5,8 @@
 	import AdminHeader from '$lib/components/admin/AdminHeader.svelte';
 	import { _ } from '$lib/stores/i18n';
 	import AdminBulkActions from '$lib/components/admin/AdminBulkActions.svelte';
+	import AdminSelectBox from '$lib/components/admin/AdminSelectBox.svelte';
+	import { createSelection } from '$lib/components/admin/selection';
 
 	export let data: PageData;
 	export let form: ActionData;
@@ -70,7 +72,7 @@
 	}
 
 	// Selection for bulk actions (AdminBulkActions); more actions: add here + in the bulk action
-	let selectedIds: string[] = [];
+	const selection = createSelection();
 	$: BULK_ACTIONS = [
 		{ value: 'paid', label: $_('Als bezahlt markieren') },
 		{ value: 'open', label: $_('Als offen markieren') },
@@ -88,12 +90,8 @@
 		},
 		{ value: 'delete', label: $_('Löschen'), confirm: $_('{n} Rechnungen löschen?') }
 	];
-	$: selectedIds = selectedIds.filter((id) => data.invoices.some((inv) => inv.id === id));
-	$: allSelected = data.invoices.length > 0 && selectedIds.length === data.invoices.length;
-	$: someSelected = selectedIds.length > 0 && !allSelected;
-	function toggleAll(checked: boolean) {
-		selectedIds = checked ? data.invoices.map((inv) => inv.id) : [];
-	}
+	$: selection.retain(invoiceIds);
+	$: invoiceIds = data.invoices.map((inv) => inv.id);
 
 	// Zahlungsabgleich (bank export CSV)
 	type MatchResult = {
@@ -560,25 +558,13 @@
 					{/if}
 				</p>
 			{/if}
-			<AdminBulkActions
-				{selectedIds}
-				actions={BULK_ACTIONS}
-				formAction="?/bulk"
-				on:done={() => (selectedIds = [])}
-			/>
+			<AdminBulkActions {selection} actions={BULK_ACTIONS} formAction="?/bulk" />
 			<div class="admin-table-wrap">
 				<table class="admin-table">
 					<thead>
 						<tr>
 							<th class="w-8">
-								<input
-									type="checkbox"
-									class="admin-checkbox"
-									aria-label={$_('Alle auswählen')}
-									checked={allSelected}
-									indeterminate={someSelected}
-									on:change={(e) => toggleAll(e.currentTarget.checked)}
-								/>
+								<AdminSelectBox {selection} ids={invoiceIds} />
 							</th>
 							{#each ['Nummer', 'Datum', 'Kunde', 'E-Mail', 'Versand', 'Zahlung', 'Zahlungsart', 'Aktion'] as col}
 								<th>{$_(col)}</th>
@@ -587,14 +573,13 @@
 					</thead>
 					<tbody>
 						{#each data.invoices as inv}
-							<tr>
+							<tr class:admin-row-selected={$selection.rangeStart === inv.id}>
 								<td>
-									<input
-										type="checkbox"
-										class="admin-checkbox"
-										aria-label={tr('Rechnung {nummer} auswählen', { nummer: inv.invoiceNumber })}
-										bind:group={selectedIds}
+									<AdminSelectBox
+										{selection}
 										value={inv.id}
+										ids={invoiceIds}
+										label={tr('Rechnung {nummer} auswählen', { nummer: inv.invoiceNumber })}
 									/>
 								</td>
 								<td class="admin-mono nowrap">

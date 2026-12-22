@@ -116,7 +116,7 @@
 	{
 		"id": "admin-bereich",
 		"title": "Der Admin-Bereich deiner Website",
-		"stand": "2026-12-21",
+		"stand": "2026-12-22",
 		"sources": ["src/routes/admin/dashboard"]
 	},
 	{
@@ -215,7 +215,7 @@
 		"id": "kundenverwaltung",
 		"title": "Kundenverwaltung",
 		"feature": "kundenverwaltung",
-		"stand": "2026-12-06",
+		"stand": "2026-12-22",
 		"sources": ["src/routes/admin/kunden"]
 	},
 	{
@@ -246,7 +246,7 @@
 		"id": "manuelle-rechnungen",
 		"title": "Rechnungsstellung",
 		"feature": "manuelle_rechnungen",
-		"stand": "2026-12-21",
+		"stand": "2026-12-22",
 		"sources": [
 			"src/routes/admin/rechnungen",
 			"src/lib/server/invoices.ts",
