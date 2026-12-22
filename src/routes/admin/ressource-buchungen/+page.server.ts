@@ -1,4 +1,5 @@
 import type { PageServerLoad, Actions } from './$types';
+import { fail } from '@sveltejs/kit';
 import { loadMailTheme } from '$lib/mailLayout.js';
 import { loadVariablesData, mailVariables } from '$lib/variables.js';
 import {
@@ -122,6 +123,60 @@ async function mailAbrechnung(buchung: RessourceBuchung, toEmail: string, freiga
 	});
 }
 
+// ── Status steps (single and bulk actions) ─────────────────────────────────────
+
+/** pending → confirmed with confirmation mail (+ arrival reminder if due); false = not pending */
+async function confirmBooking(id: string, fetch: typeof globalThis.fetch): Promise<boolean> {
+	const current = await getRessourceBuchung(id);
+	if (!current || current.status !== 'pending') return false;
+	const buchung = await updateRessourceBuchungStatus(id, 'confirmed');
+	await mailBestaetigung(buchung, fetch).catch(console.error);
+	await maybeSendAnkunftsErinnerung(buchung, fetch).catch(console.error);
+	return true;
+}
+
+/** One step back (no mail); false = already at the start */
+async function stepBack(id: string): Promise<boolean> {
+	const buchung = await getRessourceBuchung(id);
+	if (!buchung) return false;
+	const prev: Record<string, RessourceBuchung['status']> = {
+		confirmed: 'pending',
+		checked_in: 'confirmed',
+		checked_out: 'checked_in',
+		abgerechnet: 'checked_out'
+	};
+	const target = prev[buchung.status];
+	if (!target) return false;
+	// Back to pending: reset reminder flags so they apply again after the next confirmation
+	if (target === 'pending') {
+		await updateRessourceBuchung(id, {
+			status: 'pending',
+			reminderSent: false,
+			nachAnkunftReminderSent: false,
+			abreiseReminderSent: false
+		});
+	} else {
+		await updateRessourceBuchungStatus(id, target);
+	}
+	return true;
+}
+
+/** One step forward (no mail); false = already settled */
+async function stepForward(id: string): Promise<boolean> {
+	const buchung = await getRessourceBuchung(id);
+	if (!buchung) return false;
+	const next: Record<string, RessourceBuchung['status']> = {
+		pending: 'confirmed',
+		confirmed: 'checked_in',
+		checked_in: 'checked_out',
+		checked_out: 'abgerechnet'
+	};
+	const target = next[buchung.status];
+	if (!target) return false;
+	await updateRessourceBuchungStatus(id, target);
+	return true;
+}
+
 // ── Actions ────────────────────────────────────────────────────────────────────
 
 export const actions: Actions = {
@@ -133,10 +188,7 @@ export const actions: Actions = {
 	// ── Vorwärts: pending → confirmed ─────────────────────────────────────────
 	bestaetigen: async ({ request, fetch }) => {
 		const id = (await request.formData()).get('id') as string;
-		if (!id) return;
-		const buchung = await updateRessourceBuchungStatus(id, 'confirmed');
-		await mailBestaetigung(buchung, fetch).catch(console.error);
-		await maybeSendAnkunftsErinnerung(buchung, fetch).catch(console.error);
+		if (id) await confirmBooking(id, fetch);
 	},
 
 	// ── Vorwärts: confirmed → checked_in ──────────────────────────────────────
@@ -168,45 +220,46 @@ export const actions: Actions = {
 	// ── Rückwärts: einen Schritt zurück (kein Mail) ───────────────────────────
 	zurueck: async ({ request }) => {
 		const id = (await request.formData()).get('id') as string;
-		if (!id) return;
-		const buchung = await getRessourceBuchung(id);
-		if (!buchung) return;
-		const prev: Record<string, RessourceBuchung['status']> = {
-			confirmed: 'pending',
-			checked_in: 'confirmed',
-			checked_out: 'checked_in',
-			abgerechnet: 'checked_out'
-		};
-		const target = prev[buchung.status];
-		if (!target) return;
-		// Zurück auf pending: Reminder-Flags zurücksetzen damit sie bei erneuter Bestätigung neu greifen
-		if (target === 'pending') {
-			await updateRessourceBuchung(id, {
-				status: 'pending',
-				reminderSent: false,
-				nachAnkunftReminderSent: false,
-				abreiseReminderSent: false
-			});
-		} else {
-			await updateRessourceBuchungStatus(id, target);
-		}
+		if (id) await stepBack(id);
 	},
 
 	// ── Vorwärts ohne Mail: einen Schritt weiter (kein Mail) ────────────────────
 	voraus: async ({ request }) => {
 		const id = (await request.formData()).get('id') as string;
-		if (!id) return;
-		const buchung = await getRessourceBuchung(id);
-		if (!buchung) return;
-		const next: Record<string, RessourceBuchung['status']> = {
-			pending: 'confirmed',
-			confirmed: 'checked_in',
-			checked_in: 'checked_out',
-			checked_out: 'abgerechnet'
+		if (id) await stepForward(id);
+	},
+
+	/**
+	 * Bulk actions (AdminBulkActions): action + ids (JSON). One booking after the other (mails,
+	 * status); bookings where the step does not apply are counted as skipped
+	 */
+	bulk: async ({ request, fetch }) => {
+		const form = await request.formData();
+		let ids: unknown = [];
+		try {
+			ids = JSON.parse(String(form.get('ids') ?? '[]'));
+		} catch {
+			return fail(400, { bulkError: 'Ungültige Auswahl' });
+		}
+		const known = new Set((await listAlleRessourceBuchungen()).map((b) => b.id));
+		const valid = Array.isArray(ids)
+			? [...new Set(ids.filter((id): id is string => typeof id === 'string' && known.has(id)))]
+			: [];
+		if (!valid.length) return fail(400, { bulkError: 'Keine Einträge ausgewählt' });
+		const action = String(form.get('action') ?? '');
+		const run: Record<string, (id: string) => Promise<boolean>> = {
+			bestaetigen: (id) => confirmBooking(id, fetch),
+			voraus: stepForward,
+			zurueck: stepBack,
+			delete: async (id) => {
+				await deleteRessourceBuchung(id);
+				return true;
+			}
 		};
-		const target = next[buchung.status];
-		if (!target) return;
-		await updateRessourceBuchungStatus(id, target);
+		if (!run[action]) return fail(400, { bulkError: 'Unbekannte Aktion' });
+		let done = 0;
+		for (const id of valid) if (await run[action](id)) done++;
+		return { bulkDone: { action, done, skipped: valid.length - done } };
 	},
 
 	// ── Ankunfts-Reminder manuell senden (Admin) ────────────────────────────

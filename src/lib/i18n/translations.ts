@@ -5460,6 +5460,35 @@ export const translations: Record<string, Record<string, string>> = {
 	'Alle Anmeldungen dieses Events auswählen': {
 		'de-ch': 'Alle Anmeldungen dieses Events auswählen',
 		'en-us': 'Select all registrations of this event'
+	},
+	'Bestätigen (Mail an Mieter)': {
+		'de-ch': 'Bestätigen (Mail an Mieter)',
+		'en-us': 'Confirm (mail to tenant)'
+	},
+	'{n} Buchungen bestätigen? Ausstehende erhalten die Bestätigungsmail, die übrigen werden übersprungen.':
+		{
+			'de-ch':
+				'{n} Buchungen bestätigen? Ausstehende erhalten die Bestätigungsmail, die übrigen werden übersprungen.',
+			'en-us':
+				'Confirm {n} bookings? Pending ones get the confirmation mail, the others are skipped.'
+		},
+	'{n} Buchungen wirklich löschen?': {
+		'de-ch': '{n} Buchungen wirklich löschen?',
+		'en-us': 'Really delete {n} bookings?'
+	},
+	'Bestätigt: {n}': { 'de-ch': 'Bestätigt: {n}', 'en-us': 'Confirmed: {n}' },
+	'Einen Schritt voraus: {n}': {
+		'de-ch': 'Einen Schritt voraus: {n}',
+		'en-us': 'One step forward: {n}'
+	},
+	'Einen Schritt zurück: {n}': {
+		'de-ch': 'Einen Schritt zurück: {n}',
+		'en-us': 'One step back: {n}'
+	},
+	'Gelöscht: {n}': { 'de-ch': 'Gelöscht: {n}', 'en-us': 'Deleted: {n}' },
+	'Alle Buchungen dieser Ressource auswählen': {
+		'de-ch': 'Alle Buchungen dieser Ressource auswählen',
+		'en-us': 'Select all bookings of this resource'
 	}
 };
 

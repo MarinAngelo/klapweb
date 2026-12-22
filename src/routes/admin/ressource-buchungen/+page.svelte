@@ -1,9 +1,13 @@
 <script lang="ts">
-	import type { PageData } from './$types';
+	import type { ActionData, PageData } from './$types';
 	import SvgIcons from '$lib/components/SvgIcons.svelte';
 	import AdminHeader from '$lib/components/admin/AdminHeader.svelte';
+	import AdminBulkActions from '$lib/components/admin/AdminBulkActions.svelte';
+	import AdminSelectBox from '$lib/components/admin/AdminSelectBox.svelte';
+	import { createSelection } from '$lib/components/admin/selection';
 	import { _ } from '$lib/stores/i18n';
 	export let data: PageData;
+	export let form: ActionData;
 
 	function fmtDate(ds: string | null | undefined) {
 		if (!ds) return '–';
@@ -44,6 +48,39 @@
 		(acc[b.ressourceUid] ??= []).push(b);
 		return acc;
 	}, {});
+
+	// One selection over all resources (ranges may cross tables), «Alle auswählen» per resource
+	const selection = createSelection();
+	$: allIds = Object.values(grouped).flatMap((list) => list.map((b) => b.id));
+	$: selection.retain(allIds);
+	$: bulkActions = [
+		{
+			value: 'bestaetigen',
+			label: $_('Bestätigen (Mail an Mieter)'),
+			confirm: $_(
+				'{n} Buchungen bestätigen? Ausstehende erhalten die Bestätigungsmail, die übrigen werden übersprungen.'
+			)
+		},
+		{ value: 'voraus', label: $_('Einen Schritt voraus (kein Mail)') },
+		{ value: 'zurueck', label: $_('Einen Schritt zurück (kein Mail)') },
+		{ value: 'delete', label: $_('Löschen'), confirm: $_('{n} Buchungen wirklich löschen?') }
+	];
+	const BULK_DONE: Record<string, string> = {
+		bestaetigen: 'Bestätigt: {n}',
+		voraus: 'Einen Schritt voraus: {n}',
+		zurueck: 'Einen Schritt zurück: {n}',
+		delete: 'Gelöscht: {n}'
+	};
+	$: bulkDone = form && 'bulkDone' in form ? form.bulkDone : undefined;
+	$: bulkError = form && 'bulkError' in form ? form.bulkError : undefined;
+	$: bulkMessage = bulkDone
+		? [
+				tr(BULK_DONE[bulkDone.action] ?? '{n}', { n: bulkDone.done }),
+				bulkDone.skipped ? tr('Übersprungen: {n}', { n: bulkDone.skipped }) : ''
+			]
+				.filter(Boolean)
+				.join(' · ')
+		: '';
 
 	const statusLabels: Record<string, string> = {
 		angenommen: 'Angenommen',
@@ -177,10 +214,20 @@
 		</form>
 	{/if}
 
+	{#if bulkDone}
+		<p class="admin-notice admin-notice-ok">
+			{bulkMessage}
+		</p>
+	{/if}
+	{#if bulkError}
+		<p class="admin-notice admin-notice-error">{$_(bulkError)}</p>
+	{/if}
+
 	{#if data.buchungen.length === 0}
 		<p class="admin-empty">{$_('Noch keine Buchungen vorhanden.')}</p>
 	{:else}
-		{#each Object.entries(grouped) as [ressourceUid, buchungen]}
+		<AdminBulkActions {selection} actions={bulkActions} formAction="?/bulk" />
+		{#each Object.entries(grouped) as [ressourceUid, buchungen] (ressourceUid)}
 			<section class="admin-card">
 				<h2 class="admin-card-title">
 					{ressourceUid}
@@ -194,18 +241,26 @@
 					<table class="admin-table">
 						<thead>
 							<tr>
+								<th class="w-8">
+									<AdminSelectBox
+										{selection}
+										ids={buchungen.map((b) => b.id)}
+										label={$_('Alle Buchungen dieser Ressource auswählen')}
+									/>
+								</th>
 								{#each ['Status', 'Anreise', 'Abreise', 'Nächte', 'Personen', 'Total', 'Zimmer', 'Name', 'E-Mail', 'Telefon', 'Buchungs-ID', 'Gebucht am', 'Reminder', 'Aktionen'] as col}
 									<th>{$_(col)}</th>
 								{/each}
 							</tr>
 						</thead>
 						<tbody>
-							{#each buchungen as b}
+							{#each buchungen as b (b.id)}
 								{@const n = naechte(b.von, b.bis)}
 								{@const isPast = b.bis < new Date().toISOString().slice(0, 10)}
 								{@const s = STATUS_LABELS[b.status] ?? { label: b.status ?? '–', badge: '' }}
 								{@const annahmen = data.annahmenMap?.[b.id] ?? []}
 								<tr class:admin-row-muted={isPast}>
+									<td><AdminSelectBox {selection} value={b.id} ids={allIds} /></td>
 									<td class="nowrap"><span class="admin-badge {s.badge}">{$_(s.label)}</span></td>
 									<td class="nowrap">{fmtDate(b.von)}</td>
 									<td class="nowrap">{fmtDate(b.bis)}</td>
@@ -334,7 +389,7 @@
 								</tr>
 								{#if annahmen.length > 0}
 									<tr>
-										<td colspan="14" class="p-0">
+										<td colspan="15" class="p-0">
 											<button
 												type="button"
 												on:click={() => toggleExpand(b.id)}
