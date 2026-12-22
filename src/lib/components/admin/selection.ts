@@ -58,9 +58,15 @@ export function createSelection() {
 		subscribe: store.subscribe,
 		click: (ids: string[], id: string, on: boolean, shift: boolean) =>
 			store.update((s) => clickRow(s, ids, id, on, shift)),
-		/** Header box: all of `ids` or none */
+		/**
+		 * Header box: adds or removes all of `ids` (the rows of its table); other tables of the same
+		 * selection keep their rows
+		 */
 		all: (ids: string[], on: boolean) =>
-			store.update((s) => ({ ...s, selected: on ? [...ids] : [], anchor: null, rangeStart: null })),
+			store.update((s) => {
+				const rest = s.selected.filter((id) => !ids.includes(id));
+				return { ...s, selected: on ? [...rest, ...ids] : rest, anchor: null, rangeStart: null };
+			}),
 		clear: () => store.set({ ...EMPTY }),
 		toggleRangeMode: () =>
 			store.update((s) => ({ ...s, rangeMode: !s.rangeMode, rangeStart: null })),

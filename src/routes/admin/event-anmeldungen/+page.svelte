@@ -1,21 +1,37 @@
 <script lang="ts">
-	import type { PageData } from './$types';
+	import type { ActionData, PageData } from './$types';
 	import AdminHeader from '$lib/components/admin/AdminHeader.svelte';
+	import AdminBulkActions from '$lib/components/admin/AdminBulkActions.svelte';
+	import AdminSelectBox from '$lib/components/admin/AdminSelectBox.svelte';
+	import { createSelection } from '$lib/components/admin/selection';
 	import type { EventRegistration } from '$lib/server/eventRegistrations';
 	import { _ } from '$lib/stores/i18n';
 
 	export let data: PageData;
+	export let form: ActionData;
 
-	// Gruppieren nach Event
-	const byEvent = new Map<string, { label: string; registrations: EventRegistration[] }>();
-	for (const r of data.registrations) {
-		if (!byEvent.has(r.eventUid)) {
-			byEvent.set(r.eventUid, { label: r.eventLabel, registrations: [] });
+	// Group by event (reactive: bulk actions reload the data without a page reload)
+	function groupByEvent(registrations: EventRegistration[]) {
+		const byEvent = new Map<string, { label: string; registrations: EventRegistration[] }>();
+		for (const r of registrations) {
+			if (!byEvent.has(r.eventUid)) {
+				byEvent.set(r.eventUid, { label: r.eventLabel, registrations: [] });
+			}
+			byEvent.get(r.eventUid)!.registrations.push(r);
 		}
-		byEvent.get(r.eventUid)!.registrations.push(r);
+		return Array.from(byEvent.entries()).map(([uid, g]) => ({ uid, ...g }));
 	}
+	$: groups = groupByEvent(data.registrations);
 
-	const groups = Array.from(byEvent.entries()).map(([uid, g]) => ({ uid, ...g }));
+	// One selection over all events (ranges may cross events), «Alle auswählen» per event
+	const selection = createSelection();
+	$: allIds = groups.flatMap((g) => g.registrations.map((r) => r.id));
+	$: selection.retain(allIds);
+	$: bulkActions = [
+		{ value: 'delete', label: $_('Löschen'), confirm: $_('{n} Anmeldungen löschen?') }
+	];
+	$: bulkDeleted = form && 'bulkDeleted' in form ? form.bulkDeleted : undefined;
+	$: bulkError = form && 'bulkError' in form ? form.bulkError : undefined;
 
 	function fmtDate(iso: string) {
 		return new Date(iso).toLocaleString('de-CH', {
@@ -100,10 +116,20 @@
 <div class="admin-container">
 	<AdminHeader title={$_('Event-Anmeldungen')} count={data.registrations.length}></AdminHeader>
 
+	{#if bulkDeleted}
+		<p class="admin-notice admin-notice-ok">
+			{$_('Anmeldungen gelöscht: {n}').replace('{n}', String(bulkDeleted))}
+		</p>
+	{/if}
+	{#if bulkError}
+		<p class="admin-notice admin-notice-error">{$_(bulkError)}</p>
+	{/if}
+
 	{#if data.registrations.length === 0}
 		<p class="admin-empty">{$_('Noch keine Anmeldungen vorhanden.')}</p>
 	{:else}
-		{#each groups as group}
+		<AdminBulkActions {selection} actions={bulkActions} formAction="?/bulk" />
+		{#each groups as group (group.uid)}
 			<section class="admin-card">
 				<div class="admin-card-title">
 					<h2>{group.label}</h2>
@@ -133,6 +159,13 @@
 					<table class="admin-table">
 						<thead>
 							<tr>
+								<th class="w-8">
+									<AdminSelectBox
+										{selection}
+										ids={group.registrations.map((r) => r.id)}
+										label={$_('Alle Anmeldungen dieses Events auswählen')}
+									/>
+								</th>
 								{#each ['Datum', 'Name', 'E-Mail', 'Betrag', 'Zahlung', 'Rechnung'] as col}
 									<th>{$_(col)}</th>
 								{/each}
@@ -140,8 +173,9 @@
 							</tr>
 						</thead>
 						<tbody>
-							{#each group.registrations as r}
+							{#each group.registrations as r (r.id)}
 								<tr>
+									<td><AdminSelectBox {selection} value={r.id} ids={allIds} /></td>
 									<td class="nowrap admin-muted">{fmtDate(r.date)}</td>
 									<td class="nowrap">{r.vorname} {r.nachname}</td>
 									<td>{r.email ?? '—'}</td>

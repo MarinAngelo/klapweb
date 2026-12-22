@@ -316,7 +316,7 @@
 					<tbody>
 						{#each data.customers as c (c.id)}
 							{@const r = fmt(c)}
-							<tr class:admin-row-selected={$selection.rangeStart === c.id}>
+							<tr>
 								<td><AdminSelectBox {selection} value={c.id} ids={customerIds} /></td>
 								<td class="nowrap admin-muted">{r.date}</td>
 								<td>{r.name}</td>

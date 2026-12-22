@@ -56,6 +56,15 @@ describe('Admin-Auswahl (AdminSelectBox / AdminBulkActions)', () => {
 		expect(s.rangeStart).toBeNull();
 	});
 
+	it('S8: «Alle auswählen» einer Tabelle lässt die Auswahl anderer Tabellen stehen', () => {
+		const selection = createSelection();
+		selection.all(['a', 'b'], true);
+		selection.all(['c', 'd'], true);
+		expect([...get(selection).selected].sort()).toEqual(['a', 'b', 'c', 'd']);
+		selection.all(['a', 'b'], false);
+		expect(get(selection).selected).toEqual(['c', 'd']);
+	});
+
 	it('S7: retain entfernt verschwundene Zeilen, clear setzt alles zurück', () => {
 		const selection = createSelection();
 		selection.all(IDS, true);

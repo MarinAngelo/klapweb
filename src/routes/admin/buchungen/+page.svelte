@@ -561,7 +561,7 @@
 					</thead>
 					<tbody>
 						{#each data.bookings as b}
-							<tr class:admin-row-selected={$bookingSelection.rangeStart === b.terminId}>
+							<tr>
 								<td>
 									<AdminSelectBox
 										selection={bookingSelection}
@@ -862,10 +862,7 @@
 											<th colspan="7" scope="colgroup">{monthLabel(s.datum)}</th>
 										</tr>
 									{/if}
-									<tr
-										data-slot-date={s.datum}
-										class:admin-row-selected={$freeSelection.rangeStart === s.id}
-									>
+									<tr data-slot-date={s.datum}>
 										<td class="nowrap">
 											<AdminSelectBox
 												selection={freeSelection}
@@ -979,7 +976,7 @@
 						</thead>
 						<tbody>
 							{#each data.cancelledSlots as s}
-								<tr class:admin-row-selected={$cancelledSelection.rangeStart === s.id}>
+								<tr>
 									<td>
 										<AdminSelectBox
 											selection={cancelledSelection}

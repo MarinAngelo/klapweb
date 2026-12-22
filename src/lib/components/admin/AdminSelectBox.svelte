@@ -24,6 +24,15 @@
 		? ids.length > 0 && ids.every((id) => selected.includes(id))
 		: selected.includes(value!);
 	$: indeterminate = isHeader && !checked && ids.some((id) => selected.includes(id));
+	// «Bereich auswählen»: marks the row of the start box until the end is tapped
+	$: rangeStart = !isHeader && $selection.rangeStart === value;
+
+	function markRow(box: HTMLInputElement, on: boolean) {
+		const update = (value: boolean) =>
+			box.closest('tr')?.classList.toggle('admin-row-selected', value);
+		update(on);
+		return { update, destroy: () => update(false) };
+	}
 
 	// click (not change) carries shiftKey; `checked` of the box is already the new state here
 	function onClick(e: MouseEvent) {
@@ -57,4 +66,5 @@
 	disabled={isHeader && !ids.length}
 	on:click={onClick}
 	on:keydown={onKeydown}
+	use:markRow={rangeStart}
 />

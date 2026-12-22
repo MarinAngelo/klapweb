@@ -298,7 +298,7 @@
 					</thead>
 					<tbody>
 						{#each data.entries as b (b.id)}
-							<tr class:admin-row-selected={$selection.rangeStart === b.id}>
+							<tr>
 								<td>
 									{#if !b.rechnungId}
 										<AdminSelectBox {selection} value={b.id} ids={selectable} />

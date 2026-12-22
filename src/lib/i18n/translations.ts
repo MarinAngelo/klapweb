@@ -5448,6 +5448,18 @@ export const translations: Record<string, Record<string, string>> = {
 	'Bereich ohne Shift-Taste auswählen: ersten und letzten Eintrag antippen': {
 		'de-ch': 'Bereich ohne Shift-Taste auswählen: ersten und letzten Eintrag antippen',
 		'en-us': 'Select a range without the Shift key: tap the first and the last entry'
+	},
+	'{n} Anmeldungen löschen?': {
+		'de-ch': '{n} Anmeldungen löschen?',
+		'en-us': 'Delete {n} registrations?'
+	},
+	'Anmeldungen gelöscht: {n}': {
+		'de-ch': 'Anmeldungen gelöscht: {n}',
+		'en-us': 'Registrations deleted: {n}'
+	},
+	'Alle Anmeldungen dieses Events auswählen': {
+		'de-ch': 'Alle Anmeldungen dieses Events auswählen',
+		'en-us': 'Select all registrations of this event'
 	}
 };
 

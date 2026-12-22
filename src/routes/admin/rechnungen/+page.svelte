@@ -573,7 +573,7 @@
 					</thead>
 					<tbody>
 						{#each data.invoices as inv}
-							<tr class:admin-row-selected={$selection.rangeStart === inv.id}>
+							<tr>
 								<td>
 									<AdminSelectBox
 										{selection}
