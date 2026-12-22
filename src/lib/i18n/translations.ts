@@ -5400,7 +5400,37 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Nicht per E-Mail gesendet (keine E-Mail-Adresse oder Versand fehlgeschlagen): {n}',
 		'en-us': 'Not sent by e-mail (no e-mail address or sending failed): {n}'
 	},
-	'Übersprungen: {n}': { 'de-ch': 'Übersprungen: {n}', 'en-us': 'Skipped: {n}' }
+	'Übersprungen: {n}': { 'de-ch': 'Übersprungen: {n}', 'en-us': 'Skipped: {n}' },
+	'{n} Termine absagen? Kundinnen und Kunden mit E-Mail erhalten eine Absage (ohne persönliche Nachricht), offene Rechnungen werden storniert. Die Termine bleiben gesperrt.':
+		{
+			'de-ch':
+				'{n} Termine absagen? Kundinnen und Kunden mit E-Mail erhalten eine Absage (ohne persönliche Nachricht), offene Rechnungen werden storniert. Die Termine bleiben gesperrt.',
+			'en-us':
+				'Cancel {n} appointments? Customers with an email address receive a cancellation (without a personal message), open invoices are cancelled. The appointments stay blocked.'
+		},
+	'{n} Buchungen still löschen (ohne E-Mail, ohne Rechnungsänderung)? Die Termine werden wieder frei buchbar.':
+		{
+			'de-ch':
+				'{n} Buchungen still löschen (ohne E-Mail, ohne Rechnungsänderung)? Die Termine werden wieder frei buchbar.',
+			'en-us':
+				'Silently delete {n} bookings (no email, no invoice change)? The appointments become bookable again.'
+		},
+	'{n} gesperrte Termine wieder freigeben (werden wieder buchbar)?': {
+		'de-ch': '{n} gesperrte Termine wieder freigeben (werden wieder buchbar)?',
+		'en-us': 'Release {n} blocked appointments (they become bookable again)?'
+	},
+	'Termine abgesagt: {n}, davon mit E-Mail: {m}. Die Termine bleiben gesperrt.': {
+		'de-ch': 'Termine abgesagt: {n}, davon mit E-Mail: {m}. Die Termine bleiben gesperrt.',
+		'en-us': 'Appointments cancelled: {n}, of which by email: {m}. The appointments stay blocked.'
+	},
+	'Buchungen gelöscht: {n}': {
+		'de-ch': 'Buchungen gelöscht: {n}',
+		'en-us': 'Bookings deleted: {n}'
+	},
+	'Termine freigegeben: {n}': {
+		'de-ch': 'Termine freigegeben: {n}',
+		'en-us': 'Appointments released: {n}'
+	}
 };
 
 /**

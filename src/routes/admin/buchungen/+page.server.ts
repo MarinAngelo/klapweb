@@ -235,6 +235,49 @@ export const actions: Actions = {
 		}
 	},
 
+	/** Bulk actions (AdminBulkActions): action + ids (JSON) = terminId of bookings / slot ids */
+	bulk: async ({ request }) => {
+		const form = await request.formData();
+		let ids: unknown = [];
+		try {
+			ids = JSON.parse(String(form.get('ids') ?? '[]'));
+		} catch {
+			return fail(400, { bulkError: 'Ungültige Auswahl' });
+		}
+		const valid = Array.isArray(ids)
+			? [...new Set(ids.filter((id): id is string => typeof id === 'string' && !!id))]
+			: [];
+		if (!valid.length) return fail(400, { bulkError: 'Keine Einträge ausgewählt' });
+		switch (form.get('action')) {
+			case 'absagen': {
+				// One after the other: each cancellation reads and writes the invoice store
+				let count = 0;
+				let mailsSent = 0;
+				const notes: string[] = [];
+				for (const id of valid) {
+					const booking = await getBooking(id);
+					if (!booking) continue;
+					const result = await cancelBookingByProvider(booking);
+					count++;
+					if (result.mailSent) mailsSent++;
+					const who = booking.name || booking.titel || booking.terminId;
+					notes.push(...result.notes.map((note) => `${who}: ${note}`));
+				}
+				return { bulkAbgesagt: { count, mailsSent, notes } };
+			}
+			case 'delete':
+				await Promise.all(valid.map((id) => deleteBooking(id)));
+				invalidateTermineCache();
+				return { bulkDeleted: valid.length };
+			case 'uncancel':
+				await Promise.all(valid.map((id) => uncancelSlot(id)));
+				invalidateTermineCache();
+				return { bulkUncancelled: valid.length };
+			default:
+				return fail(400, { bulkError: 'Unbekannte Aktion' });
+		}
+	},
+
 	// Operator books for a customer who cannot book online → same logic as the website
 	// (/api/buche-termin: conflicts, buffer, customer), stored with source 'admin'
 	bookForCustomer: async ({ request, fetch }) => {

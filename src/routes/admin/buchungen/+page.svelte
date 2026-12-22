@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { ActionData, PageData } from './$types';
 	import AdminHeader from '$lib/components/admin/AdminHeader.svelte';
+	import AdminBulkActions from '$lib/components/admin/AdminBulkActions.svelte';
+	import AdminSelectBox from '$lib/components/admin/AdminSelectBox.svelte';
 	import { formatDateWithWeekday } from '$lib/utils/formatDate';
 	import { _ } from '$lib/stores/i18n';
 	import { formatProblem } from '$lib/terminDiagnose.js';
@@ -217,6 +219,37 @@
 	let mobileSelectionMode = false;
 	let mobileRangeStartIndex: number | null = null;
 	let actionLoading = false;
+
+	// Bulk actions: booked appointments (terminId) and blocked appointments (slot id)
+	let selectedBookings: string[] = [];
+	$: bookingIds = data.bookings.map((b) => b.terminId);
+	$: selectedBookings = selectedBookings.filter((id) => bookingIds.includes(id));
+	$: bookingBulkActions = [
+		{
+			value: 'absagen',
+			label: $_('Absagen'),
+			confirm: $_(
+				'{n} Termine absagen? Kundinnen und Kunden mit E-Mail erhalten eine Absage (ohne persönliche Nachricht), offene Rechnungen werden storniert. Die Termine bleiben gesperrt.'
+			)
+		},
+		{
+			value: 'delete',
+			label: $_('Löschen'),
+			confirm: $_(
+				'{n} Buchungen still löschen (ohne E-Mail, ohne Rechnungsänderung)? Die Termine werden wieder frei buchbar.'
+			)
+		}
+	];
+	let selectedCancelled: string[] = [];
+	$: cancelledIds = data.cancelledSlots.map((s) => s.id);
+	$: selectedCancelled = selectedCancelled.filter((id) => cancelledIds.includes(id));
+	$: cancelledBulkActions = [
+		{
+			value: 'uncancel',
+			label: $_('Freigeben'),
+			confirm: $_('{n} gesperrte Termine wieder freigeben (werden wieder buchbar)?')
+		}
+	];
 
 	function isFreeSlotSelected(index: number): boolean {
 		const id = visibleSlots[index]?.id;
@@ -461,6 +494,30 @@
 			<p class="admin-notice admin-notice-warn">{note}</p>
 		{/each}
 	{/if}
+	{#if form?.bulkAbgesagt}
+		<p class="admin-notice admin-notice-ok">
+			{tr('Termine abgesagt: {n}, davon mit E-Mail: {m}. Die Termine bleiben gesperrt.', {
+				n: form.bulkAbgesagt.count,
+				m: form.bulkAbgesagt.mailsSent
+			})}
+		</p>
+		{#each form.bulkAbgesagt.notes as note}
+			<p class="admin-notice admin-notice-warn">{note}</p>
+		{/each}
+	{/if}
+	{#if form?.bulkDeleted}
+		<p class="admin-notice admin-notice-ok">
+			{tr('Buchungen gelöscht: {n}', { n: form.bulkDeleted })}
+		</p>
+	{/if}
+	{#if form?.bulkUncancelled}
+		<p class="admin-notice admin-notice-ok">
+			{tr('Termine freigegeben: {n}', { n: form.bulkUncancelled })}
+		</p>
+	{/if}
+	{#if form?.bulkError}
+		<p class="admin-notice admin-notice-error">{$_(form.bulkError)}</p>
+	{/if}
 	{#if form?.absageError}
 		<p class="admin-notice admin-notice-error">{$_(form.absageError)}</p>
 	{/if}
@@ -558,10 +615,19 @@
 		{#if data.bookings.length === 0}
 			<p class="admin-empty">{$_('Keine anstehenden Buchungen.')}</p>
 		{:else}
+			<AdminBulkActions
+				selectedIds={selectedBookings}
+				actions={bookingBulkActions}
+				formAction="?/bulk"
+				on:done={() => (selectedBookings = [])}
+			/>
 			<div class="admin-table-wrap">
 				<table class="admin-table">
 					<thead>
 						<tr>
+							<th class="w-8">
+								<AdminSelectBox bind:selected={selectedBookings} ids={bookingIds} />
+							</th>
 							{#each ['Termin', 'Titel', 'Ort', 'Name', 'E-Mail', 'Gebucht am', 'Quelle', ''] as col}
 								<th>{col ? $_(col) : ''}</th>
 							{/each}
@@ -570,6 +636,9 @@
 					<tbody>
 						{#each data.bookings as b}
 							<tr>
+								<td>
+									<AdminSelectBox bind:selected={selectedBookings} value={b.terminId} />
+								</td>
 								<td class="nowrap">{fmtDate(b.datum, b.uhrzeit, b.endzeit)}</td>
 								<td>{b.titel || b.terminId}</td>
 								<td class="admin-muted">
@@ -988,10 +1057,21 @@
 						<span class="admin-count">({data.cancelledSlots.length})</span>
 					</h2>
 				</summary>
-				<div class="admin-table-wrap mt-3">
+				<div class="mt-3">
+					<AdminBulkActions
+						selectedIds={selectedCancelled}
+						actions={cancelledBulkActions}
+						formAction="?/bulk"
+						on:done={() => (selectedCancelled = [])}
+					/>
+				</div>
+				<div class="admin-table-wrap">
 					<table class="admin-table admin-table-muted">
 						<thead>
 							<tr>
+								<th class="w-8">
+									<AdminSelectBox bind:selected={selectedCancelled} ids={cancelledIds} />
+								</th>
 								{#each ['Datum', 'Von–Bis', 'Titel', 'Dauer', ''] as col}
 									<th>{col ? $_(col) : ''}</th>
 								{/each}
@@ -1000,6 +1080,9 @@
 						<tbody>
 							{#each data.cancelledSlots as s}
 								<tr>
+									<td>
+										<AdminSelectBox bind:selected={selectedCancelled} value={s.id} />
+									</td>
 									<td class="nowrap line-through">{formatDateWithWeekday(s.datum, null)}</td>
 									<td class="nowrap line-through">{fmtTimeRange(s.uhrzeit, s.endzeit)}</td>
 									<td class="line-through">{s.titel}</td>
