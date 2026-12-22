@@ -1,12 +1,14 @@
 <script lang="ts">
 	import { deserialize, enhance } from '$app/forms';
-	import type { PageData, SubmitFunction } from './$types';
+	import type { ActionData, PageData, SubmitFunction } from './$types';
 	import { formatDateShort } from '$lib/utils/formatDate';
 	import AdminHeader from '$lib/components/admin/AdminHeader.svelte';
 	import { _ } from '$lib/stores/i18n';
 	import AdminBulkActions from '$lib/components/admin/AdminBulkActions.svelte';
 
 	export let data: PageData;
+	export let form: ActionData;
+	$: reminders = form && 'reminders' in form ? form.reminders : undefined;
 
 	// Feature that issued the invoice (src/lib/server/invoicing)
 	/**
@@ -72,6 +74,13 @@
 	$: BULK_ACTIONS = [
 		{ value: 'paid', label: $_('Als bezahlt markieren') },
 		{ value: 'open', label: $_('Als offen markieren') },
+		{
+			value: 'remind',
+			label: $_('Mahnung senden'),
+			confirm: $_(
+				'An {n} Rechnungen die nächste Mahnung senden? Bezahlte, stornierte, bar bezahlte und Rechnungen mit 2 Mahnungen werden übersprungen.'
+			)
+		},
 		{
 			value: 'cancelled',
 			label: $_('Als storniert markieren'),
@@ -535,6 +544,22 @@
 		{#if data.invoices.length === 0}
 			<p class="admin-empty">{$_('Noch keine Rechnungen vorhanden.')}</p>
 		{:else}
+			{#if reminders}
+				<p class="admin-notice {reminders.notSent ? 'admin-notice-warn' : 'admin-notice-ok'}">
+					{tr('Mahnungen gesendet: {n}', { n: reminders.sent })}
+					{#if reminders.notSent}
+						· {tr(
+							'Nicht per E-Mail gesendet (keine E-Mail-Adresse oder Versand fehlgeschlagen): {n}',
+							{
+								n: reminders.notSent
+							}
+						)}
+					{/if}
+					{#if reminders.skipped}
+						· {tr('Übersprungen: {n}', { n: reminders.skipped })}
+					{/if}
+				</p>
+			{/if}
 			<AdminBulkActions
 				{selectedIds}
 				actions={BULK_ACTIONS}

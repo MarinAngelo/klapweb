@@ -5386,7 +5386,21 @@ export const translations: Record<string, Record<string, string>> = {
 			'en-us':
 				'The content of this website could not be loaded just now. Please try again in a few minutes.'
 		},
-	'Seite neu laden': { 'de-ch': 'Seite neu laden', 'en-us': 'Reload page' }
+	'Seite neu laden': { 'de-ch': 'Seite neu laden', 'en-us': 'Reload page' },
+	'Mahnung senden': { 'de-ch': 'Mahnung senden', 'en-us': 'Send reminder' },
+	'An {n} Rechnungen die nächste Mahnung senden? Bezahlte, stornierte, bar bezahlte und Rechnungen mit 2 Mahnungen werden übersprungen.':
+		{
+			'de-ch':
+				'An {n} Rechnungen die nächste Mahnung senden? Bezahlte, stornierte, bar bezahlte und Rechnungen mit 2 Mahnungen werden übersprungen.',
+			'en-us':
+				'Send the next reminder for {n} invoices? Paid, cancelled and cash invoices and invoices with 2 reminders are skipped.'
+		},
+	'Mahnungen gesendet: {n}': { 'de-ch': 'Mahnungen gesendet: {n}', 'en-us': 'Reminders sent: {n}' },
+	'Nicht per E-Mail gesendet (keine E-Mail-Adresse oder Versand fehlgeschlagen): {n}': {
+		'de-ch': 'Nicht per E-Mail gesendet (keine E-Mail-Adresse oder Versand fehlgeschlagen): {n}',
+		'en-us': 'Not sent by e-mail (no e-mail address or sending failed): {n}'
+	},
+	'Übersprungen: {n}': { 'de-ch': 'Übersprungen: {n}', 'en-us': 'Skipped: {n}' }
 };
 
 /**
