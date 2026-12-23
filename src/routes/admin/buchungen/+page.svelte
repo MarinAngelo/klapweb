@@ -1,6 +1,9 @@
 <script lang="ts">
 	import type { ActionData, PageData } from './$types';
 	import AdminHeader from '$lib/components/admin/AdminHeader.svelte';
+	import AdminBulkActions from '$lib/components/admin/AdminBulkActions.svelte';
+	import AdminSelectBox from '$lib/components/admin/AdminSelectBox.svelte';
+	import { createSelection } from '$lib/components/admin/selection';
 	import { formatDateWithWeekday } from '$lib/utils/formatDate';
 	import { _ } from '$lib/stores/i18n';
 	import { formatProblem } from '$lib/terminDiagnose.js';
@@ -156,8 +159,13 @@
 		form = null;
 	}
 
+	/** Translated text with {placeholders} */
+	const tr = (key: string, params: Record<string, string | number> = {}) =>
+		formatProblem($_(key), params);
+
 	function confirmDelete(e: SubmitEvent, titel: string) {
-		if (!confirm(`Buchung "${titel}" wirklich löschen (Termin wird wieder frei)?`)) return;
+		if (!confirm(tr('Buchung «{titel}» wirklich löschen (Termin wird wieder frei)?', { titel })))
+			return;
 		actionLoading = true;
 		(e.currentTarget as HTMLFormElement).submit();
 	}
@@ -168,13 +176,22 @@
 		if (
 			!confirm(
 				hasEmail
-					? `Termin "${titel}" absagen? Die Kundin / der Kunde erhält eine E-Mail, der Termin wird nicht wieder buchbar.`
-					: `Termin "${titel}" absagen? Es ist keine E-Mail hinterlegt — bitte die Kundin / den Kunden selbst informieren. Der Termin wird nicht wieder buchbar.`
+					? tr(
+							'Termin «{titel}» absagen? Die Kundin / der Kunde erhält eine E-Mail, der Termin wird nicht wieder buchbar.',
+							{ titel }
+						)
+					: tr(
+							'Termin «{titel}» absagen? Es ist keine E-Mail hinterlegt — bitte die Kundin / den Kunden selbst informieren. Der Termin wird nicht wieder buchbar.',
+							{ titel }
+						)
 			)
 		)
 			return;
 		if (hasEmail) {
-			const message = prompt('Optionale Nachricht an die Kundin / den Kunden (z. B. Grund):', '');
+			const message = prompt(
+				$_('Optionale Nachricht an die Kundin / den Kunden (z. B. Grund):'),
+				''
+			);
 			if (message === null) return;
 			(formEl.elements.namedItem('message') as HTMLInputElement).value = message;
 		}
@@ -183,14 +200,14 @@
 	}
 
 	function confirmCancel(e: SubmitEvent, titel: string) {
-		if (!confirm(`Termin "${titel}" sperren (wird nicht mehr buchbar)?`)) return;
+		if (!confirm(tr('Termin «{titel}» sperren (wird nicht mehr buchbar)?', { titel }))) return;
 		actionLoading = true;
 		(e.currentTarget as HTMLFormElement).submit();
 	}
 
 	const fmtDate = (datum: string, uhrzeit: string, endzeit?: string) => {
 		const date = formatDateWithWeekday(datum, uhrzeit || null);
-		return endzeit ? `${date}–${endzeit} Uhr` : date;
+		return endzeit ? `${date}–${endzeit} ${$_('Uhr')}` : date;
 	};
 
 	const fmtTimeRange = (uhrzeit: string, endzeit?: string) =>
@@ -198,90 +215,49 @@
 
 	const getOrtName = (b: unknown) => (b as { ortName?: string }).ortName || '–';
 
-	let selectedFreeSlots: string[] = [];
-	let lastFreeSlotIndex: number | null = null;
-	let mobileSelectionMode = false;
-	let mobileRangeStartIndex: number | null = null;
+	// Free appointments: selection over the visible (filtered, loaded) rows, action «Sperren»
+	const freeSelection = createSelection();
+	$: freeIds = visibleSlots.map((s) => s.id);
+	$: freeSelection.retain(freeIds);
+	$: freeBulkActions = [
+		{
+			value: 'cancel',
+			label: $_('Sperren'),
+			confirm: $_('{n} Termine sperren (werden nicht mehr buchbar)?')
+		}
+	];
 	let actionLoading = false;
 
-	function isFreeSlotSelected(index: number): boolean {
-		const id = visibleSlots[index]?.id;
-		return !!id && selectedFreeSlots.includes(id);
-	}
-
-	function setFreeSlotRange(startIndex: number, endIndex: number, checked: boolean) {
-		const start = Math.min(startIndex, endIndex);
-		const end = Math.max(startIndex, endIndex);
-		const next = new Set(selectedFreeSlots);
-		for (let i = start; i <= end; i++) {
-			const id = visibleSlots[i]?.id;
-			if (!id) continue;
-			if (checked) next.add(id);
-			else next.delete(id);
+	// Bulk actions: booked appointments (terminId) and blocked appointments (slot id)
+	const bookingSelection = createSelection();
+	$: bookingIds = data.bookings.map((b) => b.terminId);
+	$: bookingSelection.retain(bookingIds);
+	$: bookingBulkActions = [
+		{
+			value: 'absagen',
+			label: $_('Absagen'),
+			confirm: $_(
+				'{n} Termine absagen? Kundinnen und Kunden mit E-Mail erhalten eine Absage (ohne persönliche Nachricht), offene Rechnungen werden storniert. Die Termine bleiben gesperrt.'
+			)
+		},
+		{
+			value: 'delete',
+			label: $_('Löschen'),
+			confirm: $_(
+				'{n} Buchungen still löschen (ohne E-Mail, ohne Rechnungsänderung)? Die Termine werden wieder frei buchbar.'
+			)
 		}
-		selectedFreeSlots = [...next];
-	}
-
-	function onFreeSlotChange(index: number) {
-		if (mobileSelectionMode) {
-			if (mobileRangeStartIndex === null) {
-				mobileRangeStartIndex = index;
-				lastFreeSlotIndex = index;
-				return;
-			}
-			const checked = isFreeSlotSelected(mobileRangeStartIndex);
-			setFreeSlotRange(mobileRangeStartIndex, index, checked);
-			lastFreeSlotIndex = index;
-			mobileRangeStartIndex = null;
-			mobileSelectionMode = false;
-			return;
+	];
+	const cancelledSelection = createSelection();
+	$: cancelledIds = data.cancelledSlots.map((s) => s.id);
+	$: cancelledSelection.retain(cancelledIds);
+	$: cancelledBulkActions = [
+		{
+			value: 'uncancel',
+			label: $_('Freigeben'),
+			confirm: $_('{n} gesperrte Termine wieder freigeben (werden wieder buchbar)?')
 		}
-		lastFreeSlotIndex = index;
-	}
-
-	function onFreeSlotClick(e: MouseEvent, index: number) {
-		if (!e.shiftKey || mobileSelectionMode || lastFreeSlotIndex === null) return;
-		e.preventDefault();
-		e.stopPropagation();
-		const checked = isFreeSlotSelected(lastFreeSlotIndex);
-		setFreeSlotRange(lastFreeSlotIndex, index, checked);
-		lastFreeSlotIndex = index;
-		// preventDefault makes the browser restore the clicked box after the event,
-		// overriding the bound state → set it again once the click is done
-		const box = e.currentTarget as HTMLInputElement;
-		setTimeout(() => (box.checked = checked));
-	}
-
-	function onFreeSlotKeydown(e: KeyboardEvent, index: number) {
-		if (e.key !== ' ' || !e.shiftKey || mobileSelectionMode || lastFreeSlotIndex === null) return;
-		e.preventDefault();
-		const checked = isFreeSlotSelected(lastFreeSlotIndex);
-		setFreeSlotRange(lastFreeSlotIndex, index, checked);
-		lastFreeSlotIndex = index;
-	}
-
-	function toggleMobileSelectionMode() {
-		mobileSelectionMode = !mobileSelectionMode;
-		mobileRangeStartIndex = null;
-	}
-
-	function toggleAllFreeSlots(checked: boolean) {
-		selectedFreeSlots = checked ? visibleSlots.map((s) => s.id) : [];
-		lastFreeSlotIndex = null;
-		mobileRangeStartIndex = null;
-	}
-
-	function confirmBulkCancel(e: SubmitEvent) {
-		if (!selectedFreeSlots.length) {
-			e.preventDefault();
-			return;
-		}
-		if (!confirm(`${selectedFreeSlots.length} Termine sperren (werden nicht mehr buchbar)?`)) {
-			e.preventDefault();
-		}
-	}
-
-	$: allFreeSelected = visibleSlots.length > 0 && selectedFreeSlots.length === visibleSlots.length;
+	];
 
 	// Column filters for the free slots (Datum, Titel) — client-side on the loaded rows
 	let filterDate = '';
@@ -304,9 +280,7 @@
 
 	// Selection refers to the visible rows → reset when the filter changes
 	function onFilterChange() {
-		selectedFreeSlots = [];
-		lastFreeSlotIndex = null;
-		mobileRangeStartIndex = null;
+		freeSelection.clear();
 	}
 
 	function resetFilters() {
@@ -314,7 +288,6 @@
 		filterOffer = '';
 		onFilterChange();
 	}
-	$: someFreeSelected = selectedFreeSlots.length > 0;
 
 	// «Termin hinzufügen»: single free appointment without Prismic
 	let showAddSlot = false;
@@ -418,34 +391,71 @@
 	}
 </script>
 
-<svelte:head><title>Buchungen</title></svelte:head>
+<svelte:head><title>{$_('Buchungen')}</title></svelte:head>
 
 <!-- Capture: runs before the confirm handlers, which reload the page via form.submit() -->
 <div class="admin-container" on:submit|capture={rememberView}>
-	<AdminHeader title="Terminverwaltung">
+	<AdminHeader title={$_('Terminverwaltung')}>
 		<a href="/admin/buchungen/e-mails" class="admin-btn">{$_('E-Mail-Vorschau')}</a>
 	</AdminHeader>
 
 	{#if form?.abgesagt}
 		<p class="admin-notice admin-notice-ok">
-			Termin «{form.abgesagt.titel}»{form.abgesagt.name ? ` von ${form.abgesagt.name}` : ''} abgesagt{form
-				.abgesagt.mailSent
-				? ', E-Mail gesendet'
-				: ''}. Der Termin bleibt gesperrt.
+			{tr(
+				form.abgesagt.mailSent
+					? form.abgesagt.name
+						? 'Termin «{titel}» von {name} abgesagt, E-Mail gesendet. Der Termin bleibt gesperrt.'
+						: 'Termin «{titel}» abgesagt, E-Mail gesendet. Der Termin bleibt gesperrt.'
+					: form.abgesagt.name
+						? 'Termin «{titel}» von {name} abgesagt. Der Termin bleibt gesperrt.'
+						: 'Termin «{titel}» abgesagt. Der Termin bleibt gesperrt.',
+				{ titel: form.abgesagt.titel, name: form.abgesagt.name ?? '' }
+			)}
 		</p>
 		{#each form.abgesagt.notes as note}
 			<p class="admin-notice admin-notice-warn">{note}</p>
 		{/each}
 	{/if}
+	{#if form?.bulkAbgesagt}
+		<p class="admin-notice admin-notice-ok">
+			{tr('Termine abgesagt: {n}, davon mit E-Mail: {m}. Die Termine bleiben gesperrt.', {
+				n: form.bulkAbgesagt.count,
+				m: form.bulkAbgesagt.mailsSent
+			})}
+		</p>
+		{#each form.bulkAbgesagt.notes as note}
+			<p class="admin-notice admin-notice-warn">{note}</p>
+		{/each}
+	{/if}
+	{#if form?.bulkDeleted}
+		<p class="admin-notice admin-notice-ok">
+			{tr('Buchungen gelöscht: {n}', { n: form.bulkDeleted })}
+		</p>
+	{/if}
+	{#if form?.bulkCancelled}
+		<p class="admin-notice admin-notice-ok">
+			{tr('Termine gesperrt: {n}', { n: form.bulkCancelled })}
+		</p>
+	{/if}
+	{#if form?.bulkUncancelled}
+		<p class="admin-notice admin-notice-ok">
+			{tr('Termine freigegeben: {n}', { n: form.bulkUncancelled })}
+		</p>
+	{/if}
+	{#if form?.bulkError}
+		<p class="admin-notice admin-notice-error">{$_(form.bulkError)}</p>
+	{/if}
 	{#if form?.absageError}
-		<p class="admin-notice admin-notice-error">{form.absageError}</p>
+		<p class="admin-notice admin-notice-error">{$_(form.absageError)}</p>
 	{/if}
 	{#if form?.booked}
-		<p class="admin-notice admin-notice-ok">Termin für {form.booked} gebucht.</p>
+		<p class="admin-notice admin-notice-ok">
+			{tr('Termin für {name} gebucht.', { name: form.booked })}
+		</p>
 	{/if}
 
 	{#if data.blobError}
-		<p class="admin-notice admin-notice-error admin-mono">Fehler: {data.blobError}</p>
+		<p class="admin-notice admin-notice-error admin-mono">{$_('Fehler')}: {data.blobError}</p>
 	{/if}
 
 	{#if data.settingsHints.length || data.gapHints.length}
@@ -522,27 +532,43 @@
 	<!-- Gebuchte Termine -->
 	<section class="admin-card">
 		<h2 class="admin-card-title">
-			Gebuchte Termine <span class="admin-count">({data.bookings.length})</span>
+			{$_('Gebuchte Termine')} <span class="admin-count">({data.bookings.length})</span>
 		</h2>
 		<p class="admin-hint mb-4">
-			Anstehende und laufende Termine, der nächste zuoberst. Vergangene stehen unter «Vergangene
-			Buchungen».
+			{$_(
+				'Anstehende und laufende Termine, der nächste zuoberst. Vergangene stehen unter «Vergangene Buchungen».'
+			)}
 		</p>
 		{#if data.bookings.length === 0}
-			<p class="admin-empty">Keine anstehenden Buchungen.</p>
+			<p class="admin-empty">{$_('Keine anstehenden Buchungen.')}</p>
 		{:else}
+			<AdminBulkActions
+				selection={bookingSelection}
+				actions={bookingBulkActions}
+				formAction="?/bulk"
+			/>
 			<div class="admin-table-wrap">
 				<table class="admin-table">
 					<thead>
 						<tr>
+							<th class="w-8">
+								<AdminSelectBox selection={bookingSelection} ids={bookingIds} />
+							</th>
 							{#each ['Termin', 'Titel', 'Ort', 'Name', 'E-Mail', 'Gebucht am', 'Quelle', ''] as col}
-								<th>{col}</th>
+								<th>{col ? $_(col) : ''}</th>
 							{/each}
 						</tr>
 					</thead>
 					<tbody>
 						{#each data.bookings as b}
 							<tr>
+								<td>
+									<AdminSelectBox
+										selection={bookingSelection}
+										value={b.terminId}
+										ids={bookingIds}
+									/>
+								</td>
 								<td class="nowrap">{fmtDate(b.datum, b.uhrzeit, b.endzeit)}</td>
 								<td>{b.titel || b.terminId}</td>
 								<td class="admin-muted">
@@ -552,8 +578,8 @@
 											target="_blank"
 											rel="noopener noreferrer"
 											class="admin-link nowrap"
-											title="kMeet-Raum dieser Buchung in einem neuen Tab öffnen"
-											>Video-Termin öffnen</a
+											title={$_('kMeet-Raum dieser Buchung in einem neuen Tab öffnen')}
+											>{$_('Video-Termin öffnen')}</a
 										>
 									{:else}
 										{getOrtName(b)}
@@ -564,9 +590,14 @@
 												? 'admin-badge-green'
 												: 'admin-badge-red'} text-xs"
 											title={b.recordingConsent
-												? `Einwilligung zur Aufzeichnung erteilt${b.recordingConsentAt ? ' am ' + new Date(b.recordingConsentAt).toLocaleString('de-CH') : ''} (jederzeit widerrufbar)`
-												: 'Keine Einwilligung zur Aufzeichnung – bitte nicht aufzeichnen'}
-											>{b.recordingConsent ? 'Aufzeichnung: ja' : 'Aufzeichnung: nein'}</span
+												? b.recordingConsentAt
+													? tr(
+															'Einwilligung zur Aufzeichnung erteilt am {datum} (jederzeit widerrufbar)',
+															{ datum: new Date(b.recordingConsentAt).toLocaleString('de-CH') }
+														)
+													: $_('Einwilligung zur Aufzeichnung erteilt (jederzeit widerrufbar)')
+												: $_('Keine Einwilligung zur Aufzeichnung – bitte nicht aufzeichnen')}
+											>{$_(b.recordingConsent ? 'Aufzeichnung: ja' : 'Aufzeichnung: nein')}</span
 										>
 									{/if}
 								</td>
@@ -586,9 +617,9 @@
 								</td>
 								<td class="nowrap">
 									{#if b.source === 'admin'}
-										<span class="admin-badge admin-badge-purple">Betreiber</span>
+										<span class="admin-badge admin-badge-purple">{$_('Betreiber')}</span>
 									{:else}
-										<span class="admin-muted text-xs">Online</span>
+										<span class="admin-muted text-xs">{$_('Online')}</span>
 									{/if}
 								</td>
 								<td class="nowrap">
@@ -604,8 +635,9 @@
 										<button
 											type="submit"
 											class="admin-link-danger mr-3 text-xs"
-											title="Absagen: Die Kundin / der Kunde erhält eine E-Mail, eine offene Rechnung wird storniert. Der Termin bleibt gesperrt (nicht wieder buchbar)."
-											>Absagen</button
+											title={$_(
+												'Absagen: Die Kundin / der Kunde erhält eine E-Mail, eine offene Rechnung wird storniert. Der Termin bleibt gesperrt (nicht wieder buchbar).'
+											)}>{$_('Absagen')}</button
 										>
 									</form>
 									<form
@@ -618,8 +650,9 @@
 										<button
 											type="submit"
 											class="admin-link-danger text-xs"
-											title="Löschen: Entfernt die Buchung still, ohne E-Mail und ohne Rechnungsänderung. Der Termin wird wieder frei buchbar. Für Test- oder Fehlbuchungen."
-											>Löschen</button
+											title={$_(
+												'Löschen: Entfernt die Buchung still, ohne E-Mail und ohne Rechnungsänderung. Der Termin wird wieder frei buchbar. Für Test- oder Fehlbuchungen.'
+											)}>{$_('Löschen')}</button
 										>
 									</form>
 								</td>
@@ -732,7 +765,7 @@
 				</form>
 			{/if}
 			{#if data.freeTotal === 0}
-				<p class="admin-empty">Keine freien Termine.</p>
+				<p class="admin-empty">{$_('Keine freien Termine.')}</p>
 				{#if data.freeSlotHints.length}
 					<!-- Why: missing or contradictory entries in Prismic (src/lib/terminDiagnose.js) -->
 					<div class="admin-notice admin-notice-warn mt-3">
@@ -750,33 +783,12 @@
 					</div>
 				{/if}
 			{:else}
-				<form method="POST" action="?/cancelSelected" on:submit={confirmBulkCancel}>
-					<div class="mb-3 flex flex-wrap items-center gap-3">
-						<button
-							type="submit"
-							disabled={!someFreeSelected}
-							class="admin-btn admin-btn-warn admin-btn-sm"
-						>
-							Ausgewählte sperren ({selectedFreeSlots.length})
-						</button>
-						<button
-							type="button"
-							on:click={toggleMobileSelectionMode}
-							class="admin-btn admin-btn-sm"
-							class:admin-btn-toggle-on={mobileSelectionMode}
-						>
-							{mobileSelectionMode ? 'Auswahlmodus beenden' : 'Bereich auswählen'}
-						</button>
-						<span class="admin-muted text-xs">
-							{#if mobileSelectionMode && mobileRangeStartIndex === null}
-								Startpunkt antippen
-							{:else if mobileSelectionMode}
-								Endpunkt antippen
-							{:else}
-								{someFreeSelected ? `${selectedFreeSlots.length} ausgewählt` : 'Keine Auswahl'}
-							{/if}
-						</span>
-					</div>
+				<div>
+					<AdminBulkActions
+						selection={freeSelection}
+						actions={freeBulkActions}
+						formAction="?/bulk"
+					/>
 					{#if freeSlots.some((s) => s.online !== undefined)}
 						<p class="admin-muted mb-2 text-xs">
 							{$_(
@@ -789,16 +801,14 @@
 							<thead>
 								<tr>
 									<th>
-										<input
-											type="checkbox"
-											class="admin-checkbox"
-											aria-label="Alle freien Termine auswählen"
-											checked={allFreeSelected}
-											on:change={(e) => toggleAllFreeSlots(e.currentTarget.checked)}
+										<AdminSelectBox
+											selection={freeSelection}
+											ids={freeIds}
+											label={$_('Alle freien Termine auswählen')}
 										/>
 									</th>
 									{#each ['', 'Datum', 'Von–Bis', 'Titel', 'Dauer', 'Zeitzone'] as col}
-										<th>{col}</th>
+										<th>{col ? $_(col) : ''}</th>
 									{/each}
 								</tr>
 								<!-- Column filters -->
@@ -807,7 +817,7 @@
 									<th>
 										{#if isFiltered}
 											<button type="button" class="admin-link text-xs" on:click={resetFilters}
-												>Filter zurücksetzen</button
+												>{$_('Filter zurücksetzen')}</button
 											>
 										{/if}
 									</th>
@@ -816,7 +826,7 @@
 											type="date"
 											class="admin-input admin-input-sm"
 											min={todayIso}
-											aria-label="Nach Datum filtern"
+											aria-label={$_('Nach Datum filtern')}
 											bind:value={filterDate}
 											on:change={onDateFilterChange}
 										/>
@@ -825,11 +835,11 @@
 									<th>
 										<select
 											class="admin-input admin-input-sm"
-											aria-label="Nach Titel filtern"
+											aria-label={$_('Nach Titel filtern')}
 											bind:value={filterOffer}
 											on:change={onFilterChange}
 										>
-											<option value="">Alle</option>
+											<option value="">{$_('Alle')}</option>
 											{#each offerTitles as title}
 												<option value={title}>{title}</option>
 											{/each}
@@ -841,7 +851,10 @@
 							</thead>
 							<tbody>
 								{#if visibleSlots.length === 0}
-									<tr><td colspan="7" class="admin-empty">Keine Termine für diesen Filter.</td></tr>
+									<tr>
+										<td colspan="7" class="admin-empty">{$_('Keine Termine für diesen Filter.')}</td
+										>
+									</tr>
 								{/if}
 								{#each visibleSlots as s, i (s.id)}
 									{#if i === 0 || visibleSlots[i - 1].datum.slice(0, 7) !== s.datum.slice(0, 7)}
@@ -849,28 +862,21 @@
 											<th colspan="7" scope="colgroup">{monthLabel(s.datum)}</th>
 										</tr>
 									{/if}
-									<tr
-										data-slot-date={s.datum}
-										class:admin-row-selected={mobileSelectionMode && mobileRangeStartIndex === i}
-									>
+									<tr data-slot-date={s.datum}>
 										<td class="nowrap">
-											<input
-												type="checkbox"
-												class="admin-checkbox"
-												name="slotId"
+											<AdminSelectBox
+												selection={freeSelection}
 												value={s.id}
-												aria-label={`Termin ${s.titel} auswählen`}
-												bind:group={selectedFreeSlots}
-												on:click={(e) => onFreeSlotClick(e, i)}
-												on:keydown={(e) => onFreeSlotKeydown(e, i)}
-												on:change={() => onFreeSlotChange(i)}
+												ids={freeIds}
+												name="slotId"
+												label={tr('Termin {titel} auswählen', { titel: s.titel })}
 											/>
 										</td>
 										<td class="nowrap">
 											<button
 												type="button"
 												class="admin-link text-xs"
-												on:click={() => openBooking(s)}>Für Kunde buchen</button
+												on:click={() => openBooking(s)}>{$_('Für Kunde buchen')}</button
 											>
 											·
 											<form
@@ -880,7 +886,9 @@
 												on:submit|preventDefault={(e) => confirmCancel(e, s.titel)}
 											>
 												<input type="hidden" name="id" value={s.id} />
-												<button type="submit" class="admin-link-warn text-xs">Sperren</button>
+												<button type="submit" class="admin-link-warn text-xs"
+													>{$_('Sperren')}</button
+												>
 											</form>
 											{#if s.adminSlotId}
 												·
@@ -932,7 +940,7 @@
 							<p class="admin-empty">{$_('Keine weiteren Termine.')}</p>
 						{/if}
 					</div>
-				</form>
+				</div>
 			{/if}
 		</details>
 	</section>
@@ -947,18 +955,35 @@
 						<span class="admin-count">({data.cancelledSlots.length})</span>
 					</h2>
 				</summary>
-				<div class="admin-table-wrap mt-3">
+				<div class="mt-3">
+					<AdminBulkActions
+						selection={cancelledSelection}
+						actions={cancelledBulkActions}
+						formAction="?/bulk"
+					/>
+				</div>
+				<div class="admin-table-wrap">
 					<table class="admin-table admin-table-muted">
 						<thead>
 							<tr>
+								<th class="w-8">
+									<AdminSelectBox selection={cancelledSelection} ids={cancelledIds} />
+								</th>
 								{#each ['Datum', 'Von–Bis', 'Titel', 'Dauer', ''] as col}
-									<th>{col}</th>
+									<th>{col ? $_(col) : ''}</th>
 								{/each}
 							</tr>
 						</thead>
 						<tbody>
 							{#each data.cancelledSlots as s}
 								<tr>
+									<td>
+										<AdminSelectBox
+											selection={cancelledSelection}
+											value={s.id}
+											ids={cancelledIds}
+										/>
+									</td>
 									<td class="nowrap line-through">{formatDateWithWeekday(s.datum, null)}</td>
 									<td class="nowrap line-through">{fmtTimeRange(s.uhrzeit, s.endzeit)}</td>
 									<td class="line-through">{s.titel}</td>
@@ -966,7 +991,9 @@
 									<td>
 										<form method="POST" action="?/uncancel">
 											<input type="hidden" name="id" value={s.id} />
-											<button type="submit" class="admin-link-success text-xs">Freigeben</button>
+											<button type="submit" class="admin-link-success text-xs"
+												>{$_('Freigeben')}</button
+											>
 										</form>
 									</td>
 								</tr>
@@ -1070,7 +1097,7 @@
 				class="admin-modal max-w-md"
 				on:submit={() => (actionLoading = true)}
 			>
-				<h2 class="mb-1">Für Kunde buchen</h2>
+				<h2 class="mb-1">{$_('Für Kunde buchen')}</h2>
 				<p class="admin-hint mb-4">
 					{bookingSlot.titel} · {fmtDate(
 						bookingSlot.datum,
@@ -1079,16 +1106,16 @@
 					)}
 				</p>
 				{#if form?.bookError}
-					<p class="admin-notice admin-notice-error">{form.bookError}</p>
+					<p class="admin-notice admin-notice-error">{$_(form.bookError)}</p>
 				{/if}
 				<input type="hidden" name="id" value={bookingSlot.id} />
 				<div class="space-y-3">
 					<div>
-						<label class="admin-label" for="book-name">Name *</label>
+						<label class="admin-label" for="book-name">{$_('Name')} *</label>
 						<input id="book-name" name="name" class="admin-input admin-input-sm" required />
 					</div>
 					<div>
-						<label class="admin-label" for="book-email">E-Mail</label>
+						<label class="admin-label" for="book-email">{$_('E-Mail')}</label>
 						<input
 							id="book-email"
 							name="email"
@@ -1096,10 +1123,12 @@
 							class="admin-input admin-input-sm"
 							bind:value={bookingEmail}
 						/>
-						<p class="admin-hint">Für Bestätigung und Erinnerung; leer = keine E-Mails</p>
+						<p class="admin-hint">
+							{$_('Für Bestätigung und Erinnerung; leer = keine E-Mails')}
+						</p>
 					</div>
 					<div>
-						<label class="admin-label" for="book-telefon">Telefon</label>
+						<label class="admin-label" for="book-telefon">{$_('Telefon')}</label>
 						<input id="book-telefon" name="telefon" type="tel" class="admin-input admin-input-sm" />
 					</div>
 					<label class="flex items-center gap-2 text-sm">
@@ -1109,14 +1138,16 @@
 							class="admin-checkbox"
 							disabled={!bookingEmail.trim()}
 						/>
-						Bestätigung per E-Mail senden
+						{$_('Bestätigung per E-Mail senden')}
 					</label>
 				</div>
 				<div class="mt-6 flex justify-end gap-3">
 					<button type="button" class="admin-btn admin-btn-sm" on:click={closeBooking}
-						>Abbrechen</button
+						>{$_('Abbrechen')}</button
 					>
-					<button type="submit" class="admin-btn admin-btn-primary admin-btn-sm">Buchen</button>
+					<button type="submit" class="admin-btn admin-btn-primary admin-btn-sm"
+						>{$_('Buchen')}</button
+					>
 				</div>
 			</form>
 		</div>

@@ -1,4 +1,5 @@
 import type { PageServerLoad, Actions } from './$types';
+import { fail } from '@sveltejs/kit';
 import { listEventRegistrations, deleteEventRegistration } from '$lib/server/eventRegistrations';
 import { createClient } from '$lib/prismicio';
 
@@ -37,5 +38,24 @@ export const actions: Actions = {
 		const id = form.get('id') as string;
 		if (id) await deleteEventRegistration(id);
 		return { ok: true };
+	},
+
+	/** Bulk actions (AdminBulkActions): action + ids (JSON); only «delete» */
+	bulk: async ({ request }) => {
+		const form = await request.formData();
+		let ids: unknown = [];
+		try {
+			ids = JSON.parse(String(form.get('ids') ?? '[]'));
+		} catch {
+			return fail(400, { bulkError: 'Ungültige Auswahl' });
+		}
+		const known = new Set((await listEventRegistrations()).map((r) => r.id));
+		const valid = Array.isArray(ids)
+			? [...new Set(ids.filter((id): id is string => typeof id === 'string' && known.has(id)))]
+			: [];
+		if (!valid.length) return fail(400, { bulkError: 'Keine Einträge ausgewählt' });
+		if (form.get('action') !== 'delete') return fail(400, { bulkError: 'Unbekannte Aktion' });
+		await Promise.all(valid.map((id) => deleteEventRegistration(id)));
+		return { bulkDeleted: valid.length };
 	}
 };

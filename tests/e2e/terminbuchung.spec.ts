@@ -35,7 +35,9 @@ const T = {
 	remove: '14:00',
 	block: '16:00',
 	pair: '18:00', // two offers at the same time (A5)
-	konto: '20:00' // customer account (G1–G3)
+	konto: '20:00', // customer account (G1–G3)
+	bulkA: '04:00', // bulk actions (E16)
+	bulkB: '22:00'
 } as const;
 const OFFER_90 = 'massage-90-minuten';
 const KONTO_EMAIL = `test-e2e-${RUN}-konto@example.com`;
@@ -361,12 +363,12 @@ test('E6/E10: Sperren und Freigeben', async ({ page }) => {
 
 test('E7: Bereich mit Shift+Klick auswählen', async () => {
 	await openAdmin();
-	const bulk = admin.getByRole('button', { name: /Ausgewählte sperren/ });
+	const bulk = tv.section('Freie Termine').locator('form.admin-bulk');
 	const first = freeRow(T.online).locator('input[name="slotId"]');
 	// first click only counts once the page is hydrated
 	await expect(async () => {
 		if (!(await first.isChecked())) await first.click();
-		await expect(bulk).toHaveText(/\(1\)/, { timeout: 1000 });
+		await expect(bulk).toContainText('1 ausgewählt', { timeout: 1000 });
 	}).toPass({ timeout: 20_000 });
 	await freeRow(T.block)
 		.locator('input[name="slotId"]')
@@ -374,13 +376,15 @@ test('E7: Bereich mit Shift+Klick auswählen', async () => {
 	for (const time of [T.online, T.noMail, T.remove, T.block]) {
 		await expect(freeRow(time).locator('input[name="slotId"]')).toBeChecked();
 	}
-	await expect(bulk).toHaveText(/\(4\)/);
+	await expect(bulk).toContainText('4 ausgewählt');
 	await openAdmin(); // leave the selection without blocking
 });
 
 test('E8: Bereich auswählen ohne Shift (Handy)', async () => {
 	await openAdmin();
-	const mode = admin.getByRole('button', { name: /Bereich auswählen|Auswahlmodus beenden/ });
+	const mode = tv
+		.section('Freie Termine')
+		.getByRole('button', { name: /Bereich auswählen|Auswahlmodus beenden/ });
 	await expect(async () => {
 		if ((await mode.innerText()).includes('Bereich auswählen')) await mode.click();
 		await expect(mode).toHaveText('Auswahlmodus beenden', { timeout: 1000 });
@@ -396,7 +400,7 @@ test('E8: Bereich auswählen ohne Shift (Handy)', async () => {
 
 test('E9: Filter + «Alle» wählt nur Sichtbares, Filterwechsel leert die Auswahl', async () => {
 	await openAdmin();
-	const bulk = admin.getByRole('button', { name: /Ausgewählte sperren/ });
+	const bulk = tv.section('Freie Termine').locator('form.admin-bulk');
 	const title = admin.getByLabel('Nach Titel filtern');
 	await expect(async () => {
 		await admin.getByLabel('Nach Datum filtern').fill(DATE);
@@ -406,9 +410,9 @@ test('E9: Filter + «Alle» wählt nur Sichtbares, Filterwechsel leert die Auswa
 		});
 	}).toPass({ timeout: 20_000 });
 	await admin.getByLabel('Alle freien Termine auswählen').check();
-	await expect(bulk).toHaveText(/\(1\)/);
+	await expect(bulk).toContainText('1 ausgewählt');
 	await title.selectOption('');
-	await expect(bulk).toHaveText(/\(0\)/);
+	await expect(bulk).toContainText('0 ausgewählt');
 	await openAdmin();
 });
 
@@ -468,6 +472,104 @@ test('G1/G2/G3: Termine im Kundenkonto', async ({ browser }) => {
 	await page.reload();
 	await expect(upcoming).toHaveCount(0);
 	await ctx.close();
+});
+
+test('E16: Mehrfachauswahl – absagen, freigeben, sperren, löschen', async ({ page }) => {
+	const bulkName = `${NAME} Bulk`;
+	const emailA = `test-e2e-${RUN}-bulka@example.com`;
+	const emailB = `test-e2e-${RUN}-bulkb@example.com`;
+	const ids = [await slotId(T.bulkA), await slotId(T.bulkB)];
+	const bookBoth = async () => {
+		await page.goto('/');
+		expect(
+			(await book(page, { terminId: ids[0], email: emailA, name: `${bulkName} A` })).status
+		).toBe(200);
+		expect(
+			(await book(page, { terminId: ids[1], email: emailB, name: `${bulkName} B` })).status
+		).toBe(200);
+		await openAdmin();
+		await expect(bookedRow(bulkName)).toHaveCount(2);
+	};
+	/** Ticks the rows, chooses the action and runs it (dialogs are accepted by login()) */
+	const runBulk = async (
+		sectionTitle: string,
+		rows: ReturnType<Page['locator']>,
+		action: string
+	) => {
+		for (const row of await rows.all()) await row.getByRole('checkbox').check();
+		const bulk = tv.section(sectionTitle).locator('form.admin-bulk');
+		await bulk.locator('select').selectOption(action);
+		await bulk.getByRole('button', { name: 'Ausführen' }).click();
+		await admin.waitForLoadState('networkidle');
+	};
+	const blocked = () =>
+		tv
+			.section('Gesperrte Termine')
+			.locator('tr', { hasText: DATE_LABEL })
+			.filter({
+				hasText: new RegExp(`${T.bulkA}–|${T.bulkB}–`)
+			});
+
+	// Absagen: both customers get a mail, both slots blocked
+	await bookBoth();
+	const before = mails().length;
+	await runBulk('Gebuchte Termine', bookedRow(bulkName), 'absagen');
+	await expect(admin.locator('.admin-notice-ok')).toContainText(
+		'Termine abgesagt: 2, davon mit E-Mail: 2'
+	);
+	await openAdmin();
+	await expect(bookedRow(bulkName)).toHaveCount(0);
+	await expect(blocked()).toHaveCount(2);
+	await waitForMails((m) => isTo(emailA)(m) || isTo(emailB)(m), 2);
+	expect(
+		mails()
+			.slice(before)
+			.filter((m) => isTo(emailA)(m) || isTo(emailB)(m))
+	).toHaveLength(2);
+
+	// Freigeben: both slots bookable again
+	const details = tv.section('Gesperrte Termine').locator('details');
+	if ((await details.getAttribute('open')) === null) await details.locator('summary').click();
+	await runBulk('Gesperrte Termine', blocked(), 'uncancel');
+	await expect(admin.locator('.admin-notice-ok')).toContainText('Termine freigegeben: 2');
+	await openAdmin();
+	await expect(blocked()).toHaveCount(0);
+	await expect(freeRow(T.bulkA)).toHaveCount(1);
+	await expect(freeRow(T.bulkB)).toHaveCount(1);
+
+	// Sperren (Freie Termine): both blocked, then released again for the next step
+	const freeDetails = tv.section('Freie Termine').locator('details').first();
+	if ((await freeDetails.getAttribute('open')) === null)
+		await freeDetails.locator('summary').click();
+	await runBulk(
+		'Freie Termine',
+		tv
+			.section('Freie Termine')
+			.locator('tr', { hasText: DATE_LABEL })
+			.filter({
+				hasText: new RegExp(`${T.bulkA}–|${T.bulkB}–`)
+			}),
+		'cancel'
+	);
+	await expect(admin.locator('.admin-notice-ok')).toContainText('Termine gesperrt: 2');
+	await openAdmin();
+	await expect(blocked()).toHaveCount(2);
+	if ((await details.getAttribute('open')) === null) await details.locator('summary').click();
+	await runBulk('Gesperrte Termine', blocked(), 'uncancel');
+	await openAdmin();
+	await expect(freeRow(T.bulkA)).toHaveCount(1);
+
+	// Löschen: silently, slots free again, no mail to the customers
+	await bookBoth();
+	const beforeDelete = mails().filter((m) => isTo(emailA)(m) || isTo(emailB)(m)).length;
+	await runBulk('Gebuchte Termine', bookedRow(bulkName), 'delete');
+	await expect(admin.locator('.admin-notice-ok')).toContainText('Buchungen gelöscht: 2');
+	await openAdmin();
+	await expect(bookedRow(bulkName)).toHaveCount(0);
+	await expect(freeRow(T.bulkA)).toHaveCount(1);
+	await admin.waitForTimeout(3000);
+	// only the booking confirmations of bookBoth(), nothing from the deletion
+	expect(mails().filter((m) => isTo(emailA)(m) || isTo(emailB)(m)).length).toBe(beforeDelete);
 });
 
 test('E11: «Entfernen» löscht einen hinzugefügten Termin', async () => {

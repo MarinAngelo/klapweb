@@ -1,12 +1,16 @@
 <script lang="ts">
 	import { deserialize, enhance } from '$app/forms';
-	import type { PageData, SubmitFunction } from './$types';
+	import type { ActionData, PageData, SubmitFunction } from './$types';
 	import { formatDateShort } from '$lib/utils/formatDate';
 	import AdminHeader from '$lib/components/admin/AdminHeader.svelte';
 	import { _ } from '$lib/stores/i18n';
 	import AdminBulkActions from '$lib/components/admin/AdminBulkActions.svelte';
+	import AdminSelectBox from '$lib/components/admin/AdminSelectBox.svelte';
+	import { createSelection } from '$lib/components/admin/selection';
 
 	export let data: PageData;
+	export let form: ActionData;
+	$: reminders = form && 'reminders' in form ? form.reminders : undefined;
 
 	// Feature that issued the invoice (src/lib/server/invoicing)
 	/**
@@ -22,6 +26,13 @@
 		const result = deserialize(await res.text());
 		return { ok: res.ok && (result.type === 'success' || result.type === 'redirect'), result };
 	}
+
+	/** Translated text with {placeholders} */
+	const tr = (key: string, params: Record<string, string | number> = {}) =>
+		Object.entries(params).reduce(
+			(text, [name, value]) => text.split(`{${name}}`).join(String(value)),
+			$_(key)
+		);
 
 	const SOURCE_LABELS: Record<string, string> = {
 		checkout: 'Bestellung',
@@ -61,23 +72,26 @@
 	}
 
 	// Selection for bulk actions (AdminBulkActions); more actions: add here + in the bulk action
-	let selectedIds: string[] = [];
-	const BULK_ACTIONS = [
-		{ value: 'paid', label: 'Als bezahlt markieren' },
-		{ value: 'open', label: 'Als offen markieren' },
+	const selection = createSelection();
+	$: BULK_ACTIONS = [
+		{ value: 'paid', label: $_('Als bezahlt markieren') },
+		{ value: 'open', label: $_('Als offen markieren') },
+		{
+			value: 'remind',
+			label: $_('Mahnung senden'),
+			confirm: $_(
+				'An {n} Rechnungen die nächste Mahnung senden? Bezahlte, stornierte, bar bezahlte und Rechnungen mit 2 Mahnungen werden übersprungen.'
+			)
+		},
 		{
 			value: 'cancelled',
-			label: 'Als storniert markieren',
-			confirm: '{n} Rechnungen als storniert markieren?'
+			label: $_('Als storniert markieren'),
+			confirm: $_('{n} Rechnungen als storniert markieren?')
 		},
-		{ value: 'delete', label: 'Löschen', confirm: '{n} Rechnungen löschen?' }
+		{ value: 'delete', label: $_('Löschen'), confirm: $_('{n} Rechnungen löschen?') }
 	];
-	$: selectedIds = selectedIds.filter((id) => data.invoices.some((inv) => inv.id === id));
-	$: allSelected = data.invoices.length > 0 && selectedIds.length === data.invoices.length;
-	$: someSelected = selectedIds.length > 0 && !allSelected;
-	function toggleAll(checked: boolean) {
-		selectedIds = checked ? data.invoices.map((inv) => inv.id) : [];
-	}
+	$: selection.retain(invoiceIds);
+	$: invoiceIds = data.invoices.map((inv) => inv.id);
 
 	// Zahlungsabgleich (bank export CSV)
 	type MatchResult = {
@@ -113,10 +127,11 @@
 				await update({ reset: false });
 			} else if (result.type === 'failure') {
 				matchError = String(
-					(result.data as { reconcileError?: string })?.reconcileError ?? 'Abgleich fehlgeschlagen'
+					(result.data as { reconcileError?: string })?.reconcileError ??
+						$_('Abgleich fehlgeschlagen')
 				);
 			} else if (result.type === 'error') {
-				matchError = result.error?.message ?? 'Abgleich fehlgeschlagen';
+				matchError = result.error?.message ?? $_('Abgleich fehlgeschlagen');
 			}
 		};
 	};
@@ -204,18 +219,18 @@
 
 	const handlePreview: SubmitFunction = async ({ formData }) => {
 		if (!selectedCustomerId) {
-			alert('Bitte wähle einen Kunden');
+			alert($_('Bitte wähle einen Kunden'));
 			return;
 		}
 
 		const customer = getSelectedCustomer();
 		if (!customer) {
-			alert('Kunde nicht gefunden');
+			alert($_('Kunde nicht gefunden'));
 			return;
 		}
 
 		if (!invoiceDate || invoiceDate > todaySwiss()) {
-			alert('Das Rechnungsdatum darf nicht in der Zukunft liegen');
+			alert($_('Das Rechnungsdatum darf nicht in der Zukunft liegen'));
 			return;
 		}
 
@@ -239,7 +254,11 @@
 				currentInvoiceNumber = result.data.invoiceNumber;
 				isPreviewOpen = true;
 			} else if (result.type === 'failure') {
-				alert('Fehler bei PDF-Generierung: ' + (result.data?.message || 'Unbekannter Fehler'));
+				alert(
+					$_('Fehler bei PDF-Generierung') +
+						': ' +
+						(result.data?.message || $_('Unbekannter Fehler'))
+				);
 			}
 		};
 	};
@@ -256,7 +275,7 @@
 		const customer = getSelectedCustomer();
 		if (!customer) {
 			isLoading = false;
-			alert('Kunde nicht gefunden');
+			alert($_('Kunde nicht gefunden'));
 			return;
 		}
 
@@ -273,7 +292,12 @@
 			isLoading = false;
 			if (result.type === 'success') {
 				alert(
-					`Rechnung ${result.data?.invoiceNumber} gespeichert${sendEmail ? ' und E-Mail gesendet' : ''}.`
+					tr(
+						sendEmail
+							? 'Rechnung {nummer} gespeichert und E-Mail gesendet.'
+							: 'Rechnung {nummer} gespeichert.',
+						{ nummer: result.data?.invoiceNumber ?? '' }
+					)
 				);
 
 				if (result.data?.invoice) {
@@ -284,7 +308,9 @@
 				isPreviewOpen = false;
 				isFormOpen = false;
 			} else if (result.type === 'failure') {
-				alert('Fehler beim Speichern: ' + (result.data?.message || 'Unbekannter Fehler'));
+				alert(
+					$_('Fehler beim Speichern') + ': ' + (result.data?.message || $_('Unbekannter Fehler'))
+				);
 			}
 		};
 	};
@@ -310,7 +336,7 @@
 		const invoice = data.invoices.find((inv) => inv.id === invoiceId);
 
 		if (!invoice) {
-			alert('Rechnung nicht gefunden');
+			alert($_('Rechnung nicht gefunden'));
 			return;
 		}
 
@@ -354,10 +380,10 @@
 				else window.open(url, '_blank');
 			} else {
 				tab?.close();
-				alert('PDF konnte nicht generiert werden');
+				alert($_('PDF konnte nicht generiert werden'));
 			}
 		} catch (e) {
-			alert('Fehler: ' + (e as Error).message);
+			alert($_('Fehler') + ': ' + (e as Error).message);
 		} finally {
 			editPdfLoading = false;
 		}
@@ -365,11 +391,11 @@
 
 	async function sendInvoiceEmail() {
 		if (!editingInvoice?.email) {
-			alert('Keine E-Mail-Adresse vorhanden');
+			alert($_('Keine E-Mail-Adresse vorhanden'));
 			return;
 		}
 
-		if (!confirm(`Rechnung an ${editingInvoice.email} versenden?`)) return;
+		if (!confirm(tr('Rechnung an {email} versenden?', { email: editingInvoice.email }))) return;
 
 		isLoading = true;
 		const formData = new FormData();
@@ -381,7 +407,7 @@
 			isLoading = false;
 
 			if (res.ok) {
-				alert('Rechnung versendet und Status aktualisiert');
+				alert($_('Rechnung versendet und Status aktualisiert'));
 				editingInvoice.status = 'gesendet';
 				editingInvoice.emailSentAt = new Date().toISOString();
 
@@ -392,11 +418,11 @@
 					data.invoices = [...data.invoices];
 				}
 			} else {
-				alert('Fehler beim Versenden');
+				alert($_('Fehler beim Versenden'));
 			}
 		} catch (e) {
 			isLoading = false;
-			alert('Fehler: ' + (e as Error).message);
+			alert($_('Fehler') + ': ' + (e as Error).message);
 		}
 	}
 
@@ -426,21 +452,21 @@
 			isLoading = false;
 
 			if (res.ok) {
-				alert('Rechnung aktualisiert');
+				alert($_('Rechnung aktualisiert'));
 				isEditModalOpen = false;
 				location.reload();
 			} else {
-				alert('Fehler beim Speichern');
+				alert($_('Fehler beim Speichern'));
 			}
 		} catch (e) {
 			isLoading = false;
-			alert('Fehler: ' + (e as Error).message);
+			alert($_('Fehler') + ': ' + (e as Error).message);
 		}
 	}
 
 	async function saveNewCustomer() {
 		if (!newCustomerForm.vorname || !newCustomerForm.nachname) {
-			alert('Vorname und Nachname erforderlich');
+			alert($_('Vorname und Nachname erforderlich'));
 			return;
 		}
 
@@ -461,7 +487,7 @@
 		}
 
 		if (existingCustomer) {
-			alert('Kunde existiert bereits');
+			alert($_('Kunde existiert bereits'));
 			return;
 		}
 
@@ -482,17 +508,17 @@
 			if (res.ok) {
 				const result = res.result;
 				if (result.type === 'success') {
-					alert('Kunde erfasst');
+					alert($_('Kunde erfasst'));
 					// Neuen Kunden laden
 					location.reload();
 				} else {
-					alert('Fehler beim Erfassen');
+					alert($_('Fehler beim Erfassen'));
 				}
 			} else {
-				alert('Fehler beim Erfassen');
+				alert($_('Fehler beim Erfassen'));
 			}
 		} catch (e) {
-			alert('Fehler: ' + (e as Error).message);
+			alert($_('Fehler') + ': ' + (e as Error).message);
 		} finally {
 			newCustomerLoading = false;
 		}
@@ -502,60 +528,58 @@
 	$: total = items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
 </script>
 
-<svelte:head><title>Rechnungen</title></svelte:head>
+<svelte:head><title>{$_('Rechnungen')}</title></svelte:head>
 
 <div class="admin-container">
-	<AdminHeader title="Rechnungen" count={data.invoices.length}>
+	<AdminHeader title={$_('Rechnungen')} count={data.invoices.length}>
 		<a href="/admin/rechnungen/e-mails" class="admin-btn">{$_('E-Mail-Vorschau')}</a>
 	</AdminHeader>
 
 	<!-- Übersicht Rechnungen -->
 	<section class="admin-card">
-		<h2 class="admin-card-title">Gespeicherte Rechnungen</h2>
+		<h2 class="admin-card-title">{$_('Gespeicherte Rechnungen')}</h2>
 
 		{#if data.invoices.length === 0}
-			<p class="admin-empty">Noch keine Rechnungen vorhanden.</p>
+			<p class="admin-empty">{$_('Noch keine Rechnungen vorhanden.')}</p>
 		{:else}
-			<AdminBulkActions
-				{selectedIds}
-				actions={BULK_ACTIONS}
-				formAction="?/bulk"
-				on:done={() => (selectedIds = [])}
-			/>
+			{#if reminders}
+				<p class="admin-notice {reminders.notSent ? 'admin-notice-warn' : 'admin-notice-ok'}">
+					{tr('Mahnungen gesendet: {n}', { n: reminders.sent })}
+					{#if reminders.notSent}
+						· {tr(
+							'Nicht per E-Mail gesendet (keine E-Mail-Adresse oder Versand fehlgeschlagen): {n}',
+							{
+								n: reminders.notSent
+							}
+						)}
+					{/if}
+					{#if reminders.skipped}
+						· {tr('Übersprungen: {n}', { n: reminders.skipped })}
+					{/if}
+				</p>
+			{/if}
+			<AdminBulkActions {selection} actions={BULK_ACTIONS} formAction="?/bulk" />
 			<div class="admin-table-wrap">
 				<table class="admin-table">
 					<thead>
 						<tr>
 							<th class="w-8">
-								<input
-									type="checkbox"
-									class="admin-checkbox"
-									aria-label="Alle auswählen"
-									checked={allSelected}
-									indeterminate={someSelected}
-									on:change={(e) => toggleAll(e.currentTarget.checked)}
-								/>
+								<AdminSelectBox {selection} ids={invoiceIds} />
 							</th>
-							<th>Nummer</th>
-							<th>Datum</th>
-							<th>Kunde</th>
-							<th>E-Mail</th>
-							<th>Versand</th>
-							<th>Zahlung</th>
-							<th>Zahlungsart</th>
-							<th>Aktion</th>
+							{#each ['Nummer', 'Datum', 'Kunde', 'E-Mail', 'Versand', 'Zahlung', 'Zahlungsart', 'Aktion'] as col}
+								<th>{$_(col)}</th>
+							{/each}
 						</tr>
 					</thead>
 					<tbody>
 						{#each data.invoices as inv}
 							<tr>
 								<td>
-									<input
-										type="checkbox"
-										class="admin-checkbox"
-										aria-label="Rechnung {inv.invoiceNumber} auswählen"
-										bind:group={selectedIds}
+									<AdminSelectBox
+										{selection}
 										value={inv.id}
+										ids={invoiceIds}
+										label={tr('Rechnung {nummer} auswählen', { nummer: inv.invoiceNumber })}
 									/>
 								</td>
 								<td class="admin-mono nowrap">
@@ -575,7 +599,7 @@
 											? 'admin-badge-green'
 											: 'admin-badge-yellow'}"
 									>
-										{inv.status === 'gesendet' ? '✓ gesendet' : '● gespeichert'}
+										{inv.status === 'gesendet' ? `✓ ${$_('gesendet')}` : `● ${$_('gespeichert')}`}
 									</span>
 								</td>
 								<td>
@@ -587,27 +611,32 @@
 												: 'admin-badge-orange'}"
 									>
 										{inv.paymentStatus === 'bezahlt'
-											? '✓ bezahlt'
+											? `✓ ${$_('bezahlt')}`
 											: inv.paymentStatus === 'storniert'
-												? '✕ storniert'
+												? `✕ ${$_('storniert')}`
 												: inv.paymentStatus === 'gemahnt'
-													? `! ${inv.dunning?.length ?? 1}. Mahnung`
-													: '⏱ offen'}
+													? `! ${tr('{n}. Mahnung', { n: inv.dunning?.length ?? 1 })}`
+													: `⏱ ${$_('offen')}`}
 									</span>
 								</td>
 								<td>
-									<span class="text-xs">{inv.paymentMethod === 'bar' ? 'Bar' : 'Rechnung'}</span>
+									<span class="text-xs">{$_(inv.paymentMethod === 'bar' ? 'Bar' : 'Rechnung')}</span
+									>
 									{#if inv.source && SOURCE_LABELS[inv.source]}
-										<span class="admin-muted block text-xs">{SOURCE_LABELS[inv.source]}</span>
+										<span class="admin-muted block text-xs">{$_(SOURCE_LABELS[inv.source])}</span>
 									{/if}
 									{#if inv.recurrence?.active}
 										<span class="admin-muted block text-xs"
-											>↻ jährlich, nächste {formatDateShort(inv.recurrence.nextDate)}</span
+											>↻ {tr('jährlich, nächste {datum}', {
+												datum: formatDateShort(inv.recurrence.nextDate)
+											})}</span
 										>
 									{/if}
 								</td>
 								<td class="nowrap">
-									<button on:click={() => openEdit(inv.id)} class="admin-link"> Bearbeiten </button>
+									<button on:click={() => openEdit(inv.id)} class="admin-link"
+										>{$_('Bearbeiten')}</button
+									>
 									<a
 										href="/admin/rechnungen/pdf/{inv.id}"
 										target="_blank"
@@ -625,11 +654,11 @@
 
 	<!-- Zahlungsabgleich -->
 	<section class="admin-card">
-		<h2 class="admin-card-title">Zahlungsabgleich</h2>
+		<h2 class="admin-card-title">{$_('Zahlungsabgleich')}</h2>
 		<p class="admin-muted mb-3">
-			Bank-Export (CSV) hochladen: Offene und gemahnte Rechnungen, deren Referenz im Export steht
-			und deren Betrag in derselben Zeile stimmt, werden auf «bezahlt» gesetzt (Zahlungsdatum aus
-			der Zeile).
+			{$_(
+				'Bank-Export (CSV) hochladen: Offene und gemahnte Rechnungen, deren Referenz im Export steht und deren Betrag in derselben Zeile stimmt, werden auf «bezahlt» gesetzt (Zahlungsdatum aus der Zeile).'
+			)}
 		</p>
 		<form
 			method="POST"
@@ -641,10 +670,10 @@
 			<input type="file" name="csv" accept=".csv,text/csv" required class="admin-input w-auto" />
 			<label class="flex items-center gap-2">
 				<input type="checkbox" name="dry-run" class="admin-checkbox" />
-				<span>Nur prüfen (nichts verbuchen)</span>
+				<span>{$_('Nur prüfen (nichts verbuchen)')}</span>
 			</label>
 			<button type="submit" class="admin-btn admin-btn-primary" disabled={matching}>
-				{matching ? 'Wird abgeglichen …' : 'Abgleichen'}
+				{$_(matching ? 'Wird abgeglichen …' : 'Abgleichen')}
 			</button>
 		</form>
 		{#if matchError}
@@ -652,23 +681,25 @@
 		{/if}
 		{#if matchResults}
 			{#if !matchResults.length}
-				<p class="admin-empty mt-3">Keine Referenzen von Rechnungen im Export gefunden.</p>
+				<p class="admin-empty mt-3">
+					{$_('Keine Referenzen von Rechnungen im Export gefunden.')}
+				</p>
 			{:else}
 				<p class="admin-muted mt-3">
 					{matchResults.filter((r) => r.status === 'bezahlt').length}
-					{matchDryRun ? 'würden auf bezahlt gesetzt (nur geprüft)' : 'auf bezahlt gesetzt'}
+					{$_(matchDryRun ? 'würden auf bezahlt gesetzt (nur geprüft)' : 'auf bezahlt gesetzt')}
 				</p>
 				<div class="admin-table-wrap mt-2">
 					<table class="admin-table">
 						<thead>
 							<tr>
-								<th>Zeile</th>
-								<th>Rechnung</th>
-								<th>Kunde</th>
-								<th class="text-right">Betrag Rechnung</th>
-								<th class="text-right">Betrag Export</th>
-								<th>Datum</th>
-								<th>Ergebnis</th>
+								<th>{$_('Zeile')}</th>
+								<th>{$_('Rechnung')}</th>
+								<th>{$_('Kunde')}</th>
+								<th class="text-right">{$_('Betrag Rechnung')}</th>
+								<th class="text-right">{$_('Betrag Export')}</th>
+								<th>{$_('Datum')}</th>
+								<th>{$_('Ergebnis')}</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -683,8 +714,8 @@
 									<td class="nowrap">{r.date ? formatDateShort(r.date) : '—'}</td>
 									<td class="nowrap">
 										{r.status === 'bezahlt' && matchDryRun
-											? '✓ würde auf bezahlt gesetzt'
-											: MATCH_LABELS[r.status]}
+											? `✓ ${$_('würde auf bezahlt gesetzt')}`
+											: $_(MATCH_LABELS[r.status])}
 									</td>
 								</tr>
 							{/each}
@@ -702,20 +733,20 @@
 			class="admin-btn admin-btn-primary"
 			on:click={() => (isFormOpen = !isFormOpen)}
 		>
-			{isFormOpen ? '✕ Formular schliessen' : '+ Neue Rechnung'}
+			{isFormOpen ? `✕ ${$_('Formular schliessen')}` : `+ ${$_('Neue Rechnung')}`}
 		</button>
 
 		{#if isFormOpen}
 			<form method="POST" action="?/preview" use:enhance={handlePreview} class="mt-4 space-y-4">
 				<!-- Kunden Auswahl -->
 				<fieldset class="admin-fieldset">
-					<legend>Kunde wählen</legend>
+					<legend>{$_('Kunde wählen')}</legend>
 
 					<div class="mt-4 space-y-3">
 						<div>
-							<label class="admin-label">Bestehender Kunde</label>
+							<label class="admin-label">{$_('Bestehender Kunde')}</label>
 							<select bind:value={selectedCustomerId} class="admin-input">
-								<option value="">-- Kunde auswählen --</option>
+								<option value="">-- {$_('Kunde auswählen')} --</option>
 								{#each data.customers as customer}
 									<option value={customer.id}>
 										{customer.vorname}
@@ -737,7 +768,7 @@
 								on:click={() => (isNewCustomerModalOpen = true)}
 								class="admin-link text-sm"
 							>
-								+ Neuer Kunde
+								+ {$_('Neuer Kunde')}
 							</button>
 						</div>
 
@@ -769,7 +800,7 @@
 
 				<!-- Leistungsposten -->
 				<fieldset class="admin-fieldset">
-					<legend>Leistungsposten</legend>
+					<legend>{$_('Leistungsposten')}</legend>
 
 					<div class="space-y-3 mt-4">
 						{#each items as item, idx (idx)}
@@ -777,10 +808,10 @@
 								{#if data.services.length}
 									<select
 										class="admin-input admin-input-sm w-44"
-										aria-label="Leistung wählen"
+										aria-label={$_('Leistung wählen')}
 										on:change={(e) => pickService(idx, e.currentTarget)}
 									>
-										<option value="">Leistung wählen …</option>
+										<option value="">{$_('Leistung wählen …')}</option>
 										{#each data.services as service}
 											<option value={service.uid}>
 												{service.label}{service.price !== null
@@ -792,7 +823,7 @@
 								{/if}
 								<input
 									type="text"
-									placeholder="Beschreibung"
+									placeholder={$_('Beschreibung')}
 									value={item.description}
 									on:input={(e) => updateItem(idx, 'description', e.currentTarget.value)}
 									class="admin-input admin-input-sm flex-1"
@@ -801,7 +832,7 @@
 								<input
 									type="text"
 									inputmode="decimal"
-									placeholder="Menge"
+									placeholder={$_('Menge')}
 									value={item.quantity}
 									on:input={(e) => updateItem(idx, 'quantity', e.currentTarget.value)}
 									class="admin-input admin-input-sm w-16"
@@ -810,7 +841,7 @@
 								<input
 									type="text"
 									inputmode="decimal"
-									placeholder="Preis"
+									placeholder={$_('Preis')}
 									value={item.unitPrice}
 									on:input={(e) => updateItem(idx, 'unitPrice', e.currentTarget.value)}
 									class="admin-input admin-input-sm w-20"
@@ -828,18 +859,18 @@
 					</div>
 
 					<button type="button" on:click={addItem} class="admin-btn admin-btn-sm mt-3">
-						+ Posten hinzufügen
+						+ {$_('Posten hinzufügen')}
 					</button>
 
 					<div class="mt-4 border-t border-gray-200 pt-4 text-lg font-bold">
-						Total: {data.companyInfo.currency}
+						{$_('Total')}: {data.companyInfo.currency}
 						{total.toFixed(2)}
 					</div>
 				</fieldset>
 
 				<!-- Rechnungsdatum -->
 				<fieldset class="admin-fieldset">
-					<legend>Rechnungsdatum</legend>
+					<legend>{$_('Rechnungsdatum')}</legend>
 					<input
 						type="date"
 						bind:value={invoiceDate}
@@ -847,15 +878,15 @@
 						required
 						class="admin-input mt-2 w-auto"
 					/>
-					<p class="admin-hint mt-1">Heute oder früher (rückdatieren möglich).</p>
+					<p class="admin-hint mt-1">{$_('Heute oder früher (rückdatieren möglich).')}</p>
 				</fieldset>
 
 				<!-- Notizen -->
 				<fieldset class="admin-fieldset">
-					<legend>Notizen (optional)</legend>
+					<legend>{$_('Notizen (optional)')}</legend>
 					<textarea
 						name="notes"
-						placeholder="Z.B. Zahlungsweiterleitung, Referenz, etc."
+						placeholder={$_('Z.B. Zahlungsweiterleitung, Referenz, etc.')}
 						bind:value={notes}
 						class="admin-input mt-2 h-20"
 					/>
@@ -866,7 +897,7 @@
 					disabled={isLoading || !selectedCustomerId}
 					class="admin-btn admin-btn-primary"
 				>
-					{isLoading ? 'Wird generiert...' : '📄 PDF Vorschau'}
+					{isLoading ? $_('Wird generiert …') : `📄 ${$_('PDF-Vorschau')}`}
 				</button>
 			</form>
 		{/if}
@@ -877,11 +908,11 @@
 		<div class="admin-modal-backdrop">
 			<div class="admin-modal max-w-md">
 				<div>
-					<h2 class="mb-4">Neuer Kunde</h2>
+					<h2 class="mb-4">{$_('Neuer Kunde')}</h2>
 
 					<div class="space-y-3">
 						<div>
-							<label class="admin-label">Vorname *</label>
+							<label class="admin-label">{$_('Vorname')} *</label>
 							<input
 								type="text"
 								bind:value={newCustomerForm.vorname}
@@ -891,7 +922,7 @@
 						</div>
 
 						<div>
-							<label class="admin-label">Nachname *</label>
+							<label class="admin-label">{$_('Nachname')} *</label>
 							<input
 								type="text"
 								bind:value={newCustomerForm.nachname}
@@ -901,7 +932,7 @@
 						</div>
 
 						<div>
-							<label class="admin-label">Firma</label>
+							<label class="admin-label">{$_('Firma')}</label>
 							<input
 								type="text"
 								bind:value={newCustomerForm.firma}
@@ -910,7 +941,7 @@
 						</div>
 
 						<div>
-							<label class="admin-label">E-Mail</label>
+							<label class="admin-label">{$_('E-Mail')}</label>
 							<input
 								type="email"
 								bind:value={newCustomerForm.email}
@@ -919,7 +950,7 @@
 						</div>
 
 						<div>
-							<label class="admin-label">Adresse</label>
+							<label class="admin-label">{$_('Adresse')}</label>
 							<input
 								type="text"
 								bind:value={newCustomerForm.adresse}
@@ -929,7 +960,7 @@
 
 						<div class="grid grid-cols-2 gap-2">
 							<div>
-								<label class="admin-label">PLZ</label>
+								<label class="admin-label">{$_('PLZ')}</label>
 								<input
 									type="text"
 									bind:value={newCustomerForm.plz}
@@ -937,7 +968,7 @@
 								/>
 							</div>
 							<div>
-								<label class="admin-label">Ort</label>
+								<label class="admin-label">{$_('Ort')}</label>
 								<input
 									type="text"
 									bind:value={newCustomerForm.ort}
@@ -947,7 +978,7 @@
 						</div>
 
 						<div>
-							<label class="admin-label">Land</label>
+							<label class="admin-label">{$_('Land')}</label>
 							<input
 								type="text"
 								bind:value={newCustomerForm.land}
@@ -962,7 +993,7 @@
 							on:click={() => (isNewCustomerModalOpen = false)}
 							class="admin-btn"
 						>
-							Abbrechen
+							{$_('Abbrechen')}
 						</button>
 						<button
 							type="button"
@@ -970,7 +1001,7 @@
 							disabled={newCustomerLoading}
 							class="admin-btn admin-btn-success"
 						>
-							{newCustomerLoading ? 'Wird gespeichert...' : '✓ Speichern'}
+							{newCustomerLoading ? $_('Wird gespeichert …') : `✓ ${$_('Speichern')}`}
 						</button>
 					</div>
 				</div>
@@ -984,7 +1015,7 @@
 			<div class="admin-modal">
 				<div>
 					<div class="flex justify-between items-center mb-4">
-						<h2>Rechnung {editingInvoice.invoiceNumber}</h2>
+						<h2>{$_('Rechnung')} {editingInvoice.invoiceNumber}</h2>
 					</div>
 
 					<!-- Tabs -->
@@ -995,7 +1026,7 @@
 							class="admin-tab"
 							class:is-active={editModalTab === 'view'}
 						>
-							👁️ Anzeigen
+							👁️ {$_('Anzeigen')}
 						</button>
 						<button
 							type="button"
@@ -1003,7 +1034,7 @@
 							class="admin-tab"
 							class:is-active={editModalTab === 'edit'}
 						>
-							✎ Bearbeiten
+							✎ {$_('Bearbeiten')}
 						</button>
 						<button
 							type="button"
@@ -1011,7 +1042,7 @@
 							disabled={editPdfLoading}
 							class="admin-tab"
 						>
-							📄 PDF {editPdfLoading ? '(wird geladen...)' : ''}
+							📄 PDF {editPdfLoading ? `(${$_('wird geladen …')})` : ''}
 						</button>
 					</div>
 
@@ -1019,53 +1050,53 @@
 						<!-- Edit Form -->
 						<div class="space-y-4">
 							<fieldset class="admin-fieldset">
-								<legend>Kundenangaben</legend>
+								<legend>{$_('Kundenangaben')}</legend>
 								<div class="mt-4 grid gap-4 sm:grid-cols-2">
 									<input
 										type="text"
-										placeholder="Vorname"
+										placeholder={$_('Vorname')}
 										bind:value={editingInvoice.vorname}
 										class="admin-input admin-input-sm"
 									/>
 									<input
 										type="text"
-										placeholder="Nachname"
+										placeholder={$_('Nachname')}
 										bind:value={editingInvoice.nachname}
 										class="admin-input admin-input-sm"
 									/>
 									<input
 										type="text"
-										placeholder="Firma"
+										placeholder={$_('Firma')}
 										bind:value={editingInvoice.firma}
 										class="admin-input admin-input-sm"
 									/>
 									<input
 										type="email"
-										placeholder="E-Mail"
+										placeholder={$_('E-Mail')}
 										bind:value={editingInvoice.email}
 										class="admin-input admin-input-sm"
 									/>
 									<input
 										type="text"
-										placeholder="Adresse"
+										placeholder={$_('Adresse')}
 										bind:value={editingInvoice.adresse}
 										class="admin-input admin-input-sm col-span-2"
 									/>
 									<input
 										type="text"
-										placeholder="PLZ"
+										placeholder={$_('PLZ')}
 										bind:value={editingInvoice.plz}
 										class="admin-input admin-input-sm"
 									/>
 									<input
 										type="text"
-										placeholder="Ort"
+										placeholder={$_('Ort')}
 										bind:value={editingInvoice.ort}
 										class="admin-input admin-input-sm"
 									/>
 									<input
 										type="text"
-										placeholder="Land"
+										placeholder={$_('Land')}
 										bind:value={editingInvoice.land}
 										class="admin-input admin-input-sm"
 									/>
@@ -1073,17 +1104,17 @@
 							</fieldset>
 
 							<fieldset class="admin-fieldset">
-								<legend>Leistungsposten</legend>
+								<legend>{$_('Leistungsposten')}</legend>
 								<div class="space-y-3 mt-4">
 									{#each editingInvoice.items as item, idx (idx)}
 										<div class="flex gap-2 items-end">
 											{#if data.services.length}
 												<select
 													class="admin-input admin-input-sm w-44"
-													aria-label="Leistung wählen"
+													aria-label={$_('Leistung wählen')}
 													on:change={(e) => pickEditService(idx, e.currentTarget)}
 												>
-													<option value="">Leistung wählen …</option>
+													<option value="">{$_('Leistung wählen …')}</option>
 													{#each data.services as service}
 														<option value={service.uid}>
 															{service.label}{service.price !== null
@@ -1095,13 +1126,13 @@
 											{/if}
 											<input
 												type="text"
-												placeholder="Beschreibung"
+												placeholder={$_('Beschreibung')}
 												bind:value={item.description}
 												class="admin-input admin-input-sm flex-1"
 											/>
 											<input
 												type="number"
-												placeholder="Menge"
+												placeholder={$_('Menge')}
 												bind:value={item.quantity}
 												min="1"
 												step="1"
@@ -1109,7 +1140,7 @@
 											/>
 											<input
 												type="number"
-												placeholder="Preis"
+												placeholder={$_('Preis')}
 												bind:value={item.unitPrice}
 												min="0"
 												step="0.01"
@@ -1138,33 +1169,33 @@
 									}}
 									class="admin-btn admin-btn-sm mt-3"
 								>
-									+ Posten hinzufügen
+									+ {$_('Posten hinzufügen')}
 								</button>
 							</fieldset>
 
 							<fieldset class="admin-fieldset">
-								<legend>Notizen</legend>
+								<legend>{$_('Notizen')}</legend>
 								<textarea
-									placeholder="Notizen"
+									placeholder={$_('Notizen')}
 									bind:value={editingInvoice.notes}
 									class="admin-input mt-2 h-20"
 								/>
 							</fieldset>
 
 							<fieldset class="admin-fieldset">
-								<legend>Zahlungsstatus</legend>
+								<legend>{$_('Zahlungsstatus')}</legend>
 								<div class="mt-2">
 									<select
 										bind:value={editingInvoice.paymentStatus}
 										class="admin-input admin-input-sm"
 									>
-										<option value="offen">⏱ offen</option>
-										<option value="gemahnt">! gemahnt</option>
-										<option value="bezahlt">✓ bezahlt</option>
-										<option value="storniert">✕ storniert</option>
+										<option value="offen">⏱ {$_('offen')}</option>
+										<option value="gemahnt">! {$_('gemahnt')}</option>
+										<option value="bezahlt">✓ {$_('bezahlt')}</option>
+										<option value="storniert">✕ {$_('storniert')}</option>
 									</select>
 									{#if editingInvoice.paymentStatus === 'bezahlt'}
-										<label class="admin-label mt-2" for="paid-date">Bezahlt am</label>
+										<label class="admin-label mt-2" for="paid-date">{$_('Bezahlt am')}</label>
 										<input
 											id="paid-date"
 											type="date"
@@ -1178,14 +1209,16 @@
 
 							{#if editingInvoice.dunning?.length}
 								<fieldset class="admin-fieldset">
-									<legend>Mahnungen</legend>
+									<legend>{$_('Mahnungen')}</legend>
 									<ul class="mt-2 space-y-1 text-sm">
 										{#each editingInvoice.dunning as d}
 											<li>
-												{d.level}. Mahnung am {formatDateShort(d.at.slice(0, 10))}, neue Frist {formatDateShort(
-													d.dueDate
-												)}
-												{d.sent ? '(gemailt)' : '(nicht gemailt)'}
+												{tr('{n}. Mahnung am {datum}, neue Frist {frist}', {
+													n: d.level,
+													datum: formatDateShort(d.at.slice(0, 10)),
+													frist: formatDateShort(d.dueDate)
+												})}
+												({$_(d.sent ? 'gemailt' : 'nicht gemailt')})
 											</li>
 										{/each}
 									</ul>
@@ -1193,13 +1226,15 @@
 							{/if}
 
 							<fieldset class="admin-fieldset">
-								<legend>Wiederholung</legend>
+								<legend>{$_('Wiederholung')}</legend>
 								<label class="mt-2 flex items-center gap-2">
 									<input type="checkbox" bind:checked={editRecurring} class="admin-checkbox" />
-									<span>Jährlich wiederholen</span>
+									<span>{$_('Jährlich wiederholen')}</span>
 								</label>
 								{#if editRecurring}
-									<label class="admin-label mt-2" for="recurring-next">Nächste Rechnung am</label>
+									<label class="admin-label mt-2" for="recurring-next"
+										>{$_('Nächste Rechnung am')}</label
+									>
 									<input
 										id="recurring-next"
 										type="date"
@@ -1208,8 +1243,9 @@
 										class="admin-input admin-input-sm w-auto"
 									/>
 									<p class="admin-hint mt-1">
-										An diesem Tag wird eine Kopie mit neuer Nummer erstellt und an den Kunden
-										gemailt, danach jedes Jahr.
+										{$_(
+											'An diesem Tag wird eine Kopie mit neuer Nummer erstellt und an den Kunden gemailt, danach jedes Jahr.'
+										)}
 									</p>
 								{/if}
 							</fieldset>
@@ -1219,37 +1255,37 @@
 						<div class="space-y-4 text-sm">
 							<div class="grid gap-4 sm:grid-cols-2">
 								<div>
-									<strong>Kunde:</strong>
+									<strong>{$_('Kunde')}:</strong>
 									{editingInvoice.vorname}
 									{editingInvoice.nachname}
 								</div>
 								{#if editingInvoice.firma}
 									<div>
-										<strong>Firma:</strong>
+										<strong>{$_('Firma')}:</strong>
 										{editingInvoice.firma}
 									</div>
 								{/if}
 								{#if editingInvoice.email}
 									<div>
-										<strong>E-Mail:</strong>
+										<strong>{$_('E-Mail')}:</strong>
 										{editingInvoice.email}
 									</div>
 								{/if}
 								<div>
-									<strong>Datum:</strong>
+									<strong>{$_('Datum')}:</strong>
 									{formatDateShort(editingInvoice.date?.slice(0, 10))}
 								</div>
 							</div>
 
 							<div>
-								<strong>Leistungsposten:</strong>
+								<strong>{$_('Leistungsposten')}:</strong>
 								<table class="admin-table admin-subtable mt-2">
 									<thead>
 										<tr>
-											<th>Beschreibung</th>
-											<th class="w-16 text-right">Menge</th>
-											<th class="w-20 text-right">Preis</th>
-											<th class="w-20 text-right">Total</th>
+											<th>{$_('Beschreibung')}</th>
+											<th class="w-16 text-right">{$_('Menge')}</th>
+											<th class="w-20 text-right">{$_('Preis')}</th>
+											<th class="w-20 text-right">{$_('Total')}</th>
 										</tr>
 									</thead>
 									<tbody>
@@ -1269,7 +1305,7 @@
 
 							{#if editingInvoice.notes}
 								<div>
-									<strong>Notizen:</strong>
+									<strong>{$_('Notizen')}:</strong>
 									<p class="admin-muted">{editingInvoice.notes}</p>
 								</div>
 							{/if}
@@ -1284,10 +1320,10 @@
 									disabled={isLoading}
 									class="admin-btn admin-btn-primary"
 								>
-									{isLoading ? 'Wird versendet...' : '📧 Versenden'}
+									{isLoading ? $_('Wird versendet …') : `📧 ${$_('Versenden')}`}
 								</button>
 							{:else if editingInvoice?.status === 'gesendet'}
-								<span class="admin-badge admin-badge-green">✓ Versendet</span>
+								<span class="admin-badge admin-badge-green">✓ {$_('Versendet')}</span>
 							{/if}
 						</div>
 						<div class="space-x-2">
@@ -1297,11 +1333,11 @@
 									disabled={isLoading}
 									class="admin-btn admin-btn-success"
 								>
-									{isLoading ? 'Wird gespeichert...' : '💾 Speichern'}
+									{isLoading ? $_('Wird gespeichert …') : `💾 ${$_('Speichern')}`}
 								</button>
 							{/if}
 							<button type="button" on:click={() => (isEditModalOpen = false)} class="admin-btn">
-								Schließen
+								{$_('Schliessen')}
 							</button>
 						</div>
 					</div>
@@ -1315,11 +1351,11 @@
 		<div class="admin-modal-backdrop">
 			<div class="admin-modal max-w-4xl">
 				<div>
-					<h2 class="mb-4">Rechnung {currentInvoiceNumber}</h2>
+					<h2 class="mb-4">{$_('Rechnung')} {currentInvoiceNumber}</h2>
 
 					<div class="mb-4 h-96 rounded-md border border-gray-200 bg-gray-50 p-4">
 						<iframe
-							title="PDF Preview"
+							title={$_('PDF-Vorschau')}
 							src="data:application/pdf;base64,{previewPdfBase64}"
 							class="w-full h-full border-0"
 						/>
@@ -1329,14 +1365,14 @@
 						<input type="hidden" name="notes" value={notes} />
 						<label class="flex items-center gap-2">
 							<input type="checkbox" bind:checked={sendEmail} class="admin-checkbox" />
-							<span>E-Mail an Kunde senden</span>
+							<span>{$_('E-Mail an Kunde senden')}</span>
 						</label>
 						<label class="flex items-center gap-2">
 							<input type="checkbox" bind:checked={recurring} class="admin-checkbox" />
 							<span
-								>Jährlich wiederholen (nächste Rechnung am {invoiceDate
-									? formatDateShort(addYearIso(invoiceDate))
-									: '—'}, automatisch gemailt)</span
+								>{tr('Jährlich wiederholen (nächste Rechnung am {datum}, automatisch gemailt)', {
+									datum: invoiceDate ? formatDateShort(addYearIso(invoiceDate)) : '—'
+								})}</span
 							>
 						</label>
 
@@ -1349,13 +1385,13 @@
 								}}
 								class="admin-btn"
 							>
-								⬇ Speichern & Download
+								⬇ {$_('Speichern & Download')}
 							</button>
 							<button type="submit" disabled={isLoading} class="admin-btn admin-btn-success">
-								{isLoading ? 'Wird gespeichert...' : '✓ Speichern'}
+								{isLoading ? $_('Wird gespeichert …') : `✓ ${$_('Speichern')}`}
 							</button>
 							<button type="button" on:click={() => (isPreviewOpen = false)} class="admin-btn">
-								Abbrechen
+								{$_('Abbrechen')}
 							</button>
 						</div>
 					</form>

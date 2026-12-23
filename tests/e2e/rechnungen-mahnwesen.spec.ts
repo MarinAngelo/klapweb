@@ -72,3 +72,68 @@ test('F9: überfällige Rechnung → Mahnung mit PDF, Status «gemahnt», einmal
 		await admin.close();
 	}
 });
+
+test('F10: Mehrfach-Aktion «Mahnung senden» → sofort, bezahlte übersprungen, ohne E-Mail gemeldet', async ({
+	browser
+}) => {
+	test.setTimeout(300_000);
+	const startedAt = new Date().toISOString();
+	const run = `${RUN}b`;
+	const email = `test-e2e-${run}-mahnung@example.com`;
+	// today's date: not due → the automatic dunning leaves them alone
+	const base = (n: string, extra: Record<string, unknown>) => {
+		const id = `${Date.now()}_e2e_${run}_${n}`;
+		return {
+			id,
+			invoiceNumber: `INV-E2E-${run}-${n}`,
+			date: new Date().toISOString(),
+			status: 'gesendet',
+			paymentStatus: 'offen',
+			paymentMethod: 'rechnung',
+			source: 'admin',
+			vorname: 'Test E2E',
+			nachname: run,
+			email,
+			items: [{ description: 'Test E2E Leistung', quantity: 1, unitPrice: 50 }],
+			currency: 'CHF',
+			total: 50,
+			...extra
+		};
+	};
+	const open = base('offen', {});
+	const paid = base('bezahlt', { paymentStatus: 'bezahlt' });
+	const noMail = base('ohnemail', { email: '' });
+	for (const r of [open, paid, noMail]) await writeToStore('manuelle_rechnungen', r.id, r);
+	const admin = await login(browser);
+	try {
+		await admin.goto('/admin/rechnungen');
+		await admin.waitForLoadState('networkidle');
+		for (const r of [open, paid, noMail]) {
+			await admin.getByLabel(`Rechnung ${r.invoiceNumber} auswählen`).check();
+		}
+		await admin.getByLabel('Aktion', { exact: true }).selectOption('remind');
+		await admin.getByRole('button', { name: 'Ausführen' }).click();
+		const notice = admin.locator('.admin-notice', { hasText: 'Mahnungen gesendet' });
+		await expect(notice).toContainText('Mahnungen gesendet: 1');
+		await expect(notice).toContainText('keine E-Mail-Adresse oder Versand fehlgeschlagen): 1');
+		await expect(notice).toContainText('Übersprungen: 1');
+
+		const [mail] = await waitForMails(startedAt, isTo(email));
+		expect(body(mail)).toContain(open.invoiceNumber);
+		expect(mail.attachments?.some((a) => a.filename.endsWith('.pdf'))).toBe(true);
+
+		const records = await readFromStore('manuelle_rechnungen', (r) =>
+			String(r.id).includes(`_e2e_${run}_`)
+		);
+		const byNumber = (n: string) => records.find((r) => r.invoiceNumber === n)!;
+		expect(byNumber(open.invoiceNumber).paymentStatus).toBe('gemahnt');
+		expect(byNumber(open.invoiceNumber).dunning).toMatchObject([{ level: 1, sent: true }]);
+		expect(byNumber(noMail.invoiceNumber).dunning).toMatchObject([{ level: 1, sent: false }]);
+		expect(byNumber(paid.invoiceNumber).paymentStatus).toBe('bezahlt');
+		expect(byNumber(paid.invoiceNumber).dunning).toBeUndefined();
+		expect((await waitForMails(startedAt, isTo(email))).length).toBe(1);
+	} finally {
+		await deleteFromStore('manuelle_rechnungen', (r) => String(r.id).includes(`_e2e_${run}_`));
+		await admin.close();
+	}
+});

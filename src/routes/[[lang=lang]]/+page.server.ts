@@ -1,4 +1,5 @@
 import { error } from '@sveltejs/kit';
+import { rethrowUnlessNotFound } from '$lib/server/prismicErrors';
 import { building, dev } from '$app/environment';
 import smConfig from '../../../slicemachine.config.json';
 import { createClient } from '$lib/prismicio';
@@ -86,6 +87,7 @@ export async function load({ parent, fetch, cookies, url, setHeaders }) {
 		cacheInCdn(setHeaders, cookies);
 		return pageData(page);
 	} catch (e) {
+		rethrowUnlessNotFound(e, `Startseite ${lang}`);
 		console.error(`[Page Load Error] Seite 'home' für Sprache ${lang} nicht gefunden.`);
 		throw error(404, {
 			message: `Startseite 'home' für Sprache ${lang} nicht gefunden.`

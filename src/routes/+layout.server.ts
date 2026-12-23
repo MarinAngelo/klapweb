@@ -4,6 +4,7 @@ import { pageGutter } from '$lib/utils/pageGutter';
 import { getFontSize } from '$lib/utils/fontMapper';
 import { addressFormDu, senderFormIch } from '$lib/addressForm';
 import { error } from '@sveltejs/kit';
+import { PRISMIC_UNREACHABLE, rethrowUnlessNotFound } from '$lib/server/prismicErrors';
 import { buildTokenMap } from '$lib/utils/buildTokenMap.server';
 import { loadVariablesData } from '$lib/variables.js';
 import {
@@ -87,13 +88,15 @@ export async function load({ params, fetch, cookies, url, locals }) {
 			variablenDoc,
 			masterSettingsOrNull
 		] = await Promise.all([
-			client.getSingle('settings', { lang }).catch(() => {
+			client.getSingle('settings', { lang }).catch((e) => {
+				rethrowUnlessNotFound(e, `Settings ${lang}`);
 				throw error(
 					404,
 					`Übersetzung fehlt: Bitte erstelle das Dokument 'Settings' für die Sprache '${lang}'.`
 				);
 			}),
-			client.getSingle('navigation', { lang }).catch(() => {
+			client.getSingle('navigation', { lang }).catch((e) => {
+				rethrowUnlessNotFound(e, `Navigation ${lang}`);
 				throw error(
 					404,
 					`Übersetzung fehlt: Bitte erstelle das Dokument 'Navigation' für die Sprache '${lang}'.`
@@ -308,7 +311,8 @@ export async function load({ params, fetch, cookies, url, locals }) {
 		if (e.status) throw e;
 
 		console.error('Layout Load Error:', e);
-		throw error(500, { message: 'Technisches Problem beim Sprach-Setup im Layout.' });
+		// Mostly no connection to Prismic (getRepository is the first request)
+		throw error(503, { message: PRISMIC_UNREACHABLE });
 	}
 }
 

@@ -1,6 +1,7 @@
 import { createClient } from '$lib/prismicio';
 import { getMainLang, langParam } from '$lib/server/prerenderEntries';
 import { error, redirect, isRedirect } from '@sveltejs/kit';
+import { rethrowUnlessNotFound } from '$lib/server/prismicErrors';
 import { building } from '$app/environment';
 import { asText, asHTML } from '@prismicio/client';
 import { fetchExchangeRates } from '$lib/utils/exchangeRates.server';
@@ -252,6 +253,7 @@ export async function load({ params, parent, fetch, cookies }) {
 		};
 	} catch (e: any) {
 		if (isRedirect(e)) throw e;
+		rethrowUnlessNotFound(e, `Seite ${params.uid} (${lang})`);
 		console.error(`[404] UID: ${params.uid} nicht gefunden für Sprache: ${lang}`);
 		throw error(404, { message: 'Seite nicht gefunden' });
 	}

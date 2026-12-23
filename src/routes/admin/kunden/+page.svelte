@@ -1,8 +1,12 @@
 <script lang="ts">
-	import type { PageData } from './$types';
+	import type { ActionData, PageData } from './$types';
 	import AdminHeader from '$lib/components/admin/AdminHeader.svelte';
+	import AdminBulkActions from '$lib/components/admin/AdminBulkActions.svelte';
+	import AdminSelectBox from '$lib/components/admin/AdminSelectBox.svelte';
+	import { createSelection } from '$lib/components/admin/selection';
 	import { _ } from '$lib/stores/i18n';
 	export let data: PageData;
+	export let form: ActionData;
 
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '@sveltejs/kit';
@@ -19,6 +23,36 @@
 		...(data.showPackage ? ['Hat ein Paket', 'CMS-URL', 'CMS-Benutzername'] : []),
 		''
 	];
+
+	// Bulk actions: delete, language, «Hat ein Paket»
+	const selection = createSelection();
+	$: customerIds = data.customers.map((c) => c.id);
+	$: selection.retain(customerIds);
+	$: bulkActions = [
+		...data.languages.map((l) => ({
+			value: `lang:${l.id}`,
+			label: `${$_('Sprache')}: ${l.name}`
+		})),
+		{ value: 'lang:', label: `${$_('Sprache')}: –` },
+		...(data.showPackage
+			? [
+					{ value: 'package:on', label: `${$_('Hat ein Paket')}: ${$_('Ja')}` },
+					{ value: 'package:off', label: `${$_('Hat ein Paket')}: ${$_('Nein')}` }
+				]
+			: []),
+		{
+			value: 'delete',
+			label: $_('Löschen'),
+			confirm: $_('{n} Kunden wirklich löschen? Rechnungen und Bestellungen bleiben erhalten.')
+		}
+	];
+	const BULK_DONE: Record<string, string> = {
+		delete: 'Kunden gelöscht: {n}',
+		lang: 'Sprache gesetzt: {n}',
+		package: '«Hat ein Paket» gesetzt: {n}'
+	};
+	$: bulkDone = form && 'bulkDone' in form ? form.bulkDone : undefined;
+	$: bulkError = form && 'bulkError' in form ? form.bulkError : undefined;
 
 	let isFormOpen = false;
 	let vorname = '';
@@ -257,13 +291,23 @@
 	</section>
 
 	<section class="admin-card">
+		{#if bulkDone}
+			<p class="admin-notice admin-notice-ok">
+				{$_(BULK_DONE[bulkDone.action]).replace('{n}', String(bulkDone.count))}
+			</p>
+		{/if}
+		{#if bulkError}
+			<p class="admin-notice admin-notice-error">{$_(bulkError)}</p>
+		{/if}
 		{#if data.customers.length === 0}
 			<p class="admin-empty">{$_('Noch keine Einträge.')}</p>
 		{:else}
+			<AdminBulkActions {selection} actions={bulkActions} formAction="?/bulk" />
 			<div class="admin-table-wrap">
 				<table class="admin-table">
 					<thead>
 						<tr>
+							<th class="w-8"><AdminSelectBox {selection} ids={customerIds} /></th>
 							{#each cols as col}
 								<th>{col ? $_(col) : ''}</th>
 							{/each}
@@ -273,6 +317,7 @@
 						{#each data.customers as c (c.id)}
 							{@const r = fmt(c)}
 							<tr>
+								<td><AdminSelectBox {selection} value={c.id} ids={customerIds} /></td>
 								<td class="nowrap admin-muted">{r.date}</td>
 								<td>{r.name}</td>
 								<td>{r.email}</td>

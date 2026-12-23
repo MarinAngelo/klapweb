@@ -10,7 +10,7 @@ import { listCustomers } from '$lib/server/customers';
 import { createClient } from '$lib/prismicio';
 import { FEATURE_ECOMMERCE } from '$lib/server/features';
 import { addYear, sendDueRecurringInvoices } from '$lib/server/recurringInvoices';
-import { sendDueReminders } from '$lib/server/dunning';
+import { sendDueReminders, sendRemindersNow } from '$lib/server/dunning';
 import { adminInvoiceMail } from '$lib/server/invoiceMails';
 import { getTextStyle } from '$lib/server/mailFrom';
 import { loadMailTheme } from '$lib/mailLayout.js';
@@ -206,6 +206,8 @@ export const actions: Actions = {
 			case 'delete':
 				await Promise.all(ids.map((id) => deleteManualInvoice(String(id))));
 				return { success: true, count: ids.length };
+			case 'remind':
+				return { success: true, reminders: await sendRemindersNow(ids.map(String)) };
 			default:
 				throw error(400, 'Unbekannte Aktion');
 		}

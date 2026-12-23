@@ -4958,7 +4958,538 @@ export const translations: Record<string, Record<string, string>> = {
 	'Sozialabzüge CHF': { 'de-ch': 'Sozialabzüge CHF', 'en-us': 'Social insurance deductions CHF' },
 	'Quellensteuer CHF': { 'de-ch': 'Quellensteuer CHF', 'en-us': 'Withholding tax CHF' },
 	'Helles Design': { 'de-ch': 'Helles Design', 'en-us': 'Light theme' },
-	'Dunkles Design': { 'de-ch': 'Dunkles Design', 'en-us': 'Dark theme' }
+	'Dunkles Design': { 'de-ch': 'Dunkles Design', 'en-us': 'Dark theme' },
+	'Buchung «{titel}» wirklich löschen (Termin wird wieder frei)?': {
+		'de-ch': 'Buchung «{titel}» wirklich löschen (Termin wird wieder frei)?',
+		'en-us': 'Really delete booking «{titel}» (the slot becomes free again)?'
+	},
+	'Termin «{titel}» absagen? Die Kundin / der Kunde erhält eine E-Mail, der Termin wird nicht wieder buchbar.':
+		{
+			'de-ch':
+				'Termin «{titel}» absagen? Die Kundin / der Kunde erhält eine E-Mail, der Termin wird nicht wieder buchbar.',
+			'en-us':
+				'Cancel appointment «{titel}»? The customer receives an e-mail, the slot will not become bookable again.'
+		},
+	'Termin «{titel}» absagen? Es ist keine E-Mail hinterlegt — bitte die Kundin / den Kunden selbst informieren. Der Termin wird nicht wieder buchbar.':
+		{
+			'de-ch':
+				'Termin «{titel}» absagen? Es ist keine E-Mail hinterlegt — bitte die Kundin / den Kunden selbst informieren. Der Termin wird nicht wieder buchbar.',
+			'en-us':
+				'Cancel appointment «{titel}»? No e-mail address on file — please inform the customer yourself. The slot will not become bookable again.'
+		},
+	'Optionale Nachricht an die Kundin / den Kunden (z. B. Grund):': {
+		'de-ch': 'Optionale Nachricht an die Kundin / den Kunden (z. B. Grund):',
+		'en-us': 'Optional message to the customer (e.g. reason):'
+	},
+	'Termin «{titel}» sperren (wird nicht mehr buchbar)?': {
+		'de-ch': 'Termin «{titel}» sperren (wird nicht mehr buchbar)?',
+		'en-us': 'Block appointment «{titel}» (no longer bookable)?'
+	},
+	'{n} Termine sperren (werden nicht mehr buchbar)?': {
+		'de-ch': '{n} Termine sperren (werden nicht mehr buchbar)?',
+		'en-us': 'Block {n} appointments (no longer bookable)?'
+	},
+	'Termin «{titel}» von {name} abgesagt, E-Mail gesendet. Der Termin bleibt gesperrt.': {
+		'de-ch': 'Termin «{titel}» von {name} abgesagt, E-Mail gesendet. Der Termin bleibt gesperrt.',
+		'en-us': 'Appointment «{titel}» of {name} cancelled, e-mail sent. The slot stays blocked.'
+	},
+	'Termin «{titel}» abgesagt, E-Mail gesendet. Der Termin bleibt gesperrt.': {
+		'de-ch': 'Termin «{titel}» abgesagt, E-Mail gesendet. Der Termin bleibt gesperrt.',
+		'en-us': 'Appointment «{titel}» cancelled, e-mail sent. The slot stays blocked.'
+	},
+	'Termin «{titel}» von {name} abgesagt. Der Termin bleibt gesperrt.': {
+		'de-ch': 'Termin «{titel}» von {name} abgesagt. Der Termin bleibt gesperrt.',
+		'en-us': 'Appointment «{titel}» of {name} cancelled. The slot stays blocked.'
+	},
+	'Termin «{titel}» abgesagt. Der Termin bleibt gesperrt.': {
+		'de-ch': 'Termin «{titel}» abgesagt. Der Termin bleibt gesperrt.',
+		'en-us': 'Appointment «{titel}» cancelled. The slot stays blocked.'
+	},
+	'Termin für {name} gebucht.': {
+		'de-ch': 'Termin für {name} gebucht.',
+		'en-us': 'Appointment booked for {name}.'
+	},
+	'Gebuchte Termine': { 'de-ch': 'Gebuchte Termine', 'en-us': 'Booked appointments' },
+	'Anstehende und laufende Termine, der nächste zuoberst. Vergangene stehen unter «Vergangene Buchungen».':
+		{
+			'de-ch':
+				'Anstehende und laufende Termine, der nächste zuoberst. Vergangene stehen unter «Vergangene Buchungen».',
+			'en-us':
+				'Upcoming and ongoing appointments, the next one at the top. Past ones are under «Past bookings».'
+		},
+	'Keine anstehenden Buchungen.': {
+		'de-ch': 'Keine anstehenden Buchungen.',
+		'en-us': 'No upcoming bookings.'
+	},
+	'Gebucht am': { 'de-ch': 'Gebucht am', 'en-us': 'Booked on' },
+	'Von–Bis': { 'de-ch': 'Von–Bis', 'en-us': 'From–To' },
+	Zeitzone: { 'de-ch': 'Zeitzone', 'en-us': 'Time zone' },
+	'kMeet-Raum dieser Buchung in einem neuen Tab öffnen': {
+		'de-ch': 'kMeet-Raum dieser Buchung in einem neuen Tab öffnen',
+		'en-us': 'Open the kMeet room of this booking in a new tab'
+	},
+	'Video-Termin öffnen': { 'de-ch': 'Video-Termin öffnen', 'en-us': 'Open video appointment' },
+	'Einwilligung zur Aufzeichnung erteilt am {datum} (jederzeit widerrufbar)': {
+		'de-ch': 'Einwilligung zur Aufzeichnung erteilt am {datum} (jederzeit widerrufbar)',
+		'en-us': 'Consent to recording given on {datum} (revocable at any time)'
+	},
+	'Einwilligung zur Aufzeichnung erteilt (jederzeit widerrufbar)': {
+		'de-ch': 'Einwilligung zur Aufzeichnung erteilt (jederzeit widerrufbar)',
+		'en-us': 'Consent to recording given (revocable at any time)'
+	},
+	'Keine Einwilligung zur Aufzeichnung – bitte nicht aufzeichnen': {
+		'de-ch': 'Keine Einwilligung zur Aufzeichnung – bitte nicht aufzeichnen',
+		'en-us': 'No consent to recording – please do not record'
+	},
+	'Aufzeichnung: ja': { 'de-ch': 'Aufzeichnung: ja', 'en-us': 'Recording: yes' },
+	'Aufzeichnung: nein': { 'de-ch': 'Aufzeichnung: nein', 'en-us': 'Recording: no' },
+	'Absagen: Die Kundin / der Kunde erhält eine E-Mail, eine offene Rechnung wird storniert. Der Termin bleibt gesperrt (nicht wieder buchbar).':
+		{
+			'de-ch':
+				'Absagen: Die Kundin / der Kunde erhält eine E-Mail, eine offene Rechnung wird storniert. Der Termin bleibt gesperrt (nicht wieder buchbar).',
+			'en-us':
+				'Cancel: the customer receives an e-mail, an open invoice is cancelled. The slot stays blocked (not bookable again).'
+		},
+	Absagen: { 'de-ch': 'Absagen', 'en-us': 'Cancel' },
+	'Löschen: Entfernt die Buchung still, ohne E-Mail und ohne Rechnungsänderung. Der Termin wird wieder frei buchbar. Für Test- oder Fehlbuchungen.':
+		{
+			'de-ch':
+				'Löschen: Entfernt die Buchung still, ohne E-Mail und ohne Rechnungsänderung. Der Termin wird wieder frei buchbar. Für Test- oder Fehlbuchungen.',
+			'en-us':
+				'Delete: removes the booking silently, without e-mail and without changing invoices. The slot becomes bookable again. For test or wrong bookings.'
+		},
+	'Keine freien Termine.': { 'de-ch': 'Keine freien Termine.', 'en-us': 'No free appointments.' },
+	'Ausgewählte sperren': { 'de-ch': 'Ausgewählte sperren', 'en-us': 'Block selected' },
+	'Auswahlmodus beenden': { 'de-ch': 'Auswahlmodus beenden', 'en-us': 'End selection mode' },
+	'Bereich auswählen': { 'de-ch': 'Bereich auswählen', 'en-us': 'Select range' },
+	'Startpunkt antippen': { 'de-ch': 'Startpunkt antippen', 'en-us': 'Tap the start point' },
+	'Endpunkt antippen': { 'de-ch': 'Endpunkt antippen', 'en-us': 'Tap the end point' },
+	'Keine Auswahl': { 'de-ch': 'Keine Auswahl', 'en-us': 'No selection' },
+	'Alle freien Termine auswählen': {
+		'de-ch': 'Alle freien Termine auswählen',
+		'en-us': 'Select all free appointments'
+	},
+	'Filter zurücksetzen': { 'de-ch': 'Filter zurücksetzen', 'en-us': 'Reset filters' },
+	'Nach Datum filtern': { 'de-ch': 'Nach Datum filtern', 'en-us': 'Filter by date' },
+	'Nach Titel filtern': { 'de-ch': 'Nach Titel filtern', 'en-us': 'Filter by title' },
+	'Keine Termine für diesen Filter.': {
+		'de-ch': 'Keine Termine für diesen Filter.',
+		'en-us': 'No appointments for this filter.'
+	},
+	'Termin {titel} auswählen': {
+		'de-ch': 'Termin {titel} auswählen',
+		'en-us': 'Select appointment {titel}'
+	},
+	'Für Kunde buchen': { 'de-ch': 'Für Kunde buchen', 'en-us': 'Book for customer' },
+	Sperren: { 'de-ch': 'Sperren', 'en-us': 'Block' },
+	Freigeben: { 'de-ch': 'Freigeben', 'en-us': 'Release' },
+	'Für Bestätigung und Erinnerung; leer = keine E-Mails': {
+		'de-ch': 'Für Bestätigung und Erinnerung; leer = keine E-Mails',
+		'en-us': 'For confirmation and reminder; empty = no e-mails'
+	},
+	'Bestätigung per E-Mail senden': {
+		'de-ch': 'Bestätigung per E-Mail senden',
+		'en-us': 'Send confirmation by e-mail'
+	},
+	'Buchung fehlt.': { 'de-ch': 'Buchung fehlt.', 'en-us': 'Booking missing.' },
+	'Buchung nicht gefunden.': { 'de-ch': 'Buchung nicht gefunden.', 'en-us': 'Booking not found.' },
+	'Termin fehlt': { 'de-ch': 'Termin fehlt', 'en-us': 'Appointment missing' },
+	'Name fehlt': { 'de-ch': 'Name fehlt', 'en-us': 'Name missing' },
+	'E-Mail ist ungültig': { 'de-ch': 'E-Mail ist ungültig', 'en-us': 'E-mail is invalid' },
+	'Buchung fehlgeschlagen': { 'de-ch': 'Buchung fehlgeschlagen', 'en-us': 'Booking failed' },
+	'Als bezahlt markieren': { 'de-ch': 'Als bezahlt markieren', 'en-us': 'Mark as paid' },
+	'Als offen markieren': { 'de-ch': 'Als offen markieren', 'en-us': 'Mark as open' },
+	'Als storniert markieren': { 'de-ch': 'Als storniert markieren', 'en-us': 'Mark as cancelled' },
+	'{n} Rechnungen als storniert markieren?': {
+		'de-ch': '{n} Rechnungen als storniert markieren?',
+		'en-us': 'Mark {n} invoices as cancelled?'
+	},
+	'{n} Rechnungen löschen?': {
+		'de-ch': '{n} Rechnungen löschen?',
+		'en-us': 'Delete {n} invoices?'
+	},
+	'Abgleich fehlgeschlagen': {
+		'de-ch': 'Abgleich fehlgeschlagen',
+		'en-us': 'Reconciliation failed'
+	},
+	'Bitte wähle einen Kunden': {
+		'de-ch': 'Bitte wähle einen Kunden',
+		'en-us': 'Please choose a customer'
+	},
+	'Kunde nicht gefunden': { 'de-ch': 'Kunde nicht gefunden', 'en-us': 'Customer not found' },
+	'Das Rechnungsdatum darf nicht in der Zukunft liegen': {
+		'de-ch': 'Das Rechnungsdatum darf nicht in der Zukunft liegen',
+		'en-us': 'The invoice date must not be in the future'
+	},
+	'Fehler bei PDF-Generierung': {
+		'de-ch': 'Fehler bei PDF-Generierung',
+		'en-us': 'Error generating the PDF'
+	},
+	'Rechnung {nummer} gespeichert und E-Mail gesendet.': {
+		'de-ch': 'Rechnung {nummer} gespeichert und E-Mail gesendet.',
+		'en-us': 'Invoice {nummer} saved and e-mail sent.'
+	},
+	'Rechnung {nummer} gespeichert.': {
+		'de-ch': 'Rechnung {nummer} gespeichert.',
+		'en-us': 'Invoice {nummer} saved.'
+	},
+	'Fehler beim Speichern': { 'de-ch': 'Fehler beim Speichern', 'en-us': 'Error while saving' },
+	'Rechnung nicht gefunden': { 'de-ch': 'Rechnung nicht gefunden', 'en-us': 'Invoice not found' },
+	'PDF konnte nicht generiert werden': {
+		'de-ch': 'PDF konnte nicht generiert werden',
+		'en-us': 'PDF could not be generated'
+	},
+	'Keine E-Mail-Adresse vorhanden': {
+		'de-ch': 'Keine E-Mail-Adresse vorhanden',
+		'en-us': 'No e-mail address available'
+	},
+	'Rechnung an {email} versenden?': {
+		'de-ch': 'Rechnung an {email} versenden?',
+		'en-us': 'Send invoice to {email}?'
+	},
+	'Rechnung versendet und Status aktualisiert': {
+		'de-ch': 'Rechnung versendet und Status aktualisiert',
+		'en-us': 'Invoice sent and status updated'
+	},
+	'Fehler beim Versenden': { 'de-ch': 'Fehler beim Versenden', 'en-us': 'Error while sending' },
+	'Rechnung aktualisiert': { 'de-ch': 'Rechnung aktualisiert', 'en-us': 'Invoice updated' },
+	'Vorname und Nachname erforderlich': {
+		'de-ch': 'Vorname und Nachname erforderlich',
+		'en-us': 'First and last name required'
+	},
+	'Kunde existiert bereits': {
+		'de-ch': 'Kunde existiert bereits',
+		'en-us': 'Customer already exists'
+	},
+	'Gespeicherte Rechnungen': { 'de-ch': 'Gespeicherte Rechnungen', 'en-us': 'Saved invoices' },
+	'Noch keine Rechnungen vorhanden.': {
+		'de-ch': 'Noch keine Rechnungen vorhanden.',
+		'en-us': 'No invoices yet.'
+	},
+	'Rechnung {nummer} auswählen': {
+		'de-ch': 'Rechnung {nummer} auswählen',
+		'en-us': 'Select invoice {nummer}'
+	},
+	gesendet: { 'de-ch': 'gesendet', 'en-us': 'sent' },
+	gespeichert: { 'de-ch': 'gespeichert', 'en-us': 'saved' },
+	'{n}. Mahnung': { 'de-ch': '{n}. Mahnung', 'en-us': '{n}. reminder' },
+	'jährlich, nächste {datum}': {
+		'de-ch': 'jährlich, nächste {datum}',
+		'en-us': 'yearly, next {datum}'
+	},
+	Zahlungsabgleich: { 'de-ch': 'Zahlungsabgleich', 'en-us': 'Payment reconciliation' },
+	'Bank-Export (CSV) hochladen: Offene und gemahnte Rechnungen, deren Referenz im Export steht und deren Betrag in derselben Zeile stimmt, werden auf «bezahlt» gesetzt (Zahlungsdatum aus der Zeile).':
+		{
+			'de-ch':
+				'Bank-Export (CSV) hochladen: Offene und gemahnte Rechnungen, deren Referenz im Export steht und deren Betrag in derselben Zeile stimmt, werden auf «bezahlt» gesetzt (Zahlungsdatum aus der Zeile).',
+			'en-us':
+				'Upload a bank export (CSV): open and reminded invoices whose reference is in the export and whose amount matches in the same row are set to «paid» (payment date from the row).'
+		},
+	'Nur prüfen (nichts verbuchen)': {
+		'de-ch': 'Nur prüfen (nichts verbuchen)',
+		'en-us': 'Check only (book nothing)'
+	},
+	'Wird abgeglichen …': { 'de-ch': 'Wird abgeglichen …', 'en-us': 'Reconciling …' },
+	Abgleichen: { 'de-ch': 'Abgleichen', 'en-us': 'Reconcile' },
+	'Keine Referenzen von Rechnungen im Export gefunden.': {
+		'de-ch': 'Keine Referenzen von Rechnungen im Export gefunden.',
+		'en-us': 'No invoice references found in the export.'
+	},
+	'würden auf bezahlt gesetzt (nur geprüft)': {
+		'de-ch': 'würden auf bezahlt gesetzt (nur geprüft)',
+		'en-us': 'would be set to paid (checked only)'
+	},
+	'auf bezahlt gesetzt': { 'de-ch': 'auf bezahlt gesetzt', 'en-us': 'set to paid' },
+	'Betrag Rechnung': { 'de-ch': 'Betrag Rechnung', 'en-us': 'Invoice amount' },
+	'Betrag Export': { 'de-ch': 'Betrag Export', 'en-us': 'Export amount' },
+	'würde auf bezahlt gesetzt': {
+		'de-ch': 'würde auf bezahlt gesetzt',
+		'en-us': 'would be set to paid'
+	},
+	'Neue Rechnung': { 'de-ch': 'Neue Rechnung', 'en-us': 'New invoice' },
+	'Kunde wählen': { 'de-ch': 'Kunde wählen', 'en-us': 'Choose customer' },
+	'Bestehender Kunde': { 'de-ch': 'Bestehender Kunde', 'en-us': 'Existing customer' },
+	'Kunde auswählen': { 'de-ch': 'Kunde auswählen', 'en-us': 'Select customer' },
+	Leistungsposten: { 'de-ch': 'Leistungsposten', 'en-us': 'Line items' },
+	'Leistung wählen': { 'de-ch': 'Leistung wählen', 'en-us': 'Choose service' },
+	'Leistung wählen …': { 'de-ch': 'Leistung wählen …', 'en-us': 'Choose service …' },
+	Menge: { 'de-ch': 'Menge', 'en-us': 'Quantity' },
+	'Posten hinzufügen': { 'de-ch': 'Posten hinzufügen', 'en-us': 'Add item' },
+	Rechnungsdatum: { 'de-ch': 'Rechnungsdatum', 'en-us': 'Invoice date' },
+	'Heute oder früher (rückdatieren möglich).': {
+		'de-ch': 'Heute oder früher (rückdatieren möglich).',
+		'en-us': 'Today or earlier (backdating possible).'
+	},
+	'Notizen (optional)': { 'de-ch': 'Notizen (optional)', 'en-us': 'Notes (optional)' },
+	'Z.B. Zahlungsweiterleitung, Referenz, etc.': {
+		'de-ch': 'Z.B. Zahlungsweiterleitung, Referenz, etc.',
+		'en-us': 'E.g. payment forwarding, reference, etc.'
+	},
+	'Wird generiert …': { 'de-ch': 'Wird generiert …', 'en-us': 'Generating …' },
+	'PDF-Vorschau': { 'de-ch': 'PDF-Vorschau', 'en-us': 'PDF preview' },
+	'wird geladen …': { 'de-ch': 'wird geladen …', 'en-us': 'loading …' },
+	Kundenangaben: { 'de-ch': 'Kundenangaben', 'en-us': 'Customer details' },
+	Notizen: { 'de-ch': 'Notizen', 'en-us': 'Notes' },
+	Zahlungsstatus: { 'de-ch': 'Zahlungsstatus', 'en-us': 'Payment status' },
+	'Bezahlt am': { 'de-ch': 'Bezahlt am', 'en-us': 'Paid on' },
+	Mahnungen: { 'de-ch': 'Mahnungen', 'en-us': 'Reminders' },
+	'{n}. Mahnung am {datum}, neue Frist {frist}': {
+		'de-ch': '{n}. Mahnung am {datum}, neue Frist {frist}',
+		'en-us': '{n}. reminder on {datum}, new due date {frist}'
+	},
+	gemailt: { 'de-ch': 'gemailt', 'en-us': 'e-mailed' },
+	'nicht gemailt': { 'de-ch': 'nicht gemailt', 'en-us': 'not e-mailed' },
+	Wiederholung: { 'de-ch': 'Wiederholung', 'en-us': 'Recurrence' },
+	'Jährlich wiederholen': { 'de-ch': 'Jährlich wiederholen', 'en-us': 'Repeat yearly' },
+	'Nächste Rechnung am': { 'de-ch': 'Nächste Rechnung am', 'en-us': 'Next invoice on' },
+	'An diesem Tag wird eine Kopie mit neuer Nummer erstellt und an den Kunden gemailt, danach jedes Jahr.':
+		{
+			'de-ch':
+				'An diesem Tag wird eine Kopie mit neuer Nummer erstellt und an den Kunden gemailt, danach jedes Jahr.',
+			'en-us':
+				'On this day a copy with a new number is created and e-mailed to the customer, then every year.'
+		},
+	'Wird versendet …': { 'de-ch': 'Wird versendet …', 'en-us': 'Sending …' },
+	Versenden: { 'de-ch': 'Versenden', 'en-us': 'Send' },
+	Versendet: { 'de-ch': 'Versendet', 'en-us': 'Sent' },
+	'E-Mail an Kunde senden': {
+		'de-ch': 'E-Mail an Kunde senden',
+		'en-us': 'Send e-mail to customer'
+	},
+	'Jährlich wiederholen (nächste Rechnung am {datum}, automatisch gemailt)': {
+		'de-ch': 'Jährlich wiederholen (nächste Rechnung am {datum}, automatisch gemailt)',
+		'en-us': 'Repeat yearly (next invoice on {datum}, e-mailed automatically)'
+	},
+	'Speichern & Download': { 'de-ch': 'Speichern & Download', 'en-us': 'Save & download' },
+	Nummer: { 'de-ch': 'Nummer', 'en-us': 'Number' },
+	Versand: { 'de-ch': 'Versand', 'en-us': 'Delivery' },
+	Manuell: { 'de-ch': 'Manuell', 'en-us': 'Manual' },
+	Wiederkehrend: { 'de-ch': 'Wiederkehrend', 'en-us': 'Recurring' },
+	'✓ auf bezahlt gesetzt': { 'de-ch': '✓ auf bezahlt gesetzt', 'en-us': '✓ set to paid' },
+	'⚠ Betrag stimmt nicht': { 'de-ch': '⚠ Betrag stimmt nicht', 'en-us': '⚠ amount does not match' },
+	'bereits bezahlt': { 'de-ch': 'bereits bezahlt', 'en-us': 'already paid' },
+	'? Referenz unbekannt': { 'de-ch': '? Referenz unbekannt', 'en-us': '? reference unknown' },
+	'Buchung «{label}» wirklich löschen?': {
+		'de-ch': 'Buchung «{label}» wirklich löschen?',
+		'en-us': 'Really delete booking «{label}»?'
+	},
+	'✉ Vor Abreise → Abreise-Mail an Mieter': {
+		'de-ch': '✉ Vor Abreise → Abreise-Mail an Mieter',
+		'en-us': '✉ Before departure → departure mail to tenant'
+	},
+	'✉ Bestätigen → Bestätigungsmail an Mieter (+ ggf. Ankunftserinnerung)': {
+		'de-ch': '✉ Bestätigen → Bestätigungsmail an Mieter (+ ggf. Ankunftserinnerung)',
+		'en-us': '✉ Confirm → confirmation mail to tenant (+ arrival reminder if applicable)'
+	},
+	'✉ Check-in → Benachrichtigung an Betreiber': {
+		'de-ch': '✉ Check-in → Benachrichtigung an Betreiber',
+		'en-us': '✉ Check-in → notification to operator'
+	},
+	'✉ Check-out → Abrechnungsmail an Betreiber (Freigabe-Link)': {
+		'de-ch': '✉ Check-out → Abrechnungsmail an Betreiber (Freigabe-Link)',
+		'en-us': '✉ Check-out → statement mail to operator (approval link)'
+	},
+	'✉ Abrechnung freigeben → Definitive Abrechnung an Mieter': {
+		'de-ch': '✉ Abrechnung freigeben → Definitive Abrechnung an Mieter',
+		'en-us': '✉ Approve statement → final statement to tenant'
+	},
+	'Neue Buchung': { 'de-ch': 'Neue Buchung', 'en-us': 'New booking' },
+	'Neue Buchung erfassen': { 'de-ch': 'Neue Buchung erfassen', 'en-us': 'Add new booking' },
+	Ausstehend: { 'de-ch': 'Ausstehend', 'en-us': 'Pending' },
+	Eingecheckt: { 'de-ch': 'Eingecheckt', 'en-us': 'Checked in' },
+	Ausgecheckt: { 'de-ch': 'Ausgecheckt', 'en-us': 'Checked out' },
+	'Ressource UID': { 'de-ch': 'Ressource UID', 'en-us': 'Resource UID' },
+	'Preis CHF': { 'de-ch': 'Preis CHF', 'en-us': 'Price CHF' },
+	'Noch keine Buchungen vorhanden.': {
+		'de-ch': 'Noch keine Buchungen vorhanden.',
+		'en-us': 'No bookings yet.'
+	},
+	'{n} Buchung': { 'de-ch': '{n} Buchung', 'en-us': '{n} booking' },
+	'{n} Buchungen': { 'de-ch': '{n} Buchungen', 'en-us': '{n} bookings' },
+	'Klicken zum Kopieren': { 'de-ch': 'Klicken zum Kopieren', 'en-us': 'Click to copy' },
+	'Einen Schritt zurück (kein Mail)': {
+		'de-ch': 'Einen Schritt zurück (kein Mail)',
+		'en-us': 'One step back (no mail)'
+	},
+	'Einen Schritt voraus (kein Mail)': {
+		'de-ch': 'Einen Schritt voraus (kein Mail)',
+		'en-us': 'One step forward (no mail)'
+	},
+	'Ankunfts-Reminder jetzt senden (erneut)': {
+		'de-ch': 'Ankunfts-Reminder jetzt senden (erneut)',
+		'en-us': 'Send arrival reminder now (again)'
+	},
+	'Ankunfts-Reminder jetzt senden': {
+		'de-ch': 'Ankunfts-Reminder jetzt senden',
+		'en-us': 'Send arrival reminder now'
+	},
+	'Abreise-Reminder jetzt senden (erneut)': {
+		'de-ch': 'Abreise-Reminder jetzt senden (erneut)',
+		'en-us': 'Send departure reminder now (again)'
+	},
+	'Abreise-Reminder jetzt senden': {
+		'de-ch': 'Abreise-Reminder jetzt senden',
+		'en-us': 'Send departure reminder now'
+	},
+	'{n} Aufgabe': { 'de-ch': '{n} Aufgabe', 'en-us': '{n} task' },
+	'{n} Aufgaben': { 'de-ch': '{n} Aufgaben', 'en-us': '{n} tasks' },
+	'Credits erledigt': { 'de-ch': 'Credits erledigt', 'en-us': 'Credits completed' },
+	Restbetrag: { 'de-ch': 'Restbetrag', 'en-us': 'Remaining amount' },
+	Reminder: { 'de-ch': 'Reminder', 'en-us': 'Reminder' },
+	Aktionen: { 'de-ch': 'Aktionen', 'en-us': 'Actions' },
+	Aufgabe: { 'de-ch': 'Aufgabe', 'en-us': 'Task' },
+	'Erledigt am': { 'de-ch': 'Erledigt am', 'en-us': 'Completed on' },
+	'Annahme von {name} wirklich löschen?': {
+		'de-ch': 'Annahme von {name} wirklich löschen?',
+		'en-us': 'Really delete the acceptance of {name}?'
+	},
+	'Noch keine Annahmen vorhanden.': {
+		'de-ch': 'Noch keine Annahmen vorhanden.',
+		'en-us': 'No acceptances yet.'
+	},
+	Bonus: { 'de-ch': 'Bonus', 'en-us': 'Bonus' },
+	'Annahme bestätigen': { 'de-ch': 'Annahme bestätigen', 'en-us': 'Confirm acceptance' },
+	'Credits (anpassen)': { 'de-ch': 'Credits (anpassen)', 'en-us': 'Credits (adjust)' },
+	'Antwort an Mieter (optional)': {
+		'de-ch': 'Antwort an Mieter (optional)',
+		'en-us': 'Reply to tenant (optional)'
+	},
+	'Freigeben & Erledigt': { 'de-ch': 'Freigeben & Erledigt', 'en-us': 'Approve & done' },
+	'Als erledigt markieren': { 'de-ch': 'Als erledigt markieren', 'en-us': 'Mark as done' },
+	Buchung: { 'de-ch': 'Buchung', 'en-us': 'Booking' },
+	'Angenommen am': { 'de-ch': 'Angenommen am', 'en-us': 'Accepted on' },
+	'Event-Anmeldungen': { 'de-ch': 'Event-Anmeldungen', 'en-us': 'Event registrations' },
+	'Noch keine Anmeldungen vorhanden.': {
+		'de-ch': 'Noch keine Anmeldungen vorhanden.',
+		'en-us': 'No registrations yet.'
+	},
+	'{n} Anmeldung': { 'de-ch': '{n} Anmeldung', 'en-us': '{n} registration' },
+	'{n} Anmeldungen': { 'de-ch': '{n} Anmeldungen', 'en-us': '{n} registrations' },
+	Betrag: { 'de-ch': 'Betrag', 'en-us': 'Amount' },
+	'Keine passwortgeschützten Seiten gefunden.': {
+		'de-ch': 'Keine passwortgeschützten Seiten gefunden.',
+		'en-us': 'No password-protected pages found.'
+	},
+	'Links öffnen die Seite direkt ohne Passwortabfrage (Admin-Bypass).': {
+		'de-ch': 'Links öffnen die Seite direkt ohne Passwortabfrage (Admin-Bypass).',
+		'en-us': 'Links open the page directly without a password prompt (admin bypass).'
+	},
+	'Öffnen (bypass)': { 'de-ch': 'Öffnen (bypass)', 'en-us': 'Open (bypass)' },
+	'Website vorübergehend nicht erreichbar': {
+		'de-ch': 'Website vorübergehend nicht erreichbar',
+		'en-us': 'Website temporarily unavailable'
+	},
+	'Die Inhalte dieser Website konnten gerade nicht geladen werden. Bitte in ein paar Minuten erneut versuchen.':
+		{
+			'de-ch':
+				'Die Inhalte dieser Website konnten gerade nicht geladen werden. Bitte in ein paar Minuten erneut versuchen.',
+			'en-us':
+				'The content of this website could not be loaded just now. Please try again in a few minutes.'
+		},
+	'Seite neu laden': { 'de-ch': 'Seite neu laden', 'en-us': 'Reload page' },
+	'Mahnung senden': { 'de-ch': 'Mahnung senden', 'en-us': 'Send reminder' },
+	'An {n} Rechnungen die nächste Mahnung senden? Bezahlte, stornierte, bar bezahlte und Rechnungen mit 2 Mahnungen werden übersprungen.':
+		{
+			'de-ch':
+				'An {n} Rechnungen die nächste Mahnung senden? Bezahlte, stornierte, bar bezahlte und Rechnungen mit 2 Mahnungen werden übersprungen.',
+			'en-us':
+				'Send the next reminder for {n} invoices? Paid, cancelled and cash invoices and invoices with 2 reminders are skipped.'
+		},
+	'Mahnungen gesendet: {n}': { 'de-ch': 'Mahnungen gesendet: {n}', 'en-us': 'Reminders sent: {n}' },
+	'Nicht per E-Mail gesendet (keine E-Mail-Adresse oder Versand fehlgeschlagen): {n}': {
+		'de-ch': 'Nicht per E-Mail gesendet (keine E-Mail-Adresse oder Versand fehlgeschlagen): {n}',
+		'en-us': 'Not sent by e-mail (no e-mail address or sending failed): {n}'
+	},
+	'Übersprungen: {n}': { 'de-ch': 'Übersprungen: {n}', 'en-us': 'Skipped: {n}' },
+	'{n} Termine absagen? Kundinnen und Kunden mit E-Mail erhalten eine Absage (ohne persönliche Nachricht), offene Rechnungen werden storniert. Die Termine bleiben gesperrt.':
+		{
+			'de-ch':
+				'{n} Termine absagen? Kundinnen und Kunden mit E-Mail erhalten eine Absage (ohne persönliche Nachricht), offene Rechnungen werden storniert. Die Termine bleiben gesperrt.',
+			'en-us':
+				'Cancel {n} appointments? Customers with an email address receive a cancellation (without a personal message), open invoices are cancelled. The appointments stay blocked.'
+		},
+	'{n} Buchungen still löschen (ohne E-Mail, ohne Rechnungsänderung)? Die Termine werden wieder frei buchbar.':
+		{
+			'de-ch':
+				'{n} Buchungen still löschen (ohne E-Mail, ohne Rechnungsänderung)? Die Termine werden wieder frei buchbar.',
+			'en-us':
+				'Silently delete {n} bookings (no email, no invoice change)? The appointments become bookable again.'
+		},
+	'{n} gesperrte Termine wieder freigeben (werden wieder buchbar)?': {
+		'de-ch': '{n} gesperrte Termine wieder freigeben (werden wieder buchbar)?',
+		'en-us': 'Release {n} blocked appointments (they become bookable again)?'
+	},
+	'Termine abgesagt: {n}, davon mit E-Mail: {m}. Die Termine bleiben gesperrt.': {
+		'de-ch': 'Termine abgesagt: {n}, davon mit E-Mail: {m}. Die Termine bleiben gesperrt.',
+		'en-us': 'Appointments cancelled: {n}, of which by email: {m}. The appointments stay blocked.'
+	},
+	'Buchungen gelöscht: {n}': {
+		'de-ch': 'Buchungen gelöscht: {n}',
+		'en-us': 'Bookings deleted: {n}'
+	},
+	'Termine freigegeben: {n}': {
+		'de-ch': 'Termine freigegeben: {n}',
+		'en-us': 'Appointments released: {n}'
+	},
+	'{n} Kunden wirklich löschen? Rechnungen und Bestellungen bleiben erhalten.': {
+		'de-ch': '{n} Kunden wirklich löschen? Rechnungen und Bestellungen bleiben erhalten.',
+		'en-us': 'Really delete {n} customers? Invoices and orders are kept.'
+	},
+	'Kunden gelöscht: {n}': { 'de-ch': 'Kunden gelöscht: {n}', 'en-us': 'Customers deleted: {n}' },
+	'Sprache gesetzt: {n}': { 'de-ch': 'Sprache gesetzt: {n}', 'en-us': 'Language set: {n}' },
+	'«Hat ein Paket» gesetzt: {n}': {
+		'de-ch': '«Hat ein Paket» gesetzt: {n}',
+		'en-us': '«Has a package» set: {n}'
+	},
+	'Termine gesperrt: {n}': {
+		'de-ch': 'Termine gesperrt: {n}',
+		'en-us': 'Appointments blocked: {n}'
+	},
+	'Bereich ohne Shift-Taste auswählen: ersten und letzten Eintrag antippen': {
+		'de-ch': 'Bereich ohne Shift-Taste auswählen: ersten und letzten Eintrag antippen',
+		'en-us': 'Select a range without the Shift key: tap the first and the last entry'
+	},
+	'{n} Anmeldungen löschen?': {
+		'de-ch': '{n} Anmeldungen löschen?',
+		'en-us': 'Delete {n} registrations?'
+	},
+	'Anmeldungen gelöscht: {n}': {
+		'de-ch': 'Anmeldungen gelöscht: {n}',
+		'en-us': 'Registrations deleted: {n}'
+	},
+	'Alle Anmeldungen dieses Events auswählen': {
+		'de-ch': 'Alle Anmeldungen dieses Events auswählen',
+		'en-us': 'Select all registrations of this event'
+	},
+	'Bestätigen (Mail an Mieter)': {
+		'de-ch': 'Bestätigen (Mail an Mieter)',
+		'en-us': 'Confirm (mail to tenant)'
+	},
+	'{n} Buchungen bestätigen? Ausstehende erhalten die Bestätigungsmail, die übrigen werden übersprungen.':
+		{
+			'de-ch':
+				'{n} Buchungen bestätigen? Ausstehende erhalten die Bestätigungsmail, die übrigen werden übersprungen.',
+			'en-us':
+				'Confirm {n} bookings? Pending ones get the confirmation mail, the others are skipped.'
+		},
+	'{n} Buchungen wirklich löschen?': {
+		'de-ch': '{n} Buchungen wirklich löschen?',
+		'en-us': 'Really delete {n} bookings?'
+	},
+	'Bestätigt: {n}': { 'de-ch': 'Bestätigt: {n}', 'en-us': 'Confirmed: {n}' },
+	'Einen Schritt voraus: {n}': {
+		'de-ch': 'Einen Schritt voraus: {n}',
+		'en-us': 'One step forward: {n}'
+	},
+	'Einen Schritt zurück: {n}': {
+		'de-ch': 'Einen Schritt zurück: {n}',
+		'en-us': 'One step back: {n}'
+	},
+	'Gelöscht: {n}': { 'de-ch': 'Gelöscht: {n}', 'en-us': 'Deleted: {n}' },
+	'Alle Buchungen dieser Ressource auswählen': {
+		'de-ch': 'Alle Buchungen dieser Ressource auswählen',
+		'en-us': 'Select all bookings of this resource'
+	}
 };
 
 /**

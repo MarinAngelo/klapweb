@@ -1,9 +1,13 @@
 <script lang="ts">
-	import type { PageData } from './$types';
+	import type { ActionData, PageData } from './$types';
 	import SvgIcons from '$lib/components/SvgIcons.svelte';
 	import AdminHeader from '$lib/components/admin/AdminHeader.svelte';
+	import AdminBulkActions from '$lib/components/admin/AdminBulkActions.svelte';
+	import AdminSelectBox from '$lib/components/admin/AdminSelectBox.svelte';
+	import { createSelection } from '$lib/components/admin/selection';
 	import { _ } from '$lib/stores/i18n';
 	export let data: PageData;
+	export let form: ActionData;
 
 	function fmtDate(ds: string | null | undefined) {
 		if (!ds) return '–';
@@ -28,8 +32,15 @@
 		return Math.round((new Date(bis).getTime() - new Date(von).getTime()) / 86400000);
 	}
 
+	/** Translated text with {placeholders} */
+	const tr = (key: string, params: Record<string, string | number> = {}) =>
+		Object.entries(params).reduce(
+			(text, [name, value]) => text.split(`{${name}}`).join(String(value)),
+			$_(key)
+		);
+
 	function confirmDelete(e: SubmitEvent, label: string) {
-		if (!confirm(`Buchung "${label}" wirklich löschen?`)) e.preventDefault();
+		if (!confirm(tr('Buchung «{label}» wirklich löschen?', { label }))) e.preventDefault();
 	}
 
 	// Group by ressourceUid
@@ -37,6 +48,39 @@
 		(acc[b.ressourceUid] ??= []).push(b);
 		return acc;
 	}, {});
+
+	// One selection over all resources (ranges may cross tables), «Alle auswählen» per resource
+	const selection = createSelection();
+	$: allIds = Object.values(grouped).flatMap((list) => list.map((b) => b.id));
+	$: selection.retain(allIds);
+	$: bulkActions = [
+		{
+			value: 'bestaetigen',
+			label: $_('Bestätigen (Mail an Mieter)'),
+			confirm: $_(
+				'{n} Buchungen bestätigen? Ausstehende erhalten die Bestätigungsmail, die übrigen werden übersprungen.'
+			)
+		},
+		{ value: 'voraus', label: $_('Einen Schritt voraus (kein Mail)') },
+		{ value: 'zurueck', label: $_('Einen Schritt zurück (kein Mail)') },
+		{ value: 'delete', label: $_('Löschen'), confirm: $_('{n} Buchungen wirklich löschen?') }
+	];
+	const BULK_DONE: Record<string, string> = {
+		bestaetigen: 'Bestätigt: {n}',
+		voraus: 'Einen Schritt voraus: {n}',
+		zurueck: 'Einen Schritt zurück: {n}',
+		delete: 'Gelöscht: {n}'
+	};
+	$: bulkDone = form && 'bulkDone' in form ? form.bulkDone : undefined;
+	$: bulkError = form && 'bulkError' in form ? form.bulkError : undefined;
+	$: bulkMessage = bulkDone
+		? [
+				tr(BULK_DONE[bulkDone.action] ?? '{n}', { n: bulkDone.done }),
+				bulkDone.skipped ? tr('Übersprungen: {n}', { n: bulkDone.skipped }) : ''
+			]
+				.filter(Boolean)
+				.join(' · ')
+		: '';
 
 	const statusLabels: Record<string, string> = {
 		angenommen: 'Angenommen',
@@ -91,9 +135,9 @@
 
 	function nextLabel(b: any): string {
 		if (b.status === 'checked_in' && !abreiseReminderSent(b)) {
-			return '✉ Vor Abreise → Abreise-Mail an Mieter';
+			return $_('✉ Vor Abreise → Abreise-Mail an Mieter');
 		}
-		return NEXT_LABEL[b.status];
+		return $_(NEXT_LABEL[b.status]);
 	}
 
 	let expandedBuchungen = new Set<string>();
@@ -104,22 +148,34 @@
 	}
 
 	let showCreate = false;
+	// Fields of «Neue Buchung erfassen» (label = i18n key)
+	const CREATE_FIELDS = [
+		{ name: 'ressourceUid', label: 'Ressource UID', type: 'text', required: true },
+		{ name: 'von', label: 'Anreise', type: 'date', required: true },
+		{ name: 'bis', label: 'Abreise', type: 'date', required: true },
+		{ name: 'personen', label: 'Personen', type: 'number', required: true },
+		{ name: 'name', label: 'Name', type: 'text', required: true },
+		{ name: 'email', label: 'E-Mail', type: 'email', required: true },
+		{ name: 'telefon', label: 'Telefon', type: 'text', required: false },
+		{ name: 'preisCHF', label: 'Preis CHF', type: 'number', required: false },
+		{ name: 'nachricht', label: 'Nachricht', type: 'text', required: false }
+	];
 </script>
 
-<svelte:head><title>Ressource-Buchungen</title></svelte:head>
+<svelte:head><title>{$_('Ressource-Buchungen')}</title></svelte:head>
 
 <div class="admin-container">
-	<AdminHeader title="Ressource-Buchungen" count={data.buchungen.length}>
+	<AdminHeader title={$_('Ressource-Buchungen')} count={data.buchungen.length}>
 		<a href="/admin/ressource-buchungen/e-mails" class="admin-btn">{$_('E-Mail-Vorschau')}</a>
 		<button
 			type="button"
 			on:click={() => (showCreate = !showCreate)}
-			class="admin-btn admin-btn-primary">+ Neue Buchung</button
+			class="admin-btn admin-btn-primary">+ {$_('Neue Buchung')}</button
 		>
 	</AdminHeader>
 
 	{#if data.blobError}
-		<p class="admin-notice admin-notice-error admin-mono">Fehler: {data.blobError}</p>
+		<p class="admin-notice admin-notice-error admin-mono">{$_('Fehler')}: {data.blobError}</p>
 	{/if}
 
 	{#if showCreate}
@@ -128,10 +184,10 @@
 			action="?/create"
 			class="admin-card grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3"
 		>
-			<h2 class="col-span-full">Neue Buchung erfassen</h2>
-			{#each [{ name: 'ressourceUid', label: 'Ressource UID *', type: 'text' }, { name: 'von', label: 'Anreise *', type: 'date' }, { name: 'bis', label: 'Abreise *', type: 'date' }, { name: 'personen', label: 'Personen *', type: 'number' }, { name: 'name', label: 'Name *', type: 'text' }, { name: 'email', label: 'E-Mail *', type: 'email' }, { name: 'telefon', label: 'Telefon', type: 'text' }, { name: 'preisCHF', label: 'Preis CHF', type: 'number' }, { name: 'nachricht', label: 'Nachricht', type: 'text' }] as f}
+			<h2 class="col-span-full">{$_('Neue Buchung erfassen')}</h2>
+			{#each CREATE_FIELDS as f}
 				<label class="admin-label">
-					{f.label}
+					{$_(f.label)}{f.required ? ' *' : ''}
 					<input
 						name={f.name}
 						type={f.type}
@@ -142,50 +198,70 @@
 				</label>
 			{/each}
 			<label class="admin-label">
-				Status
+				{$_('Status')}
 				<select name="status" class="admin-input admin-input-sm mt-1">
-					<option value="confirmed">Bestätigt</option>
-					<option value="pending">Ausstehend</option>
-					<option value="checked_in">Eingecheckt</option>
+					<option value="confirmed">{$_('Bestätigt')}</option>
+					<option value="pending">{$_('Ausstehend')}</option>
+					<option value="checked_in">{$_('Eingecheckt')}</option>
 				</select>
 			</label>
 			<div class="col-span-full flex gap-2">
-				<button type="submit" class="admin-btn admin-btn-primary">Speichern</button>
+				<button type="submit" class="admin-btn admin-btn-primary">{$_('Speichern')}</button>
 				<button type="button" on:click={() => (showCreate = false)} class="admin-btn"
-					>Abbrechen</button
+					>{$_('Abbrechen')}</button
 				>
 			</div>
 		</form>
 	{/if}
 
+	{#if bulkDone}
+		<p class="admin-notice admin-notice-ok">
+			{bulkMessage}
+		</p>
+	{/if}
+	{#if bulkError}
+		<p class="admin-notice admin-notice-error">{$_(bulkError)}</p>
+	{/if}
+
 	{#if data.buchungen.length === 0}
-		<p class="admin-empty">Noch keine Buchungen vorhanden.</p>
+		<p class="admin-empty">{$_('Noch keine Buchungen vorhanden.')}</p>
 	{:else}
-		{#each Object.entries(grouped) as [ressourceUid, buchungen]}
+		<AdminBulkActions {selection} actions={bulkActions} formAction="?/bulk" />
+		{#each Object.entries(grouped) as [ressourceUid, buchungen] (ressourceUid)}
 			<section class="admin-card">
 				<h2 class="admin-card-title">
 					{ressourceUid}
 					<span class="admin-count"
-						>({buchungen.length} Buchung{buchungen.length !== 1 ? 'en' : ''})</span
+						>({tr(buchungen.length === 1 ? '{n} Buchung' : '{n} Buchungen', {
+							n: buchungen.length
+						})})</span
 					>
 				</h2>
 				<div class="admin-table-wrap">
 					<table class="admin-table">
 						<thead>
 							<tr>
+								<th class="w-8">
+									<AdminSelectBox
+										{selection}
+										ids={buchungen.map((b) => b.id)}
+										label={$_('Alle Buchungen dieser Ressource auswählen')}
+									/>
+								</th>
 								{#each ['Status', 'Anreise', 'Abreise', 'Nächte', 'Personen', 'Total', 'Zimmer', 'Name', 'E-Mail', 'Telefon', 'Buchungs-ID', 'Gebucht am', 'Reminder', 'Aktionen'] as col}
-									<th>{col}</th>
+									<th>{$_(col)}</th>
 								{/each}
 							</tr>
 						</thead>
 						<tbody>
-							{#each buchungen as b}
+							{#each buchungen as b (b.id)}
 								{@const n = naechte(b.von, b.bis)}
 								{@const isPast = b.bis < new Date().toISOString().slice(0, 10)}
 								{@const s = STATUS_LABELS[b.status] ?? { label: b.status ?? '–', badge: '' }}
 								{@const annahmen = data.annahmenMap?.[b.id] ?? []}
 								<tr class:admin-row-muted={isPast}>
-									<td class="nowrap"><span class="admin-badge {s.badge}">{s.label}</span></td>
+									<td><AdminSelectBox {selection} value={b.id} ids={allIds} /></td>
+									<td class="nowrap"><span class="admin-badge {s.badge}">{$_(s.label)}</span></td>
 									<td class="nowrap">{fmtDate(b.von)}</td>
 									<td class="nowrap">{fmtDate(b.bis)}</td>
 									<td class="nowrap text-right">{n}</td>
@@ -212,7 +288,7 @@
 									<td class="max-w-[160px]">
 										<button
 											type="button"
-											title="Klicken zum Kopieren"
+											title={$_('Klicken zum Kopieren')}
 											class="admin-mono block max-w-full cursor-pointer truncate border-0 bg-transparent p-0 text-inherit"
 											on:click={() => navigator.clipboard.writeText(b.id)}>{b.id}</button
 										>
@@ -220,7 +296,7 @@
 									<td class="nowrap admin-muted text-xs">{fmtDateTime(b.bookedAt)}</td>
 									<td class="nowrap">
 										{#if reminderSent(b)}
-											<span class="admin-badge admin-badge-green">✓ gesendet</span>
+											<span class="admin-badge admin-badge-green">✓ {$_('gesendet')}</span>
 										{:else}
 											<span class="admin-muted text-xs">–</span>
 										{/if}
@@ -232,7 +308,7 @@
 													<input type="hidden" name="id" value={b.id} />
 													<button
 														type="submit"
-														title="Einen Schritt zurück (kein Mail)"
+														title={$_('Einen Schritt zurück (kein Mail)')}
 														class="admin-btn admin-btn-sm"
 													>
 														<SvgIcons name="left" size="1em" color="currentColor" />
@@ -244,7 +320,7 @@
 													<input type="hidden" name="id" value={b.id} />
 													<button
 														type="submit"
-														title="Einen Schritt voraus (kein Mail)"
+														title={$_('Einen Schritt voraus (kein Mail)')}
 														class="admin-btn admin-btn-sm"
 													>
 														<SvgIcons name="right" size="1em" color="currentColor" />
@@ -262,7 +338,8 @@
 												<a
 													href="/api/freigabe-abrechnung?id={encodeURIComponent(b.id)}"
 													target="_blank"
-													class="admin-btn admin-btn-primary admin-btn-sm">{NEXT_LABEL[b.status]}</a
+													class="admin-btn admin-btn-primary admin-btn-sm"
+													>{$_(NEXT_LABEL[b.status])}</a
 												>
 											{/if}
 											{#if b.status === 'confirmed' || b.status === 'checked_in'}
@@ -270,9 +347,11 @@
 													<input type="hidden" name="id" value={b.id} />
 													<button
 														type="submit"
-														title="Ankunfts-Reminder jetzt senden{reminderSent(b)
-															? ' (erneut)'
-															: ''}"
+														title={$_(
+															reminderSent(b)
+																? 'Ankunfts-Reminder jetzt senden (erneut)'
+																: 'Ankunfts-Reminder jetzt senden'
+														)}
 														class="admin-btn admin-btn-sm"
 														class:admin-btn-highlight={!reminderSent(b)}
 														>📧{reminderSent(b) ? ' ↺' : ''}</button
@@ -284,9 +363,11 @@
 													<input type="hidden" name="id" value={b.id} />
 													<button
 														type="submit"
-														title="Abreise-Reminder jetzt senden{abreiseReminderSent(b)
-															? ' (erneut)'
-															: ''}"
+														title={$_(
+															abreiseReminderSent(b)
+																? 'Abreise-Reminder jetzt senden (erneut)'
+																: 'Abreise-Reminder jetzt senden'
+														)}
 														class="admin-btn admin-btn-sm"
 														class:admin-btn-highlight={!abreiseReminderSent(b)}
 														>✈{abreiseReminderSent(b) ? ' ↺' : ''}</button
@@ -299,30 +380,36 @@
 												on:submit={(e) => confirmDelete(e, `${b.ressourceUid} ${fmtDate(b.von)}`)}
 											>
 												<input type="hidden" name="id" value={b.id} />
-												<button type="submit" class="admin-link-danger text-xs">Löschen</button>
+												<button type="submit" class="admin-link-danger text-xs"
+													>{$_('Löschen')}</button
+												>
 											</form>
 										</div>
 									</td>
 								</tr>
 								{#if annahmen.length > 0}
 									<tr>
-										<td colspan="14" class="p-0">
+										<td colspan="15" class="p-0">
 											<button
 												type="button"
 												on:click={() => toggleExpand(b.id)}
 												class="admin-subrow-toggle"
 											>
 												{expandedBuchungen.has(b.id) ? '▾' : '▸'}
-												{annahmen.length} Aufgabe{annahmen.length !== 1 ? 'n' : ''}
-												· Credits erledigt: {fmtCHF(creditsErledigt(annahmen))}
-												· Restbetrag: {fmtCHF(Math.max(0, b.preisCHF - creditsErledigt(annahmen)))}
+												{tr(annahmen.length === 1 ? '{n} Aufgabe' : '{n} Aufgaben', {
+													n: annahmen.length
+												})}
+												· {$_('Credits erledigt')}: {fmtCHF(creditsErledigt(annahmen))}
+												· {$_('Restbetrag')}: {fmtCHF(
+													Math.max(0, b.preisCHF - creditsErledigt(annahmen))
+												)}
 											</button>
 											{#if expandedBuchungen.has(b.id)}
 												<table class="admin-table admin-subtable">
 													<thead>
 														<tr>
 															{#each ['Aufgabe', 'Name', 'Status', 'Credits', 'Minuten', 'Erledigt am'] as col}
-																<th>{col}</th>
+																<th>{$_(col)}</th>
 															{/each}
 														</tr>
 													</thead>
@@ -331,7 +418,11 @@
 															<tr>
 																<td>{a.aufgabeTitel}</td>
 																<td class="nowrap">{a.name}</td>
-																<td class="nowrap">{statusLabels[a.status] ?? a.status}</td>
+																<td class="nowrap"
+																	>{statusLabels[a.status]
+																		? $_(statusLabels[a.status])
+																		: a.status}</td
+																>
 																<td class="nowrap">{a.credits != null ? fmtCHF(a.credits) : '–'}</td
 																>
 																<td>{a.minuten != null ? `${a.minuten} min` : '–'}</td>

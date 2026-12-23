@@ -223,12 +223,17 @@ async function testStore(name: string) {
 				];
 			})
 	);
+	// Same region as the server (getBlobStore, slicemachine.config.json «blobRegion»), else
+	// test data lands in us-east-2 and the admin never sees it
+	const region =
+		JSON.parse(readFileSync('slicemachine.config.json', 'utf8')).blobRegion || 'us-east-2';
 	return getStore({
 		name,
 		siteID: env.NETLIFY_SITE_ID,
 		token: env.NETLIFY_TOKEN,
-		consistency: 'strong'
-	});
+		consistency: 'strong',
+		region
+	} as Parameters<typeof getStore>[0]);
 }
 
 /** Deletes every entry of a store whose record matches */
