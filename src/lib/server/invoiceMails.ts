@@ -333,7 +333,7 @@ export function dunningOperatorMail(notes: string[]): Mail {
 	};
 }
 
-/** Registration with cash payment (event, /api/create-invoice-bar) to the participant */
+/** Registration with cash payment (event, /api/invoice) to the participant */
 export function barRegistrationMail(c: {
 	name?: string;
 	service: string;
@@ -353,6 +353,28 @@ export function barRegistrationMail(c: {
 			`${wirIch(c.style?.ich, 'Wir freuen uns', 'Ich freue mich')} auf ${duSie(c.style?.du, 'Ihre', 'deine')} Teilnahme!`,
 			'',
 			closingLine(c.style)
+		].join('\n')
+	};
+}
+
+/** Registration with cash payment (event) to the event manager / operator */
+export function barRegistrationBusinessMail(c: {
+	service: string;
+	invoiceNumber: string;
+	amount: string;
+	/** «Label: Wert» of all form fields */
+	fieldLines: string[];
+}): Mail {
+	return {
+		subject: `Neue Anmeldung (Bar): ${c.service} – ${c.invoiceNumber}`,
+		text: [
+			'Neue Bar-Anmeldung eingegangen.',
+			'',
+			`Veranstaltung: ${c.service}`,
+			`Rechnungsnummer: ${c.invoiceNumber}`,
+			`Betrag: ${c.amount}`,
+			'',
+			...c.fieldLines
 		].join('\n')
 	};
 }

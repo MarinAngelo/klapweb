@@ -597,6 +597,18 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Erfolgreich ausgecheckt.',
 		'en-us': 'Successfully checked out.'
 	},
+	'Bitte prüfen Sie Ihre Angaben.': {
+		'de-ch': 'Bitte prüfen Sie Ihre Angaben.',
+		'en-us': 'Please check your details.'
+	},
+	'Dieses Angebot ist nicht verfügbar.': {
+		'de-ch': 'Dieses Angebot ist nicht verfügbar.',
+		'en-us': 'This offer is not available.'
+	},
+	'Diese Währung ist zurzeit nicht verfügbar. Bitte wählen Sie eine andere.': {
+		'de-ch': 'Diese Währung ist zurzeit nicht verfügbar. Bitte wählen Sie eine andere.',
+		'en-us': 'This currency is currently unavailable. Please choose another one.'
+	},
 	'Verbindungsfehler. Bitte versuchen Sie es erneut.': {
 		'de-ch': 'Verbindungsfehler. Bitte versuchen Sie es erneut.',
 		'en-us': 'Connection error. Please try again.'
@@ -5586,6 +5598,9 @@ export const duForms: Record<string, string> = {
 		'Senden fehlgeschlagen. Bitte versuche es erneut.',
 	'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.':
 		'Ein Fehler ist aufgetreten. Bitte versuche es erneut.',
+	'Bitte prüfen Sie Ihre Angaben.': 'Bitte prüfe deine Angaben.',
+	'Diese Währung ist zurzeit nicht verfügbar. Bitte wählen Sie eine andere.':
+		'Diese Währung ist zurzeit nicht verfügbar. Bitte wähle eine andere.',
 	'Verbindungsfehler. Bitte versuchen Sie es erneut.':
 		'Verbindungsfehler. Bitte versuche es erneut.',
 	'Übermittlung fehlgeschlagen. Bitte versuchen Sie es erneut.':

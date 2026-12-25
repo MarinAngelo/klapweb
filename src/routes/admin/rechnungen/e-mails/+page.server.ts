@@ -8,6 +8,8 @@ import { getMailAddress, getNotifyTo } from '$lib/server/mailFrom';
 import { SAMPLE_CUSTOMER as SAMPLE, type PreviewMail } from '$lib/server/mailText';
 import {
 	adminInvoiceMail,
+	barRegistrationBusinessMail,
+	barRegistrationMail,
 	checkoutBusinessMail,
 	checkoutInvoiceMail,
 	dunningMail,
@@ -101,6 +103,31 @@ export const load: PageServerLoad = async ({ fetch }) => {
 				customerName: SAMPLE.name,
 				customerEmail: SAMPLE.email,
 				service: 'Beispiel-Leistung',
+				fieldLines: [
+					`Vorname: ${SAMPLE.vorname}`,
+					`Nachname: ${SAMPLE.nachname}`,
+					`E-Mail: ${SAMPLE.email}`
+				]
+			})
+		},
+		{
+			id: 'event-bar',
+			label: 'Event-Anmeldung mit Barzahlung',
+			when: 'Nach einer Event-Anmeldung auf der Website mit Zahlung «bar».',
+			to: SAMPLE.email,
+			active: FEATURE_GLOBAL_EVENTS,
+			...barRegistrationMail({ name: SAMPLE.name, service: 'Beispiel-Event', amount, style })
+		},
+		{
+			id: 'event-bar-intern',
+			label: 'Neue Event-Anmeldung mit Barzahlung (an Sie)',
+			when: 'Nach jeder Event-Anmeldung mit Barzahlung, an die E-Mail Eventverantwortliche/r des Events, sonst an die interne Benachrichtigungs-Adresse.',
+			to: notifyTo,
+			active: FEATURE_GLOBAL_EVENTS,
+			...barRegistrationBusinessMail({
+				service: 'Beispiel-Event',
+				invoiceNumber: nr,
+				amount,
 				fieldLines: [
 					`Vorname: ${SAMPLE.vorname}`,
 					`Nachname: ${SAMPLE.nachname}`,

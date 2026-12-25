@@ -5,6 +5,10 @@ import { createClient } from '$lib/prismicio';
 import { calcDisplayPrice } from '$lib/pricing';
 import { fetchExchangeRates } from '$lib/utils/exchangeRates.server';
 import { env } from '$env/dynamic/private';
+import { FEATURE_ECOMMERCE, FEATURE_GLOBAL_EVENTS } from '$lib/server/features';
+import { checkoutRateLimited, cleanCheckoutFields, cleanLang } from '$lib/server/checkoutRequest';
+import { eventTicketPrice, readEventCheckout, type EventCheckout } from '$lib/server/eventCheckout';
+import { isPrismicNotFound } from '$lib/server/prismicErrors';
 import { listCustomers, saveCustomer, updateCustomer } from '$lib/server/customers';
 import { updateManualInvoice } from '$lib/server/invoices';
 import {
@@ -19,9 +23,11 @@ import { parseCartSpec } from '$lib/utils/cartSpec';
 import { checkPackageRequirement } from '$lib/server/packageCheck';
 import { DOMAIN_FIELDS, normalizeDomain } from '$lib/utils/domain';
 import { resolveCartLines, cartLabel } from '$lib/server/cartLines';
-import { getMailFrom, getTextStyle } from '$lib/server/mailFrom';
+import { getMailFrom, getNotifyTo, getTextStyle } from '$lib/server/mailFrom';
 import { loadMailTheme } from '$lib/mailLayout.js';
 import {
+	barRegistrationBusinessMail,
+	barRegistrationMail,
 	checkoutBusinessMail,
 	checkoutInvoiceMail,
 	orderBusinessMail,
@@ -29,20 +35,24 @@ import {
 } from '$lib/server/invoiceMails';
 import { saveOrder } from '$lib/server/orders';
 
+/**
+ * Public endpoint that sends mails: titles, prices and the operator's address always come from
+ * Prismic, never from the request (checkoutRequest.ts, eventCheckout.ts).
+ */
 interface InvoiceRequest {
 	data: Record<string, string>;
 	labels: Record<string, string>;
+	/** UID of the product page or, with isEventCheckout, of the event */
 	serviceKey: string;
 	selectedCurrency?: string;
 	discountCode?: string;
 	isEventCheckout?: boolean;
+	/** Chosen ticket price (base currency), only for events with a price range */
 	eventPrice?: number | null;
-	eventLabel?: string;
-	eventManagerEmail?: string | null;
 	/** Cart checkout: "leistung:<uid>,page:<uid>" — prices are resolved here */
 	cart?: string;
 	lang?: string;
-	/** Shop order «bar» (default «gegen Rechnung»); events use /api/create-invoice-bar */
+	/** Default «gegen Rechnung» */
 	paymentMethod?: 'rechnung' | 'bar';
 }
 
@@ -97,62 +107,61 @@ interface AddonInfo {
 	billingType: string | null;
 }
 
+/** Throws if the page does not exist or Prismic is unreachable */
 async function fetchProductInfo(
 	fetch: typeof globalThis.fetch,
 	serviceUid: string,
-	globalDepositPct: number | null
+	globalDepositPct: number | null,
+	lang: string | undefined
 ): Promise<{
 	label: string;
 	price: number | null;
 	billingType: string | null;
 	addons: AddonInfo[];
 }> {
-	if (!serviceUid) return { label: serviceUid, price: null, billingType: null, addons: [] };
-	try {
-		const client = createClient({ fetch });
-		const pageDoc = await client.getByUID('page', serviceUid);
-		const d = pageDoc.data as Record<string, unknown>;
-		const titleText = (pageDoc.data.title as Array<{ text: string }> | undefined)?.[0]?.text;
-		const basePrice = (d.ecommerce_price_chf as number) ?? null;
-		const discountPct = (d.ecommerce_discount_percent as number) ?? null;
-		const depositPct = (d.ecommerce_deposit_percent as number) ?? globalDepositPct;
-		const billingType = (d.ecommerce_billing_type as string) || null;
+	// Checkout opened without a product: order without price
+	if (!serviceUid) return { label: '', price: null, billingType: null, addons: [] };
+	const client = createClient({ fetch });
+	const pageDoc = await client.getByUID('page', serviceUid, lang ? { lang } : {});
+	const d = pageDoc.data as Record<string, unknown>;
+	const titleText = (pageDoc.data.title as Array<{ text: string }> | undefined)?.[0]?.text;
+	const basePrice = (d.ecommerce_price_chf as number) ?? null;
+	const discountPct = (d.ecommerce_discount_percent as number) ?? null;
+	const depositPct = (d.ecommerce_deposit_percent as number) ?? globalDepositPct;
+	const billingType = (d.ecommerce_billing_type as string) || null;
 
-		// Resolve addon pages
-		const addonRefs =
-			(d.ecommerce_addons as Array<{ addon_page?: { uid?: string } }> | undefined) ?? [];
-		const addons: AddonInfo[] = (
-			await Promise.all(
-				addonRefs.map(async (ref) => {
-					const uid = ref.addon_page?.uid;
-					if (!uid) return null;
-					try {
-						const addonDoc = await client.getByUID('page', uid);
-						const ad = addonDoc.data as Record<string, unknown>;
-						const addonBase = (ad.ecommerce_price_chf as number) ?? null;
-						const addonDiscount = (ad.ecommerce_discount_percent as number) ?? null;
-						const addonDeposit = (ad.ecommerce_deposit_percent as number) ?? globalDepositPct;
-						return {
-							label: (addonDoc.data.title as Array<{ text: string }>)?.[0]?.text ?? uid,
-							price: calcDisplayPrice(addonBase, addonDiscount, addonDeposit),
-							billingType: (ad.ecommerce_billing_type as string) || null
-						} satisfies AddonInfo;
-					} catch {
-						return null;
-					}
-				})
-			)
-		).filter((a): a is AddonInfo => a !== null);
+	// Resolve addon pages
+	const addonRefs =
+		(d.ecommerce_addons as Array<{ addon_page?: { uid?: string } }> | undefined) ?? [];
+	const addons: AddonInfo[] = (
+		await Promise.all(
+			addonRefs.map(async (ref) => {
+				const uid = ref.addon_page?.uid;
+				if (!uid) return null;
+				try {
+					const addonDoc = await client.getByUID('page', uid, lang ? { lang } : {});
+					const ad = addonDoc.data as Record<string, unknown>;
+					const addonBase = (ad.ecommerce_price_chf as number) ?? null;
+					const addonDiscount = (ad.ecommerce_discount_percent as number) ?? null;
+					const addonDeposit = (ad.ecommerce_deposit_percent as number) ?? globalDepositPct;
+					return {
+						label: (addonDoc.data.title as Array<{ text: string }>)?.[0]?.text ?? uid,
+						price: calcDisplayPrice(addonBase, addonDiscount, addonDeposit),
+						billingType: (ad.ecommerce_billing_type as string) || null
+					} satisfies AddonInfo;
+				} catch {
+					return null;
+				}
+			})
+		)
+	).filter((a): a is AddonInfo => a !== null);
 
-		return {
-			label: titleText ?? serviceUid,
-			price: calcDisplayPrice(basePrice, discountPct, depositPct),
-			billingType,
-			addons
-		};
-	} catch {
-		return { label: serviceUid, price: null, billingType: null, addons: [] };
-	}
+	return {
+		label: titleText ?? serviceUid,
+		price: calcDisplayPrice(basePrice, discountPct, depositPct),
+		billingType,
+		addons
+	};
 }
 
 /** One invoice position; discount codes apply to `discountable` positions only */
@@ -181,32 +190,35 @@ function lineDiscount(line: PdfLine, codeDiscount: { pct: number } | null): numb
 	return Math.round(line.price * codeDiscount.pct) / 100;
 }
 
-export const POST: RequestHandler = async ({ request, fetch }) => {
-	let body: InvoiceRequest;
-	try {
-		body = await request.json();
-	} catch {
-		return new Response(JSON.stringify({ error: 'Ungültige Anfrage' }), { status: 400 });
-	}
+/** `error` = i18n key, shown by the order summary */
+const fail = (status: number, error: string) =>
+	new Response(JSON.stringify({ error }), {
+		status,
+		headers: { 'Content-Type': 'application/json' }
+	});
 
-	const {
-		data,
-		labels,
-		serviceKey,
-		selectedCurrency,
-		discountCode,
-		isEventCheckout,
-		eventPrice,
-		eventLabel,
-		eventManagerEmail,
-		cart,
-		lang,
-		paymentMethod
-	} = body;
+export const POST: RequestHandler = async ({ request, fetch, getClientAddress }) => {
+	const body = (await request.json().catch(() => null)) as InvoiceRequest | null;
+	if (!body || typeof body !== 'object') return fail(400, 'Bitte prüfen Sie Ihre Angaben.');
+
+	const { discountCode, eventPrice, cart, paymentMethod } = body;
+	const isEventCheckout = body.isEventCheckout === true;
+	if (!(isEventCheckout ? FEATURE_GLOBAL_EVENTS : FEATURE_ECOMMERCE)) {
+		return fail(404, 'Dieses Angebot ist nicht verfügbar.');
+	}
+	const fields = cleanCheckoutFields(body.data, body.labels);
+	if (!fields.ok) return fail(400, fields.error);
+	const { data, labels } = fields;
+	const serviceKey = typeof body.serviceKey === 'string' ? body.serviceKey.trim() : '';
+	const lang = cleanLang(body.lang);
+	if (checkoutRateLimited(getClientAddress())) {
+		return fail(429, 'Zu viele Anfragen. Bitte später erneut versuchen.');
+	}
 	const invoiceNumber = `INV-${Date.now()}`;
 
 	// Firmendaten + Produktdaten laden
 	const co = await fetchCompanyInfo(fetch);
+	const payment: 'rechnung' | 'bar' = paymentMethod === 'bar' ? 'bar' : 'rechnung';
 	const cartRefs = isEventCheckout ? [] : parseCartSpec(cart);
 	const isCart = cartRefs.length > 0;
 
@@ -234,6 +246,7 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 	// Positions in the base currency: cart lines, or main product followed by its add-ons
 	let baseLines: PdfLine[];
 	let orderLabel: string;
+	let event: EventCheckout | null = null;
 	if (isCart) {
 		const cartLines = await resolveCartLines(
 			createClient({ fetch }),
@@ -252,32 +265,70 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 		}));
 		orderLabel = cartLabel(cartLines);
 	} else {
-		const product = isEventCheckout
-			? {
-					label: eventLabel || serviceKey,
-					price: eventPrice ?? null,
-					billingType: 'Einmalig' as const,
-					addons: [] as AddonInfo[]
+		try {
+			if (isEventCheckout) {
+				if (!serviceKey) return fail(404, 'Dieses Angebot ist nicht verfügbar.');
+				const doc = await createClient({ fetch }).getByUID(
+					// Custom type only with the feature, not in the generated types
+					'event' as any,
+					serviceKey,
+					lang ? { lang } : {}
+				);
+				const eventData = doc.data as Record<string, unknown>;
+				if (eventData.use_checkout_flow !== true) {
+					return fail(404, 'Dieses Angebot ist nicht verfügbar.');
 				}
-			: await fetchProductInfo(fetch, serviceKey, co.globalDepositPct);
-		baseLines = [
-			{
-				label: product.label,
-				price: product.price,
-				billingType: product.billingType,
-				discountable: true
-			},
-			...product.addons.map((addon) => ({ ...addon, discountable: false }))
-		];
-		orderLabel = product.label;
+				event = readEventCheckout(serviceKey, eventData);
+				const price = eventTicketPrice(event, eventPrice);
+				if (price === undefined || !event.paymentMethods[payment]) {
+					return fail(400, 'Bitte prüfen Sie Ihre Angaben.');
+				}
+				baseLines = [
+					{ label: event.title, price, billingType: 'Einmalig', discountable: true },
+					...(price !== null && event.additionalCost
+						? [
+								{
+									label: event.additionalCostLabel ?? 'Zusatzkosten',
+									price: event.additionalCost,
+									billingType: 'Einmalig',
+									discountable: false
+								}
+							]
+						: [])
+				];
+				orderLabel = event.title;
+			} else {
+				const product = await fetchProductInfo(fetch, serviceKey, co.globalDepositPct, lang);
+				baseLines = [
+					{
+						label: product.label,
+						price: product.price,
+						billingType: product.billingType,
+						discountable: true
+					},
+					...product.addons.map((addon) => ({ ...addon, discountable: false }))
+				];
+				orderLabel = product.label;
+			}
+		} catch (e) {
+			if (isPrismicNotFound(e)) return fail(404, 'Dieses Angebot ist nicht verfügbar.');
+			console.error('[invoice] Angebot konnte nicht geladen werden:', e);
+			return fail(503, 'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.');
+		}
 	}
 
 	// Währungskonvertierung (falls Käufer andere Währung gewählt hat)
-	const invoiceCurrency = selectedCurrency?.trim() || co.currency;
+	const invoiceCurrency =
+		(typeof body.selectedCurrency === 'string' && body.selectedCurrency.trim()) || co.currency;
 	let conversionRate: number | null = null;
 	if (invoiceCurrency !== co.currency) {
+		// Without a rate the base amount would appear in the wrong currency
+		if (!/^[A-Z]{3}$/.test(invoiceCurrency)) return fail(400, 'Bitte prüfen Sie Ihre Angaben.');
 		const rates = await fetchExchangeRates(co.currency, [invoiceCurrency]);
 		conversionRate = rates[invoiceCurrency] ?? null;
+		if (conversionRate === null) {
+			return fail(503, 'Diese Währung ist zurzeit nicht verfügbar. Bitte wählen Sie eine andere.');
+		}
 	}
 	const lines: PdfLine[] = baseLines.map((line) => ({
 		...line,
@@ -290,7 +341,11 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 
 	// Rabatt-Code validieren (shared check incl. expiry date: discountCodes.ts)
 	let codeDiscountInfo: { code: string; pct: number } | null = null;
-	if (discountCode?.trim() && lines.some((line) => line.discountable && line.price !== null)) {
+	if (
+		typeof discountCode === 'string' &&
+		discountCode.trim() &&
+		lines.some((line) => line.discountable && line.price !== null)
+	) {
 		let codes: DiscountCode[];
 		try {
 			codes = await co.discountCodes();
@@ -305,17 +360,18 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 		if (check.ok) codeDiscountInfo = { code: check.code, pct: check.percent };
 	}
 	// Amount for e-mail tokens / customer list: single product = main price after discount
-	// (unchanged), cart = total of all positions after discount
-	const finalPrice = isCart
-		? Math.round(
-				lines.reduce(
-					(sum, line) => sum + (line.price ?? 0) - lineDiscount(line, codeDiscountInfo),
-					0
-				) * 100
-			) / 100
-		: codeDiscountInfo && invoicePrice !== null
-			? Math.round(invoicePrice * (1 - codeDiscountInfo.pct / 100) * 100) / 100
-			: invoicePrice;
+	// (unchanged), cart and event = total of all positions after discount
+	const finalPrice =
+		isCart || (event && invoicePrice !== null)
+			? Math.round(
+					lines.reduce(
+						(sum, line) => sum + (line.price ?? 0) - lineDiscount(line, codeDiscountInfo),
+						0
+					) * 100
+				) / 100
+			: codeDiscountInfo && invoicePrice !== null
+				? Math.round(invoicePrice * (1 - codeDiscountInfo.pct / 100) * 100) / 100
+				: invoicePrice;
 
 	// Invoice positions: discount line right after the last discounted position
 	const totalDiscount = lines.reduce((sum, line) => sum + lineDiscount(line, codeDiscountInfo), 0);
@@ -343,7 +399,6 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 
 	// Shop order (not event): stored in the order intake /admin/bestellungen (orders.ts)
 	const isShopOrder = !isEventCheckout;
-	const payment: 'rechnung' | 'bar' = isShopOrder && paymentMethod === 'bar' ? 'bar' : 'rechnung';
 	// What was ordered (package check of later orders, packageCheck.ts)
 	const orderRefs = isCart
 		? cartRefs.map((r) => `${r.type}:${r.uid}`)
@@ -494,13 +549,60 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 		orderLabel,
 		finalPrice,
 		invoiceCurrency,
-		codeDiscountInfo?.code
+		codeDiscountInfo?.code,
+		!(isEventCheckout && payment === 'bar')
 	);
+
+	const registration = event && {
+		eventUid: event.uid,
+		eventLabel: event.title,
+		date: new Date().toISOString(),
+		vorname: data['vorname'] ?? '',
+		nachname: data['nachname'] ?? '',
+		email: customerEmail,
+		firma: data['firma'] || null,
+		paymentMethod: payment,
+		amount: finalPrice,
+		currency: invoiceCurrency,
+		invoiceNumber
+	};
+
+	// Event ticket «bar»: registration + confirmation without invoice (paid on site)
+	if (event && registration && payment === 'bar') {
+		try {
+			await saveEventRegistration(registration);
+		} catch (e) {
+			console.error('Event-Registrierung konnte nicht gespeichert werden:', e);
+			return fail(500, 'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.');
+		}
+		const amountText = finalPrice !== null ? emailFmt(finalPrice) : '—';
+		await sendOrderMails({
+			fetch,
+			customer: barRegistrationMail({
+				name: customerName,
+				service: event.title,
+				amount: amountText,
+				style: await getTextStyle()
+			}),
+			customerEmail,
+			business: barRegistrationBusinessMail({
+				service: event.title,
+				invoiceNumber,
+				amount: amountText,
+				fieldLines
+			}),
+			businessEmail: event.managerEmail ?? (await getNotifyTo())
+		});
+		return new Response(JSON.stringify({ invoiceNumber }), {
+			status: 200,
+			headers: { 'Content-Type': 'application/json' }
+		});
+	}
 
 	// Production: E-Mail via Resend
 	const resendKey = env.RESEND_API_KEY;
 	const fromEmail = await getMailFrom();
-	const businessEmail = isEventCheckout && eventManagerEmail ? eventManagerEmail : co.email;
+	const businessEmail = event?.managerEmail ?? co.email;
 
 	if (!resendKey || !fromEmail) {
 		console.error('Resend-Konfiguration fehlt (RESEND_API_KEY / Absender-E-Mail (Einstellungen))');
@@ -532,7 +634,7 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 				invoiceNumber,
 				customerName,
 				customerEmail,
-				service: serviceKey,
+				service: orderLabel,
 				fieldLines
 			});
 
@@ -594,21 +696,9 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 		}
 	}
 
-	if (isEventCheckout) {
+	if (registration) {
 		try {
-			await saveEventRegistration({
-				eventUid: serviceKey,
-				eventLabel: eventLabel || serviceKey,
-				date: new Date().toISOString(),
-				vorname: data['vorname'] ?? '',
-				nachname: data['nachname'] ?? '',
-				email: data['email'] ?? null,
-				firma: data['firma'] ?? null,
-				paymentMethod: 'rechnung',
-				amount: eventPrice ?? null,
-				currency: invoiceCurrency,
-				invoiceNumber
-			});
+			await saveEventRegistration(registration);
 		} catch (e) {
 			console.error('Event-Registrierung konnte nicht gespeichert werden:', e);
 		}
@@ -630,7 +720,9 @@ async function rememberCustomer(
 	service: string,
 	amount: number | null,
 	currency: string,
-	discountCode: string | undefined
+	discountCode: string | undefined,
+	/** Take over changed details of a known e-mail */
+	updateKnown = true
 ): Promise<void> {
 	try {
 		const email = data['email']?.trim().toLowerCase();
@@ -640,6 +732,7 @@ async function rememberCustomer(
 		// Known e-mail: take over changed details (the customer may have corrected them in the form)
 		const byEmail = email ? existing.find((c) => c.email?.toLowerCase() === email) : undefined;
 		if (byEmail) {
+			if (!updateKnown) return;
 			const patch: Record<string, string> = {};
 			for (const key of ['vorname', 'nachname', 'firma', 'adresse', 'plz', 'ort', 'land', 'tel']) {
 				const value = data[key]?.trim();

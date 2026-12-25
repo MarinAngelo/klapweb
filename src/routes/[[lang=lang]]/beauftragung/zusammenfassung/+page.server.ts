@@ -3,6 +3,7 @@ import { calcDisplayPrice, parseCurrencyCode } from '$lib/pricing';
 import { fetchExchangeRates } from '$lib/utils/exchangeRates.server';
 import { parseCartSpec, serializeCart } from '$lib/utils/cartSpec';
 import { resolveCartLines } from '$lib/server/cartLines';
+import { readEventCheckout } from '$lib/server/eventCheckout';
 
 export const prerender = false;
 
@@ -83,12 +84,8 @@ export async function load({ fetch, url, parent }) {
 		if (isEventCheckout) {
 			const eventDoc = await client.getByUID('event', serviceUid, { lang });
 			const d = eventDoc.data as Record<string, unknown>;
-			const basePrice = (d.ticket_price_chf as number) ?? null;
-			const displayAmount = calcDisplayPrice(basePrice, null, null);
-			const eventPaymentMethods = {
-				rechnung: (d.payment_rechnung_enabled as boolean) !== false,
-				bar: (d.payment_bar_enabled as boolean) !== false
-			};
+			// Same reading as /api/invoice (binding prices)
+			const event = readEventCheckout(serviceUid, d);
 			const eventTexts = {
 				summaryTitle: (d.checkout_summary_title as string)?.trim() || null,
 				orderLabel: (d.checkout_order_label as string)?.trim() || null,
@@ -99,10 +96,6 @@ export async function load({ fetch, url, parent }) {
 				barLabel: (d.payment_bar_label as string)?.trim() || null,
 				barDescription: (d.payment_bar_description as string)?.trim() || null
 			};
-			const priceRange = (d.ticket_price_chf_range as number) ?? null;
-			const additionalCostChf = (d.additional_costs_chf as number) ?? null;
-			const additionalCostLabel = (d.additional_costs_label as string)?.trim() || null;
-			const eventManagerEmail = (d.event_manager_email as string)?.trim() || null;
 
 			// Wenn das Event EUR-Anzeige aktiviert hat, EUR zu additionalCodes + rates hinzufügen
 			const showEur = d.price_show_eur === true;
@@ -116,9 +109,9 @@ export async function load({ fetch, url, parent }) {
 
 			return {
 				product: {
-					label: (d.title as string) || serviceUid,
-					price: basePrice,
-					displayAmount,
+					label: event.title,
+					price: event.price,
+					displayAmount: event.price,
 					billingType: 'Einmalig',
 					addons: []
 				} satisfies ProductData,
@@ -127,14 +120,13 @@ export async function load({ fetch, url, parent }) {
 				baseCurrency,
 				additionalCodes: eventAdditionalCodes,
 				rates: eventRates,
-				paymentMethods: eventPaymentMethods,
+				paymentMethods: event.paymentMethods,
 				eventTexts,
 				isEventCheckout: true,
 				eventUid: serviceUid,
-				priceRange,
-				additionalCostChf,
-				additionalCostLabel,
-				eventManagerEmail
+				priceRange: event.priceMax,
+				additionalCostChf: event.additionalCost,
+				additionalCostLabel: event.additionalCostLabel
 			};
 		}
 
