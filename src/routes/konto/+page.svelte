@@ -41,18 +41,6 @@
 <KontoPage title={$_('Mein Konto')}>
 	<p slot="subtitle" class="text-muted m-0 mt-1">{data.user.name} · {data.user.email}</p>
 
-	<!-- E-mail verification notice -->
-	{#if !data.user.verified}
-		<div role="status" class="panel-tinted rounded-lg border-l-4 p-5">
-			<p class="m-0 font-bold">{$_('E-Mail-Adresse noch nicht bestätigt')}</p>
-			<p class="m-0 mt-1">
-				{$_(
-					'Bitte prüfen Sie Ihr Postfach ({email}) und klicken Sie auf den Bestätigungslink.'
-				).replace('{email}', data.user.email)}
-			</p>
-		</div>
-	{/if}
-
 	<!-- Overview: one tile per area -->
 	{#if kacheln.length}
 		<ul class="m-0 grid list-none grid-cols-1 gap-8 p-0 md:grid-cols-2">

@@ -1,26 +1,32 @@
 /**
- * E-mails of the customer account (feature `kundenkonto`): e-mail verification, password reset.
+ * E-mails of the customer account (feature `kundenkonto`): registration, password reset.
  * Pure builders in the style of the settings (Du/Sie, greeting, closing — getTextStyle()).
  */
 import { closingLine, duSie, greetingLine, type TextStyle } from '$lib/addressForm';
 import { plainTextMail, type Mail } from '$lib/server/mailText';
 
-/** After the registration: confirm the e-mail address (link valid 24 h) */
-export function verifyEmailMail(c: { name?: string; link: string; style?: TextStyle }): Mail {
+/** Registration: the link proves the mailbox and sets the password (valid 24 h) */
+export function setupAccountMail(c: { name?: string; link: string; style?: TextStyle }): Mail {
 	return {
-		subject: 'E-Mail-Adresse bestätigen',
+		subject: 'Konto bestätigen und Passwort festlegen',
 		...plainTextMail(
 			[
 				greetingLine(c.style, c.name),
 				``,
 				duSie(
 					c.style?.du,
-					'Bitte bestätigen Sie Ihre E-Mail-Adresse:',
-					'Bitte bestätige deine E-Mail-Adresse:'
+					'Für Ihre E-Mail-Adresse wurde ein Konto angefragt. Bitte legen Sie über diesen Link Ihr Passwort fest:',
+					'Für deine E-Mail-Adresse wurde ein Konto angefragt. Bitte lege über diesen Link dein Passwort fest:'
 				),
 				c.link,
 				``,
 				`Der Link ist 24 Stunden gültig.`,
+				``,
+				duSie(
+					c.style?.du,
+					'Haben Sie kein Konto angefragt? Dann können Sie diese E-Mail ignorieren, es wird kein Konto erstellt.',
+					'Hast du kein Konto angefragt? Dann kannst du diese E-Mail ignorieren, es wird kein Konto erstellt.'
+				),
 				``,
 				closingLine(c.style)
 			].join('\n')

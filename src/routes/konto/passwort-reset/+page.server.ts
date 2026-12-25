@@ -1,6 +1,6 @@
 import { fail, error, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { setResetToken, resetPassword } from '$lib/server/users';
+import { setPasswordByToken, setResetToken } from '$lib/server/users';
 import { env } from '$env/dynamic/private';
 import { FEATURE_KUNDENKONTO } from '$lib/server/features';
 import { getMailFrom, getTextStyle } from '$lib/server/mailFrom';
@@ -12,6 +12,8 @@ export const load: PageServerLoad = async ({ url }) => {
 	if (!FEATURE_KUNDENKONTO) throw error(404, 'Funktion nicht verfügbar');
 	return {
 		token: url.searchParams.get('token') ?? '',
+		// Older account without confirmed address (login page, old confirmation links)
+		confirm: url.searchParams.has('bestaetigen'),
 		// After a successful reset (redirect below): reloading this page sends nothing again
 		changed: url.searchParams.has('geaendert')
 	};
@@ -68,7 +70,7 @@ export const actions: Actions = {
 		if (password !== passwordConfirm)
 			return fail(400, { step: 'reset', token, error: 'Passwörter stimmen nicht überein' });
 
-		const success = await resetPassword(token, password).catch(() => false);
+		const success = await setPasswordByToken(token, password).catch(() => false);
 		if (!success)
 			return fail(400, { step: 'reset', token, error: 'Link ungültig oder abgelaufen' });
 

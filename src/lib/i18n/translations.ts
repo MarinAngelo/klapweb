@@ -4030,14 +4030,39 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Passwörter stimmen nicht überein',
 		'en-us': 'Passwords do not match'
 	},
-	'E-Mail bereits registriert': {
-		'de-ch': 'E-Mail bereits registriert',
-		'en-us': 'E-mail already registered'
-	},
 	'Fehler bei der Registrierung': {
 		'de-ch': 'Fehler bei der Registrierung',
 		'en-us': 'Registration failed'
 	},
+	'Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse.': {
+		'de-ch': 'Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse.',
+		'en-us': 'Please confirm your e-mail address first.'
+	},
+	'Bestätigungslink anfordern': {
+		'de-ch': 'Bestätigungslink anfordern',
+		'en-us': 'Request confirmation link'
+	},
+	'E-Mail-Adresse bestätigen': {
+		'de-ch': 'E-Mail-Adresse bestätigen',
+		'en-us': 'Confirm e-mail address'
+	},
+	'Sie erhalten eine E-Mail mit einem Link, über den Sie Ihr Passwort festlegen.': {
+		'de-ch': 'Sie erhalten eine E-Mail mit einem Link, über den Sie Ihr Passwort festlegen.',
+		'en-us': 'You will receive an e-mail with a link to set your password.'
+	},
+	'Bitte prüfen Sie Ihr Postfach und legen Sie über den Link in der E-Mail Ihr Passwort fest. Danach können Sie sich anmelden.':
+		{
+			'de-ch':
+				'Bitte prüfen Sie Ihr Postfach und legen Sie über den Link in der E-Mail Ihr Passwort fest. Danach können Sie sich anmelden.',
+			'en-us':
+				'Please check your inbox and set your password via the link in the e-mail. Then you can sign in.'
+		},
+	'Sie erhalten einen Link, über den Sie Ihre E-Mail-Adresse bestätigen und Ihr Passwort neu festlegen.':
+		{
+			'de-ch':
+				'Sie erhalten einen Link, über den Sie Ihre E-Mail-Adresse bestätigen und Ihr Passwort neu festlegen.',
+			'en-us': 'You will receive a link to confirm your e-mail address and set a new password.'
+		},
 	'Passwort zurücksetzen': { 'de-ch': 'Passwort zurücksetzen', 'en-us': 'Reset password' },
 	'Passwort geändert': { 'de-ch': 'Passwort geändert', 'en-us': 'Password changed' },
 	'Sie können sich jetzt mit Ihrem neuen Passwort anmelden.': {
@@ -4068,14 +4093,6 @@ export const translations: Record<string, Record<string, string>> = {
 	'Keine bevorstehenden Termine.': {
 		'de-ch': 'Keine bevorstehenden Termine.',
 		'en-us': 'No upcoming appointments.'
-	},
-	'E-Mail-Adresse noch nicht bestätigt': {
-		'de-ch': 'E-Mail-Adresse noch nicht bestätigt',
-		'en-us': 'E-mail address not yet confirmed'
-	},
-	'Bitte prüfen Sie Ihr Postfach ({email}) und klicken Sie auf den Bestätigungslink.': {
-		'de-ch': 'Bitte prüfen Sie Ihr Postfach ({email}) und klicken Sie auf den Bestätigungslink.',
-		'en-us': 'Please check your inbox ({email}) and click the confirmation link.'
 	},
 	'Erfasste Stunden': { 'de-ch': 'Erfasste Stunden', 'en-us': 'Recorded hours' },
 	'bevorstehender Termin': { 'de-ch': 'bevorstehender Termin', 'en-us': 'upcoming appointment' },
@@ -5503,6 +5520,14 @@ export const translations: Record<string, Record<string, string>> = {
  * in Sie form → add the Du form here too.
  */
 export const duForms: Record<string, string> = {
+	'Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse.':
+		'Bitte bestätige zuerst deine E-Mail-Adresse.',
+	'Sie erhalten eine E-Mail mit einem Link, über den Sie Ihr Passwort festlegen.':
+		'Du erhältst eine E-Mail mit einem Link, über den du dein Passwort festlegst.',
+	'Bitte prüfen Sie Ihr Postfach und legen Sie über den Link in der E-Mail Ihr Passwort fest. Danach können Sie sich anmelden.':
+		'Bitte prüfe dein Postfach und lege über den Link in der E-Mail dein Passwort fest. Danach kannst du dich anmelden.',
+	'Sie erhalten einen Link, über den Sie Ihre E-Mail-Adresse bestätigen und Ihr Passwort neu festlegen.':
+		'Du erhältst einen Link, über den du deine E-Mail-Adresse bestätigst und dein Passwort neu festlegst.',
 	'Öffnen Sie den Link zur Terminzeit und wählen Sie «Aus dem Browser», eine Installation ist nicht nötig.':
 		'Öffne den Link zur Terminzeit und wähle «Aus dem Browser», eine Installation ist nicht nötig.',
 	'Den Link finden Sie auch in der Bestätigungs-Mail.':
@@ -5527,8 +5552,6 @@ export const duForms: Record<string, string> = {
 		'Einzelne Leistungen setzen ein Paket voraus. Hast du bereits ein Paket, prüfen wir das bei der Bestellung anhand deiner E-Mail-Adresse.',
 	'Für Ihr Konto sind noch keine Bereiche verfügbar.':
 		'Für dein Konto sind noch keine Bereiche verfügbar.',
-	'Bitte prüfen Sie Ihr Postfach ({email}) und klicken Sie auf den Bestätigungslink.':
-		'Bitte prüfe dein Postfach ({email}) und klicke auf den Bestätigungslink.',
 	'Sie können sich jetzt mit Ihrem neuen Passwort anmelden.':
 		'Du kannst dich jetzt mit deinem neuen Passwort anmelden.',
 	'Falls ein Konto mit dieser E-Mail existiert, erhalten Sie einen Link zum Zurücksetzen.':

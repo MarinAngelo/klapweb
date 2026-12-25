@@ -3618,8 +3618,8 @@
 				<tbody>
 					<tr
 						><td><strong>Registrierung</strong></td><td
-							>Form ausfüllen → User mit Hash erstellt → Verifikations-E-Mail mit Token (24h gültig)
-							→ Link bestätigt E-Mail → Umleitung zum Login</td
+							>Name + E-Mail → Mail mit Token (24h gültig) → Passwort über den Link festlegen →
+							Konto erstellt (bestätigt) → Login</td
 						></tr
 					>
 					<tr

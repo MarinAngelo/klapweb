@@ -4,7 +4,7 @@ import { env } from '$env/dynamic/private';
 import { installMailCapture, installMailRedirect } from '$lib/server/mailRedirect';
 import { isAdmin, isValidAdminPassword, startAdminSession } from '$lib/server/adminAuth';
 import { getSession } from '$lib/server/sessions';
-import { getUserByEmail } from '$lib/server/users';
+import { getUserByEmail, isSessionValid } from '$lib/server/users';
 import { dropInvalidPreviewCookie } from '$lib/server/previewCookie';
 
 // Local tests: all e-mails to MAIL_TEST_TO instead of customers/operator (dev server only);
@@ -77,7 +77,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 				const session = await getSession(sessionToken);
 				if (session) {
 					const user = await getUserByEmail(session.email);
-					if (user) {
+					// Only confirmed accounts: an address alone must never open its bookings
+					if (user && isSessionValid(session, user)) {
 						event.locals.user = {
 							id: user.id,
 							email: user.email,

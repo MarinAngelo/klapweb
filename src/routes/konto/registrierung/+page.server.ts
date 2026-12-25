@@ -1,10 +1,10 @@
 import { fail, redirect, error } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { createUser } from '$lib/server/users';
+import { startRegistration } from '$lib/server/users';
 import { env } from '$env/dynamic/private';
 import { FEATURE_KUNDENKONTO } from '$lib/server/features';
 import { getMailFrom, getTextStyle } from '$lib/server/mailFrom';
-import { verifyEmailMail } from '$lib/server/kontoMails';
+import { passwordResetMail, setupAccountMail } from '$lib/server/kontoMails';
 
 export const prerender = false;
 
@@ -17,50 +17,38 @@ export const actions: Actions = {
 	default: async ({ request, url }) => {
 		const data = await request.formData();
 		const honeypot = data.get('website') as string;
-		if (honeypot) throw redirect(303, '/konto/anmelden?registered=1');
+		if (honeypot) return { sent: true };
 
 		const name = (data.get('name') as string)?.trim();
 		const email = (data.get('email') as string)?.trim().toLowerCase();
-		const password = data.get('password') as string;
-		const passwordConfirm = data.get('password_confirm') as string;
 
-		if (!name || !email || !password) {
-			return fail(400, { error: 'Alle Felder sind erforderlich' });
-		}
-		if (password.length < 8) {
-			return fail(400, { error: 'Passwort muss mindestens 8 Zeichen lang sein' });
-		}
-		if (password !== passwordConfirm) {
-			return fail(400, { error: 'Passwörter stimmen nicht überein' });
-		}
+		if (!name || !email) return fail(400, { error: 'Alle Felder sind erforderlich' });
 
-		let verifyToken: string;
+		// The password is set via the link in the mail (proof of the mailbox), see startRegistration()
 		try {
-			const result = await createUser(email, password, name);
-			verifyToken = result.verifyToken;
+			const resendKey = env.RESEND_API_KEY;
+			const from = await getMailFrom();
+			if (!resendKey || !from) throw new Error('RESEND_API_KEY / Absender-E-Mail fehlt');
+
+			const signup = await startRegistration(email, name.slice(0, 100));
+			const mail = signup.existing ? passwordResetMail : setupAccountMail;
+			const { Resend } = await import('resend');
+			const { error: mailError } = await new Resend(resendKey).emails.send({
+				from,
+				to: email,
+				...mail({
+					name: signup.name,
+					link: `${url.origin}/konto/passwort-reset?token=${signup.token}`,
+					style: await getTextStyle()
+				})
+			});
+			if (mailError) throw new Error(mailError.message);
 		} catch (e) {
-			const msg = e instanceof Error ? e.message : 'Fehler bei der Registrierung';
-			return fail(400, { error: msg });
+			console.error('[konto] Registrierung fehlgeschlagen:', e);
+			return fail(500, { error: 'Fehler bei der Registrierung' });
 		}
 
-		// Verifikations-E-Mail via Resend senden
-		const resendKey = env.RESEND_API_KEY;
-		const fromEmail = await getMailFrom();
-		if (resendKey && fromEmail) {
-			try {
-				const { Resend } = await import('resend');
-				const resend = new Resend(resendKey);
-				const verifyUrl = `${url.origin}/api/verify-email?token=${verifyToken}`;
-				await resend.emails.send({
-					from: fromEmail,
-					to: email,
-					...verifyEmailMail({ name, link: verifyUrl, style: await getTextStyle() })
-				});
-			} catch {
-				// E-Mail-Fehler nicht blockend — User wurde trotzdem erstellt
-			}
-		}
-
-		throw redirect(303, '/konto/anmelden?registered=1');
+		// Same answer whether or not the address already has an account
+		return { sent: true };
 	}
 };

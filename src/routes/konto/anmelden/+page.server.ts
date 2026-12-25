@@ -27,6 +27,13 @@ export const actions: Actions = {
 		if (!user) {
 			return fail(403, { error: 'E-Mail oder Passwort ungültig' });
 		}
+		// Older account whose address was never confirmed → new link via /konto/passwort-reset
+		if (!user.verified) {
+			return fail(403, {
+				error: 'Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse.',
+				unverified: true
+			});
+		}
 
 		// "Angemeldet bleiben": REMEMBER_DAYS; otherwise browser-session cookie (server: max. 1 day)
 		const remember = wantsRemember(data);
