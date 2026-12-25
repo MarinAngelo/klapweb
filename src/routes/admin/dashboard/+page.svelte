@@ -21,13 +21,6 @@
 			icon: '📄'
 		},
 		{
-			id: 'rabatt-codes',
-			title: 'Rabatt-Codes',
-			description: 'Codes für Rabatte im Online-Shop und bei der Terminbuchung',
-			href: `/admin/rabatt-codes`,
-			icon: '🏷️'
-		},
-		{
 			id: 'kunden',
 			title: 'Kunden',
 			description: 'Bestellungen und Kundendaten einsehen, neue Kunden erfassen',
@@ -110,6 +103,13 @@
 			description: 'Alle geschützten Seiten anzeigen und ohne Passwortabfrage öffnen',
 			href: `/admin/seiten`,
 			icon: '🔒'
+		},
+		{
+			id: 'rabatt-codes',
+			title: 'Rabatt-Codes',
+			description: 'Codes für Rabatte im Online-Shop und bei der Terminbuchung',
+			href: `/admin/rabatt-codes`,
+			icon: '🏷️'
 		}
 	];
 
