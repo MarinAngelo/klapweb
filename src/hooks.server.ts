@@ -46,7 +46,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// Never read event.url.searchParams/search outside this branch: SvelteKit throws on
 	// prerendered pages if the hook merely accesses them. /admin/* is never prerendered.
 	const { pathname } = event.url;
-	if (!building && pathname.startsWith('/admin/')) {
+	// Decide by the matched route, not only by the URL: event.url.pathname stays encoded while
+	// SvelteKit routes on the decoded path, so /%61dmin/… would reach admin pages without a login.
+	// The pathname check only adds unknown /admin/… URLs (no route → login instead of 404).
+	const isAdminRoute = !!event.route.id?.startsWith('/admin/') || pathname.startsWith('/admin/');
+	if (!building && isAdminRoute) {
 		// Transition: old bookmarks with ?secret=… log in once, then the secret is removed from the URL
 		const legacySecret = event.url.searchParams.get('secret');
 		if (legacySecret !== null) {
