@@ -17,7 +17,7 @@ import { createClient } from '$lib/prismicio';
 
 export type KontoUser = NonNullable<App.Locals['user']>;
 
-/** Logged-in customer or redirect to the login (feature off → 404) */
+/** Logged-in customer (locals.user: confirmed accounts only, hooks.server.ts) or redirect to the login */
 export function requireKontoUser(locals: App.Locals): KontoUser {
 	if (!FEATURE_KUNDENKONTO) throw error(404, 'Funktion nicht verfügbar');
 	if (!locals.user) throw redirect(303, '/konto/anmelden');
@@ -26,7 +26,17 @@ export function requireKontoUser(locals: App.Locals): KontoUser {
 
 // ── Termine ──────────────────────────────────────────────────────────────────
 
-export type KontoBooking = BookingRecord & { ort?: { name: string; adresse: string } | null };
+type Ort = { name: string; adresse: string } | null;
+
+/** Only what the page shows: page data is readable in the browser (never cancelToken, meetingUrl …) */
+export type KontoBooking = Pick<BookingRecord, 'titel' | 'datum' | 'uhrzeit'> & { ort: Ort };
+
+export const toKontoBooking = (b: BookingRecord, ort: Ort = null): KontoBooking => ({
+	titel: b.titel,
+	datum: b.datum,
+	uhrzeit: b.uhrzeit,
+	ort
+});
 
 export const termineActive = FEATURE_TERMINBUCHUNG;
 
@@ -36,7 +46,8 @@ export async function loadKontoTermine(
 	fetchFn: typeof fetch
 ): Promise<KontoBooking[]> {
 	if (!FEATURE_TERMINBUCHUNG) return [];
-	let bookings: KontoBooking[] = [];
+	let bookings: BookingRecord[] = [];
+	let ortByAngebot = new Map<string, Ort>();
 	try {
 		bookings = await listBookingsByEmail(user.email);
 	} catch {
@@ -53,7 +64,7 @@ export async function loadKontoTermine(
 				dynamicClient.getAllByType('ort').catch(() => [])
 			]);
 			const ortByUid = new Map<string, any>(orte.map((o: any) => [o.uid, o]));
-			const ortByAngebot = new Map(
+			ortByAngebot = new Map(
 				offers.map((o: any) => {
 					const ortLink = (o.data as any)?.ort;
 					const ortDoc = ortLink?.uid ? ortByUid.get(ortLink.uid) : null;
@@ -63,18 +74,16 @@ export async function loadKontoTermine(
 							? asText(d.adresse)
 							: String(d.adresse)
 						: '';
-					return [o.uid, ortDoc ? { name: d?.name ?? '', adresse } : null];
+					return [o.uid as string, ortDoc ? { name: d?.name ?? '', adresse } : null] as const;
 				})
 			);
-			bookings = bookings.map((b) => ({
-				...b,
-				ort: b.angebotId ? ((ortByAngebot.get(b.angebotId) as KontoBooking['ort']) ?? null) : null
-			}));
 		} catch {
 			// Prismic not reachable → bookings without location
 		}
 	}
-	return bookings;
+	return bookings.map((b) =>
+		toKontoBooking(b, (b.angebotId && ortByAngebot.get(b.angebotId)) || null)
+	);
 }
 
 // ── Stunden ──────────────────────────────────────────────────────────────────
@@ -93,7 +102,7 @@ export type KontoStunde = {
 
 export const stundenActive = FEATURE_STUNDENABRECHNUNG;
 
-/** Time sheet entries of the account (belongsToAccount: e-mail, else name), newest first */
+/** Time sheet entries of the account (belongsToAccount: e-mail), newest first */
 export async function loadKontoStunden(user: KontoUser): Promise<KontoStunde[]> {
 	if (!FEATURE_STUNDENABRECHNUNG) return [];
 	try {

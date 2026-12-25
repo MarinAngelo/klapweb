@@ -222,7 +222,7 @@
 		"id": "kundenkonto",
 		"title": "Kundenkonto",
 		"feature": "kundenkonto",
-		"stand": "2026-12-06",
+		"stand": "2026-12-25",
 		"sources": ["src/routes/konto"]
 	},
 	{

@@ -5,7 +5,7 @@
  * (/api/stunden), listed and edited under /admin/stunden.
  * Times are local times of the site (Europe/Zurich) as entered: «YYYY-MM-DDTHH:MM».
  * Logged-in customers (Kundenkonto): the entry stores their e-mail → listed in «Mein Konto»
- * (belongsToAccount; older entries without e-mail are matched by the name).
+ * (belongsToAccount; entries without e-mail appear only in the admin).
  */
 import { getBlobStore } from '$lib/server/blobStore';
 import { env } from '$env/dynamic/private';
@@ -197,14 +197,12 @@ export const isValidStundenId = (value: unknown): value is string =>
 	typeof value === 'string' && /^\d{12}_[a-f0-9]{8}$/.test(value);
 
 /**
- * Entry of a customer account: by e-mail (entries made while logged in), older entries
- * without e-mail by the name (case-insensitive)
+ * Entry of a customer account: by the confirmed e-mail only. Never by name — it is freely chosen
+ * at the registration, so anyone could read the entries of others.
  */
 export function belongsToAccount(
-	e: Pick<StundenEintrag, 'email' | 'name'>,
-	account: { email: string; name?: string }
+	e: Pick<StundenEintrag, 'email'>,
+	account: { email: string }
 ): boolean {
-	if (e.email) return e.email === account.email.trim().toLowerCase();
-	const name = (account.name ?? '').trim().toLowerCase();
-	return !!name && (e.name ?? '').trim().toLowerCase() === name;
+	return !!e.email && e.email.trim().toLowerCase() === account.email.trim().toLowerCase();
 }

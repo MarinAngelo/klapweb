@@ -3,7 +3,7 @@
 	import LoginCard from '$lib/components/auth/LoginCard.svelte';
 	import CancelLogin from '$lib/components/auth/CancelLogin.svelte';
 
-	export let data: { token: string; changed?: boolean };
+	export let data: { token: string; changed?: boolean; confirm?: boolean };
 	export let form: {
 		step?: string;
 		error?: string;
@@ -68,7 +68,17 @@
 		</button>
 	</LoginCard>
 {:else}
-	<LoginCard title={$_('Passwort vergessen?')} action="?/request">
+	<LoginCard
+		title={data.confirm ? $_('E-Mail-Adresse bestätigen') : $_('Passwort vergessen?')}
+		action="?/request"
+	>
+		{#if data.confirm}
+			<p class="m-0 text-sm">
+				{$_(
+					'Sie erhalten einen Link, über den Sie Ihre E-Mail-Adresse bestätigen und Ihr Passwort neu festlegen.'
+				)}
+			</p>
+		{/if}
 		<div>
 			<label for="email" class="block text-sm">{$_('E-Mail')}</label>
 			<input

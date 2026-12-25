@@ -435,19 +435,23 @@ test('A5: zwei Angebote zur selben Zeit – nach Buchung des einen ist das ander
 test('G1/G2/G3: Termine im Kundenkonto', async ({ browser }) => {
 	const ctx = await browser.newContext();
 	const page = await ctx.newPage();
-	// Register + confirm the e-mail address (link from the captured mail)
+	// Register, then set the password via the link from the captured mail (confirms the address)
 	await page.goto('/konto/registrierung');
 	await page.waitForLoadState('networkidle');
 	await page.fill('#name', `${NAME} Konto`);
 	await page.fill('#email', KONTO_EMAIL);
+	await page.locator('button[type="submit"]').last().click();
+	await expect(page.locator('main')).toContainText('E-Mail gesendet');
+	const [verify] = await waitForMails(isTo(KONTO_EMAIL));
+	const link = new URL((verify.text ?? '').match(/https?:\/\/\S*passwort-reset\?token=\S+/)![0]);
+	await page.goto(link.pathname + link.search);
+	await page.waitForLoadState('networkidle');
 	await page.fill('input[name="password"]', KONTO_PASSWORD);
 	await page.fill('input[name="password_confirm"]', KONTO_PASSWORD);
-	await page.locator('button[type="submit"]').last().click();
-	await page.waitForURL('**/konto/anmelden?registered=1');
-	const [verify] = await waitForMails(isTo(KONTO_EMAIL));
-	const link = new URL((verify.text ?? '').match(/https?:\/\/\S*verify-email\?token=\S+/)![0]);
-	await page.goto(link.pathname + link.search);
-	await expect(page).toHaveURL(/verified=1/);
+	await page.locator('button[type="submit"]').first().click();
+	await page.waitForURL('**/konto/passwort-reset?geaendert');
+	await page.goto('/konto/anmelden');
+	await page.waitForLoadState('networkidle');
 	await page.fill('#email', KONTO_EMAIL);
 	await page.fill('input[name="password"]', KONTO_PASSWORD);
 	await page.locator('button[type="submit"]').first().click();

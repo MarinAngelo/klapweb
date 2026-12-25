@@ -7,8 +7,11 @@ export interface UserRecord {
 	email: string;
 	passwordHash: string;
 	name: string;
+	/** E-mail address proven (password was set via a link sent to it); without it no login */
 	verified: boolean;
 	createdAt: string;
+	/** Sessions started before this time are invalid (missing in older accounts) */
+	passwordChangedAt?: string;
 }
 
 function getUserStore() {
@@ -19,7 +22,7 @@ function getUserStore() {
 	return getBlobStore({ name: 'users', siteID, token, consistency: 'strong' });
 }
 
-// Separater Store für kurzlebige Tokens (Verifikation + Passwort-Reset)
+// Separater Store für kurzlebige Tokens (Registrierung + Passwort-Reset)
 // Key = Token-UUID → direkte Lookup ohne store.list()
 function getTokenStore() {
 	const siteID = env.NETLIFY_SITE_ID;
@@ -30,48 +33,53 @@ function getTokenStore() {
 }
 
 interface TokenRecord {
-	type: 'verify' | 'reset';
+	/** setup = registration (no account yet), reset = existing account */
+	type: 'setup' | 'reset';
 	email: string;
+	/** Name from the registration (setup only) */
+	name?: string;
 	expiresAt: string;
 }
+
+const HOUR_MS = 60 * 60 * 1000;
 
 function normalizeEmail(email: string): string {
 	return email.trim().toLowerCase();
 }
 
-export async function createUser(
+async function createToken(record: Omit<TokenRecord, 'expiresAt'>, ttlMs: number): Promise<string> {
+	const token = crypto.randomUUID();
+	await getTokenStore().setJSON(token, {
+		...record,
+		expiresAt: new Date(Date.now() + ttlMs).toISOString()
+	} satisfies TokenRecord);
+	return token;
+}
+
+/**
+ * Registration: only a token for the mail link (24 h), no account yet. The account is created
+ * when the password is set via that link (setPasswordByToken) — so nobody gets an account (and
+ * the bookings) of an address whose mailbox they cannot read.
+ * Address with a confirmed account → reset link instead (`existing`), same answer in the browser.
+ */
+export async function startRegistration(
 	email: string,
-	password: string,
 	name: string
-): Promise<{ user: UserRecord; verifyToken: string }> {
-	const store = getUserStore();
-	const tokenStore = getTokenStore();
+): Promise<{ token: string; name: string; existing: boolean }> {
 	const key = normalizeEmail(email);
-
-	const existing = await store.get(key, { type: 'json' });
-	if (existing) throw new Error('E-Mail bereits registriert');
-
-	const passwordHash = await bcrypt.hash(password, 12);
-	const verifyToken = crypto.randomUUID();
-
-	const user: UserRecord = {
-		id: crypto.randomUUID(),
-		email: key,
-		passwordHash,
+	const user = await getUserByEmail(key);
+	if (user?.verified) {
+		return {
+			token: await createToken({ type: 'reset', email: key }, HOUR_MS),
+			name: user.name,
+			existing: true
+		};
+	}
+	return {
+		token: await createToken({ type: 'setup', email: key, name }, 24 * HOUR_MS),
 		name,
-		verified: false,
-		createdAt: new Date().toISOString()
+		existing: false
 	};
-
-	const tokenRecord: TokenRecord = {
-		type: 'verify',
-		email: key,
-		expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
-	};
-
-	await Promise.all([store.setJSON(key, user), tokenStore.setJSON(verifyToken, tokenRecord)]);
-
-	return { user, verifyToken };
 }
 
 export async function getUserByEmail(email: string): Promise<UserRecord | null> {
@@ -86,66 +94,60 @@ export async function verifyPassword(email: string, password: string): Promise<U
 	return valid ? user : null;
 }
 
-export async function verifyEmail(token: string): Promise<boolean> {
-	const tokenStore = getTokenStore();
-	const record = (await tokenStore.get(token, { type: 'json' })) as TokenRecord | null;
-
-	if (!record || record.type !== 'verify') return false;
-	if (new Date(record.expiresAt) < new Date()) {
-		await tokenStore.delete(token).catch(() => {});
-		return false;
-	}
-
-	const store = getUserStore();
-	const user = (await store.get(record.email, { type: 'json' })) as UserRecord | null;
-	if (!user) return false;
-
-	await Promise.all([
-		store.setJSON(record.email, { ...user, verified: true }),
-		tokenStore.delete(token)
-	]);
-	return true;
-}
-
+/** Reset link (1 h); also confirms the address of older accounts that never did (setPasswordByToken) */
 export async function setResetToken(
 	email: string
 ): Promise<{ token: string; name: string } | null> {
-	const store = getUserStore();
-	const key = normalizeEmail(email);
-	const user = (await store.get(key, { type: 'json' })) as UserRecord | null;
+	const user = await getUserByEmail(email);
 	if (!user) return null;
-
-	const tokenStore = getTokenStore();
-	const token = crypto.randomUUID();
-
-	const tokenRecord: TokenRecord = {
-		type: 'reset',
-		email: key,
-		expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString()
+	return {
+		token: await createToken({ type: 'reset', email: user.email }, HOUR_MS),
+		name: user.name
 	};
-
-	await tokenStore.setJSON(token, tokenRecord);
-	return { token, name: user.name };
 }
 
-export async function resetPassword(token: string, newPassword: string): Promise<boolean> {
+/**
+ * Sets the password via a mail link (registration or reset). The link proves the mailbox → the
+ * account is confirmed; all sessions started before become invalid (isSessionValid).
+ */
+export async function setPasswordByToken(token: string, newPassword: string): Promise<boolean> {
 	const tokenStore = getTokenStore();
 	const record = (await tokenStore.get(token, { type: 'json' })) as TokenRecord | null;
 
-	if (!record || record.type !== 'reset') return false;
+	if (!record || (record.type !== 'reset' && record.type !== 'setup')) return false;
 	if (new Date(record.expiresAt) < new Date()) {
 		await tokenStore.delete(token).catch(() => {});
 		return false;
 	}
 
 	const store = getUserStore();
-	const user = (await store.get(record.email, { type: 'json' })) as UserRecord | null;
-	if (!user) return false;
+	const existing = await getUserByEmail(record.email);
+	if (!existing && record.type === 'reset') return false;
 
-	const passwordHash = await bcrypt.hash(newPassword, 12);
-	await Promise.all([
-		store.setJSON(record.email, { ...user, passwordHash }),
-		tokenStore.delete(token)
-	]);
+	const now = new Date().toISOString();
+	const user: UserRecord = {
+		id: existing?.id ?? crypto.randomUUID(),
+		email: record.email,
+		// Unconfirmed older account: its name may come from someone else
+		name: (existing?.verified ? existing.name : record.name) ?? existing?.name ?? '',
+		createdAt: existing?.createdAt ?? now,
+		passwordHash: await bcrypt.hash(newPassword, 12),
+		verified: true,
+		passwordChangedAt: now
+	};
+	await store.setJSON(record.email, user);
+	await tokenStore.delete(token);
 	return true;
+}
+
+/** Session gives access: confirmed account, started after the last password change */
+export function isSessionValid(
+	session: { userId: string; createdAt: string },
+	user: Pick<UserRecord, 'id' | 'verified' | 'passwordChangedAt'>
+): boolean {
+	return (
+		user.verified === true &&
+		session.userId === user.id &&
+		(!user.passwordChangedAt || session.createdAt >= user.passwordChangedAt)
+	);
 }
