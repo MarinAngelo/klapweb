@@ -262,7 +262,7 @@
 		"id": "ressourcen-buchung",
 		"title": "Ressourcenverwaltung (Ferienwohnung, Zimmer, Räume)",
 		"feature": "ressourcenbuchung",
-		"stand": "2026-12-22",
+		"stand": "2026-12-26",
 		"sources": [
 			"customtypes/_features/ressourcenbuchung",
 			"src/lib/server/ressourceBuchungen.ts",

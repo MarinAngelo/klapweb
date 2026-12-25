@@ -1,18 +1,26 @@
 /**
- * GET /api/bestaetige-buchung?id=...&token=...  (token = adminActionToken('bestaetige-buchung', id))
+ * /api/bestaetige-buchung?id=…&token=…  (token = adminActionToken('bestaetige-buchung', id))
  *
- * Bestätigt eine Buchungsanfrage und sendet die Bestätigungsmail an den Mieter.
+ * GET:  zeigt die Buchungsanfrage mit Knopf (nie beim Öffnen bestätigen: Mail-Scanner öffnen Links)
+ * POST: bestätigt die Anfrage und sendet die Bestätigungsmail an den Mieter
+ *       (&resend=true: nur die Mail erneut senden, Status bleibt)
  *
  * Tokens im CMS-Mailtext: {{Name}}, {{Ressource}}, {{RessourceUid}},
  *   {{Anreise}}, {{Abreise}}, {{Nächte}}, {{Personen}}, {{Zimmer}}, {{Total}}, {{Buchungsreferenz}}
  */
-import type { RequestHandler } from '@sveltejs/kit';
+import type { Cookies, RequestHandler } from '@sveltejs/kit';
+import { t } from '$lib/i18n/t';
 import { loadMailTheme } from '$lib/mailLayout.js';
 import { loadVariablesData, mailVariables } from '$lib/variables.js';
-import { getRessourceBuchung, updateRessourceBuchungStatus } from '$lib/server/ressourceBuchungen';
+import {
+	getRessourceBuchung,
+	updateRessourceBuchungStatus,
+	type RessourceBuchung
+} from '$lib/server/ressourceBuchungen';
 import { createClient } from '$lib/prismicio';
 import { maybeSendAnkunftsErinnerung } from '$lib/server/reminderMail';
 import { env } from '$env/dynamic/private';
+import { actionPage, html, operatorLang, type SafeHtml } from '$lib/server/actionPage';
 import { adminActionToken, isAuthorizedAdminAction } from '$lib/server/adminAuth';
 import {
 	confirmationGuestMail,
@@ -21,39 +29,96 @@ import {
 } from '$lib/server/ressourceMail';
 import { getMailFrom, getTextStyle } from '$lib/server/mailFrom';
 
-export const GET: RequestHandler = async ({ url, fetch, cookies }) => {
-	const id = url.searchParams.get('id');
-	if (!isAuthorizedAdminAction('bestaetige-buchung', id ?? '', url, cookies)) {
-		return html(403, 'Kein Zugriff');
-	}
-	if (!id) {
-		return html(400, 'Buchungs-ID fehlt');
-	}
+type Page = (status: number, body: SafeHtml | string) => Response;
 
-	let buchung;
+/** Link/form target on this page: id + action token (never the admin password) */
+function actionUrl(id: string, resend: boolean): string {
+	const token = adminActionToken('bestaetige-buchung', id);
+	return `?id=${encodeURIComponent(id)}&token=${token}${resend ? '&resend=true' : ''}`;
+}
+
+/** Shared by GET and POST: authorisation + booking, or the finished error page */
+async function open(
+	url: URL,
+	cookies: Cookies,
+	fetch: typeof globalThis.fetch
+): Promise<{ lang: string; page: Page; booking: RessourceBuchung } | Response> {
+	const lang = await operatorLang(fetch);
+	const page: Page = (status, body) =>
+		actionPage(status, lang, t('Buchung bestätigen', lang), body);
+
+	const id = url.searchParams.get('id') ?? '';
+	if (!isAuthorizedAdminAction('bestaetige-buchung', id, url, cookies)) {
+		return page(403, t('Kein Zugriff', lang));
+	}
+	if (!id) return page(400, t('Buchungs-ID fehlt', lang));
 	try {
-		buchung = await getRessourceBuchung(id);
+		const booking = await getRessourceBuchung(id);
+		return booking ? { lang, page, booking } : page(404, t('Buchung nicht gefunden', lang));
 	} catch (e) {
-		return html(500, `Fehler beim Laden der Buchung: ${e}`);
+		console.error('[bestaetige-buchung] Laden fehlgeschlagen:', e);
+		return page(500, t('Die Buchung konnte nicht geladen werden.', lang));
 	}
+}
 
-	if (!buchung) {
-		return html(404, 'Buchung nicht gefunden');
-	}
-	const forceResend = url.searchParams.get('resend') === 'true';
-	if (buchung.status === 'confirmed' && !forceResend) {
-		return html(
-			200,
-			`Buchung von ${buchung.name ?? '–'} (${buchung.von} – ${buchung.bis}) wurde bereits bestätigt. <a href="?id=${encodeURIComponent(id)}&token=${adminActionToken('bestaetige-buchung', id)}&resend=true">Bestätigungsmail erneut senden</a>`
-		);
-	}
+const details = (b: RessourceBuchung, lang: string) => html`
+	<p>
+		${t('Mieter', lang)}: ${b.name ?? '–'}${b.email ? ` (${b.email})` : ''}<br />
+		${b.ressourceName ?? b.ressourceUid}<br />
+		${t('Zeitraum', lang)}: ${b.von} – ${b.bis}
+	</p>
+`;
 
-	// Status auf confirmed setzen (nur wenn noch nicht bestätigt)
-	if (buchung.status !== 'confirmed') {
+const alreadyConfirmed = (b: RessourceBuchung, lang: string) => html`
+	<h1>${t('Diese Buchung wurde bereits bestätigt.', lang)}</h1>
+	${details(b, lang)}
+	<p>
+		<a href="${actionUrl(b.id, true)}">${t('Bestätigungsmail erneut senden', lang)}</a>
+	</p>
+`;
+
+export const GET: RequestHandler = async ({ url, fetch, cookies }) => {
+	const found = await open(url, cookies, fetch);
+	if (found instanceof Response) return found;
+	const { lang, page, booking } = found;
+
+	const confirmed = booking.status !== 'pending';
+	const resend = confirmed && url.searchParams.get('resend') === 'true';
+	if (confirmed && !resend) return page(200, alreadyConfirmed(booking, lang));
+
+	return page(
+		200,
+		html`
+			<h1>${t('Buchung bestätigen', lang)}</h1>
+			${details(booking, lang)}
+			<form method="POST" action="${actionUrl(booking.id, resend)}">
+				<button type="submit">
+					${resend
+						? t('Bestätigungsmail erneut senden', lang)
+						: t('Bestätigen und Mail an Mieter senden', lang)}
+				</button>
+			</form>
+		`
+	);
+};
+
+export const POST: RequestHandler = async ({ url, fetch, cookies }) => {
+	const found = await open(url, cookies, fetch);
+	if (found instanceof Response) return found;
+	const { lang, page } = found;
+	let buchung = found.booking;
+
+	if (buchung.status !== 'pending') {
+		// Clicked twice, or already further (checked in …): never reset the status
+		if (url.searchParams.get('resend') !== 'true') {
+			return page(200, alreadyConfirmed(buchung, lang));
+		}
+	} else {
 		try {
-			buchung = await updateRessourceBuchungStatus(id, 'confirmed');
+			buchung = await updateRessourceBuchungStatus(buchung.id, 'confirmed');
 		} catch (e) {
-			return html(500, `Fehler beim Bestätigen: ${e}`);
+			console.error('[bestaetige-buchung] Bestätigen fehlgeschlagen:', e);
+			return page(500, t('Die Buchung konnte nicht bestätigt werden.', lang));
 		}
 	}
 
@@ -105,31 +170,21 @@ export const GET: RequestHandler = async ({ url, fetch, cookies }) => {
 		}
 	}
 
-	return html(
+	return page(
 		200,
-		`
-		<strong>Buchung bestätigt ✓</strong><br><br>
-		Mieter: ${buchung.name ?? '–'}<br>
-		Zeitraum: ${buchung.von} – ${buchung.bis}<br>
-		${
-			!buchung.email
-				? 'Keine E-Mail-Adresse hinterlegt.'
+		html`
+			<h1>${t('Buchung bestätigt', lang)} ✓</h1>
+			${details(buchung, lang)}
+			${!buchung.email
+				? html`<p>${t('Keine E-Mail-Adresse hinterlegt.', lang)}</p>`
 				: !resendKey || !emailFrom
-					? '<em>Mail-Env-Vars nicht gesetzt (lokal) — kein Mail gesendet.</em>'
+					? html`<p class="error">
+							${t('Der E-Mail-Versand ist nicht eingerichtet. Es wurde keine Mail gesendet.', lang)}
+						</p>`
 					: mailGesendet
-						? `Bestätigungsmail wurde an <strong>${buchung.email}</strong> gesendet.`
-						: `E-Mail fehlgeschlagen: ${mailFehler || '–'}`
-		}
-		<p style="margin-top:1.5rem;font-size:0.8rem;color:#888;font-family:monospace;">CMS: ${cmsDebug}</p>
-	`
+						? html`<p>${t('E-Mail gesendet an', lang)}: <strong>${buchung.email}</strong></p>`
+						: html`<p class="error">${t('E-Mail fehlgeschlagen', lang)}: ${mailFehler || '–'}</p>`}
+			<p class="debug">CMS: ${cmsDebug}</p>
+		`
 	);
 };
-
-function html(status: number, body: string) {
-	return new Response(
-		`<!doctype html><html><head><meta charset="utf-8"><title>Buchung bestätigen</title>
-		<style>body{font-family:sans-serif;padding:2rem;max-width:600px;margin:0 auto;line-height:1.6}</style>
-		</head><body>${body}</body></html>`,
-		{ status, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-	);
-}

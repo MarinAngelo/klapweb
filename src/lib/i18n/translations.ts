@@ -5518,6 +5518,96 @@ export const translations: Record<string, Record<string, string>> = {
 	'Alle Buchungen dieser Ressource auswählen': {
 		'de-ch': 'Alle Buchungen dieser Ressource auswählen',
 		'en-us': 'Select all bookings of this resource'
+	},
+	// Pages behind the action links in operator e-mails (src/lib/server/actionPage.ts)
+	'Buchung bestätigen': { 'de-ch': 'Buchung bestätigen', 'en-us': 'Confirm booking' },
+	'Kein Zugriff': { 'de-ch': 'Kein Zugriff', 'en-us': 'No access' },
+	'Buchungs-ID fehlt': { 'de-ch': 'Buchungs-ID fehlt', 'en-us': 'Booking ID missing' },
+	'Die Buchung konnte nicht geladen werden.': {
+		'de-ch': 'Die Buchung konnte nicht geladen werden.',
+		'en-us': 'The booking could not be loaded.'
+	},
+	Mieter: { 'de-ch': 'Mieter', 'en-us': 'Guest' },
+	'Diese Buchung wurde bereits bestätigt.': {
+		'de-ch': 'Diese Buchung wurde bereits bestätigt.',
+		'en-us': 'This booking has already been confirmed.'
+	},
+	'Bestätigungsmail erneut senden': {
+		'de-ch': 'Bestätigungsmail erneut senden',
+		'en-us': 'Send confirmation e-mail again'
+	},
+	'Bestätigen und Mail an Mieter senden': {
+		'de-ch': 'Bestätigen und Mail an Mieter senden',
+		'en-us': 'Confirm and e-mail the guest'
+	},
+	'Die Buchung konnte nicht bestätigt werden.': {
+		'de-ch': 'Die Buchung konnte nicht bestätigt werden.',
+		'en-us': 'The booking could not be confirmed.'
+	},
+	'Buchung bestätigt': { 'de-ch': 'Buchung bestätigt', 'en-us': 'Booking confirmed' },
+	'Keine E-Mail-Adresse hinterlegt.': {
+		'de-ch': 'Keine E-Mail-Adresse hinterlegt.',
+		'en-us': 'No e-mail address on file.'
+	},
+	'Der E-Mail-Versand ist nicht eingerichtet. Es wurde keine Mail gesendet.': {
+		'de-ch': 'Der E-Mail-Versand ist nicht eingerichtet. Es wurde keine Mail gesendet.',
+		'en-us': 'E-mail sending is not set up. No e-mail was sent.'
+	},
+	'E-Mail gesendet an': { 'de-ch': 'E-Mail gesendet an', 'en-us': 'E-mail sent to' },
+	'E-Mail fehlgeschlagen': { 'de-ch': 'E-Mail fehlgeschlagen', 'en-us': 'E-mail failed' },
+	'Abrechnung freigeben': { 'de-ch': 'Abrechnung freigeben', 'en-us': 'Approve final bill' },
+	'Diese Abrechnung wurde bereits freigegeben.': {
+		'de-ch': 'Diese Abrechnung wurde bereits freigegeben.',
+		'en-us': 'This final bill has already been approved.'
+	},
+	'Freigegebener Betrag': { 'de-ch': 'Freigegebener Betrag', 'en-us': 'Approved amount' },
+	'Freigegeben am': { 'de-ch': 'Freigegeben am', 'en-us': 'Approved on' },
+	'Abrechnung erneut senden': {
+		'de-ch': 'Abrechnung erneut senden',
+		'en-us': 'Send final bill again'
+	},
+	'keine erledigten Aufgaben': {
+		'de-ch': 'keine erledigten Aufgaben',
+		'en-us': 'no completed tasks'
+	},
+	'Berechnetes Total': { 'de-ch': 'Berechnetes Total', 'en-us': 'Calculated total' },
+	'Manuelle Korrektur': { 'de-ch': 'Manuelle Korrektur', 'en-us': 'Manual correction' },
+	'EUR-Tageskurs momentan nicht verfügbar.': {
+		'de-ch': 'EUR-Tageskurs momentan nicht verfügbar.',
+		'en-us': 'EUR daily rate currently unavailable.'
+	},
+	'Interne Notiz (optional, erscheint nicht in der Mieter-Mail)': {
+		'de-ch': 'Interne Notiz (optional, erscheint nicht in der Mieter-Mail)',
+		'en-us': 'Internal note (optional, not shown in the guest e-mail)'
+	},
+	'Freigeben und Abrechnung an Mieter senden': {
+		'de-ch': 'Freigeben und Abrechnung an Mieter senden',
+		'en-us': 'Approve and send final bill to guest'
+	},
+	'Ungültiger Betrag': { 'de-ch': 'Ungültiger Betrag', 'en-us': 'Invalid amount' },
+	'Abrechnung freigegeben': { 'de-ch': 'Abrechnung freigegeben', 'en-us': 'Final bill approved' },
+	'Interne Notiz': { 'de-ch': 'Interne Notiz', 'en-us': 'Internal note' },
+	'Aufgabe freigeben': { 'de-ch': 'Aufgabe freigeben', 'en-us': 'Approve task' },
+	'Annahme-ID fehlt': { 'de-ch': 'Annahme-ID fehlt', 'en-us': 'Task acceptance ID missing' },
+	'Die Aufgabe konnte nicht geladen werden.': {
+		'de-ch': 'Die Aufgabe konnte nicht geladen werden.',
+		'en-us': 'The task could not be loaded.'
+	},
+	'Annahme nicht gefunden': {
+		'de-ch': 'Annahme nicht gefunden',
+		'en-us': 'Task acceptance not found'
+	},
+	'Diese Aufgabe wurde bereits freigegeben.': {
+		'de-ch': 'Diese Aufgabe wurde bereits freigegeben.',
+		'en-us': 'This task has already been approved.'
+	},
+	'Freigeben und Bestätigungsmail senden': {
+		'de-ch': 'Freigeben und Bestätigungsmail senden',
+		'en-us': 'Approve and send confirmation e-mail'
+	},
+	'Die Aufgabe konnte nicht freigegeben werden.': {
+		'de-ch': 'Die Aufgabe konnte nicht freigegeben werden.',
+		'en-us': 'The task could not be approved.'
 	}
 };
 
