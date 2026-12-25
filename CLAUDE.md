@@ -501,7 +501,7 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 - **Projektname:** kein Formularfeld; `/api/invoice` übernimmt «Registrierter Domainname», sonst leer → im Bestelleingang editierbar, solange keine Rechnung existiert (`setOrderProject`), erscheint als «Projektname: …» auf der Rechnung (Rechnung speichert `extraLines`, damit das PDF im Admin gleich aussieht)
 - **Sperre:** «Erledigt» mit Rechnung → nur noch «Storniert»; «Storniert» storniert eine unbezahlte Rechnung (bezahlt → Hinweis «Rückerstattung prüfen») und ist endgültig
 - Paket-Prüfung (`packageCheck.ts`) zählt nicht stornierte Bestellungen mit Paket (`orderRefs`), auch ohne Rechnung
-- Event-Tickets (gegen Rechnung über `/api/invoice`, bar über `/api/create-invoice-bar`, `source: 'event'`) und Terminbuchungen gehören nicht dazu; Mail-Vorschau unter `/admin/rechnungen/e-mails`
+- Event-Tickets (gegen Rechnung und bar über `/api/invoice`, `source: 'event'`) und Terminbuchungen gehören nicht dazu; Mail-Vorschau unter `/admin/rechnungen/e-mails`
 
 ### Kunden-Management (`/admin/kunden`)
 
@@ -550,13 +550,16 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 **"Bar"-Zahlungen:**
 
 - Shop-Bestellungen bar laufen über `/api/invoice` (`paymentMethod: 'bar'`, siehe Bestelleingang)
-- `/api/create-invoice-bar` nur noch für Event-Tickets bar (Rechnung `source: 'event'` + Kunde + Anmeldung)
+- Event-Tickets bar ebenso (Rechnung `source: 'event'` + Kunde + Anmeldung, Mail `barRegistrationMail`); `/api/create-invoice-bar` gibt es nicht mehr
+
+**Öffentlicher Endpunkt mit Mailversand** (`/api/invoice`): Titel, Preise und Empfänger (Betrieb, Eventverantwortliche) **nie aus dem Request**, nur UIDs → Prismic. Events über `readEventCheckout()`/`eventTicketPrice()` (`src/lib/server/eventCheckout.ts`, auch für die Bestellübersicht; `eventPrice` nur bei Preisspanne, muss darin liegen), Formularfelder nur über `cleanCheckoutFields()` (`checkoutRequest.ts`: eine E-Mail-Adresse, Längen, keine Links/Zeilenumbrüche in Namen), max. 10 Anfragen / 10 Min pro IP und Instanz. Unbekanntes Angebot oder Feature aus → 404
+
 - Rechnung mit `paymentStatus: 'offen'`, `paymentMethod: 'bar'`, kein Rechnungs-Mail an den Kunden
 
 **Duplikat-Prüfung:**
 
 - `/api/save-customer`: E-Mail → Name fallback
-- `/api/create-invoice-bar`: gleiche Prüfung
+- `/api/invoice`: `rememberCustomer()`, gleiche Prüfung
 - Status 409 Conflict wenn Kunde existiert (wird nicht zweimal gespeichert)
 
 ### Environment Variables (E-Mail)

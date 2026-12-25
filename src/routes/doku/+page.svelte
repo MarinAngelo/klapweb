@@ -2549,8 +2549,8 @@
 					>
 					<tr
 						><td><strong>Bar</strong></td><td
-							>POST <code>/api/save-customer</code> → Netlify Blobs <code>kunden</code> + POST zu
-							Netlify Forms (<code>beauftragung_bar</code>)</td
+							>POST <code>/api/invoice</code> (<code>paymentMethod: 'bar'</code>) → Rechnung ohne
+							Mail-Versand der Rechnung → Netlify Blobs <code>kunden</code></td
 						><td>Ja</td></tr
 					>
 				</tbody>
@@ -2962,8 +2962,8 @@
 					>
 					<tr
 						><td><strong>Bar-Zahlung</strong></td><td
-							>Checkout Zahlungsart "Bar" → API /api/create-invoice-bar erstellt Rechnung + Kunde
-							(keine E-Mail)</td
+							>Checkout Zahlungsart "Bar" → API /api/invoice erstellt Rechnung + Kunde (Rechnung
+							ohne E-Mail an den Kunden)</td
 						></tr
 					>
 					<tr
@@ -3071,8 +3071,8 @@
 					>
 					<tr
 						><td><strong>E-Commerce Bar</strong></td><td
-							>Checkout → Zahlungsart "Bar" → API /api/create-invoice-bar speichert Kunde
-							automatisch mit paymentMethod='bar'</td
+							>Checkout → Zahlungsart "Bar" → API /api/invoice speichert Kunde automatisch mit
+							paymentMethod='bar'</td
 						></tr
 					>
 					<tr
@@ -3090,104 +3090,50 @@
 			</div>
 		</section>
 
-		<section id="arch-api-create-invoice-bar">
-			<h2>API: Bar-Zahlung <code class="slice-tag">/api/create-invoice-bar</code></h2>
+		<section id="arch-api-invoice">
+			<h2>API: Bestellung und Event-Ticket <code class="slice-tag">/api/invoice</code></h2>
 			<p>
-				Erstellt Rechnung + Kunde für Bar-Zahlungen aus E-Commerce-Checkout. Keine E-Mail-Versand,
-				Rechnung ist sofort bezahlt (paymentStatus: 'offen' aber paymentMethod: 'bar' signalisiert
-				Bar-Zahlung).
+				Einziger Endpunkt für Bestellungen und Event-Tickets, gegen Rechnung und bar. Er ist
+				öffentlich und verschickt Mails: Titel, Preise, Zusatzkosten und die Adresse der
+				Eventverantwortlichen kommen immer aus Prismic, nie aus der Anfrage.
 			</p>
 
 			<p class="table-label">Request (POST)</p>
 			<table>
-				<thead><tr><th>Feld</th><th>Typ</th><th>Beschreibung</th></tr></thead>
+				<thead><tr><th>Feld</th><th>Beschreibung</th></tr></thead>
 				<tbody>
-					<tr><td><code>date</code></td><td>ISO String</td><td>Rechnungs-Datum</td></tr>
-					<tr><td><code>paymentMethod</code></td><td>String</td><td>Fest: 'bar'</td></tr>
 					<tr
-						><td><code>service</code>, <code>amount</code>, <code>currency</code></td><td
-							>String / Number</td
-						><td>Leistung und Betrag</td></tr
+						><td><code>data</code>, <code>labels</code></td><td
+							>Formularfelder (geprüft in <code>checkoutRequest.ts</code>: eine gültige E-Mail,
+							begrenzte Längen, keine Links in Namen)</td
+						></tr
 					>
 					<tr
-						><td><code>vorname</code>, <code>nachname</code></td><td>String</td><td
-							>Name (erforderlich)</td
+						><td><code>serviceKey</code> / <code>cart</code></td><td
+							>UID der Seite bzw. des Events / Warenkorb-Referenzen</td
+						></tr
+					>
+					<tr
+						><td><code>isEventCheckout</code>, <code>eventPrice</code></td><td
+							>Event-Ticket; gewählter Preis nur bei Events mit Preisspanne (<code
+								>eventCheckout.ts</code
+							>)</td
 						></tr
 					>
 					<tr
 						><td
-							><code>firma</code>, <code>email</code>, <code>adresse</code>, <code>plz</code>,
-							<code>ort</code>, <code>land</code></td
-						><td>String (optional)</td><td>Kontaktdaten</td></tr
-					>
-					<tr
-						><td><code>discountCode</code></td><td>String (optional)</td><td
-							>Rabatt-Code (wird in Notizen gespeichert)</td
-						></tr
+							><code>paymentMethod</code>, <code>selectedCurrency</code>,
+							<code>discountCode</code>, <code>lang</code></td
+						><td>Zahlungsart, Währung, Rabatt-Code, Sprache</td></tr
 					>
 				</tbody>
 			</table>
 
-			<p class="table-label">Response</p>
-			<table>
-				<thead><tr><th>Status</th><th>Body</th></tr></thead>
-				<tbody>
-					<tr
-						><td>200 OK</td><td
-							><code>&#123;"ok": true, "invoiceNumber": "INV-1719914400000"&#125;</code></td
-						></tr
-					>
-					<tr><td>500 Error</td><td><code>&#123;"ok": false&#125;</code></td></tr>
-				</tbody>
-			</table>
-
-			<div class="callout">
-				<strong>Duplikat-Prüfung:</strong> Kunde wird nur gespeichert wenn nicht bereits existent (E-Mail
-				primär). Rechnung wird immer erstellt.
-			</div>
-		</section>
-
-		<section id="arch-api-invoice">
-			<h2>API: Rechnung (E-Commerce) <code class="slice-tag">/api/invoice</code></h2>
+			<p class="table-label">Fehler</p>
 			<p>
-				Erstellt Rechnung + Kunde für "Rechnung" Zahlungen aus E-Commerce-Checkout. Generiert PDF,
-				versendet E-Mail an Kunden und Geschäft, aktualisiert Status zu 'gesendet'.
+				400 ungültige Angaben, 404 unbekanntes Angebot oder Funktion nicht aktiv, 409 Paket fehlt,
+				429 mehr als 10 Anfragen in 10 Minuten pro IP, 503 Prismic oder Wechselkurs nicht verfügbar.
 			</p>
-
-			<p class="table-label">Request (POST)</p>
-			<table>
-				<thead><tr><th>Feld</th><th>Typ</th><th>Beschreibung</th></tr></thead>
-				<tbody>
-					<tr
-						><td><code>data</code></td><td>Object</td><td
-							>Checkout-Formular-Daten (Kundendaten + Adresse)</td
-						></tr
-					>
-					<tr><td><code>labels</code></td><td>Object</td><td>i18n-Labels für Rechnungs-PDF</td></tr>
-					<tr
-						><td><code>serviceKey</code></td><td>String</td><td
-							>Leistungs-Schlüssel (z.B. 'webdesign')</td
-						></tr
-					>
-					<tr><td><code>selectedCurrency</code></td><td>String</td><td>Währung (z.B. 'CHF')</td></tr
-					>
-					<tr><td><code>discountCode</code></td><td>String (optional)</td><td>Rabatt-Code</td></tr>
-				</tbody>
-			</table>
-
-			<p class="table-label">Response</p>
-			<table>
-				<thead><tr><th>Feld</th><th>Wert</th></tr></thead>
-				<tbody>
-					<tr><td><code>ok</code></td><td>true wenn erfolgreich, false bei Fehler</td></tr>
-					<tr><td><code>invoiceNumber</code></td><td>String (z.B. "INV-1719914400000")</td></tr>
-				</tbody>
-			</table>
-
-			<div class="callout">
-				<strong>Automatisch:</strong> PDF-Generierung, Kunden-Speicherung (mit Duplikat-Prüfung), E-Mail
-				an Kunden + Geschäft. Status: 200 OK bei erfolgreicher E-Mail-Versand, 500 Error wenn E-Mail fehlschlägt.
-			</div>
 		</section>
 
 		<section id="arch-api-save-customer">
@@ -3280,7 +3226,8 @@
 					<tr><td>1. Checkout-Form</td><td>Kundenangaben + Leistung auswählen</td></tr>
 					<tr><td>2. Zahlungsart wählen</td><td>Benutzer wählt "Bar"</td></tr>
 					<tr
-						><td>3. API-Call</td><td>POST /api/create-invoice-bar mit Kundenangaben + Leistung</td
+						><td>3. API-Call</td><td
+							>POST /api/invoice mit Kundenangaben + UID der Leistung (paymentMethod='bar')</td
 						></tr
 					>
 					<tr

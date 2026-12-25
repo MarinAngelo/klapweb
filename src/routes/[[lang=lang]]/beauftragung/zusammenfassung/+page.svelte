@@ -41,7 +41,6 @@
 		priceRange?: number | null;
 		additionalCostChf?: number | null;
 		additionalCostLabel?: string | null;
-		eventManagerEmail?: string | null;
 	};
 
 	interface CheckoutData {
@@ -85,7 +84,8 @@
 	let customEventPrice: number = data.priceRange ?? data.product?.price ?? 0;
 	const minEventPrice = data.product?.price ?? 0;
 	function clampEventPrice() {
-		if (customEventPrice < minEventPrice) customEventPrice = minEventPrice;
+		const max = data.priceRange ?? minEventPrice;
+		customEventPrice = Math.min(Math.max(Number(customEventPrice) || 0, minEventPrice), max);
 	}
 
 	// Discount code (shared input: DiscountCodeInput.svelte)
@@ -215,147 +215,64 @@
 		const serviceParam = encodeURIComponent(serviceKey);
 		const labelParam = encodeURIComponent(displayLabel);
 
-		// Shop orders (both payment methods) and event tickets «gegen Rechnung» → /api/invoice
-		// (prices on the server, order intake /admin/bestellungen); event tickets «bar» below
-		if (selectedPayment === 'rechnung' || (selectedPayment === 'bar' && !data.isEventCheckout)) {
-			try {
-				const resp = await fetch('/api/invoice', {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({
-						data: checkoutData.data,
-						labels: checkoutData.labels,
-						serviceKey,
-						selectedCurrency,
-						discountCode: appliedCode || undefined,
-						paymentMethod: selectedPayment,
-						...(isCart && { cart: data.cartSpec, lang }),
-						...(data.isEventCheckout && {
-							isEventCheckout: true,
-							eventPrice: grandTotal,
-							eventLabel: displayLabel,
-							eventManagerEmail: data.eventManagerEmail ?? null
-						})
-					})
-				});
-				if (!resp.ok) {
-					const err = await resp.json().catch(() => ({}));
-					if ((err as { code?: string }).code === 'package_required') {
-						missingPackages =
-							(err as { packages?: Array<{ uid: string; title: string }> }).packages ?? [];
-						isLoading = false;
-						return;
-					}
-					orderError =
-						(err as { error?: string }).error ?? t('Ein Fehler ist aufgetreten.', lang, du, ich);
-					isLoading = false;
-					return;
-				}
-				if (data.isEventCheckout && data.eventUid) {
-					fetch('/api/event-ticket', {
-						method: 'POST',
-						headers: { 'Content-Type': 'application/json' },
-						body: JSON.stringify({ eventUid: data.eventUid })
-					}).catch(() => {});
-				}
-				// No invoice number = «Rechnung erst bei erledigter Bestellung» → confirmation text without
-				// «Rechnung versandt»
-				const result = (await resp.json().catch(() => ({}))) as { invoiceNumber?: string };
-				const laterParam = result.invoiceNumber ? '' : '&rechnung=spaeter';
-				sessionStorage.removeItem('checkoutData');
-				if (isCart) clearCart();
-				sessionStorage.removeItem('preferredCurrency');
-				goto(
-					`/beauftragung/bestaetigung?method=${selectedPayment}&service=${serviceParam}&label=${labelParam}${laterParam}${noChromeParam}${eventCheckoutParam}${returnUrlParam}`
-				);
-			} catch {
-				orderError = t('Verbindungsfehler. Bitte versuchen Sie es erneut.', lang, du, ich);
-				isLoading = false;
-			}
-			return;
-		}
-
-		if (selectedPayment === 'bar') {
-			// Rechnung + Kundendaten erstellen
-			fetch('/api/create-invoice-bar', {
+		// Shop orders and event tickets, both payment methods → /api/invoice (titles, prices and mail
+		// recipients are resolved on the server)
+		try {
+			const resp = await fetch('/api/invoice', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
-					date: new Date().toISOString(),
-					paymentMethod: 'bar',
-					service: data.product?.label ?? serviceParam,
-					amount: grandTotal,
-					currency: selectedCurrency,
+					data: checkoutData.data,
+					labels: checkoutData.labels,
+					serviceKey: data.isEventCheckout ? data.eventUid : serviceKey,
+					lang,
+					selectedCurrency,
 					discountCode: appliedCode || undefined,
-					vorname: checkoutData.data['vorname'],
-					nachname: checkoutData.data['nachname'],
-					firma: checkoutData.data['firma'],
-					email: checkoutData.data['email'],
-					adresse: checkoutData.data['adresse'],
-					plz: checkoutData.data['plz'],
-					ort: checkoutData.data['ort'],
-					land: checkoutData.data['land'],
+					paymentMethod: selectedPayment,
+					...(isCart && { cart: data.cartSpec }),
 					...(data.isEventCheckout && {
 						isEventCheckout: true,
-						eventUid: serviceKey,
-						eventLabel: displayLabel,
-						eventManagerEmail: data.eventManagerEmail ?? null,
-						labels: checkoutData.labels
+						...(data.priceRange && { eventPrice: customEventPrice })
 					})
 				})
-			}).catch(() => {});
-
-			// Dev-Modus: Netlify-POST überspringen
-			if (import.meta.env.DEV || data.isEventCheckout) {
-				sessionStorage.removeItem('checkoutData');
-				if (isCart) clearCart();
-				sessionStorage.removeItem('preferredCurrency');
-				goto(
-					`/beauftragung/bestaetigung?method=bar&service=${serviceParam}&label=${labelParam}${noChromeParam}${eventCheckoutParam}${returnUrlParam}`
-				);
-				return;
-			}
-			try {
-				const params = new URLSearchParams();
-				params.set('form-name', 'beauftragung_bar');
-				for (const [k, v] of Object.entries(checkoutData.data)) {
-					params.set(k, v);
-				}
-				if (grandTotal !== null) {
-					params.set('preis', formatPrice(grandTotal, selectedCurrency));
-				}
-				const resp = await fetch('/api/form', {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-					body: params.toString()
-				});
-				if (!resp.ok) {
-					orderError = t(
-						'Übermittlung fehlgeschlagen. Bitte versuchen Sie es erneut.',
-						lang,
-						du,
-						ich
-					);
+			});
+			if (!resp.ok) {
+				const err = await resp.json().catch(() => ({}));
+				if ((err as { code?: string }).code === 'package_required') {
+					missingPackages =
+						(err as { packages?: Array<{ uid: string; title: string }> }).packages ?? [];
 					isLoading = false;
 					return;
 				}
-				if (data.isEventCheckout && data.eventUid) {
-					fetch('/api/event-ticket', {
-						method: 'POST',
-						headers: { 'Content-Type': 'application/json' },
-						body: JSON.stringify({ eventUid: data.eventUid })
-					}).catch(() => {});
-				}
-				sessionStorage.removeItem('checkoutData');
-				if (isCart) clearCart();
-				sessionStorage.removeItem('preferredCurrency');
-				goto(
-					`/beauftragung/bestaetigung?method=bar&service=${serviceParam}&label=${labelParam}${noChromeParam}${eventCheckoutParam}${returnUrlParam}`
+				orderError = t(
+					(err as { error?: string }).error ?? 'Ein Fehler ist aufgetreten.',
+					lang,
+					du,
+					ich
 				);
-			} catch {
-				orderError = t('Verbindungsfehler. Bitte versuchen Sie es erneut.', lang, du, ich);
 				isLoading = false;
+				return;
 			}
+			if (data.isEventCheckout && data.eventUid) {
+				fetch('/api/event-ticket', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ eventUid: data.eventUid })
+				}).catch(() => {});
+			}
+			// No invoice number = «Rechnung erst bei erledigter Bestellung» → confirmation text without
+			// «Rechnung versandt»
+			const result = (await resp.json().catch(() => ({}))) as { invoiceNumber?: string };
+			const laterParam = result.invoiceNumber ? '' : '&rechnung=spaeter';
+			sessionStorage.removeItem('checkoutData');
+			if (isCart) clearCart();
+			sessionStorage.removeItem('preferredCurrency');
+			goto(
+				`/beauftragung/bestaetigung?method=${selectedPayment}&service=${serviceParam}&label=${labelParam}${laterParam}${noChromeParam}${eventCheckoutParam}${returnUrlParam}`
+			);
+		} catch {
+			orderError = t('Verbindungsfehler. Bitte versuchen Sie es erneut.', lang, du, ich);
+			isLoading = false;
 		}
 	}
 
