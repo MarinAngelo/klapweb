@@ -4,13 +4,19 @@
  *
  * POST /api/freigabe-abrechnung?id=…&token=…
  *   → Speichert freigegebenen Betrag, sendet definitive Abrechnung an Mieter
+ *     (bereits freigegeben: nur mit &resend=true erneut)
  */
-import type { RequestHandler } from '@sveltejs/kit';
-import { getRessourceBuchung, updateRessourceBuchung } from '$lib/server/ressourceBuchungen';
+import type { Cookies, RequestHandler } from '@sveltejs/kit';
+import { t } from '$lib/i18n/t';
+import {
+	getRessourceBuchung,
+	updateRessourceBuchung,
+	type RessourceBuchung
+} from '$lib/server/ressourceBuchungen';
 import { listAnnahmenFuerBuchung, berechneCredits } from '$lib/server/aufgaben';
 import { fetchExchangeRates } from '$lib/utils/exchangeRates.server';
 import { env } from '$env/dynamic/private';
-import type { Cookies } from '@sveltejs/kit';
+import { actionPage, html, operatorLang, type SafeHtml } from '$lib/server/actionPage';
 import { adminActionToken, isAuthorizedAdminAction } from '$lib/server/adminAuth';
 import { getMailFrom, getTextStyle } from '$lib/server/mailFrom';
 import { finalBillingMail } from '$lib/server/ressourceMail';
@@ -28,41 +34,64 @@ function fmtDatum(iso: string) {
 	return `${d}.${m}.${y}`;
 }
 
-function auth(url: URL, cookies: Cookies): boolean {
-	return isAuthorizedAdminAction(
-		'freigabe-abrechnung',
-		url.searchParams.get('id') ?? '',
-		url,
-		cookies
-	);
-}
-
 /** Query string for links/forms on this page: id + action token (never the admin password) */
 function authQuery(id: string): string {
 	return `id=${encodeURIComponent(id)}&token=${adminActionToken('freigabe-abrechnung', id)}`;
 }
 
-// ── GET: Freigabe-Formular ─────────────────────────────────────────────────────
-export const GET: RequestHandler = async ({ url, cookies }) => {
-	if (!auth(url, cookies)) return html(403, '<p>Kein Zugriff.</p>');
+type Page = (status: number, body: SafeHtml | string) => Response;
 
-	const id = url.searchParams.get('id');
-	if (!id) return html(400, '<p>Buchungs-ID fehlt.</p>');
+/** Shared by GET and POST: authorisation + booking, or the finished page (error, already done) */
+async function open(
+	url: URL,
+	cookies: Cookies,
+	fetch: typeof globalThis.fetch
+): Promise<
+	{ lang: string; page: Page; id: string; buchung: RessourceBuchung; resend: boolean } | Response
+> {
+	const lang = await operatorLang(fetch);
+	const page: Page = (status, body) =>
+		actionPage(status, lang, t('Abrechnung freigeben', lang), body);
 
+	const id = url.searchParams.get('id') ?? '';
+	if (!isAuthorizedAdminAction('freigabe-abrechnung', id, url, cookies)) {
+		return page(403, t('Kein Zugriff', lang));
+	}
+	if (!id) return page(400, t('Buchungs-ID fehlt', lang));
 	const buchung = await getRessourceBuchung(id).catch(() => null);
-	if (!buchung) return html(404, '<p>Buchung nicht gefunden.</p>');
+	if (!buchung) return page(404, t('Buchung nicht gefunden', lang));
 
-	if (buchung.status === 'abgerechnet') {
-		return html(
+	const resend = url.searchParams.get('resend') === 'true';
+	if (buchung.status === 'abgerechnet' && !resend) {
+		return page(
 			200,
+			html`
+				<h1>${t('Diese Abrechnung wurde bereits freigegeben.', lang)}</h1>
+				<p>
+					<strong>${t('Freigegebener Betrag', lang)}:</strong> ${fmt(buchung.abrechnungBetrag ?? 0)}
+				</p>
+				<p>
+					${t('Freigegeben am', lang)}:
+					${buchung.abrechnungFreigegebenAt
+						? new Date(buchung.abrechnungFreigegebenAt).toLocaleString('de-CH', {
+								timeZone: 'Europe/Zurich'
+							})
+						: '–'}
+				</p>
+				<p>
+					<a href="?${authQuery(id)}&resend=true">${t('Abrechnung erneut senden', lang)}</a>
+				</p>
 			`
-			<p>✓ Diese Abrechnung wurde bereits freigegeben.</p>
-			<p><strong>Freigegebener Betrag:</strong> ${fmt(buchung.abrechnungBetrag ?? 0)}</p>
-			<p>Freigegeben am: ${buchung.abrechnungFreigegebenAt ? new Date(buchung.abrechnungFreigegebenAt).toLocaleString('de-CH') : '–'}</p>
-			<br><a href="?${authQuery(id)}&resend=true">Abrechnung erneut senden</a>
-		`
 		);
 	}
+	return { lang, page, id, buchung, resend };
+}
+
+// ── GET: Freigabe-Formular ─────────────────────────────────────────────────────
+export const GET: RequestHandler = async ({ url, cookies, fetch }) => {
+	const found = await open(url, cookies, fetch);
+	if (found instanceof Response) return found;
+	const { lang, page, id, buchung, resend } = found;
 
 	const annahmen = await listAnnahmenFuerBuchung(id).catch(() => []);
 	const erledigt = annahmen.filter((a) => a.status === 'erledigt');
@@ -73,75 +102,82 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 	const eurRate = rates.EUR;
 	const vorschlagEur = eurRate ? Math.round(vorschlag * eurRate * 100) / 100 : null;
 
-	const aufgabenRows = erledigt.length
-		? erledigt
-				.map(
-					(a) => `
-			<tr>
-				<td>${a.aufgabeTitel}</td>
-				<td style="text-align:right">− ${fmt(berechneCredits(a))}</td>
-			</tr>`
-				)
-				.join('')
-		: '<tr><td colspan="2" style="color:#888">(keine erledigten Aufgaben)</td></tr>';
-
-	const resend = url.searchParams.get('resend') === 'true';
-
-	return html(
+	return page(
 		200,
+		html`
+			<h1>${t('Abrechnung freigeben', lang)}</h1>
+			<h2>${buchung.ressourceName ?? buchung.ressourceUid}</h2>
+			<p>
+				<strong>${buchung.name ?? '–'}</strong>${buchung.email ? ` <${buchung.email}>` : ''}<br />
+				${fmtDatum(buchung.von)} – ${fmtDatum(buchung.bis)} · ${t('Personen', lang)}:
+				${buchung.personen}
+			</p>
+
+			<table>
+				<tbody>
+					<tr>
+						<td>${t('Mietpreis', lang)}</td>
+						<td class="amount">${fmt(buchung.preisCHF)}</td>
+					</tr>
+					${erledigt.length
+						? erledigt.map(
+								(a) =>
+									html`<tr>
+										<td>${a.aufgabeTitel}</td>
+										<td class="amount">− ${fmt(berechneCredits(a))}</td>
+									</tr>`
+							)
+						: html`<tr>
+								<td colspan="2">(${t('keine erledigten Aufgaben', lang)})</td>
+							</tr>`}
+				</tbody>
+				<tfoot>
+					<tr>
+						<td>${t('Berechnetes Total', lang)}</td>
+						<td class="amount">${fmt(berechneterBetrag)}</td>
+					</tr>
+				</tfoot>
+			</table>
+
+			<form method="POST" action="?${authQuery(id)}${resend ? '&resend=true' : ''}">
+				<fieldset>
+					<legend>${t('Manuelle Korrektur', lang)}</legend>
+					<label>
+						${t('Freigegebener Betrag', lang)} (CHF)
+						<input
+							type="number"
+							name="betrag"
+							value="${vorschlag.toFixed(2)}"
+							min="0"
+							step="0.05"
+							required
+						/>
+						<small
+							>${vorschlagEur !== null && eurRate
+								? `≈ ${fmtEur(vorschlagEur)} (1 CHF = ${eurRate.toFixed(4)} EUR, ${t('Tageskurs', lang)})`
+								: t('EUR-Tageskurs momentan nicht verfügbar.', lang)}</small
+						>
+					</label>
+					<label>
+						${t('Interne Notiz (optional, erscheint nicht in der Mieter-Mail)', lang)}
+						<textarea name="notiz" rows="3"></textarea>
+					</label>
+				</fieldset>
+				<button type="submit">
+					${resend
+						? t('Abrechnung erneut senden', lang)
+						: t('Freigeben und Abrechnung an Mieter senden', lang)}
+				</button>
+			</form>
 		`
-		<h1>Abrechnung freigeben</h1>
-		<h2>${buchung.ressourceName ?? buchung.ressourceUid}</h2>
-		<p>
-			<strong>${buchung.name ?? '–'}</strong>${buchung.email ? ` &lt;${buchung.email}&gt;` : ''}<br>
-			${fmtDatum(buchung.von)} – ${fmtDatum(buchung.bis)} · ${buchung.personen} Person(en)
-		</p>
-
-		<table>
-			<tbody>
-				<tr><td>Mietpreis</td><td style="text-align:right">${fmt(buchung.preisCHF)}</td></tr>
-				${aufgabenRows}
-			</tbody>
-			<tfoot>
-				<tr style="border-top:2px solid #333;font-weight:700">
-					<td>Berechnetes Total</td>
-					<td style="text-align:right">${fmt(berechneterBetrag)}</td>
-				</tr>
-			</tfoot>
-		</table>
-
-		<form method="POST" action="?${authQuery(id)}${resend ? '&resend=true' : ''}">
-			<fieldset>
-				<legend>Manuelle Korrektur</legend>
-				<label>
-					Freigegebener Betrag (CHF)
-					<input type="number" name="betrag" value="${vorschlag.toFixed(2)}" min="0" step="0.05" required>
-					${
-						vorschlagEur !== null && eurRate
-							? `<small>Entspricht derzeit ca. ${fmtEur(vorschlagEur)} (1 CHF = ${eurRate.toFixed(4)} EUR, Tageskurs)</small>`
-							: '<small>EUR-Tageskurs momentan nicht verfügbar.</small>'
-					}
-				</label>
-				<label>
-					Interne Notiz (optional, erscheint nicht in der Mieter-Mail)
-					<textarea name="notiz" rows="3" placeholder="z.B. Rabatt wegen frühem Auszug"></textarea>
-				</label>
-			</fieldset>
-			<button type="submit">${resend ? '✉ Abrechnung erneut senden' : '✓ Freigeben &amp; Abrechnung an Mieter senden'}</button>
-		</form>
-	`
 	);
 };
 
 // ── POST: Abrechnung freigeben ─────────────────────────────────────────────────
-export const POST: RequestHandler = async ({ url, request, cookies }) => {
-	if (!auth(url, cookies)) return html(403, '<p>Kein Zugriff.</p>');
-
-	const id = url.searchParams.get('id');
-	if (!id) return html(400, '<p>Buchungs-ID fehlt.</p>');
-
-	const buchung = await getRessourceBuchung(id).catch(() => null);
-	if (!buchung) return html(404, '<p>Buchung nicht gefunden.</p>');
+export const POST: RequestHandler = async ({ url, request, cookies, fetch }) => {
+	const found = await open(url, cookies, fetch);
+	if (found instanceof Response) return found;
+	const { lang, page, id, buchung } = found;
 
 	const formData = await request.formData();
 	const betragRaw = formData.get('betrag');
@@ -149,14 +185,12 @@ export const POST: RequestHandler = async ({ url, request, cookies }) => {
 	const betrag = betragRaw ? parseFloat(String(betragRaw)) : null;
 
 	if (betrag === null || isNaN(betrag) || betrag < 0) {
-		return html(400, '<p>Ungültiger Betrag.</p>');
+		return page(400, t('Ungültiger Betrag', lang));
 	}
 
 	const rates = await fetchExchangeRates('CHF', ['EUR']);
 	const eurRate = rates.EUR;
 	const betragEur = eurRate ? Math.round(betrag * eurRate * 100) / 100 : null;
-
-	const resend_ = url.searchParams.get('resend') === 'true';
 
 	// Buchung aktualisieren
 	await updateRessourceBuchung(id, {
@@ -203,44 +237,21 @@ export const POST: RequestHandler = async ({ url, request, cookies }) => {
 		}
 	}
 
-	return html(
+	return page(
 		200,
-		`
-		<p>✓ <strong>Abrechnung freigegeben.</strong></p>
-		<p><strong>Betrag:</strong> ${fmt(betrag)}${
-			betragEur !== null ? ` (ca. ${fmtEur(betragEur)} zum Tageskurs)` : ''
-		}</p>
-		${notiz ? `<p><strong>Notiz:</strong> ${notiz}</p>` : ''}
-		<p>${
-			!buchung.email
-				? 'Keine E-Mail-Adresse hinterlegt — Abrechnung nicht gesendet.'
+		html`
+			<h1>${t('Abrechnung freigegeben', lang)} ✓</h1>
+			<p>
+				<strong>${t('Betrag', lang)}:</strong> ${fmt(betrag)}${betragEur !== null
+					? ` (≈ ${fmtEur(betragEur)}, ${t('Tageskurs', lang)})`
+					: ''}
+			</p>
+			${notiz ? html`<p><strong>${t('Interne Notiz', lang)}:</strong> ${notiz}</p>` : ''}
+			${!buchung.email
+				? html`<p>${t('Keine E-Mail-Adresse hinterlegt.', lang)}</p>`
 				: mailGesendet
-					? `Abrechnung wurde an <strong>${buchung.email}</strong> gesendet.`
-					: `<span style="color:red">E-Mail fehlgeschlagen: ${mailFehler || '–'}</span>`
-		}</p>
-	`
+					? html`<p>${t('E-Mail gesendet an', lang)}: <strong>${buchung.email}</strong></p>`
+					: html`<p class="error">${t('E-Mail fehlgeschlagen', lang)}: ${mailFehler || '–'}</p>`}
+		`
 	);
 };
-
-function html(status: number, body: string) {
-	return new Response(
-		`<!doctype html><html><head><meta charset="utf-8"><title>Abrechnung freigeben</title>
-		<style>
-			body { font-family: sans-serif; padding: 2rem; max-width: 640px; margin: 0 auto; line-height: 1.6; color: #222; }
-			h1 { font-size: 1.4rem; margin-bottom: .25rem; }
-			h2 { font-size: 1.1rem; color: #555; font-weight: normal; margin-top: 0; }
-			table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; }
-			td { padding: .4rem .5rem; border-bottom: 1px solid #eee; }
-			tfoot td { padding-top: .6rem; }
-			fieldset { border: 1px solid #ddd; border-radius: 6px; padding: 1rem 1.25rem; margin: 1.25rem 0; }
-			legend { font-weight: 600; padding: 0 .4rem; }
-			label { display: block; margin-bottom: .75rem; font-size: .9rem; }
-			input[type=number], textarea { display: block; width: 100%; margin-top: .25rem; padding: .5rem; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; box-sizing: border-box; }
-			button { padding: .7rem 1.5rem; background: #1e2d5a; color: #fff; border: none; border-radius: 6px; font-size: 1rem; cursor: pointer; }
-			button:hover { background: #2a3f7a; }
-			a { color: #1e2d5a; }
-		</style>
-		</head><body>${body}</body></html>`,
-		{ status, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-	);
-}

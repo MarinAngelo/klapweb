@@ -251,7 +251,7 @@ Button:
 Der Freigabelink öffnet:
 
 ```text
-/api/freigabe-abrechnung?id=...&secret=ADMIN_SECRET
+/api/freigabe-abrechnung?id=...&token=...
 ```
 
 Dort wird der Betrag berechnet als:
