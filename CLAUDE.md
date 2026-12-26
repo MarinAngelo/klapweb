@@ -564,9 +564,8 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 
 **Duplikat-Prüfung:**
 
-- `/api/save-customer`: E-Mail → Name fallback
-- `/api/invoice`: `rememberCustomer()`, gleiche Prüfung
-- Status 409 Conflict wenn Kunde existiert (wird nicht zweimal gespeichert)
+- `/api/invoice`: `rememberCustomer()` — E-Mail, ohne E-Mail nach Name; bekannte Kunden werden nicht zweimal gespeichert
+- Kein öffentlicher Endpunkt, der nur Kunden speichert (`/api/save-customer` entfernt): Fremde könnten die Kundenliste füllen
 
 ### Environment Variables (E-Mail)
 

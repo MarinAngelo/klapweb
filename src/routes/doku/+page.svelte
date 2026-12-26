@@ -2464,11 +2464,6 @@
 						></tr
 					>
 					<tr
-						><td><code>src/routes/api/save-customer/+server.ts</code></td><td
-							>Kundendaten für Bar-Zahlung in Netlify Blobs speichern</td
-						></tr
-					>
-					<tr
 						><td><code>src/routes/api/validate-code/+server.ts</code></td><td
 							>Rabatt-Code gegen Prismic-Liste prüfen</td
 						></tr
@@ -3136,60 +3131,6 @@
 			</p>
 		</section>
 
-		<section id="arch-api-save-customer">
-			<h2>API: Kunden speichern <code class="slice-tag">/api/save-customer</code></h2>
-			<p>
-				Speichert Kunden mit Duplikat-Prévention. Verwendet von Admin (manuell), E-Commerce Checkout
-				(Rechnung + Bar). Primäre Duplikat-Prüfung nach E-Mail, Fallback nach Name (Vorname +
-				Nachname).
-			</p>
-
-			<p class="table-label">Request (POST)</p>
-			<table>
-				<thead><tr><th>Feld</th><th>Typ</th><th>Beschreibung</th></tr></thead>
-				<tbody>
-					<tr><td><code>date</code></td><td>ISO String</td><td>Erfassungs-Datum</td></tr>
-					<tr
-						><td><code>vorname</code>, <code>nachname</code></td><td>String</td><td
-							>Name (erforderlich)</td
-						></tr
-					>
-					<tr
-						><td
-							><code>firma</code>, <code>email</code>, <code>adresse</code>, <code>plz</code>,
-							<code>ort</code>, <code>land</code></td
-						><td>String (optional)</td><td>Kontaktdaten</td></tr
-					>
-					<tr
-						><td><code>service</code>, <code>amount</code>, <code>currency</code></td><td
-							>String / Number (optional)</td
-						><td>Nur für E-Commerce (legacy)</td></tr
-					>
-				</tbody>
-			</table>
-
-			<p class="table-label">Response</p>
-			<table>
-				<thead><tr><th>Status</th><th>Body</th></tr></thead>
-				<tbody>
-					<tr><td>200 OK</td><td><code>&#123;"ok": true&#125;</code></td></tr>
-					<tr
-						><td>409 Conflict</td><td
-							><code
-								>&#123;"ok": false, "exists": true, "message": "Kunde existiert bereits"&#125;</code
-							></td
-						></tr
-					>
-					<tr><td>500 Error</td><td><code>&#123;"ok": false&#125;</code></td></tr>
-				</tbody>
-			</table>
-
-			<div class="callout">
-				<strong>Duplikat-Prüfung:</strong> E-Mail ist primäres Merkmal (case-insensitive). Falls keine
-				E-Mail: Prüfung nach Name (Vorname + Nachname). Bei Duplikat: 409 Conflict, Kunde wird nicht gespeichert.
-			</div>
-		</section>
-
 		<section id="arch-ecommerce-checkout">
 			<h2>
 				E-Commerce Checkout-Integration <code class="slice-tag">beauftragung/zusammenfassung</code>
@@ -3245,8 +3186,8 @@
 			</table>
 
 			<div class="callout">
-				<strong>Duplikat-Prüfung im Flow:</strong> Beide APIs nutzen /api/save-customer intern, die E-Mail
-				als primäres Merkmal prüft. Wenn Kunde existiert, wird er nicht erneut gespeichert, aber die Rechnung
+				<strong>Duplikat-Prüfung im Flow:</strong> /api/invoice prüft bei beiden Zahlungsarten die E-Mail
+				als primäres Merkmal. Wenn Kunde existiert, wird er nicht erneut gespeichert, aber die Rechnung
 				wird trotzdem erstellt.
 			</div>
 
