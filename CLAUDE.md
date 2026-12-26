@@ -207,7 +207,7 @@ Regeln:
 
 ## Netlify Blobs
 
-- **Zugang** nur in `src/lib/blobAccess.js` (auch für `netlify/functions`): zuerst der kurzlebige Zugang von Netlify, der nur für diese Site gilt (`NETLIFY_BLOBS_CONTEXT`, einzige erlaubte Stelle mit `process.env`), sonst `NETLIFY_SITE_ID` + `NETLIFY_TOKEN` (persönlicher Token, öffnet **alle** Sites). Den Zugang von Netlify erhalten nur moderne Funktionen (`export default`): die Zeitfunktionen, die Website selbst erst mit `@sveltejs/adapter-netlify` ab v6. Was gilt, steht unten im Admin-Dashboard
+- **Zugang** nur in `src/lib/blobAccess.js` (auch für `netlify/functions`): zuerst der kurzlebige Zugang von Netlify, der nur für diese Site gilt (`NETLIFY_BLOBS_CONTEXT`, einzige erlaubte Stelle mit `process.env`), sonst `NETLIFY_SITE_ID` + `NETLIFY_TOKEN` (persönlicher Token, öffnet **alle** Sites). Den Zugang von Netlify erhalten nur moderne Funktionen (`export default`): die Zeitfunktionen und die Website selbst dank `@sveltejs/adapter-netlify` v6 (v3 erzeugte die alte Art, v7 braucht SvelteKit 3). Was gilt, steht unten im Admin-Dashboard
 - `getBlobStore(name)` bei jeder Verwendung aufrufen, nie in einer Modul-Variablen behalten (Zugang läuft ab); liest immer «strong». Eingerichtet? → `blobAccessSource()`
 - **Region:** jeder Store nur über `getBlobStore()` (`src/lib/server/blobStore.ts`), nie `getStore()` direkt — Region pro Branch aus `slicemachine.config.json` `"blobRegion"` (fehlt = `us-east-2`, Netlify-Standard). Ein Aufruf ohne Region sieht Daten einer anderen Region nicht. Region wechseln = Daten migrieren: `scripts/migrate-blobs-region.mjs`, Ablauf `docs/blobs-region.md`
 
