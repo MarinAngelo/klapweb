@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({
 	registrations: [] as any[],
 	orders: [] as any[],
 	customers: [] as any[],
+	saved: [] as any[],
 	updated: [] as string[]
 }));
 
@@ -42,7 +43,7 @@ vi.mock('$lib/server/discountCodeStore', () => ({
 }));
 vi.mock('$lib/server/customers', () => ({
 	listCustomers: async () => h.customers,
-	saveCustomer: async () => 'k1',
+	saveCustomer: async (c: unknown) => (h.saved.push(c), 'k1'),
 	updateCustomer: async (id: string) => void h.updated.push(id)
 }));
 vi.mock('$lib/server/invoices', () => ({ updateManualInvoice: async () => {} }));
@@ -107,7 +108,15 @@ const total = () =>
 
 beforeEach(() => {
 	h.flags.FEATURE_ECOMMERCE = h.flags.FEATURE_GLOBAL_EVENTS = true;
-	for (const list of [h.mails, h.invoices, h.registrations, h.orders, h.customers, h.updated])
+	for (const list of [
+		h.mails,
+		h.invoices,
+		h.registrations,
+		h.orders,
+		h.customers,
+		h.saved,
+		h.updated
+	])
 		list.length = 0;
 	h.docs = {
 		'event:konzert': {
@@ -173,11 +182,33 @@ describe('Event-Ticket', () => {
 		expect(h.mails).toHaveLength(0);
 		expect(h.invoices).toHaveLength(0);
 	});
+});
 
-	it('bar: bestehende Kundendaten bleiben unverändert', async () => {
-		h.customers.push({ id: 'k9', email: 'anna@example.ch', vorname: 'Alt' });
-		await ticket({ paymentMethod: 'bar' });
-		expect(h.updated).toHaveLength(0);
+describe('Kundenliste', () => {
+	const checkouts = {
+		'Ticket bar': () => ticket({ paymentMethod: 'bar' }),
+		'Ticket Rechnung': () => ticket({ paymentMethod: 'rechnung' }),
+		'Bestellung bar': () => order({ serviceKey: 'paket', paymentMethod: 'bar' }),
+		'Bestellung Rechnung': () => order({ serviceKey: 'paket', paymentMethod: 'rechnung' })
+	};
+
+	it.each(Object.entries(checkouts))(
+		'%s: bekannter Kunde wird weder geändert noch doppelt gespeichert',
+		async (_, checkout) => {
+			const known = { id: 'k9', email: 'Anna@Example.ch', vorname: 'Alt', adresse: 'Altweg 1' };
+			h.customers.push({ ...known });
+			expect((await checkout()).status).toBe(200);
+			expect([h.updated, h.saved]).toEqual([[], []]);
+			expect(h.customers).toEqual([known]);
+			// The details entered are kept on the invoice
+			expect(h.invoices[0].recipient.vorname).toBe('Anna');
+		}
+	);
+
+	it.each(Object.entries(checkouts))('%s: neuer Kunde wird gespeichert', async (_, checkout) => {
+		expect((await checkout()).status).toBe(200);
+		expect(h.saved).toHaveLength(1);
+		expect(h.saved[0]).toMatchObject({ email: 'anna@example.ch', vorname: 'Anna' });
 	});
 });
 

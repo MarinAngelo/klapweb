@@ -54,6 +54,15 @@ export const load: PageServerLoad = async ({ url, fetch }) => {
 			name: [o.recipient.vorname, o.recipient.nachname].filter(Boolean).join(' '),
 			firma: o.recipient.firma ?? '',
 			email: o.recipient.email ?? '',
+			// As entered in the order: changes are not taken over into /admin/kunden automatically
+			address: [
+				o.recipient.adresse,
+				[o.recipient.plz, o.recipient.ort].filter(Boolean).join(' '),
+				o.recipient.land
+			]
+				.filter(Boolean)
+				.join(', '),
+			tel: o.recipient.tel ?? '',
 			items: o.items
 				.filter((i) => i.unitPrice >= 0)
 				.map((i) => ({ description: i.description, quantity: i.quantity })),
