@@ -12,6 +12,7 @@
  * memory: stops loops without a store access and stays the only limit if the store is not
  * reachable — an outage must not block orders.
  */
+import { dev } from '$app/environment';
 import { env } from '$env/dynamic/private';
 import { createHmac, randomBytes } from 'node:crypto';
 import { getBlobStore } from '$lib/server/blobStore';
@@ -23,7 +24,19 @@ const LIMITS = {
 	/** Questions to the chat bot */
 	chat: { max: 20, windowMs: 10 * 60_000 },
 	/** Form «Personalien Assistenz» */
-	assistenz_antrag: { max: 5, windowMs: 60 * 60_000 }
+	assistenz_antrag: { max: 5, windowMs: 60 * 60_000 },
+	// Mails to an address nobody has confirmed yet: could be used to flood strangers
+	konto_registrierung: { max: 10, windowMs: 60 * 60_000 },
+	konto_passwort: { max: 10, windowMs: 60 * 60_000 },
+	/** Higher: many people may sign up at an event over the same Wi-Fi */
+	newsletter: { max: 20, windowMs: 60 * 60_000 },
+	/** Code for known customers in the checkout */
+	kunde_code: { max: 10, windowMs: 10 * 60_000 },
+	/** Bookings: mail to the visitor and the operator, block slots */
+	termin: { max: 10, windowMs: 10 * 60_000 },
+	ressource: { max: 10, windowMs: 10 * 60_000 },
+	/** Contact form (/api/form), mail to the operator */
+	formular: { max: 10, windowMs: 10 * 60_000 }
 };
 export type RateScope = keyof typeof LIMITS;
 
@@ -80,6 +93,8 @@ async function storeLimited(
 
 /** Counts this request; true = too many, answer with 429 */
 export async function isRateLimited(scope: RateScope, ip: string): Promise<boolean> {
+	// Browser tests (tests/e2e) book far more than a visitor; no mail is sent there
+	if (dev && env.MAIL_CAPTURE_DIR) return false;
 	const { max, windowMs } = LIMITS[scope];
 	const now = Date.now();
 	const id = createHmac('sha256', env.ADMIN_SECRET || 'rate-limit')

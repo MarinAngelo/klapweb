@@ -2,10 +2,11 @@ import { json } from '@sveltejs/kit';
 import { createClient } from '$lib/prismicio';
 import { FEATURE_NEWSLETTER } from '$lib/server/features';
 import { isValidEmail, loadBranding, sendSubscribeConfirmation } from '$lib/server/newsletter';
+import { isRateLimited } from '$lib/server/rateLimit';
 
 // Newsletter-Anmeldung (Formular-Variante "Newsletter abonnieren"):
 // sendet nur die Bestätigungsmail (Double-Opt-in) — gespeichert wird erst nach dem Klick darin.
-export async function POST({ request, fetch, url }) {
+export async function POST({ request, fetch, url, getClientAddress }) {
 	if (!FEATURE_NEWSLETTER) return json({ error: 'not_available' }, { status: 404 });
 
 	let body: Record<string, unknown>;
@@ -21,6 +22,9 @@ export async function POST({ request, fetch, url }) {
 	const email = String(body.email ?? '').trim();
 	if (!isValidEmail(email)) return json({ error: 'email' }, { status: 400 });
 	if (body.consent !== true) return json({ error: 'consent' }, { status: 400 });
+	if (await isRateLimited('newsletter', getClientAddress())) {
+		return json({ error: 'rate_limit' }, { status: 429 });
+	}
 
 	const lang = String(body.lang ?? 'de-ch');
 	const vorname =

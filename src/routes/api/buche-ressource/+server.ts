@@ -18,6 +18,7 @@
  *   200  { ok: true, buchungId: string, preisCHF: number }
  *   400  { error: string }
  *   409  { error: 'NICHT_VERFUEGBAR' }
+ *   429  { error: string }  too many requests
  *   500  { error: string }
  */
 import type { RequestHandler } from '@sveltejs/kit';
@@ -32,6 +33,7 @@ import { createClient } from '$lib/prismicio';
 import { env } from '$env/dynamic/private';
 import { adminActionToken } from '$lib/server/adminAuth';
 import { getMailFrom, getNotifyTo } from '$lib/server/mailFrom';
+import { isRateLimited } from '$lib/server/rateLimit';
 
 const EMAIL_RE = /^[^\s@,;<>()"]+@[^\s@,;<>()"]+\.[^\s@,;<>()"]+$/;
 
@@ -67,7 +69,7 @@ function berechneTotalpreis(
 	return total;
 }
 
-export const POST: RequestHandler = async ({ request, fetch, url }) => {
+export const POST: RequestHandler = async ({ request, fetch, url, getClientAddress }) => {
 	let body: {
 		ressourceUid?: string;
 		von?: string;
@@ -108,6 +110,15 @@ export const POST: RequestHandler = async ({ request, fetch, url }) => {
 		return new Response(JSON.stringify({ error: 'Abreise muss nach Anreise liegen' }), {
 			status: 400
 		});
+	}
+
+	if (await isRateLimited('ressource', getClientAddress())) {
+		return new Response(
+			JSON.stringify({ error: 'Zu viele Anfragen. Bitte später erneut versuchen.' }),
+			{
+				status: 429
+			}
+		);
 	}
 
 	// Load resource from Prismic for validation and price calculation

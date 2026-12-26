@@ -4,6 +4,7 @@ import { startRegistration } from '$lib/server/users';
 import { env } from '$env/dynamic/private';
 import { FEATURE_KUNDENKONTO } from '$lib/server/features';
 import { getMailFrom, getTextStyle } from '$lib/server/mailFrom';
+import { isRateLimited } from '$lib/server/rateLimit';
 import { passwordResetMail, setupAccountMail } from '$lib/server/kontoMails';
 
 export const prerender = false;
@@ -14,7 +15,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 };
 
 export const actions: Actions = {
-	default: async ({ request, url }) => {
+	default: async ({ request, url, getClientAddress }) => {
 		const data = await request.formData();
 		const honeypot = data.get('website') as string;
 		if (honeypot) return { sent: true };
@@ -23,6 +24,10 @@ export const actions: Actions = {
 		const email = (data.get('email') as string)?.trim().toLowerCase();
 
 		if (!name || !email) return fail(400, { error: 'Alle Felder sind erforderlich' });
+
+		if (await isRateLimited('konto_registrierung', getClientAddress())) {
+			return fail(429, { error: 'Zu viele Anfragen. Bitte später erneut versuchen.' });
+		}
 
 		// The password is set via the link in the mail (proof of the mailbox), see startRegistration()
 		try {

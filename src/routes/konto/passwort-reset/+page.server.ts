@@ -4,6 +4,7 @@ import { setPasswordByToken, setResetToken } from '$lib/server/users';
 import { env } from '$env/dynamic/private';
 import { FEATURE_KUNDENKONTO } from '$lib/server/features';
 import { getMailFrom, getTextStyle } from '$lib/server/mailFrom';
+import { isRateLimited } from '$lib/server/rateLimit';
 import { passwordResetMail } from '$lib/server/kontoMails';
 
 export const prerender = false;
@@ -20,10 +21,18 @@ export const load: PageServerLoad = async ({ url }) => {
 };
 
 export const actions: Actions = {
-	request: async ({ request, url }) => {
+	request: async ({ request, url, getClientAddress }) => {
 		const data = await request.formData();
 		const email = (data.get('email') as string)?.trim().toLowerCase();
 		if (!email) return fail(400, { step: 'request', error: 'E-Mail erforderlich' });
+
+		// Counts before the lookup, so the answer does not tell whether the address has an account
+		if (await isRateLimited('konto_passwort', getClientAddress())) {
+			return fail(429, {
+				step: 'request',
+				error: 'Zu viele Anfragen. Bitte später erneut versuchen.'
+			});
+		}
 
 		const result = await setResetToken(email).catch(() => null);
 

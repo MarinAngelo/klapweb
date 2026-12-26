@@ -6,6 +6,7 @@ import { createCheckoutCode, CHECKOUT_CODE_MINUTES } from '$lib/server/checkoutC
 import { checkoutCodeMail } from '$lib/server/invoiceMails';
 import { getMailFrom, getTextStyle } from '$lib/server/mailFrom';
 import { invoiceSettingsFrom } from '$lib/server/invoicing/settings';
+import { isRateLimited } from '$lib/server/rateLimit';
 
 export const prerender = false;
 
@@ -13,12 +14,16 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Checkout step 1: mails a code if the address belongs to a known customer.
- * Always answers { ok: true } — nobody learns whether an address is known.
+ * Always answers { ok: true } — nobody learns whether an address is known (the limit of requests
+ * counts known and unknown addresses alike).
  */
-export async function POST({ request, fetch }) {
+export async function POST({ request, fetch, getClientAddress }) {
 	const body = (await request.json().catch(() => null)) as { email?: string } | null;
 	const email = typeof body?.email === 'string' ? body.email.trim() : '';
 	if (!EMAIL.test(email)) return json({ ok: false, error: 'invalid_email' }, { status: 400 });
+	if (await isRateLimited('kunde_code', getClientAddress())) {
+		return json({ ok: false, error: 'rate_limit' }, { status: 429 });
+	}
 
 	try {
 		const code = await createCheckoutCode(email);

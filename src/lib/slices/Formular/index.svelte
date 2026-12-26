@@ -465,8 +465,8 @@
 				linkError = data.error ?? t('Dieser Termin ist leider nicht mehr verfügbar.', lang);
 				return;
 			}
-			if (resp.status === 400) {
-				// e.g. discount code expired in the meantime
+			if (resp.status === 400 || resp.status === 429) {
+				// e.g. discount code expired in the meantime, too many requests
 				const data = await resp.json().catch(() => ({}));
 				linkError = data.error
 					? $_(data.error)

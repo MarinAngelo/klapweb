@@ -1,12 +1,13 @@
 import { env } from '$env/dynamic/private';
 import { json } from '@sveltejs/kit';
 import { getMailFrom, getNotifyTo } from '$lib/server/mailFrom';
+import { isRateLimited } from '$lib/server/rateLimit';
 
 const SYSTEM_FIELDS = new Set(['form-name', 'bot-field', 'dienstleistung', 'subject']);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TEL_RE = /^[0-9 +\-()]{4,25}$/;
 
-export async function POST({ request, fetch }) {
+export async function POST({ request, fetch, getClientAddress }) {
 	const params = new URLSearchParams(await request.text());
 
 	const formName = params.get('form-name') ?? 'Kontaktformular';
@@ -18,6 +19,10 @@ export async function POST({ request, fetch }) {
 		if (key === 'email' && !EMAIL_RE.test(value)) return json({ ok: false }, { status: 400 });
 		if (key === 'telnr' && !TEL_RE.test(value)) return json({ ok: false }, { status: 400 });
 		fields.push({ key, value });
+	}
+
+	if (await isRateLimited('formular', getClientAddress())) {
+		return json({ ok: false }, { status: 429 });
 	}
 
 	const resendKey = env.RESEND_API_KEY;

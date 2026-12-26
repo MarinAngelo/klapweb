@@ -22,6 +22,7 @@ vi.mock('$lib/server/blobStore', () => ({
 		setJSON: async (key: string, value: unknown) => void h.bookings.set(key, value)
 	})
 }));
+vi.mock('$lib/server/rateLimit', () => ({ isRateLimited: async () => false }));
 vi.mock('$lib/prismicio', () => ({
 	createClient: () => ({
 		getByUID: async () => ({ uid: 'haus', data: { name: 'Haus', preis_pro_nacht: 100 } }),
@@ -56,7 +57,8 @@ async function book(referenzEmail?: unknown) {
 			})
 		}),
 		fetch,
-		url: new URL('https://x.ch/api/buche-ressource')
+		url: new URL('https://x.ch/api/buche-ressource'),
+		getClientAddress: () => '1.2.3.4'
 	} as any);
 	return { status: res.status, body: await res.json() };
 }

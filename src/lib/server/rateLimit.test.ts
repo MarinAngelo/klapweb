@@ -5,8 +5,9 @@ const h = vi.hoisted(() => ({
 	mode: 'ok' as 'ok' | 'down' | 'hang'
 }));
 
+vi.mock('$app/environment', () => ({ dev: false }));
 vi.mock('$env/dynamic/private', () => ({
-	env: { NETLIFY_SITE_ID: 's', NETLIFY_TOKEN: 't', ADMIN_SECRET: 'x' }
+	env: { NETLIFY_SITE_ID: 's', NETLIFY_TOKEN: 't', ADMIN_SECRET: 'x', MAIL_CAPTURE_DIR: '/tmp/x' }
 }));
 vi.mock('$lib/server/blobStore', () => {
 	const tick = async () => {

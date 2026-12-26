@@ -55,7 +55,9 @@
 			errorKey =
 				error === 'email'
 					? 'Bitte geben Sie eine gültige E-Mail-Adresse ein.'
-					: 'Die Anmeldung ist fehlgeschlagen. Bitte versuchen Sie es später erneut.';
+					: error === 'rate_limit'
+						? 'Zu viele Anfragen. Bitte später erneut versuchen.'
+						: 'Die Anmeldung ist fehlgeschlagen. Bitte versuchen Sie es später erneut.';
 		} catch {
 			errorKey = 'Die Anmeldung ist fehlgeschlagen. Bitte versuchen Sie es später erneut.';
 		}

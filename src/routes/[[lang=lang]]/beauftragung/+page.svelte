@@ -488,12 +488,16 @@
 			return;
 		}
 		stepBusy = true;
-		await fetch('/api/checkout/kunde-code', {
+		const resp = await fetch('/api/checkout/kunde-code', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ email: emailInput.trim() })
 		}).catch(() => null);
 		stepBusy = false;
+		// Too many requests: no code comes, but «Ohne Code weiter» still leads to the order
+		if (resp?.status === 429) {
+			stepError = t('Zu viele Anfragen. Bitte später erneut versuchen.', lang, du, ich);
+		}
 		step = 'code';
 	}
 

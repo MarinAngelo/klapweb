@@ -202,7 +202,7 @@ Regeln:
 
 ## Anfragelimits (öffentliche Endpunkte)
 
-- Öffentlicher Endpunkt, der Mails verschickt oder Kosten auslöst → `isRateLimited(scope, ip)` (`src/lib/server/rateLimit.ts`), neue Funktion = Eintrag in `LIMITS`; nie eigene Zähler im Arbeitsspeicher (zählen nur pro Server-Instanz)
+- Öffentlicher Endpunkt, der Mails verschickt oder Kosten auslöst → `isRateLimited(scope, ip)` (`src/lib/server/rateLimit.ts`), neue Funktion = Eintrag in `LIMITS`; nie eigene Zähler im Arbeitsspeicher (zählen nur pro Server-Instanz). Bestellung, Chat, Assistenz-Personalien, Registrierung, Passwort-Link, Newsletter, Kunden-Code, Termin- und Ressourcen-Buchung, `/api/form` haben eines; Status 429 muss das Formular anzeigen. Buchungen des Admins zählen nicht; bei den Browser-Tests (`MAIL_CAPTURE_DIR`) ausgeschaltet
 - Zählt über alle Instanzen: Blob-Store `rate_limits`, ein Eintrag pro Anfrage (IP nur als HMAC), abgelaufene werden nebenbei gelöscht. Speicher nicht erreichbar → Anfrage erlaubt, Limit gilt dann nur pro Instanz
 
 ## Netlify Blobs

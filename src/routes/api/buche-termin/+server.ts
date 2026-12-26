@@ -9,6 +9,7 @@ import { expandArbeitstag } from '$lib/server/terminSlots';
 import { loadAllWorkdays } from '$lib/server/adminSlots';
 import { invalidateTermineCache } from '$lib/server/termineCache';
 import { getMailFrom, getNotifyTo } from '$lib/server/mailFrom';
+import { isRateLimited } from '$lib/server/rateLimit';
 import { isAdmin } from '$lib/server/adminAuth';
 import { confirmationMail, providerBookingMail } from '$lib/server/bookingMails';
 import { textStyleFrom } from '$lib/addressForm';
@@ -111,7 +112,7 @@ function convertToTimezone(datum: string, uhrzeit: string, fromTz: string, toTz:
 	);
 }
 
-export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
+export const POST: RequestHandler = async ({ request, fetch, cookies, getClientAddress }) => {
 	let body: {
 		terminId?: string;
 		name?: string;
@@ -152,6 +153,15 @@ export const POST: RequestHandler = async ({ request, fetch, cookies }) => {
 	// Online bookings only with accepted AGB (summary step of the form)
 	if (!byAdmin && body.agbAccepted !== true) {
 		return new Response(JSON.stringify({ error: 'Bitte die AGB akzeptieren.' }), { status: 400 });
+	}
+
+	if (!byAdmin && (await isRateLimited('termin', getClientAddress()))) {
+		return new Response(
+			JSON.stringify({ error: 'Zu viele Anfragen. Bitte später erneut versuchen.' }),
+			{
+				status: 429
+			}
+		);
 	}
 
 	// Check if already booked or cancelled
