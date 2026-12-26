@@ -11,6 +11,7 @@
  *   email: string;
  *   telefon?: string;
  *   nachricht?: string;
+ *   referenzEmail?: string; // «Freundes-Referenz»: result only in the mail to the operator
  * }
  *
  * Responses:
@@ -23,6 +24,7 @@ import type { RequestHandler } from '@sveltejs/kit';
 import { parseBookingLang, requestProviderMail } from '$lib/server/ressourceMail';
 import {
 	bucheRessource,
+	checkReferenceEmail,
 	getRelatedRessourceUids,
 	loadRoomNames
 } from '$lib/server/ressourceBuchungen';
@@ -30,6 +32,8 @@ import { createClient } from '$lib/prismicio';
 import { env } from '$env/dynamic/private';
 import { adminActionToken } from '$lib/server/adminAuth';
 import { getMailFrom, getNotifyTo } from '$lib/server/mailFrom';
+
+const EMAIL_RE = /^[^\s@,;<>()"]+@[^\s@,;<>()"]+\.[^\s@,;<>()"]+$/;
 
 function naechte(von: string, bis: string): number {
 	return Math.round((new Date(bis).getTime() - new Date(von).getTime()) / (1000 * 60 * 60 * 24));
@@ -78,6 +82,7 @@ export const POST: RequestHandler = async ({ request, fetch, url }) => {
 		email?: string;
 		telefon?: string;
 		nachricht?: string;
+		referenzEmail?: unknown;
 		lang?: string;
 	};
 
@@ -92,6 +97,12 @@ export const POST: RequestHandler = async ({ request, fetch, url }) => {
 	// Validation
 	if (!ressourceUid || !von || !bis || !personen || !name || !email || !telefon) {
 		return new Response(JSON.stringify({ error: 'Pflichtfelder fehlen' }), { status: 400 });
+	}
+	const referenzEmail = typeof body.referenzEmail === 'string' ? body.referenzEmail.trim() : '';
+	if (referenzEmail && (referenzEmail.length > 254 || !EMAIL_RE.test(referenzEmail))) {
+		return new Response(JSON.stringify({ error: 'Bitte gültige E-Mail eingeben' }), {
+			status: 400
+		});
 	}
 	if (von >= bis) {
 		return new Response(JSON.stringify({ error: 'Abreise muss nach Anreise liegen' }), {
@@ -216,6 +227,15 @@ export const POST: RequestHandler = async ({ request, fetch, url }) => {
 					email,
 					telefon,
 					nachricht,
+					// Never in the response: it would tell anyone who has been a guest here
+					...(referenzEmail
+						? {
+								referenzPerson: {
+									email: referenzEmail,
+									status: await checkReferenceEmail(referenzEmail, email)
+								}
+							}
+						: {}),
 					bestaetigungsLink
 				})
 			});

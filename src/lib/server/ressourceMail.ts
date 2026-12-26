@@ -6,7 +6,7 @@
 import type { Client } from '@prismicio/client';
 import { t } from '$lib/i18n/t';
 import { formatDateWithWeekday } from '$lib/utils/formatDate';
-import type { RessourceBuchung } from './ressourceBuchungen';
+import type { ReferenceStatus, RessourceBuchung } from './ressourceBuchungen';
 import type * as prismic from '@prismicio/client';
 import { wrapMail, type MailTheme } from '$lib/mailLayout.js';
 import { mailVariables, renderMailHtml, renderMailText } from '$lib/variables.js';
@@ -153,6 +153,13 @@ export type CmsMailContext = {
 	style?: TextStyle;
 };
 
+const REFERENCE_TEXT: Record<ReferenceStatus, string> = {
+	known: 'hat schon einmal gebucht',
+	unknown: 'keine bestätigte Buchung mit dieser Adresse',
+	own: 'eigene Adresse des Gastes',
+	unchecked: 'konnte nicht geprüft werden'
+};
+
 /** New booking request to the operator, with the confirmation link */
 export function requestProviderMail(
 	b: Pick<
@@ -162,6 +169,8 @@ export function requestProviderMail(
 		ressourceName: string;
 		telefon?: string;
 		nachricht?: string;
+		/** «Freundes-Referenz»: address entered by the guest + result of the check */
+		referenzPerson?: { email: string; status: ReferenceStatus };
 		bestaetigungsLink: string;
 	}
 ): Mail {
@@ -187,6 +196,9 @@ export function requestProviderMail(
 				`Name:     ${b.name}`,
 				`E-Mail:   ${b.email}`,
 				...(b.telefon ? [`Telefon:  ${b.telefon}`] : []),
+				...(b.referenzPerson
+					? [`Referenz: ${b.referenzPerson.email} (${REFERENCE_TEXT[b.referenzPerson.status]})`]
+					: []),
 				...(b.nachricht ? [``, `Nachricht:`, b.nachricht] : []),
 				``,
 				`─────────────────────────────────────`,

@@ -170,6 +170,8 @@ Alle Buchungen sind unter folgender Adresse sichtbar:
 /admin/ressource-buchungen
 ```
 
+Gibt der Gast eine Freundes-Referenz an (E-Mail-Adresse einer Person, die ihn empfiehlt), steht in der Anbieter-Mail, ob diese Person schon eine bestätigte Buchung hatte. Der Gast sieht das Ergebnis nicht.
+
 ### 5.1 Anfrage bestätigen
 
 Status: **Ausstehend**
