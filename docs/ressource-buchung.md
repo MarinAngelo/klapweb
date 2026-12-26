@@ -190,6 +190,8 @@ Was passiert:
 
 ### 5.2 Check-in ausführen
 
+Wird die Buchungsreferenz auf demselben Internetanschluss 10-mal falsch eingegeben, ist die Eingabe dort für 15 Minuten gesperrt (danach länger). Die Wartezeit wird angezeigt. Gilt auch für Check-out und Aufgaben.
+
 Status: **Bestätigt**
 
 Button:

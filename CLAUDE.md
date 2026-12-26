@@ -435,6 +435,7 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 - Neue Anmeldung → dieselben Komponenten + `wantsRemember()` verwenden
 - **Schutz gegen Passwort-Raten** (Admin, Agency): `src/lib/server/loginThrottle.ts` — pro Anmeldung + IP (nur Hash gespeichert, Blob-Store `login_attempts`) nach 5 Fehlversuchen in 15 Min. gesperrt, jede weitere Sperre doppelt so lang (max. 24 h), richtiges Passwort setzt zurück; gesperrte IP wird gar nicht geprüft. Store nicht erreichbar → Anmeldung bleibt möglich. Neue Anmeldung mit gemeinsamem Passwort → `loginLockedMinutes` / `loginFailed` / `loginSucceeded` verwenden
 - **Kundenkonto** (`/konto/anmelden`): `accountLockedMinutes` / `accountLoginFailed` / `accountLoginSucceeded` — 5 Fehlversuche pro E-Mail + IP, 20 pro IP über alle Adressen (Erfolg setzt nur E-Mail + IP zurück); unbekannte Adressen gleich behandelt. IPv6 zählt überall pro /64-Netz (`clientNetwork`)
+- **Buchungsreferenz** (Check-in/-out, Aufgaben): öffentliche Endpunkte nur über `lookupReferenz()` (`src/lib/server/buchungsReferenz.ts`), nie `getBuchungByReferenz()` direkt — 10 falsche Codes pro IP → 429 `code: 'LOCKED'`. Geheime Codes nie mit `Math.random()`, sondern `randomInt`/`randomUUID` aus `node:crypto`
 
 ## Admin-Panel — Rechnungen & Kunden
 

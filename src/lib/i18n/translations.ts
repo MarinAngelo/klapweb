@@ -566,6 +566,10 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Check-out ab',
 		'en-us': 'Check-out from'
 	},
+	'Zu viele Fehlversuche. Bitte später erneut versuchen.': {
+		'de-ch': 'Zu viele Fehlversuche. Bitte später erneut versuchen.',
+		'en-us': 'Too many failed attempts. Please try again later.'
+	},
 	'Buchungsreferenz nicht gefunden.': {
 		'de-ch': 'Buchungsreferenz nicht gefunden.',
 		'en-us': 'Booking reference not found.'

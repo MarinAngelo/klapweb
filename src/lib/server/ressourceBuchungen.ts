@@ -7,6 +7,7 @@
  *
  * Required env vars: NETLIFY_SITE_ID, NETLIFY_TOKEN
  */
+import { randomInt } from 'node:crypto';
 import { getBlobStore } from '$lib/server/blobStore';
 import { env } from '$env/dynamic/private';
 import { createClient } from '$lib/prismicio';
@@ -49,9 +50,10 @@ export interface RessourceBuchung {
 	abreiseReminderSent?: boolean;
 }
 
+/** Secret of the booking (check-in, tasks) → cryptographic random numbers, not Math.random() */
 function generateReferenz(): string {
 	const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-	return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+	return Array.from({ length: 6 }, () => chars[randomInt(chars.length)]).join('');
 }
 
 function getStore_() {
@@ -237,6 +239,7 @@ export async function getRelatedRessourceUids(
  * - zimmerauswahl empty (whole resource): any overlapping booking → conflict
  * - zimmerauswahl with rooms: any overlapping whole-resource booking OR same room → conflict
  */
+/** Public endpoints: only via lookupReferenz() (buchungsReferenz.ts, limits wrong codes) */
 export async function getBuchungByReferenz(referenz: string): Promise<RessourceBuchung | null> {
 	const store = getStore_();
 	const { blobs } = await store.list();
@@ -247,9 +250,10 @@ export async function getBuchungByReferenz(referenz: string): Promise<RessourceB
 	return records.find((r) => r?.referenz?.toUpperCase() === upper || r?.id === referenz) ?? null;
 }
 
-export async function checkInBuchung(referenz: string, items: string[]): Promise<RessourceBuchung> {
-	const buchung = await getBuchungByReferenz(referenz);
-	if (!buchung) throw new Error('NOT_FOUND');
+export async function checkInBuchung(
+	buchung: RessourceBuchung,
+	items: string[]
+): Promise<RessourceBuchung> {
 	if (buchung.status === 'checked_in' || buchung.status === 'checked_out')
 		throw new Error('ALREADY_DONE');
 	const store = getStore_();
@@ -264,11 +268,9 @@ export async function checkInBuchung(referenz: string, items: string[]): Promise
 }
 
 export async function checkOutBuchung(
-	referenz: string,
+	buchung: RessourceBuchung,
 	items: string[]
 ): Promise<RessourceBuchung> {
-	const buchung = await getBuchungByReferenz(referenz);
-	if (!buchung) throw new Error('NOT_FOUND');
 	if (buchung.status === 'checked_out') throw new Error('ALREADY_DONE');
 	const store = getStore_();
 	const updated: RessourceBuchung = {

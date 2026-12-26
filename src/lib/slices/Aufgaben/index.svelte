@@ -174,11 +174,21 @@
 	}
 
 	// ── Login ─────────────────────────────────────────────────────────────────
+	/** Too many wrong references (buchungsReferenz.ts) */
+	function lockedText(data: { error: string; lockedMinutes: number }): string {
+		return `${$_(data.error)} ${$_('Erneut möglich in')} ${data.lockedMinutes} ${$_('Min.')}`;
+	}
+
 	async function handleLogin() {
 		loginError = '';
 		loginLoading = true;
 		try {
 			const res = await fetch(`/api/aufgaben?buchungId=${encodeURIComponent(buchungId)}`);
+			if (res.status === 429) {
+				// The remembered reference may be right → keep it
+				loginError = lockedText(await res.json());
+				return;
+			}
 			if (res.status === 404 || res.status === 403 || res.status === 400) {
 				const data = await res.json().catch(() => ({}));
 				loginError = data.error || $_('Ungültige Kombination von Buchungs-ID und E-Mail');
@@ -243,9 +253,10 @@
 			});
 			const data = await res.json();
 			if (!res.ok) {
-				actionError[aufgabe.uid] = data.error
-					? $_(data.error)
-					: $_('Aufgabe konnte nicht angenommen werden');
+				actionError[aufgabe.uid] =
+					data.code === 'LOCKED'
+						? lockedText(data)
+						: $_(data.error || 'Aufgabe konnte nicht angenommen werden');
 				// counters may be outdated (e.g. task taken by someone else meanwhile)
 				await loadAufgaben();
 				return;

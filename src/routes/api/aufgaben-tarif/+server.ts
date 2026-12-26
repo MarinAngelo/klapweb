@@ -5,16 +5,17 @@
  * Returns { chfProMinute, eurProMinute } — EUR at today's rate (null if unavailable).
  */
 import type { RequestHandler } from '@sveltejs/kit';
-import { getBuchungByReferenz } from '$lib/server/ressourceBuchungen';
+import { lookupReferenz } from '$lib/server/buchungsReferenz';
 import { createClient } from '$lib/prismicio';
 import { fetchExchangeRates } from '$lib/utils/exchangeRates.server';
 
-export const GET: RequestHandler = async ({ url, fetch }) => {
+export const GET: RequestHandler = async ({ url, fetch, getClientAddress }) => {
 	const buchungId = url.searchParams.get('buchungId');
 	if (!buchungId) return json({ error: 'buchungId erforderlich' }, 400);
 
 	try {
-		const buchung = await getBuchungByReferenz(buchungId);
+		const { buchung, response } = await lookupReferenz(buchungId, getClientAddress());
+		if (response) return response;
 		if (!buchung?.ressourceUid) return json({ error: 'Buchung nicht gefunden' }, 404);
 
 		const client = createClient({ fetch });
