@@ -67,18 +67,3 @@ export function cleanCheckoutFields(rawData: unknown, rawLabels: unknown): Check
 /** Prismic locale of the request, `undefined` = main language */
 export const cleanLang = (lang: unknown): string | undefined =>
 	typeof lang === 'string' && /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(lang) ? lang : undefined;
-
-// Rate limit per IP (in-memory, per instance)
-const RATE_WINDOW_MS = 10 * 60_000;
-const RATE_MAX = 10;
-const requestLog = new Map<string, number[]>();
-
-export function checkoutRateLimited(ip: string, now = Date.now()): boolean {
-	for (const [key, times] of requestLog) {
-		if (now - times[times.length - 1] >= RATE_WINDOW_MS) requestLog.delete(key);
-	}
-	const recent = (requestLog.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
-	if (recent.length >= RATE_MAX) return true;
-	requestLog.set(ip, [...recent, now]);
-	return false;
-}

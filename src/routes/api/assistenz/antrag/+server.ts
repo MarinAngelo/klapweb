@@ -4,6 +4,7 @@ import { FEATURE_ASSISTENZ } from '$lib/server/features';
 import { saveAntrag } from '$lib/server/assistenzAntraege';
 import { antragNotifyMail } from '$lib/server/assistenzMails';
 import { getMailFrom, getNotifyTo } from '$lib/server/mailFrom';
+import { isRateLimited } from '$lib/server/rateLimit';
 
 /**
  * Personal details of a new assistant from the Formular variation «Personalien Assistenz».
@@ -16,19 +17,6 @@ import { getMailFrom, getNotifyTo } from '$lib/server/mailFrom';
 
 export const prerender = false;
 
-// Simple rate limit per IP (in-memory, per instance)
-const RATE_WINDOW_MS = 60 * 60_000;
-const RATE_MAX = 5;
-const requestLog = new Map<string, number[]>();
-
-function rateLimited(ip: string): boolean {
-	const now = Date.now();
-	const recent = (requestLog.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
-	recent.push(now);
-	requestLog.set(ip, recent);
-	return recent.length > RATE_MAX;
-}
-
 export async function POST({ request, getClientAddress, fetch, url }) {
 	if (!FEATURE_ASSISTENZ) return json({ error: 'unavailable' }, { status: 404 });
 
@@ -36,7 +24,7 @@ export async function POST({ request, getClientAddress, fetch, url }) {
 	if (!body) return json({ error: 'Die Angaben konnten nicht gesendet werden.' }, { status: 400 });
 	// Bots fill the hidden field: pretend success, store nothing
 	if (body.website) return json({ ok: true });
-	if (rateLimited(getClientAddress())) {
+	if (await isRateLimited('assistenz_antrag', getClientAddress())) {
 		return json({ error: 'Zu viele Anfragen. Bitte später erneut versuchen.' }, { status: 429 });
 	}
 

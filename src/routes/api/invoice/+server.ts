@@ -6,7 +6,8 @@ import { calcDisplayPrice } from '$lib/pricing';
 import { fetchExchangeRates } from '$lib/utils/exchangeRates.server';
 import { env } from '$env/dynamic/private';
 import { FEATURE_ECOMMERCE, FEATURE_GLOBAL_EVENTS } from '$lib/server/features';
-import { checkoutRateLimited, cleanCheckoutFields, cleanLang } from '$lib/server/checkoutRequest';
+import { cleanCheckoutFields, cleanLang } from '$lib/server/checkoutRequest';
+import { isRateLimited } from '$lib/server/rateLimit';
 import { eventTicketPrice, readEventCheckout, type EventCheckout } from '$lib/server/eventCheckout';
 import { isPrismicNotFound } from '$lib/server/prismicErrors';
 import { listCustomers, saveCustomer } from '$lib/server/customers';
@@ -211,7 +212,7 @@ export const POST: RequestHandler = async ({ request, fetch, getClientAddress })
 	const { data, labels } = fields;
 	const serviceKey = typeof body.serviceKey === 'string' ? body.serviceKey.trim() : '';
 	const lang = cleanLang(body.lang);
-	if (checkoutRateLimited(getClientAddress())) {
+	if (await isRateLimited('checkout', getClientAddress())) {
 		return fail(429, 'Zu viele Anfragen. Bitte später erneut versuchen.');
 	}
 	const invoiceNumber = `INV-${Date.now()}`;

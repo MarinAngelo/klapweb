@@ -200,6 +200,11 @@ Regeln:
 - Eigene Header einer Route haben Vorrang. Neue Route mit Token oder persönlichen Daten in der Adresse → `PRIVATE_ROUTES` ergänzen (nie `no-referrer`: Formulare schlagen dann fehl)
 - Website soll auf einer fremden Seite eingebettet werden oder braucht Kamera/Standort → an beiden Stellen freigeben
 
+## Anfragelimits (öffentliche Endpunkte)
+
+- Öffentlicher Endpunkt, der Mails verschickt oder Kosten auslöst → `isRateLimited(scope, ip)` (`src/lib/server/rateLimit.ts`), neue Funktion = Eintrag in `LIMITS`; nie eigene Zähler im Arbeitsspeicher (zählen nur pro Server-Instanz)
+- Zählt über alle Instanzen: Blob-Store `rate_limits`, ein Eintrag pro Anfrage (IP nur als HMAC), abgelaufene werden nebenbei gelöscht. Speicher nicht erreichbar → Anfrage erlaubt, Limit gilt dann nur pro Instanz
+
 ## Netlify Blobs
 
 - Package `@netlify/blobs` v10: Auto-Detection funktioniert nicht mit `adapter-auto`
@@ -567,7 +572,7 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 - Shop-Bestellungen bar laufen über `/api/invoice` (`paymentMethod: 'bar'`, siehe Bestelleingang)
 - Event-Tickets bar ebenso (Rechnung `source: 'event'` + Kunde + Anmeldung, Mail `barRegistrationMail`); `/api/create-invoice-bar` gibt es nicht mehr
 
-**Öffentlicher Endpunkt mit Mailversand** (`/api/invoice`): Titel, Preise und Empfänger (Betrieb, Eventverantwortliche) **nie aus dem Request**, nur UIDs → Prismic. Events über `readEventCheckout()`/`eventTicketPrice()` (`src/lib/server/eventCheckout.ts`, auch für die Bestellübersicht; `eventPrice` nur bei Preisspanne, muss darin liegen), Formularfelder nur über `cleanCheckoutFields()` (`checkoutRequest.ts`: eine E-Mail-Adresse, Längen, keine Links/Zeilenumbrüche in Namen), max. 10 Anfragen / 10 Min pro IP und Instanz. Unbekanntes Angebot oder Feature aus → 404
+**Öffentlicher Endpunkt mit Mailversand** (`/api/invoice`): Titel, Preise und Empfänger (Betrieb, Eventverantwortliche) **nie aus dem Request**, nur UIDs → Prismic. Events über `readEventCheckout()`/`eventTicketPrice()` (`src/lib/server/eventCheckout.ts`, auch für die Bestellübersicht; `eventPrice` nur bei Preisspanne, muss darin liegen), Formularfelder nur über `cleanCheckoutFields()` (`checkoutRequest.ts`: eine E-Mail-Adresse, Längen, keine Links/Zeilenumbrüche in Namen), max. 10 Anfragen / 10 Min pro IP. Unbekanntes Angebot oder Feature aus → 404
 
 - Rechnung mit `paymentStatus: 'offen'`, `paymentMethod: 'bar'`, kein Rechnungs-Mail an den Kunden
 
@@ -629,7 +634,7 @@ Wenn Key oder Absender fehlt: Rechnung wird gespeichert, aber E-Mail versendet n
 - **Entwickler-Modus `@dev`:** Nachricht mit `@dev` → nur mit Agentur-Login (`isAgencyAuthenticated`), sonst 403 `dev_forbidden`; bleibt im Chat-Fenster aktiv bis `@exit`. Wissensbasis `src/lib/generated/chatbot-dev-wissensbasis.md` (gitignored) erzeugt `scripts/chatbot-dev-wissensbasis.js` bei `npm run dev`/`build` automatisch aus CLAUDE.md, `docs/*.md`, `.env.example`, `gating.json`, Env-Var-Scan des Codes, Netlify-Function-Kommentaren, der Prismic-Seite `how-to-guide` (Repo klap-web-ch, live geladen) und Feldreferenz → **Doku aktuell halten = Dev-Bot aktuell**. Env-Vars einer Funktion gehören in `gating.json` → `features.<id>.env`
 - **Benachrichtigung:** jede beantwortete Frage (nicht `@dev`) → Mail mit Frage + Antwort an `getNotifyTo()` (`sendChatNotifyMail` in `/api/chat`), Schalter «Chat-Anfragen per E-Mail melden» (`chat_notify_email`, Hauptsprache)
 - **Bewertung:** pro Antwort 👍/👎; bei 👎 Mini-Formular (Name, E-Mail, Kommentar, alles optional) → einmalige Mail an «Verantwortliche E-Mail» (Reply-To = Besucher), Name/E-Mail nicht im Log → `/api/chat/rating`, gespeichert im Chat-Log-Eintrag (`rateChatExchange`, nur eigene Gesprächs-ID, 24 h), Auswertung in `/admin/chatbot`
-- Cookie-Banner: Dienst/Kategorie `ai_chat`, erst beim Öffnen des Chats angemeldet (`registerServiceUsage` in `ChatWidget.svelte`) → der geschlossene Button allein löst keinen Banner aus; Rate-Limit 20 Anfragen / 10 Min pro IP (in-memory, pro Instanz)
+- Cookie-Banner: Dienst/Kategorie `ai_chat`, erst beim Öffnen des Chats angemeldet (`registerServiceUsage` in `ChatWidget.svelte`) → der geschlossene Button allein löst keinen Banner aus; Rate-Limit 20 Anfragen / 10 Min pro IP (`rateLimit.ts`)
 - **Kosten:** `src/lib/server/chatUsage.ts`, Blob-Store `chat_usage`, ein Eintrag pro Frage (Zahlen im Key, append-only) + Monats-Zusammenfassung für abgeschlossene Monate. Keine Zähler mit `onlyIfMatch`: bedingte Writes werden via siteID+token nicht durchgesetzt. Listenpreise in `PRICE_PER_MTOK` (keine Preis-API bei Anthropic)
 
 ## Anleitung für Redakteure (`src/lib/anleitung/`)

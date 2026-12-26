@@ -19,6 +19,7 @@ import { isAgencyAuthenticated } from '$lib/server/agencyAuth';
 import { CHAT_KNOWLEDGE_FROM_CODE, codeKnowledgeBase } from '$lib/server/chatKnowledge';
 import { buildCustomerPrompt } from '$lib/server/chatPrompt';
 import { getMailFrom, getNotifyTo } from '$lib/server/mailFrom';
+import { isRateLimited } from '$lib/server/rateLimit';
 
 // Developer knowledge base for `@dev` (scripts/chatbot-dev-wissensbasis.js, generated before
 // dev/build). Glob: a missing file must not break the build — dev mode then says so.
@@ -108,30 +109,6 @@ async function getChatSettings(fetchFn: typeof fetch, lang: string): Promise<Cha
 	return value;
 }
 
-// ── Rate limit (per IP, in memory) ────────────────────────────────────────────
-// Best effort: each serverless instance counts separately, but it stops
-// simple abuse loops from running up the API costs.
-const RATE_WINDOW_MS = 10 * 60 * 1000;
-const RATE_MAX_REQUESTS = 20;
-const requestLog = new Map<string, number[]>();
-
-function isRateLimited(ip: string): boolean {
-	const now = Date.now();
-	const recent = (requestLog.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
-	if (recent.length >= RATE_MAX_REQUESTS) {
-		requestLog.set(ip, recent);
-		return true;
-	}
-	recent.push(now);
-	requestLog.set(ip, recent);
-	if (requestLog.size > 5000) {
-		for (const [key, times] of requestLog) {
-			if (!times.some((t) => now - t < RATE_WINDOW_MS)) requestLog.delete(key);
-		}
-	}
-	return false;
-}
-
 /** One line per request in the server log (Netlify: Logs → Functions), no message content */
 function logUsage(usage: AnthropicUsage) {
 	const t = usageToTotals(usage);
@@ -217,17 +194,21 @@ async function sendChatNotifyMail(
 
 export async function POST({ request, fetch, getClientAddress, cookies, url }) {
 	if (!FEATURE_CHATBOT) return json({ error: 'unavailable' }, { status: 404 });
-	if (isRateLimited(getClientAddress())) return json({ error: 'rate_limit' }, { status: 429 });
 
 	const body = await request.json().catch(() => null);
 	const clientMessages = parseMessages(body?.messages);
 	if (!clientMessages) return json({ error: 'invalid' }, { status: 400 });
 
-	// Cost cap (daily / monthly budget): stops cost abuse from many IP addresses
-	const overBudget = await isOverBudget().catch((e) => {
-		console.error('[chat] Budget konnte nicht geprüft werden:', e);
-		return false;
-	});
+	// Limit per visitor + cost cap (daily / monthly budget) against abuse from many IP addresses;
+	// at the same time, so the answer does not start later
+	const [rateLimited, overBudget] = await Promise.all([
+		isRateLimited('chat', getClientAddress()),
+		isOverBudget().catch((e) => {
+			console.error('[chat] Budget konnte nicht geprüft werden:', e);
+			return false;
+		})
+	]);
+	if (rateLimited) return json({ error: 'rate_limit' }, { status: 429 });
 	if (overBudget) {
 		console.warn('[chat] Budget erreicht (CHAT_DAILY_BUDGET_USD / CHAT_MONTHLY_BUDGET_USD)');
 		return json({ error: 'unavailable' }, { status: 503 });
