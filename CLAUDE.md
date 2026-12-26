@@ -54,6 +54,7 @@ Konkrete Regeln:
 ## Stack
 
 - SvelteKit, Prismic Slice Machine, Tailwind CSS
+- **Pakete aktualisieren:** `npm audit fix` ohne `--force`, danach Seiten im Browser auf neue Anfragen an fremde Server prüfen. **`p5` bleibt fest auf 2.2.2:** 2.4 lädt bei jedem Besucher eine Übersetzungsdatei von cdn.jsdelivr.net (IP an Dritte ohne Consent)
 - Slices in `src/lib/slices/*/index.svelte` + `model.json`
 - CMS-Sprache Deutsch
 - **Tests:** `npm test` (Vitest, `vitest.config.ts`, Dateien `src/**/*.test.ts` neben dem Code) nur für reine Logik ohne Server/Prismic/Blobs (z.B. Termine, Stornobedingungen, Rabatt-Codes). Fall-IDs aus dem Testplan (A1, D4 …) im Testnamen
