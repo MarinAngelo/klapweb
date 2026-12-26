@@ -66,6 +66,17 @@ describe('Admin-Schutz in hooks.server.ts', () => {
 		expect(await request('/admin/kunden', '/admin/kunden', cookies)).toBe('page');
 	});
 
+	it('?secret= meldet nie an, auch nicht mit dem richtigen Passwort', async () => {
+		const cookies = cookieJar();
+		for (const secret of ['test-secret', 'falsch']) {
+			expect(await request(`/admin/kunden?x=1&secret=${secret}`, '/admin/kunden', cookies)).toBe(
+				'/admin/kunden?x=1'
+			);
+			expect(cookies.get(ADMIN_COOKIE)).toBeUndefined();
+		}
+		expect(await request('/admin/kunden?x=1', '/admin/kunden', cookies)).toMatch(/^\/admin\?next=/);
+	});
+
 	it('Login-Seite und öffentliche Seiten bleiben frei', async () => {
 		expect(await request('/admin', '/admin')).toBe('page');
 		expect(await request('/kontakt', '/[[lang=lang]]/[uid]')).toBe('page');

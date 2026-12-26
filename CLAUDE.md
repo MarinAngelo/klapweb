@@ -421,7 +421,7 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 
 - Login unter `/admin` mit `ADMIN_SECRET` → signiertes Session-Cookie `admin_session` (HttpOnly, 8 h; mit „Angemeldet bleiben“ 14 Tage), Logout im Dashboard
 - **Alle `/admin/*`-Routen werden zentral in `hooks.server.ts` geschützt** — keine eigenen Secret-Prüfungen in Seiten/Actions, **nie `?secret=` in Links, Formularen oder Fetches**
-- Alte Lesezeichen mit `?secret=` melden einmal an und werden ohne Secret umgeleitet
+- `?secret=` meldet **nie** an (sonst Passwort-Raten ohne Sperre): `hooks.server.ts` entfernt es nur aus der Adresse, `isAuthorizedAdminAction()` akzeptiert nur Aktions-Token oder Admin-Session
 - **Links in E-Mails** (Freigaben/Bestätigungen): `adminActionToken(action, id)` aus `src/lib/server/adminAuth.ts` statt Admin-Passwort; prüfen mit `isAuthorizedAdminAction()`
 - **Seiten hinter diesen Links** (`/api/bestaetige-buchung`, `/api/freigabe-aufgabe`, `/api/freigabe-abrechnung`): HTML nur mit `` html`…` `` + `actionPage()` (`src/lib/server/actionPage.ts`: maskiert jeden Wert, CSP ohne Scripts) — nie Werte in rohe HTML-Strings setzen. GET zeigt nur an, ausgelöst wird per Knopf (POST), weil Mail-Scanner Links öffnen
 - APIs für Admins ausserhalb von `/admin` (z.B. `/api/design-theme`): `isAdmin(cookies)`
@@ -434,6 +434,7 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 - Dauer zentral in `src/lib/auth/remember.ts` (`REMEMBER_DAYS` = 14); Server liest den Haken mit `wantsRemember(formData)`. Ohne Haken: Admin 8 h, Seiten-Passwort 24 h, Agency 1 h, Kundenkonto Browser-Sitzung (Server max. 1 Tag)
 - Neue Anmeldung → dieselben Komponenten + `wantsRemember()` verwenden
 - **Schutz gegen Passwort-Raten** (Admin, Agency): `src/lib/server/loginThrottle.ts` — pro Anmeldung + IP (nur Hash gespeichert, Blob-Store `login_attempts`) nach 5 Fehlversuchen in 15 Min. gesperrt, jede weitere Sperre doppelt so lang (max. 24 h), richtiges Passwort setzt zurück; gesperrte IP wird gar nicht geprüft. Store nicht erreichbar → Anmeldung bleibt möglich. Neue Anmeldung mit gemeinsamem Passwort → `loginLockedMinutes` / `loginFailed` / `loginSucceeded` verwenden
+- **Kundenkonto** (`/konto/anmelden`): `accountLockedMinutes` / `accountLoginFailed` / `accountLoginSucceeded` — 5 Fehlversuche pro E-Mail + IP, 20 pro IP über alle Adressen (Erfolg setzt nur E-Mail + IP zurück); unbekannte Adressen gleich behandelt. IPv6 zählt überall pro /64-Netz (`clientNetwork`)
 
 ## Admin-Panel — Rechnungen & Kunden
 

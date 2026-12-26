@@ -2,7 +2,7 @@ import { redirect, type Handle } from '@sveltejs/kit';
 import { building, dev } from '$app/environment';
 import { env } from '$env/dynamic/private';
 import { installMailCapture, installMailRedirect } from '$lib/server/mailRedirect';
-import { isAdmin, isValidAdminPassword, startAdminSession } from '$lib/server/adminAuth';
+import { isAdmin } from '$lib/server/adminAuth';
 import { getSession } from '$lib/server/sessions';
 import { getUserByEmail, isSessionValid } from '$lib/server/users';
 import { dropInvalidPreviewCookie } from '$lib/server/previewCookie';
@@ -51,10 +51,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// The pathname check only adds unknown /admin/… URLs (no route → login instead of 404).
 	const isAdminRoute = !!event.route.id?.startsWith('/admin/') || pathname.startsWith('/admin/');
 	if (!building && isAdminRoute) {
-		// Transition: old bookmarks with ?secret=… log in once, then the secret is removed from the URL
-		const legacySecret = event.url.searchParams.get('secret');
-		if (legacySecret !== null) {
-			if (isValidAdminPassword(legacySecret)) startAdminSession(event.cookies);
+		// Old bookmarks with ?secret=…: only removed from the URL, never checked — a login without
+		// loginThrottle would allow unlimited guessing. Logging in works only under /admin.
+		if (event.url.searchParams.has('secret')) {
 			const clean = new URL(event.url);
 			clean.searchParams.delete('secret');
 			throw redirect(303, clean.pathname + clean.search);

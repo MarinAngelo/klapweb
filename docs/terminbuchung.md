@@ -299,7 +299,7 @@ Wenn sich zwei Buchungen zeitlich überlappen, wird die spätere Buchung abgeleh
 Die gebuchten Termine können in der Terminverwaltung kontrolliert werden:
 
 ```text
-/admin/buchungen?secret=DEIN_ADMIN_SECRET
+/admin/buchungen
 ```
 
 Die Terminverwaltung enthält drei Bereiche:

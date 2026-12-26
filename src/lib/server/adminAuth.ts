@@ -84,8 +84,8 @@ export function adminActionToken(action: AdminAction, id: string): string {
 }
 
 /**
- * Authorisation for e-mail action links: action token, admin session,
- * or (transition only) the legacy `secret` parameter from mails sent before this change.
+ * Authorisation for e-mail action links: action token or admin session. Never the admin password
+ * in the URL (unlimited guessing); links from mails before October 2026 need an admin login.
  */
 export function isAuthorizedAdminAction(
 	action: AdminAction,
@@ -95,7 +95,5 @@ export function isAuthorizedAdminAction(
 ): boolean {
 	const token = url.searchParams.get('token');
 	if (id && token && safeEqual(token, adminActionToken(action, id))) return true;
-	if (isAdmin(cookies)) return true;
-	const legacySecret = url.searchParams.get('secret');
-	return !!env.ADMIN_SECRET && !!legacySecret && safeEqual(legacySecret, env.ADMIN_SECRET);
+	return isAdmin(cookies);
 }

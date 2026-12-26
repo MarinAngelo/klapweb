@@ -116,7 +116,7 @@
 	{
 		"id": "admin-bereich",
 		"title": "Der Admin-Bereich deiner Website",
-		"stand": "2026-12-22",
+		"stand": "2026-12-26",
 		"sources": ["src/routes/admin/dashboard"]
 	},
 	{
@@ -222,7 +222,7 @@
 		"id": "kundenkonto",
 		"title": "Kundenkonto",
 		"feature": "kundenkonto",
-		"stand": "2026-12-25",
+		"stand": "2026-12-26",
 		"sources": ["src/routes/konto"]
 	},
 	{
