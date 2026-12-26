@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ photos: new Map<string, Uint8Array>(), updated: 0 }));
+const h = vi.hoisted(() => ({
+	photos: new Map<string, Uint8Array>(),
+	updated: 0,
+	remote: {} as any
+}));
 
 vi.mock('$env/dynamic/private', () => ({ env: { NETLIFY_SITE_ID: 'x', NETLIFY_TOKEN: 'x' } }));
 vi.mock('$lib/server/blobStore', () => ({
@@ -9,12 +13,16 @@ vi.mock('$lib/server/blobStore', () => ({
 		get: async (key: string) => h.photos.get(key)?.slice().buffer ?? null
 	})
 }));
+vi.mock('$lib/server/publicFetch', () => ({
+	BlockedTargetError: class extends Error {},
+	publicFetch: async () => h.remote
+}));
 vi.mock('$lib/server/aufgaben', () => ({
 	getAnnahme: async () => ({ id: 'a1', status: 'angenommen' }),
 	updateAnnahme: async () => void h.updated++
 }));
 
-import { readLimited, safeImageType } from './safeImage';
+import { safeImageType } from './safeImage';
 import * as proxy from '../../routes/api/og-proxy/+server';
 import * as photo from '../../routes/api/aufgabe-foto/+server';
 
@@ -50,25 +58,9 @@ describe('safeImageType', () => {
 	it.each(Object.entries(BAD))('%s abgelehnt', (_, data) => expect(safeImageType(data)).toBeNull());
 });
 
-describe('readLimited', () => {
-	it('stops at the limit, also without Content-Length', async () => {
-		const stream = () =>
-			new Response(
-				new ReadableStream({
-					pull: (c) => c.enqueue(new Uint8Array(10))
-				})
-			);
-		expect(await readLimited(stream(), 100)).toBeNull();
-		expect(await readLimited(new Response(JPEG), 100)).toEqual(JPEG);
-	});
-});
-
 describe('/api/og-proxy', () => {
 	const get = (data: Uint8Array, type: string) => {
-		vi.stubGlobal(
-			'fetch',
-			async () => new Response(data as BodyInit, { headers: { 'Content-Type': type } })
-		);
+		h.remote = { ok: true, status: 200, url: '', contentType: type, data, tooLarge: false };
 		return proxy.GET({
 			url: new URL('https://x.ch/api/og-proxy?url=https://example.com/a')
 		} as any);
@@ -92,9 +84,11 @@ describe('/api/og-proxy', () => {
 	});
 
 	it('zu gross → 413', async () => {
-		const big = new Uint8Array(8 * 1024 * 1024 + 1);
-		big.set(JPEG);
-		expect((await get(big, 'image/jpeg')).status).toBe(413);
+		h.remote = { ok: true, status: 200, data: new Uint8Array(), tooLarge: true };
+		const res = await proxy.GET({
+			url: new URL('https://x.ch/api/og-proxy?url=https://example.com/a')
+		} as any);
+		expect(res.status).toBe(413);
 	});
 });
 

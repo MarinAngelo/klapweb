@@ -1,4 +1,5 @@
 import type { RequestHandler } from './$types';
+import { publicFetch } from '$lib/server/publicFetch';
 
 /**
  * Favicon of an external website, loaded by our server (replaces google.com/s2/favicons:
@@ -7,20 +8,11 @@ import type { RequestHandler } from './$types';
  * GET /api/favicon?domain=example.com&sz=32
  */
 
-type Icon = { body: ArrayBuffer; type: string };
+type Icon = { body: Uint8Array; type: string };
 const cache = new Map<string, Icon | null>();
+const MAX_CACHE = 500;
 const MAX_BYTES = 200_000;
 const TIMEOUT = 5000;
-
-function isPrivateHost(hostname: string): boolean {
-	return (
-		hostname === 'localhost' ||
-		hostname.endsWith('.local') ||
-		hostname.endsWith('.internal') ||
-		/^\d+\.\d+\.\d+\.\d+$/.test(hostname) ||
-		hostname.includes(':')
-	);
-}
 
 /** Icon links from the page head, best match for the requested size first */
 function iconCandidates(html: string, base: string, size: number): string[] {
@@ -48,31 +40,31 @@ function iconCandidates(html: string, base: string, size: number): string[] {
 }
 
 async function fetchIcon(href: string): Promise<Icon | null> {
-	const res = await fetch(href, {
+	const res = await publicFetch(href, {
 		headers: { 'User-Agent': 'Mozilla/5.0 (compatible; klapweb-favicon)' },
-		signal: AbortSignal.timeout(TIMEOUT)
+		timeoutMs: TIMEOUT,
+		maxBytes: MAX_BYTES
 	});
-	if (!res.ok || isPrivateHost(new URL(res.url || href).hostname)) return null;
-	let type = (res.headers.get('Content-Type') || '').split(';')[0].trim();
+	if (!res.ok || res.tooLarge || !res.data.length) return null;
+	let type = res.contentType;
 	if (!type.startsWith('image/')) {
 		if (!/\.ico(\?|$)/i.test(href)) return null;
 		type = 'image/x-icon';
 	}
-	const body = await res.arrayBuffer();
-	return body.byteLength > 0 && body.byteLength <= MAX_BYTES ? { body, type } : null;
+	return { body: res.data, type };
 }
 
 async function loadFavicon(domain: string, size: number): Promise<Icon | null> {
 	const candidates: string[] = [];
 	try {
-		const res = await fetch(`https://${domain}/`, {
+		const res = await publicFetch(`https://${domain}/`, {
 			headers: { 'User-Agent': 'Mozilla/5.0 (compatible; klapweb-favicon)', Accept: 'text/html' },
-			signal: AbortSignal.timeout(TIMEOUT)
+			timeoutMs: TIMEOUT,
+			maxBytes: 200_000,
+			truncate: true
 		});
-		const finalUrl = res.url || `https://${domain}/`;
-		if (res.ok && !isPrivateHost(new URL(finalUrl).hostname)) {
-			const html = (await res.text()).slice(0, 200_000);
-			candidates.push(...iconCandidates(html, finalUrl, size));
+		if (res.ok) {
+			candidates.push(...iconCandidates(new TextDecoder().decode(res.data), res.url, size));
 		}
 	} catch {
 		// page not reachable → try /favicon.ico
@@ -93,12 +85,16 @@ async function loadFavicon(domain: string, size: number): Promise<Icon | null> {
 export const GET: RequestHandler = async ({ url }) => {
 	const domain = (url.searchParams.get('domain') ?? '').trim().toLowerCase().replace(/\.$/, '');
 	const size = Math.min(256, Math.max(16, Number(url.searchParams.get('sz')) || 32));
-	if (!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(domain) || isPrivateHost(domain)) {
+	if (!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(domain)) {
 		return new Response(null, { status: 400 });
 	}
 
 	const key = `${domain}|${size}`;
-	if (!cache.has(key)) cache.set(key, await loadFavicon(domain, size));
+	if (!cache.has(key)) {
+		const loaded = await loadFavicon(domain, size);
+		if (cache.size >= MAX_CACHE) cache.delete(cache.keys().next().value!);
+		cache.set(key, loaded);
+	}
 	const icon = cache.get(key);
 
 	if (!icon) {
@@ -107,7 +103,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			headers: { 'Cache-Control': 'public, max-age=86400' }
 		});
 	}
-	return new Response(icon.body, {
+	return new Response(icon.body as BodyInit, {
 		headers: {
 			'Content-Type': icon.type,
 			'Cache-Control': 'public, max-age=604800',
