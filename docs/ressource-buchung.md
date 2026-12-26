@@ -167,7 +167,7 @@ Der Slice kann auf einer Ressource-Detailseite oder auf einer normalen Seite ein
 Alle Buchungen sind unter folgender Adresse sichtbar:
 
 ```text
-/admin/ressource-buchungen?secret=ADMIN_SECRET
+/admin/ressource-buchungen
 ```
 
 ### 5.1 Anfrage bestätigen

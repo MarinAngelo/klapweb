@@ -1,6 +1,12 @@
 import { fail, redirect, error } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { verifyPassword } from '$lib/server/users';
+import {
+	LOCKED_MESSAGE,
+	accountLockedMinutes,
+	accountLoginFailed,
+	accountLoginSucceeded
+} from '$lib/server/loginThrottle';
 import { createSession } from '$lib/server/sessions';
 import { FEATURE_KUNDENKONTO } from '$lib/server/features';
 import { REMEMBER_DAYS, REMEMBER_SECONDS, wantsRemember } from '$lib/auth/remember';
@@ -13,7 +19,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 };
 
 export const actions: Actions = {
-	default: async ({ request, cookies }) => {
+	default: async ({ request, cookies, getClientAddress }) => {
 		const data = await request.formData();
 		const email = (data.get('email') as string)?.trim().toLowerCase();
 		const password = data.get('password') as string;
@@ -22,11 +28,20 @@ export const actions: Actions = {
 			return fail(400, { error: 'E-Mail und Passwort erforderlich' });
 		}
 
-		const user = await verifyPassword(email, password).catch(() => null);
+		const ip = getClientAddress();
+		// Locked: no password check at all. Unknown addresses are counted and locked the same way,
+		// so the answer does not reveal who has an account.
+		const lockedMinutes = await accountLockedMinutes(ip, email);
+		if (lockedMinutes) return fail(429, { error: LOCKED_MESSAGE, lockedMinutes });
+
+		// undefined = could not be checked (store not reachable) → not a wrong password
+		const user = await verifyPassword(email, password).catch(() => undefined);
 
 		if (!user) {
+			if (user === null) await accountLoginFailed(ip, email);
 			return fail(403, { error: 'E-Mail oder Passwort ungültig' });
 		}
+		await accountLoginSucceeded(ip, email);
 		// Older account whose address was never confirmed → new link via /konto/passwort-reset
 		if (!user.verified) {
 			return fail(403, {

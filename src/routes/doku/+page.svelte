@@ -2678,7 +2678,7 @@
 				<tbody>
 					<tr
 						><td><code>/admin</code></td><td
-							>Login-Formular — schickt <code>ADMIN_SECRET</code> als Query-Param</td
+							>Login-Formular — Passwort <code>ADMIN_SECRET</code>, per POST</td
 						></tr
 					>
 					<tr><td><code>/admin/dashboard</code></td><td>Links zu Kunden und Buchungen</td></tr>
@@ -3637,7 +3637,7 @@
 				<strong>Warnung:</strong> Dieser Editor ist absichtlich <strong>nicht</strong> im
 				öffentlichen Admin-Panel. Der Betreiber darf keinen Zugriff haben, da er sonst bezahlte
 				Features kostenlos freischalten könnte. Route:
-				<code>/agency/gating?secret=&#36;&#123;AGENCY_SECRET&#125;</code>
+				<code>/agency/gating</code>
 			</div>
 
 			<p class="table-label">Verwaltete Bereiche</p>

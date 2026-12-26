@@ -4,7 +4,7 @@
 	import RememberMe from '$lib/components/auth/RememberMe.svelte';
 	import CancelLogin from '$lib/components/auth/CancelLogin.svelte';
 
-	export let form: { error?: string; unverified?: boolean } | null = null;
+	export let form: { error?: string; unverified?: boolean; lockedMinutes?: number } | null = null;
 </script>
 
 <svelte:head><title>{$_('Anmelden')}</title></svelte:head>
@@ -28,7 +28,10 @@
 	</div>
 	<RememberMe />
 	{#if form?.error}
-		<p role="alert" class="m-0 text-sm text-red-600">{$_(form.error)}</p>
+		<p role="alert" class="m-0 text-sm text-red-600">
+			{$_(form.error)}
+			{#if form.lockedMinutes}{$_('Erneut möglich in')} {form.lockedMinutes} {$_('Min.')}{/if}
+		</p>
 		{#if form.unverified}
 			<a href="/konto/passwort-reset?bestaetigen" class="text-sm">
 				{$_('Bestätigungslink anfordern')}
