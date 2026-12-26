@@ -1,6 +1,6 @@
 /**
  * Foto-Storage für Aufgaben (Vorher/Nachher) via Netlify Blobs.
- * Key-Format: {annahmeId}/vorher|nachher — Content-Type als Metadata.
+ * Key-Format: {annahmeId}/vorher|nachher — Bildtyp beim Ausliefern aus dem Inhalt (safeImage.ts).
  */
 import { getBlobStore } from '$lib/server/blobStore';
 import { env } from '$env/dynamic/private';
@@ -21,19 +21,11 @@ export async function saveAufgabeFoto(
 ): Promise<string> {
 	const store = getFotoStore();
 	const buf = await file.arrayBuffer();
-	await store.set(`${annahmeId}/${art}`, buf, {
-		metadata: { contentType: file.type || 'image/jpeg' }
-	});
+	await store.set(`${annahmeId}/${art}`, buf);
 	// ?v= als Cache-Buster, sonst zeigt der Browser nach Ersetzen das alte Bild
 	return `/api/aufgabe-foto?id=${encodeURIComponent(annahmeId)}&art=${art}&v=${Date.now()}`;
 }
 
-export async function getAufgabeFoto(
-	annahmeId: string,
-	art: FotoArt
-): Promise<{ data: ArrayBuffer; contentType: string } | null> {
-	const store = getFotoStore();
-	const meta = (await store.getWithMetadata(`${annahmeId}/${art}`, { type: 'arrayBuffer' })) as any;
-	if (!meta?.data) return null;
-	return { data: meta.data, contentType: meta.metadata?.contentType || 'image/jpeg' };
+export async function getAufgabeFoto(annahmeId: string, art: FotoArt): Promise<ArrayBuffer | null> {
+	return getFotoStore().get(`${annahmeId}/${art}`, { type: 'arrayBuffer' });
 }

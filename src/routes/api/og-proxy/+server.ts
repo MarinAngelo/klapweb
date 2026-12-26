@@ -1,4 +1,11 @@
 import type { RequestHandler } from './$types';
+import { readLimited, SAFE_IMAGE_TYPES, safeImageResponse } from '$lib/server/safeImage';
+
+/**
+ * Preview image (og:image) of another website, loaded by our server for the «LinkListe».
+ * Only JPEG, PNG and WebP (safeImage.ts): SVG from a foreign website could run scripts here.
+ */
+const MAX_BYTES = 8 * 1024 * 1024;
 
 function isPrivateHost(hostname: string): boolean {
 	return (
@@ -24,20 +31,14 @@ export const GET: RequestHandler = async ({ url }) => {
 
 	try {
 		const res = await fetch(imageUrl, {
-			headers: { 'User-Agent': 'Mozilla/5.0' },
+			headers: { 'User-Agent': 'Mozilla/5.0', Accept: SAFE_IMAGE_TYPES.join(',') },
 			signal: AbortSignal.timeout(8000)
 		});
 		if (!res.ok) return new Response(null, { status: res.status });
 
-		const contentType = res.headers.get('Content-Type') || '';
-		if (!contentType.startsWith('image/')) return new Response(null, { status: 403 });
-
-		return new Response(res.body, {
-			headers: {
-				'Content-Type': contentType,
-				'Cache-Control': 'public, max-age=86400'
-			}
-		});
+		const data = await readLimited(res, MAX_BYTES);
+		if (!data) return new Response(null, { status: 413 });
+		return safeImageResponse(data, 'public, max-age=86400') ?? new Response(null, { status: 415 });
 	} catch {
 		return new Response(null, { status: 502 });
 	}

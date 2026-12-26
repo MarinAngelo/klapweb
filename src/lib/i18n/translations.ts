@@ -1829,6 +1829,18 @@ export const translations: Record<string, Record<string, string>> = {
 	Vorher: { 'de-ch': 'Vorher', 'en-us': 'Before' },
 	Nachher: { 'de-ch': 'Nachher', 'en-us': 'After' },
 	'Wird hochgeladen…': { 'de-ch': 'Wird hochgeladen…', 'en-us': 'Uploading…' },
+	'Bitte ein Foto als JPEG, PNG oder WebP hochladen.': {
+		'de-ch': 'Bitte ein Foto als JPEG, PNG oder WebP hochladen.',
+		'en-us': 'Please upload a photo as JPEG, PNG or WebP.'
+	},
+	'Bild zu gross (max. 8 MB)': {
+		'de-ch': 'Bild zu gross (max. 8 MB)',
+		'en-us': 'Image too large (max. 8 MB)'
+	},
+	'Aufgabe ist bereits abgeschlossen': {
+		'de-ch': 'Aufgabe ist bereits abgeschlossen',
+		'en-us': 'This task is already completed'
+	},
 	'Foto konnte nicht hochgeladen werden': {
 		'de-ch': 'Foto konnte nicht hochgeladen werden',
 		'en-us': 'Photo could not be uploaded'
