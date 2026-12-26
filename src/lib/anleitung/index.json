@@ -229,7 +229,7 @@
 		"id": "online-handel",
 		"title": "Online-Handel (Produkte und Dienstleistungen verkaufen)",
 		"feature": "ecommerce",
-		"stand": "2026-12-25",
+		"stand": "2026-12-26",
 		"sources": [
 			"customtypes/_features/ecommerce",
 			"src/lib/server/cartLines.ts",

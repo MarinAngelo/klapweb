@@ -9,7 +9,7 @@ import { FEATURE_ECOMMERCE, FEATURE_GLOBAL_EVENTS } from '$lib/server/features';
 import { checkoutRateLimited, cleanCheckoutFields, cleanLang } from '$lib/server/checkoutRequest';
 import { eventTicketPrice, readEventCheckout, type EventCheckout } from '$lib/server/eventCheckout';
 import { isPrismicNotFound } from '$lib/server/prismicErrors';
-import { listCustomers, saveCustomer, updateCustomer } from '$lib/server/customers';
+import { listCustomers, saveCustomer } from '$lib/server/customers';
 import { updateManualInvoice } from '$lib/server/invoices';
 import {
 	createInvoice,
@@ -549,8 +549,7 @@ export const POST: RequestHandler = async ({ request, fetch, getClientAddress })
 		orderLabel,
 		finalPrice,
 		invoiceCurrency,
-		codeDiscountInfo?.code,
-		!(isEventCheckout && payment === 'bar')
+		codeDiscountInfo?.code
 	);
 
 	const registration = event && {
@@ -713,35 +712,25 @@ export const POST: RequestHandler = async ({ request, fetch, getClientAddress })
 	);
 };
 
-/** Saves the customer once (duplicate check: e-mail, else first + last name) */
+/**
+ * Saves a new customer once (duplicate check: e-mail, else first + last name). A known customer is
+ * never changed: the e-mail address in the form is not proven, anyone could overwrite the details of
+ * someone else. Changed details are in the order/invoice, the operator edits them in /admin/kunden.
+ */
 async function rememberCustomer(
 	data: Record<string, string>,
 	paymentMethod: 'rechnung' | 'bar',
 	service: string,
 	amount: number | null,
 	currency: string,
-	discountCode: string | undefined,
-	/** Take over changed details of a known e-mail */
-	updateKnown = true
+	discountCode: string | undefined
 ): Promise<void> {
 	try {
 		const email = data['email']?.trim().toLowerCase();
 		const vorname = data['vorname']?.trim().toLowerCase();
 		const nachname = data['nachname']?.trim().toLowerCase();
 		const existing = await listCustomers();
-		// Known e-mail: take over changed details (the customer may have corrected them in the form)
-		const byEmail = email ? existing.find((c) => c.email?.toLowerCase() === email) : undefined;
-		if (byEmail) {
-			if (!updateKnown) return;
-			const patch: Record<string, string> = {};
-			for (const key of ['vorname', 'nachname', 'firma', 'adresse', 'plz', 'ort', 'land', 'tel']) {
-				const value = data[key]?.trim();
-				if (value && value !== (byEmail as unknown as Record<string, unknown>)[key])
-					patch[key] = value;
-			}
-			if (Object.keys(patch).length) await updateCustomer(byEmail.id, patch);
-			return;
-		}
+		if (email && existing.some((c) => c.email?.trim().toLowerCase() === email)) return;
 		const knownByName =
 			!email &&
 			!!vorname &&

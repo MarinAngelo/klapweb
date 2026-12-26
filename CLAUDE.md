@@ -564,7 +564,7 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 
 **Duplikat-Prüfung:**
 
-- `/api/invoice`: `rememberCustomer()` — E-Mail, ohne E-Mail nach Name; bekannte Kunden werden nicht zweimal gespeichert
+- `/api/invoice`: `rememberCustomer()` — E-Mail, ohne E-Mail nach Name; bekannte Kunden werden nicht zweimal gespeichert und **nie geändert** (die E-Mail im Formular ist nicht bewiesen, sonst könnten Fremde Kundendaten überschreiben) — neue Angaben stehen in Bestellung/Rechnung, ändern in `/admin/kunden`
 - Kein öffentlicher Endpunkt, der nur Kunden speichert (`/api/save-customer` entfernt): Fremde könnten die Kundenliste füllen
 
 ### Environment Variables (E-Mail)

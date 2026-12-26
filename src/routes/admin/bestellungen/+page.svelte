@@ -173,6 +173,8 @@
 									{#if order.email}
 										<a href="mailto:{order.email}" class="admin-muted text-xs">{order.email}</a>
 									{/if}
+									{#if order.address}<div class="admin-muted text-xs">{order.address}</div>{/if}
+									{#if order.tel}<div class="admin-muted text-xs">{order.tel}</div>{/if}
 								</td>
 								<td>
 									<ul class="m-0 list-none p-0">
