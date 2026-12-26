@@ -115,6 +115,7 @@ export const load: PageServerLoad = async ({ fetch, url }) => {
 				...buchung,
 				ressourceName,
 				nachricht: 'Wir reisen mit einem Hund.',
+				referenzPerson: { email: 'freund@example.ch', status: 'known' },
 				bestaetigungsLink: link('bestaetige-buchung')
 			})
 		},

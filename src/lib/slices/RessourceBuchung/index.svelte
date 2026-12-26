@@ -230,8 +230,7 @@
 	$: bisMin = von || today;
 
 	$: step1Valid = !!(von && bis && !priceError && !zimmerError && personen > 0);
-	$: referenzEmailValid = !referenzEmail ? true : referenzEmailFound === true;
-	$: formValid = !!(step1Valid && name && email && telefon && referenzEmailValid);
+	$: formValid = !!(step1Valid && name && email && telefon);
 
 	function goToStep2() {
 		if (step1Valid) step = 2;
@@ -272,6 +271,7 @@
 					email,
 					telefon,
 					nachricht,
+					referenzEmail,
 					lang: context?.lang ?? $page.data?.lang
 				})
 			});
@@ -281,7 +281,8 @@
 					errorMsg = $_('Dieser Zeitraum ist leider nicht mehr verfügbar');
 					bookedRanges = [...bookedRanges, { von, bis, zimmer: [] }];
 				} else {
-					errorMsg = data.detail ?? data.error ?? $_('Ein Fehler ist aufgetreten');
+					errorMsg =
+						data.detail ?? (data.error && $_(data.error)) ?? $_('Ein Fehler ist aufgetreten');
 				}
 				return;
 			}
@@ -315,32 +316,9 @@
 	$: textColor = (slice.primary as any).text_color || $pageColorsStore.pageColor;
 
 	let telefon = '';
+	// Checked on the server, result only in the mail to the operator (never shown here: it would
+	// tell anyone who has been a guest)
 	let referenzEmail = '';
-	let referenzEmailFound: boolean | null = null;
-	let referenzEmailChecking = false;
-	let referenzEmailTimer: ReturnType<typeof setTimeout>;
-
-	function checkReferenzEmail(val: string) {
-		clearTimeout(referenzEmailTimer);
-		referenzEmailFound = null;
-		if (!val || !val.includes('@')) return;
-		referenzEmailChecking = true;
-		referenzEmailTimer = setTimeout(async () => {
-			try {
-				const res = await fetch(
-					`/api/check-referenz-email?email=${encodeURIComponent(val.trim())}`
-				);
-				const data = await res.json();
-				referenzEmailFound = data.found as boolean;
-			} catch {
-				referenzEmailFound = null;
-			} finally {
-				referenzEmailChecking = false;
-			}
-		}, 150);
-	}
-
-	$: checkReferenzEmail(referenzEmail);
 </script>
 
 <Bounded
@@ -686,35 +664,12 @@
 						<label for="referenz-email" class="block text-base font-bold"
 							>{$_('Freundes-Referenz-E-Mail Adresse')}</label
 						>
-						<!-- Check result behind the input (right edge), not below it -->
-						<div class="relative">
-							<input
-								id="referenz-email"
-								type="email"
-								bind:value={referenzEmail}
-								aria-describedby="referenz-email-status"
-								class="form-input form-input-lg pr-44"
-							/>
-							<span
-								id="referenz-email-status"
-								class="absolute right-2 top-[calc(50%+2px)] flex -translate-y-1/2 items-center gap-1.5 text-xs pointer-events-none"
-								aria-live="polite"
-							>
-								{#if referenzEmailChecking}
-									<span
-										class="h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent text-muted"
-										aria-hidden="true"
-									></span>
-									<span class="text-muted">{$_('Wird geprüft…')}</span>
-								{:else if referenzEmail && referenzEmail.includes('@')}
-									{#if referenzEmailFound === true}
-										<span class="text-green-700">✓ {$_('E-Mail gefunden')}</span>
-									{:else if referenzEmailFound === false}
-										<span class="text-red-600">✗ {$_('E-Mail nicht gefunden')}</span>
-									{/if}
-								{/if}
-							</span>
-						</div>
+						<input
+							id="referenz-email"
+							type="email"
+							bind:value={referenzEmail}
+							class="form-input form-input-lg"
+						/>
 					</div>
 
 					<div>

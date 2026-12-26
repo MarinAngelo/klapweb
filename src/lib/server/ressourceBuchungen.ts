@@ -90,6 +90,31 @@ export async function listAlleRessourceBuchungen(): Promise<RessourceBuchung[]> 
 	return records.filter(Boolean).sort((a, b) => b.bookedAt.localeCompare(a.bookedAt));
 }
 
+/** Result of the reference check, only for the mail to the operator — never for the visitor */
+export type ReferenceStatus = 'known' | 'unknown' | 'own' | 'unchecked';
+
+/**
+ * Has the reference person («Freundes-Referenz») stayed here before? Only confirmed bookings
+ * count: a mere request proves nothing. 'own' = the guest entered their own address.
+ */
+export async function checkReferenceEmail(
+	reference: string,
+	guestEmail: string
+): Promise<ReferenceStatus> {
+	const normalize = (value: string) => value.trim().toLowerCase();
+	const email = normalize(reference);
+	if (email === normalize(guestEmail)) return 'own';
+	try {
+		const bookings = await listAlleRessourceBuchungen();
+		return bookings.some((b) => b.status !== 'pending' && normalize(b.email ?? '') === email)
+			? 'known'
+			: 'unknown';
+	} catch (e) {
+		console.error('Referenz-E-Mail konnte nicht geprüft werden:', e);
+		return 'unchecked';
+	}
+}
+
 // ── Room identity ─────────────────────────────────────────────────────────────
 // A room is identified by its name in the main language document. Names in other
 // languages are mapped to it (translation of the same group entry). Old bookings made

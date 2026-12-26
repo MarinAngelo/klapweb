@@ -117,9 +117,6 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Freundes-Referenz-E-Mail Adresse',
 		'en-us': 'Friend referral email address'
 	},
-	'Wird geprüft…': { 'de-ch': 'Wird geprüft…', 'en-us': 'Checking…' },
-	'E-Mail gefunden': { 'de-ch': 'E-Mail gefunden', 'en-us': 'Email found' },
-	'E-Mail nicht gefunden': { 'de-ch': 'E-Mail nicht gefunden', 'en-us': 'Email not found' },
 	'Wird gesendet…': { 'de-ch': 'Wird gesendet…', 'en-us': 'Sending…' },
 	'Anfrage erhalten!': { 'de-ch': 'Anfrage erhalten!', 'en-us': 'Request received!' },
 	'Wir melden uns in Kürze bei Ihnen.': {
