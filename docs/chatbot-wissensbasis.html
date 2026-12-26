@@ -7,7 +7,7 @@
   Quelle für das Prismic-Feld «Chat-Bot Wissensbasis» (Einstellungen → Tab «Chat-Bot»).
   Übernehmen: Datei im Browser öffnen → alles markieren (Ctrl+A) → kopieren → in das Feld einfügen → veröffentlichen.
   Überschriften und Listen bleiben erhalten. Der Bot liest die Änderung nach spätestens 5 Minuten.
- Stand der Anleitungen: 2026-12-21 (aktualisieren: Claude-Task /chatbot-wissensbasis, Feldreferenz: npm run wissensbasis)
+ Stand der Anleitungen: 2026-12-26 (aktualisieren: Claude-Task /chatbot-wissensbasis, Feldreferenz: npm run wissensbasis)
 -->
 <style>
 	body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
@@ -644,6 +644,8 @@
 
 <h4>2. Anmelden</h4>
 <p>Gib das Admin-Passwort ein (du erhältst es von Angelo).</p>
+<p>Auf einem neuen Gerät schickt dir die Website danach einen Code per E-Mail. Gib die 6 Ziffern innert 10 Minuten ein. Danach genügt auf diesem Gerät 30 Tage lang das Passwort.</p>
+<p>Der Code geht an die Adresse unter «Einstellungen» → <strong>Benachrichtigungen an (intern)</strong>.</p>
 <p>Du bleibst 8 Stunden angemeldet, mit <strong>Angemeldet bleiben</strong> 14 Tage.</p>
 
 <h4>3. Dashboard</h4>
@@ -674,8 +676,10 @@
 
 <h3>Hinweise</h3>
 <ul>
+	<li><strong>Kein Code angekommen:</strong> Schau im Spam-Ordner nach und klicke auf <strong>Neuen Code anfordern</strong>. Kommt weiterhin nichts an, bitte Angelo informieren.</li>
+	<li><strong>Anmelde-Code per E-Mail erhalten, ohne dass du dich anmelden wolltest:</strong> Ignoriere die E-Mail nicht. Der Code wird erst nach dem richtigen Passwort verschickt, also kennt jemand dein Admin-Passwort. Gib den Code nicht weiter und lass das Passwort sofort von Angelo ändern.</li>
 	<li><strong>Mehrere Einträge auf einmal:</strong> In vielen Listen (z. B. Rechnungen, Kunden, Terminverwaltung) hat jede Zeile ein Kästchen. Hake die Einträge an, wähle über der Tabelle eine Aktion und klicke auf <strong>Ausführen</strong>. Das Kästchen im Tabellenkopf wählt alle. Einen ganzen Bereich wählst du mit der Shift-Taste: erstes Kästchen anklicken, Shift gedrückt halten und das letzte Kästchen anklicken (mit der Tastatur: Shift + Leertaste). Auf dem Handy oder Tablet: <strong>Bereich auswählen</strong> antippen, dann den ersten und den letzten Eintrag antippen. Das funktioniert in allen diesen Listen gleich.</li>
-	<li><strong>Adressen mit «?secret=…»:</strong> Ältere Anleitungen nennen solche Adressen. Das ist nicht mehr nötig: Melde dich einfach unter /admin an.</li>
+	<li><strong>Adressen mit «?secret=…»:</strong> Ältere Anleitungen nennen solche Adressen. Damit kannst du dich nicht mehr anmelden: Melde dich unter /admin an und speichere das Lesezeichen neu, ohne «?secret=…».</li>
 	<li><strong>E-Mail-Versand</strong> (Bestätigungen, Rechnungen, Newsletter): funktioniert nur, wenn er auf dem Hosting eingerichtet ist. Das erledigt Angelo. Kommen keine E-Mails an, bitte Angelo informieren.</li>
 </ul>
 
@@ -1306,12 +1310,14 @@
 	<li><strong>Anmelden:</strong> /konto/anmelden</li>
 	<li><strong>Passwort vergessen:</strong> /konto/passwort-reset</li>
 </ul>
+<p>Bei der Registrierung gibt der Besucher nur Name und E-Mail ein. Über den Link in der E-Mail legt er sein Passwort fest, erst dann entsteht das Konto. Der Link ist 24 Stunden gültig. Wer seine E-Mail-Adresse früher nie bestätigt hat, fordert beim Anmelden einen neuen Link an.</p>
+<p>Zum Schutz vor Passwort-Raten ist die Anmeldung nach 5 falschen Passwörtern für 15 Minuten gesperrt, bei weiteren Fehlversuchen länger. Die Wartezeit steht auf der Anmeldeseite.</p>
 
 <h4>3. Im Konto</h4>
 <p>Unter <strong>Mein Konto</strong> sieht der Kunde pro Bereich eine Kachel mit einer Kennzahl. Ein Klick öffnet den Bereich:</p>
 <ul>
 	<li><strong>Termine:</strong> bevorstehende und vergangene Buchungen, mit dem nächsten Termin auf der Kachel</li>
-	<li><strong>Stunden</strong> (nur mit Stundenabrechnung): die eigenen erfassten Stunden, offen und abgerechnet</li>
+	<li><strong>Stunden</strong> (nur mit Stundenabrechnung): die eigenen erfassten Stunden, offen und abgerechnet. Es erscheinen nur Einträge mit der E-Mail-Adresse des Kontos</li>
 </ul>
 <p>Es erscheinen nur Kacheln der Funktionen, die deine Website nutzt. <strong>Abmelden</strong> steht im Menü unter dem Kontosymbol in der Kopfzeile.</p>
 
@@ -1384,6 +1390,7 @@
 
 <h3>Bekannte Kunden</h3>
 <p>Beim Bestellen geben Käufer zuerst nur ihre E-Mail-Adresse ein. Ist die Adresse von einer früheren Bestellung oder aus der Kundenliste bekannt, erhalten sie einen Code per E-Mail. Mit dem Code werden Name, Adresse und Telefon ins Formular übernommen und können noch geändert werden. Ohne Code geht es mit dem leeren Formular weiter.</p>
+<p>Bestellt ein bekannter Kunde mit neuer Adresse oder Telefonnummer, stehen die neuen Angaben in der Bestellung. Die Kundenliste ändert sich dadurch nicht: Übernimm sie bei Bedarf von Hand im Admin-Bereich unter «Kunden». So kann niemand mit einer fremden E-Mail-Adresse Kundendaten überschreiben.</p>
 <p>Die Website zeigt nie an, ob eine Adresse bekannt ist, und gibt gespeicherte Angaben nur mit dem Code heraus.</p>
 
 <h3>Bestelleingang</h3>
@@ -1577,6 +1584,7 @@
 
 <h4>7. Check-in und Check-out</h4>
 <p>Für Check-in und Check-out vor Ort gibt es die Formular-Varianten <strong>Check-in</strong> und <strong>Check-out</strong> mit Buchungsreferenz.</p>
+<p>Wird die Buchungsreferenz auf demselben Internetanschluss 10-mal falsch eingegeben, ist die Eingabe dort für 15 Minuten gesperrt (danach länger). Die Wartezeit wird angezeigt.</p>
 
 <h3>Platzhalter in den E-Mail-Texten</h3>
 <p>In Betreff und Text:</p>
@@ -1595,7 +1603,8 @@
 <ul>
 	<li>Gäste wählen An- und Abreise im Kalender, sehen den Gesamtpreis und senden die Anfrage.</li>
 	<li>Gast und Anbieter erhalten automatisch eine E-Mail, der Gast in der Sprache, in der er gebucht hat.</li>
-	<li>Die Anbieter-Mail enthält einen Knopf zum Bestätigen.</li>
+	<li>Gibt der Gast eine Freundes-Referenz an (E-Mail-Adresse einer Person, die ihn empfiehlt), steht in der Anbieter-Mail, ob diese Person schon eine bestätigte Buchung hatte. Der Gast sieht das Ergebnis nicht.</li>
+	<li>Die Anbieter-Mail enthält einen Link zur Anfrage. Er zeigt zuerst die Angaben; bestätigt wird erst mit dem Knopf <strong>Bestätigen und Mail an Mieter senden</strong>.</li>
 	<li>Doppelbuchungen werden verhindert.</li>
 	<li>Alle Buchungen siehst du im Admin-Bereich unter «Ressource-Buchungen».</li>
 </ul>
@@ -2575,7 +2584,7 @@
 	<li>Korrespondenz E-Mail (Text): Allgemeine Kontaktadresse für Besucher. Erscheint in der Fusszeile als «Kontakt: …» (anklickbar). Sie darf gleich sein wie die «Verantwortliche E-Mail» oder eine andere Adresse, z. B. hallo@deine-domain.ch. Wird zusätzlich als Rückfall für interne Meldungen und Rechnungen verwendet, wenn die anderen E-Mail-Felder leer sind. Leer = keine Kontaktzeile in der Fusszeile.</li>
 	<li>Absender-E-Mail (alle E-Mails der Website) (Text): Von dieser Adresse verschickt die Website alle E-Mails: Buchungsbestätigungen, Rechnungen, Newsletter, Formulare, Kundenkonto. Die Domain der Adresse (der Teil nach @) muss beim Mail-Dienst Resend eingerichtet und verifiziert sein, sonst kommen keine E-Mails an — das richtet die Agentur ein. Beispiel: info@deine-domain.ch. Ein Postfach braucht es dafür nicht. Leer = es werden keine E-Mails verschickt; «Inhalte prüfen» im Admin meldet das.</li>
 	<li>Absender-Name (Text): Name, unter dem deine E-Mails im Posteingang erscheinen, z. B. «Muster Praxis» statt nur info@muster-praxis.ch. Leer = der Website-Name aus den Einstellungen, sonst «Verantwortliche Person/Firma». Gilt für alle E-Mails ausser dem Newsletter, der seinen eigenen Absender-Namen hat.</li>
-	<li>Benachrichtigungen an (intern) (Text): An diese Adresse schickt die Website interne Meldungen: neue Buchungen, Formular-Nachrichten, Bestellungen, Check-in und Abrechnung, Rückmeldungen zum Chat-Bot. Besucher sehen sie nie. Leer = «Verantwortliche E-Mail», sonst «Korrespondenz E-Mail». Praktisch, wenn Meldungen an ein anderes Postfach gehen sollen, z. B. buchungen@deine-domain.ch.</li>
+	<li>Benachrichtigungen an (intern) (Text): An diese Adresse schickt die Website interne Meldungen: neue Buchungen, Formular-Nachrichten, Bestellungen, Check-in und Abrechnung, Rückmeldungen zum Chat-Bot. Auch der Code für die Anmeldung im Admin-Bereich auf einem neuen Gerät geht an diese Adresse: Trage nur ein Postfach ein, auf das du Zugriff hast. Besucher sehen sie nie. Leer = «Verantwortliche E-Mail», sonst «Korrespondenz E-Mail». Praktisch, wenn Meldungen an ein anderes Postfach gehen sollen, z. B. buchungen@deine-domain.ch.</li>
 	<li>Anrede in Standardtexten (Auswahl): Ob die automatischen Texte die Kundin oder den Kunden mit «Sie» oder «Du» ansprechen, z. B. «Ihre Buchung wurde storniert» oder «Deine Buchung wurde storniert». Gilt für die Meldungen auf der Website und für alle automatischen E-Mails an Kundinnen und Kunden (Terminbuchung, Rechnungen, Aufgaben, Ressourcen-Buchung, Newsletter-Anmeldung, Kundenkonto), jeweils auf Deutsch; andere Sprachen behalten ihre Übersetzung. Eigene Texte aus Prismic bleiben, wie du sie geschrieben hast.</li>
 	<li>Absender in Standardtexten (Auswahl): Ob die automatischen Texte im Namen eines Teams («Wir») oder einer einzelnen Person («Ich») sprechen, z. B. «Bei Fragen stehen wir dir gerne zur Verfügung» oder «Bei Fragen stehe ich dir gerne zur Verfügung». Gilt für die Meldungen auf der Website und für alle automatischen E-Mails an Kundinnen und Kunden (Terminbuchung, Rechnungen, Aufgaben, Ressourcen-Buchung, Newsletter-Anmeldung, Kundenkonto), jeweils auf Deutsch; andere Sprachen behalten ihre Übersetzung. Eigene Texte aus Prismic bleiben, wie du sie geschrieben hast.</li>
 	<li>Begrüssung in Standardtexten (Text): Anrede am Anfang der automatischen E-Mails, z. B. «Hallo» oder «Liebe/r». Dahinter folgt der Name. Leer = «Guten Tag». Gilt für alle automatischen E-Mails an Kundinnen und Kunden auf Deutsch; andere Sprachen behalten ihre Übersetzung.</li>
