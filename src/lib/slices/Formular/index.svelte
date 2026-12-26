@@ -55,6 +55,11 @@
 		return ((item as Record<string, unknown>)?.checklist_item as string) ?? '';
 	}
 
+	/** Too many wrong references (buchungsReferenz.ts) */
+	function lockedText(data: { error: string; lockedMinutes: number }): string {
+		return `${t(data.error, lang)} ${t('Erneut möglich in', lang)} ${data.lockedMinutes} ${t('Min.', lang)}`;
+	}
+
 	async function handleStep1() {
 		checkError = '';
 		checkSubmitting = true;
@@ -80,6 +85,7 @@
 						t(isEinChecken ? 'Bereits eingecheckt.' : 'Bereits ausgecheckt.', lang);
 				else if (code === 'TOO_EARLY')
 					checkError = t(isEinChecken ? 'Check-in ab' : 'Check-out ab', lang) + ' ' + data.von;
+				else if (data.code === 'LOCKED') checkError = lockedText(data);
 				else checkError = t('Ein Fehler ist aufgetreten.', lang);
 			}
 		} catch {
@@ -119,6 +125,7 @@
 					checkError =
 						checkPrimary.error_already_done ||
 						t(isEinChecken ? 'Bereits eingecheckt.' : 'Bereits ausgecheckt.', lang);
+				else if (data.code === 'LOCKED') checkError = lockedText(data);
 				else checkError = t('Ein Fehler ist aufgetreten.', lang);
 			}
 		} catch {

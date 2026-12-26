@@ -1,6 +1,6 @@
 /**
  * Protection against password guessing: logins with one shared secret (admin, agency,
- * Seiten-Passwort) and the Kundenkonto (account…() functions below).
+ * Seiten-Passwort), the Kundenkonto (account…() functions below) and booking references.
  *
  * Per login (`scope`) and client IP: after MAX_FAILURES[scope] failed attempts within WINDOW_MS the
  * login is locked for this IP. Every further lock doubles (15 min → 30 min → … max. 24 h);
@@ -17,7 +17,7 @@ import { getBlobStore } from '$lib/server/blobStore';
 import { env } from '$env/dynamic/private';
 import { createHash } from 'node:crypto';
 
-export type LoginScope = 'admin' | 'agency' | 'page' | 'account' | 'account_ip';
+export type LoginScope = 'admin' | 'agency' | 'page' | 'account' | 'account_ip' | 'booking_ref';
 
 const MAX_FAILURES: Record<LoginScope, number> = {
 	admin: 5,
@@ -26,7 +26,9 @@ const MAX_FAILURES: Record<LoginScope, number> = {
 	/** One account from one IP */
 	account: 5,
 	/** All accounts from one IP (one password tried on many addresses); higher: shared networks */
-	account_ip: 20
+	account_ip: 20,
+	/** Booking reference (check-in, tasks): higher, guests of one house share the Wi-Fi */
+	booking_ref: 10
 };
 const WINDOW_MS = 15 * 60_000;
 const LOCK_MS = 15 * 60_000;
@@ -167,6 +169,12 @@ export async function accountLoginFailed(ip: string, email: string): Promise<voi
 export async function accountLoginSucceeded(ip: string, email: string): Promise<void> {
 	await forget('account', accountId(ip, email));
 }
+
+// ── Booking reference (buchungsReferenz.ts) ───────────────────────────────────
+
+export const referenceLockedMinutes = (ip: string) =>
+	lockedMinutes('booking_ref', clientNetwork(ip));
+export const referenceFailed = (ip: string) => countFailure('booking_ref', clientNetwork(ip));
 
 /** Message key for a locked login (translations.ts) */
 export const LOCKED_MESSAGE = 'Zu viele Fehlversuche. Die Anmeldung ist vorübergehend gesperrt.';

@@ -1,19 +1,23 @@
 import { json } from '@sveltejs/kit';
 import { checkInBuchung } from '$lib/server/ressourceBuchungen';
+import { lookupReferenz } from '$lib/server/buchungsReferenz';
 import { env } from '$env/dynamic/private';
 import { getMailFrom, getNotifyTo } from '$lib/server/mailFrom';
 import { checkInMail } from '$lib/server/ressourceMail';
 
-export async function POST({ request, fetch }) {
+export async function POST({ request, fetch, getClientAddress }) {
 	const { referenz, items, kommentar } = await request.json();
-	if (!referenz?.trim()) return json({ error: 'Buchungsreferenz fehlt.' }, { status: 400 });
+	if (typeof referenz !== 'string' || !referenz.trim())
+		return json({ error: 'Buchungsreferenz fehlt.' }, { status: 400 });
 
 	let buchung;
 	try {
-		buchung = await checkInBuchung(referenz.trim(), items ?? []);
+		const found = await lookupReferenz(referenz, getClientAddress());
+		if (found.response) return found.response;
+		if (!found.buchung) return json({ error: 'NOT_FOUND' }, { status: 404 });
+		buchung = await checkInBuchung(found.buchung, items ?? []);
 	} catch (e: unknown) {
 		const msg = e instanceof Error ? e.message : '';
-		if (msg === 'NOT_FOUND') return json({ error: 'NOT_FOUND' }, { status: 404 });
 		if (msg === 'ALREADY_DONE') return json({ error: 'ALREADY_DONE' }, { status: 409 });
 		return json({ error: 'SERVER_ERROR' }, { status: 500 });
 	}

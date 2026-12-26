@@ -7,13 +7,13 @@ import type { RequestHandler } from '@sveltejs/kit';
 import { taskAcceptedOperatorMail } from '$lib/server/aufgabenMails';
 import { createAnnahme, listAlleAnnahmen } from '$lib/server/aufgaben';
 import { annahmeFehler, loadKatalog } from '$lib/server/aufgabenKatalog';
-import { getBuchungByReferenz } from '$lib/server/ressourceBuchungen';
+import { lookupReferenz } from '$lib/server/buchungsReferenz';
 import { createClient } from '$lib/prismicio';
 import { env } from '$env/dynamic/private';
 import { adminActionToken } from '$lib/server/adminAuth';
 import { getMailFrom, getNotifyTo } from '$lib/server/mailFrom';
 
-export const POST: RequestHandler = async ({ request, fetch }) => {
+export const POST: RequestHandler = async ({ request, fetch, getClientAddress }) => {
 	let body: any;
 	try {
 		body = await request.json();
@@ -33,7 +33,8 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 	let guestName = '';
 	let preisProNacht: number | undefined;
 	try {
-		const buchung = await getBuchungByReferenz(buchungId);
+		const { buchung, response } = await lookupReferenz(buchungId, getClientAddress());
+		if (response) return response;
 		if (!buchung)
 			return new Response(JSON.stringify({ error: 'Buchung nicht gefunden' }), { status: 404 });
 

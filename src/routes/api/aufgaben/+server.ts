@@ -1,13 +1,13 @@
 /**
- * GET /api/aufgaben?buchungId=...&email=...
+ * GET /api/aufgaben?buchungId=...
  *
- * Gibt alle Annahmen der Buchung zurück (nur wenn E-Mail übereinstimmt).
+ * Gibt alle Annahmen der Buchung zurück.
  */
 import type { RequestHandler } from '@sveltejs/kit';
 import { listAnnahmenFuerBuchung } from '$lib/server/aufgaben';
-import { getBuchungByReferenz } from '$lib/server/ressourceBuchungen';
+import { lookupReferenz } from '$lib/server/buchungsReferenz';
 
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = async ({ url, getClientAddress }) => {
 	const buchungId = url.searchParams.get('buchungId');
 
 	if (!buchungId) {
@@ -16,7 +16,8 @@ export const GET: RequestHandler = async ({ url }) => {
 
 	// Buchung per Referenz-Code oder vollständiger ID suchen
 	try {
-		const buchung = await getBuchungByReferenz(buchungId);
+		const { buchung, response } = await lookupReferenz(buchungId, getClientAddress());
+		if (response) return response;
 		if (!buchung)
 			return new Response(JSON.stringify({ error: 'Buchung nicht gefunden' }), { status: 404 });
 	} catch {
