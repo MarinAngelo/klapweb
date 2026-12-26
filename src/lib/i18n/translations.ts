@@ -4472,6 +4472,54 @@ export const translations: Record<string, Record<string, string>> = {
 		'de-ch': 'Zu viele Fehlversuche. Die Anmeldung ist vorübergehend gesperrt.',
 		'en-us': 'Too many failed attempts. Login is temporarily locked.'
 	},
+	'Wir haben einen Code an {email} gesendet. Er ist {n} Minuten gültig.': {
+		'de-ch': 'Wir haben einen Code an {email} gesendet. Er ist {n} Minuten gültig.',
+		'en-us': 'We have sent a code to {email}. It is valid for {n} minutes.'
+	},
+	'Code aus der E-Mail (6 Ziffern)': {
+		'de-ch': 'Code aus der E-Mail (6 Ziffern)',
+		'en-us': 'Code from the email (6 digits)'
+	},
+	'Danach ist auf diesem Gerät 30 Tage lang kein Code mehr nötig.': {
+		'de-ch': 'Danach ist auf diesem Gerät 30 Tage lang kein Code mehr nötig.',
+		'en-us': 'After that, no code is needed on this device for 30 days.'
+	},
+	'Neuen Code anfordern': { 'de-ch': 'Neuen Code anfordern', 'en-us': 'Request a new code' },
+	'Falscher Code.': { 'de-ch': 'Falscher Code.', 'en-us': 'Wrong code.' },
+	'Der Code ist abgelaufen. Bitte melden Sie sich erneut an.': {
+		'de-ch': 'Der Code ist abgelaufen. Bitte melden Sie sich erneut an.',
+		'en-us': 'The code has expired. Please log in again.'
+	},
+	'Zu viele Versuche. Bitte versuchen Sie es später erneut.': {
+		'de-ch': 'Zu viele Versuche. Bitte versuchen Sie es später erneut.',
+		'en-us': 'Too many attempts. Please try again later.'
+	},
+	'Der Code konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.': {
+		'de-ch': 'Der Code konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.',
+		'en-us': 'The code could not be sent. Please try again later.'
+	},
+	'Die Anmeldung ist nur mit dem Passwort geschützt, weil die Website keinen Code per E-Mail senden kann. Bitte in Prismic unter «Einstellungen» die Felder «Absender-E-Mail» und «Benachrichtigungen an (intern)» ausfüllen und prüfen, ob der E-Mail-Versand auf dem Hosting eingerichtet ist.':
+		{
+			'de-ch':
+				'Die Anmeldung ist nur mit dem Passwort geschützt, weil die Website keinen Code per E-Mail senden kann. Bitte in Prismic unter «Einstellungen» die Felder «Absender-E-Mail» und «Benachrichtigungen an (intern)» ausfüllen und prüfen, ob der E-Mail-Versand auf dem Hosting eingerichtet ist.',
+			'en-us':
+				'The login is only protected by the password because the website cannot send a code by email. Please fill in the fields «Absender-E-Mail» and «Benachrichtigungen an (intern)» in Prismic under «Einstellungen» and check that email delivery is set up on the hosting.'
+		},
+	'Diese E-Mail verschickt die Website bei der Anmeldung im Admin-Bereich auf einem neuen Gerät. Der Code in der Vorschau ist ein Beispiel.':
+		{
+			'de-ch':
+				'Diese E-Mail verschickt die Website bei der Anmeldung im Admin-Bereich auf einem neuen Gerät. Der Code in der Vorschau ist ein Beispiel.',
+			'en-us':
+				'The website sends this email when someone logs in to the admin area on a new device. The code in the preview is an example.'
+		},
+	'Code für die Anmeldung (an Sie)': {
+		'de-ch': 'Code für die Anmeldung (an Sie)',
+		'en-us': 'Login code (to you)'
+	},
+	'Bei der Anmeldung im Admin-Bereich auf einem neuen Gerät.': {
+		'de-ch': 'Bei der Anmeldung im Admin-Bereich auf einem neuen Gerät.',
+		'en-us': 'When logging in to the admin area on a new device.'
+	},
 	'Erneut möglich in': { 'de-ch': 'Erneut möglich in', 'en-us': 'Possible again in' },
 	Seitenrand: { 'de-ch': 'Seitenrand', 'en-us': 'Page margin' },
 	'Hover-Zustand anzeigen (Farben wenn Maus darüber)': {
@@ -5635,6 +5683,13 @@ export const translations: Record<string, Record<string, string>> = {
  * in Sie form → add the Du form here too.
  */
 export const duForms: Record<string, string> = {
+	'Der Code ist abgelaufen. Bitte melden Sie sich erneut an.':
+		'Der Code ist abgelaufen. Bitte melde dich erneut an.',
+	'Zu viele Versuche. Bitte versuchen Sie es später erneut.':
+		'Zu viele Versuche. Bitte versuche es später erneut.',
+	'Der Code konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.':
+		'Der Code konnte nicht gesendet werden. Bitte versuche es später erneut.',
+	'Code für die Anmeldung (an Sie)': 'Code für die Anmeldung (an dich)',
 	'Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse.':
 		'Bitte bestätige zuerst deine E-Mail-Adresse.',
 	'Sie erhalten eine E-Mail mit einem Link, über den Sie Ihr Passwort festlegen.':

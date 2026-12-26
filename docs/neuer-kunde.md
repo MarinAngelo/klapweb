@@ -120,7 +120,9 @@ git push -u origin <kunde>
    Build-Einstellungen kommen aus `package.json` / `netlify.toml` (Build `npm run build`).
 2. Site settings › Environment variables (Block 2 aus `.env.example`, Werte des Kunden):
    - `NETLIFY_SITE_ID` (Site settings › General › Site ID), `NETLIFY_TOKEN`
-   - `ADMIN_SECRET` (Admin-Login `/admin`)
+   - `ADMIN_SECRET` (Admin-Login `/admin`), pro Kunde ein eigenes, anders als `AGENCY_SECRET`.
+     Neue Geräte brauchen zusätzlich einen Code per Mail, sobald `RESEND_API_KEY`, «Absender-E-Mail» und
+     «Benachrichtigungen an (intern)» gesetzt sind (sonst Warnung im Dashboard)
    - `RESEND_API_KEY` (E-Mails), Absender-Domain in Resend verifizieren
    - `PRISMIC_WRITE_TOKEN` (Token aus Abschnitt 3, Design Studio)
    - je nach Plan/Features weitere: `ANTHROPIC_API_KEY` (Chat-Bot), `DOOR_CODE` … (`gating.json` › `features.<id>.env`)

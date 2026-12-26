@@ -117,7 +117,7 @@
 		"id": "admin-bereich",
 		"title": "Der Admin-Bereich deiner Website",
 		"stand": "2026-12-26",
-		"sources": ["src/routes/admin/dashboard"]
+		"sources": ["src/routes/admin/dashboard", "src/lib/server/adminCode.ts"]
 	},
 	{
 		"id": "inhalte-pruefen",

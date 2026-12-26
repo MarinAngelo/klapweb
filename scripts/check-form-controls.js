@@ -8,7 +8,9 @@ const allowedFiles = new Set([
 	// Admin input field (InputField has no password/date types and is styled for the website)
 	'src/lib/components/admin/AdminInput.svelte',
 	// Row/«Alle auswählen» checkbox for admin tables with AdminBulkActions
-	'src/lib/components/admin/AdminSelectBox.svelte'
+	'src/lib/components/admin/AdminSelectBox.svelte',
+	// Mailed login code (InputField has no digit keyboard and no autocomplete="one-time-code")
+	'src/lib/components/auth/CodeInput.svelte'
 ]);
 const controlPattern = /<\s*(input|select|textarea)\b/i;
 const technicalPattern = /type\s*=\s*["'](?:hidden|color)["']/i;

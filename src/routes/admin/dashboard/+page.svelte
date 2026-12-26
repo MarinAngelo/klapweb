@@ -133,12 +133,21 @@
 		<h1>{$_('Dashboard')}</h1>
 		<div class="admin-header-actions">
 			<AdminThemeToggle />
+			<a href="/admin/dashboard/e-mails" class="admin-btn">{$_('E-Mail-Vorschau')}</a>
 			<a href="/" class="admin-btn">⌂ {$_('Zur Website')}</a>
 			<form method="POST" action="/admin?/logout">
 				<button type="submit" class="admin-btn">{$_('Abmelden')}</button>
 			</form>
 		</div>
 	</div>
+
+	{#if data.loginWithoutCode}
+		<p class="admin-notice admin-notice-warn">
+			{$_(
+				'Die Anmeldung ist nur mit dem Passwort geschützt, weil die Website keinen Code per E-Mail senden kann. Bitte in Prismic unter «Einstellungen» die Felder «Absender-E-Mail» und «Benachrichtigungen an (intern)» ausfüllen und prüfen, ob der E-Mail-Versand auf dem Hosting eingerichtet ist.'
+			)}
+		</p>
+	{/if}
 
 	<div class="grid gap-3">
 		{#each sections as section}

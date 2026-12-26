@@ -20,7 +20,14 @@ import { textStyleFrom, type TextStyle } from '$lib/addressForm';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CACHE_MS = 5 * 60 * 1000;
 
-type MailSettings = { address: string; name: string; notifyTo: string; style: TextStyle };
+type MailSettings = {
+	address: string;
+	name: string;
+	notifyTo: string;
+	style: TextStyle;
+	/** false = settings could not be loaded (Prismic not reachable), empty values mean nothing */
+	loaded: boolean;
+};
 let cache: { value: MailSettings; at: number } | null = null;
 let warned = false;
 
@@ -51,7 +58,7 @@ function fromSettings(data: any): MailSettings {
 		.find(Boolean);
 	const notifyTo =
 		email(data?.notification_email) || email(data?.responsible_email) || email(data?.e_mail);
-	return { address, name: name ?? '', notifyTo, style: textStyleFrom(data) };
+	return { address, name: name ?? '', notifyTo, style: textStyleFrom(data), loaded: !!data };
 }
 
 async function loadMailSettings(fetchFn?: typeof fetch): Promise<MailSettings> {
@@ -64,7 +71,8 @@ async function loadMailSettings(fetchFn?: typeof fetch): Promise<MailSettings> {
 		console.error('[mail] Einstellungen konnten nicht geladen werden:', e);
 	}
 	const value = fromSettings(data);
-	cache = { value, at: Date.now() };
+	// Never keep a failed load: the next mail tries again
+	if (value.loaded) cache = { value, at: Date.now() };
 	return value;
 }
 
@@ -90,6 +98,11 @@ export async function getMailAddress(fetchFn?: typeof fetch): Promise<string> {
 /** Recipient of internal notifications (bookings, forms, orders); '' = none set */
 export async function getNotifyTo(fetchFn?: typeof fetch): Promise<string> {
 	return (await loadMailSettings(fetchFn)).notifyTo;
+}
+
+/** false = Prismic not reachable: an empty sender or recipient does not mean «not configured» */
+export async function mailSettingsLoaded(fetchFn?: typeof fetch): Promise<boolean> {
+	return (await loadMailSettings(fetchFn)).loaded;
 }
 
 /** Form of address (Sie/Du) and greeting of the standard texts */

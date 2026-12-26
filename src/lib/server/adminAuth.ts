@@ -1,7 +1,8 @@
 /**
  * Admin-Anmeldung (ersetzt `?secret=<ADMIN_SECRET>` in URLs).
  *
- * - Login unter /admin: Passwort = ADMIN_SECRET → signiertes Session-Cookie (HttpOnly, 8 h)
+ * - Login unter /admin: Passwort = ADMIN_SECRET, auf neuen Geräten + Code per Mail (adminCode.ts)
+ *   → signiertes Session-Cookie (HttpOnly, 8 h)
  * - Alle /admin/*-Seiten werden zentral in hooks.server.ts geschützt
  * - Links in E-Mails (Freigaben, Bestätigungen) tragen ein eigenes Token pro Aktion + ID
  *   statt des Admin-Passworts: ein weitergeleitetes Mail gibt keinen Admin-Zugang frei
@@ -23,7 +24,16 @@ function hmac(purpose: string, value: string): string {
 	return createHmac('sha256', `${purpose}:${secret}`).update(value).digest('base64url');
 }
 
-function safeEqual(a: string, b: string): boolean {
+/**
+ * Signature of everything that proves a finished login (session, known device, mailed code).
+ * ADMIN_SECRET is the password itself: signed with it alone, whoever knows the password could
+ * forge these cookies and skip the mailed code. NETLIFY_TOKEN is only known to the server.
+ */
+export function loginHmac(purpose: string, value: string): string {
+	return hmac(`${purpose}:${env.NETLIFY_TOKEN ?? ''}`, value);
+}
+
+export function safeEqual(a: string, b: string): boolean {
 	const bufA = Buffer.from(a);
 	const bufB = Buffer.from(b);
 	return bufA.length === bufB.length && timingSafeEqual(bufA, bufB);
@@ -41,7 +51,7 @@ export function isValidAdminPassword(password: string | null | undefined): boole
 export function startAdminSession(cookies: Cookies, remember = false): void {
 	const maxAge = remember ? REMEMBER_SECONDS : SESSION_MAX_AGE_SECONDS;
 	const exp = String(Date.now() + maxAge * 1000);
-	cookies.set(ADMIN_COOKIE, `${exp}.${hmac('admin-session', exp)}`, {
+	cookies.set(ADMIN_COOKIE, `${exp}.${loginHmac('admin-session', exp)}`, {
 		path: '/',
 		httpOnly: true,
 		secure: !dev,
@@ -58,7 +68,7 @@ export function isAdmin(cookies: Cookies): boolean {
 	const value = cookies.get(ADMIN_COOKIE);
 	if (!value || !env.ADMIN_SECRET) return false;
 	const [exp, signature] = value.split('.');
-	if (!exp || !signature || !safeEqual(signature, hmac('admin-session', exp))) return false;
+	if (!exp || !signature || !safeEqual(signature, loginHmac('admin-session', exp))) return false;
 	return Number(exp) > Date.now();
 }
 

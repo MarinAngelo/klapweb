@@ -1,10 +1,11 @@
 import type { PageServerLoad } from './$types';
 import { CONFIG_OVERRIDES, getGatedAdminSections } from '$lib/server/features';
 import { countNewOrders } from '$lib/server/orders';
+import { codeDelivery } from '$lib/server/adminCode';
 
 export const prerender = false;
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ fetch }) => {
 	// Agency switches of this branch (slicemachine.config.json, build-time)
 	const overrides = CONFIG_OVERRIDES;
 
@@ -16,5 +17,9 @@ export const load: PageServerLoad = async () => {
 	// Tile «Bestellungen»: number of new orders
 	const newOrders = disabledSections.includes('bestellungen') ? 0 : await countNewOrders();
 
-	return { disabledSections, newOrders };
+	// Login only with the password, because no code can be mailed
+	const delivery = await codeDelivery(fetch);
+	const loginWithoutCode = delivery.state === 'off' && delivery.reason === 'setup';
+
+	return { disabledSections, newOrders, loginWithoutCode };
 };

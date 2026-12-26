@@ -35,6 +35,10 @@ const LIMITS = {
 	/** Bookings: mail to the visitor and the operator, block slots */
 	termin: { max: 10, windowMs: 10 * 60_000 },
 	ressource: { max: 10, windowMs: 10 * 60_000 },
+	/** Mailed login code of the admin (adminCode.ts): mails per IP and in total, tries per code */
+	admin_code: { max: 5, windowMs: 15 * 60_000 },
+	admin_code_total: { max: 20, windowMs: 60 * 60_000 },
+	admin_code_try: { max: 5, windowMs: 10 * 60_000 },
 	/** Contact form (/api/form), mail to the operator */
 	formular: { max: 10, windowMs: 10 * 60_000 }
 };

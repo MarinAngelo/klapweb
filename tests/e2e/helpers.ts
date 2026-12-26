@@ -52,9 +52,18 @@ export async function login(browser: Browser) {
 	await page.addInitScript(() =>
 		localStorage.setItem('klap_admin_buchungen_open', JSON.stringify(['gesperrt', 'frei']))
 	);
+	const since = new Date().toISOString();
 	await page.goto('/admin');
 	await page.locator('input[type="password"]').fill(process.env.E2E_ADMIN_SECRET!);
 	await page.locator('input[type="password"]').press('Enter');
+	// New device: code by mail (not in the tests without mail delivery)
+	const code = page.locator('input[name="code"]');
+	await expect(code.or(page.locator('.admin-header'))).toBeVisible();
+	if (await code.isVisible()) {
+		const [mail] = await waitForMails(since, (m) => m.subject.includes('Admin-Bereich'));
+		await code.fill(/\b\d{6}\b/.exec(mail.text ?? '')![0]);
+		await code.press('Enter');
+	}
 	await page.waitForURL('**/admin/dashboard');
 	return page;
 }
