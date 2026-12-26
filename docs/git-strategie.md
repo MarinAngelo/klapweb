@@ -4,29 +4,30 @@ Ein Repository und viele Websites: Jede Kunden-Website ist ein eigener Branch. `
 **Kern**, also die Grundstruktur aller Features (Slices, Custom Types, Admin, E-Commerce, Aufgaben …).
 Kunden-Branches bauen darauf auf.
 
-**Neu:** Kunden-Branches mit Plan `individuell` dürfen vom Kern abweichen. Damit lassen sich Features
-wie „Aufgaben“ pro Kunde anpassen. Die Anpassung baut immer auf dem Kern-Feature auf und ersetzt es nicht.
+**Grundsatz:** Alle Websites stimmen 1:1 mit `main` überein, unabhängig vom Plan. Eigen ist nur
+`slicemachine.config.json` (Prismic-Repository, Plan, Feature-Schalter). Einzige Ausnahme:
+`klap-web-ch` (Agentur).
 
 ## Branch-Typen
 
-| Typ                     | Plan (`slicemachine.config.json`) | Weicht von `main` ab?                | Richtung zu `main`                       |
-| ----------------------- | --------------------------------- | ------------------------------------ | ---------------------------------------- |
-| `main` (Kern)           | –                                 | –                                    | –                                        |
-| Kunde Standard          | `basis`, `professional`           | Nein, nur `slicemachine.config.json` | Merge erlaubt (Code ist identisch)       |
-| Kunde individuell       | `individuell`                     | Ja, kundenspezifische Anpassungen    | **Nie mergen**, nur Kern-Commits picken  |
-| `klap-web-ch` (Agentur) | `klap-web-ch`                     | Ja (Katalog, Mietvertrag …)          | **Nie mergen**, nur Kern-Commits picken  |
-| `*-staging`             | wie der zugehörige Branch         | wie der zugehörige Branch            | wird aus dem zugehörigen Branch gespeist |
+| Typ                     | Weicht von `main` ab?                | Richtung zu `main`                       |
+| ----------------------- | ------------------------------------ | ---------------------------------------- |
+| `main` (Kern)           | –                                    | –                                        |
+| Kunde (alle Pläne)      | Nein, nur `slicemachine.config.json` | Änderungen direkt auf `main` machen      |
+| `klap-web-ch` (Agentur) | Ja (Katalog, Mietvertrag …)          | **Nie mergen**, nur Kern-Commits picken  |
+| `*-staging`             | wie der zugehörige Branch            | wird aus dem zugehörigen Branch gespeist |
 
 ## Grundregeln
 
-1. **`main` fliesst nach unten.** Jeder Branch holt Kern-Updates mit `git merge main`.
-2. **Nach oben fliesst nur Kern-Code.** Aus individuellen Branches und aus `klap-web-ch` gelangt nichts
-   per Merge nach `main`, sondern nur einzelne Kern-Commits per `cherry-pick`.
-3. **Ein Commit ist entweder Kern oder Kunde, nie beides.** Nur so lassen sich Kern-Commits sauber
-   nach `main` übernehmen.
-4. **Kern zuerst.** Braucht eine Kundenanpassung eine Änderung an der Grundstruktur (neues Feld,
-   Erweiterungspunkt, Bugfix), kommt diese zuerst in `main`. Danach `git merge main` im Kunden-Branch,
-   und erst dann wird die Anpassung darauf gebaut.
+1. **`main` fliesst nach unten.** Jeder Branch holt Kern-Updates mit `git merge main`, auch wenn er
+   weit zurückliegt. **Keine Cherry-Picks und keine eigenen Änderungen in Kunden-Branches**, auch
+   nicht für dringende Fixes: Sie erzeugen Konflikte beim nächsten Merge.
+2. **Nach oben fliesst nur Kern-Code.** Aus `klap-web-ch` gelangt nichts per Merge nach `main`,
+   sondern nur einzelne Kern-Commits per `cherry-pick`.
+3. **Ein Commit auf `klap-web-ch` ist entweder Kern oder Agentur, nie beides.**
+4. **Wunsch eines Kunden:** zuerst Konfiguration (Prismic, Theme, Feature-Schalter), sonst Option,
+   Feld oder Feature auf `main` (bei Bedarf exklusiv: `"plans": []` in `gating.json`), danach
+   `git merge main`.
 5. **Nach jedem Cherry-Pick sofort zurückmergen.** Wurde ein Commit nach `main` übernommen, im
    Ursprungs-Branch **sofort** `git merge main` ausführen, bevor auf `main` weitergearbeitet wird.
    Siehe [Warum zurückmergen?](#warum-zurückmergen).
@@ -37,30 +38,17 @@ wie „Aufgaben“ pro Kunde anpassen. Die Anpassung baut immer auf dem Kern-Fea
 ```
                  ┌──────────── merge main ────────────┐
                  │                                    ▼
- main (Kern) ────┼──► Kunde Standard (basis/professional)  ◄─► main   (identischer Code)
-                 ├──► Kunde individuell                     ─┐
-                 └──► klap-web-ch                           ─┴─► main  nur per cherry-pick (Kern-Commits)
+ main (Kern) ────┼──► alle Kunden (identischer Code)
+                 └──► klap-web-ch ──► main  nur per cherry-pick (Kern-Commits)
 ```
 
-## Individualisieren, ohne den Kern zu verlassen
+## Kundenwünsche ohne eigenen Code
 
-Ziel: `git merge main` soll im Kunden-Branch möglichst konfliktfrei bleiben. Reihenfolge der Mittel:
-
-1. **Konfiguration statt Code:** Prismic-Inhalte, Settings, Theme, Feature-Flags in `gating.json`.
-   Reicht das, ist der Branch eigentlich kein Fall für eine Abweichung.
-2. **Erweiterungspunkt im Kern:** Option, Feld, Variation oder Slot in `main` ergänzen, sodass alle
-   Kunden davon profitieren können. Im Kunden-Branch dann nur noch einschalten und befüllen.
-3. **Neue Dateien statt geänderte Kern-Dateien:** Kundenspezifisches in eigene Dateien legen,
-   z.B. eine zusätzliche Komponente oder Route. Neue Dateien erzeugen beim Merge keine Konflikte.
-4. **Kern-Dateien ändern:** nur wenn nichts anderes geht, und dann klein halten. Jede Zeile hier
-   ist ein möglicher Merge-Konflikt bei jedem Kern-Update.
-
-Nicht im Kunden-Branch anpassen (immer über `main`):
-
-- Generierte Dateien (`model.json`, `customtypes/*/index.json`, `prismic-field-reference.json`)
-- Gemeinsame Strukturdateien wie `customtypes/page/base.json`, `gating.json`, `translations.ts`,
-  sofern es nicht um rein kundenspezifische Einträge geht. Kundeneinträge dort am Ende eines
-  Blocks einfügen, nicht mitten im Kern.
+1. **Konfiguration statt Code:** Prismic-Inhalte, Settings, Theme, Feature-Schalter in
+   `slicemachine.config.json`.
+2. **Erweiterung im Kern:** Option, Feld, Variation oder Feature auf `main` ergänzen, sodass alle
+   Kunden davon profitieren können. Nur für einen Kunden → exklusives Feature (`"plans": []`), beim
+   Kunden mit `"features": ["<id>"]` einschalten.
 
 ## Workflows
 
@@ -73,18 +61,16 @@ git commit -m "Aufgaben: Abbrechen im Anmeldedialog"
 git merge main
 ```
 
-### Kundenanpassung (nur dieser Kunde, Plan `individuell`)
+### Prüfen, ob ein Kunden-Branch 1:1 stimmt
 
 ```sh
-# auf dem Kunden-Branch, z.B. campelli
-git commit -m "campelli: Aufgaben mit Zusatzfeld Zimmer"
+# nach jedem Merge: darf nur slicemachine.config.json zeigen
+git diff --name-only main <kunde>
 ```
 
-Die Anpassung bleibt im Kunden-Branch und geht nie nach `main`.
+### Allgemeine Verbesserung, die auf `klap-web-ch` entstanden ist
 
-### Allgemeine Verbesserung, die in einem Kunden-Branch entstanden ist
-
-1. Als **eigenen** Commit festhalten, ohne Kundencode.
+1. Als **eigenen** Commit festhalten, ohne Agentur-Code.
 2. Auf `main` übernehmen:
    ```sh
    # auf main
@@ -94,12 +80,12 @@ Die Anpassung bleibt im Kunden-Branch und geht nie nach `main`.
    weitergearbeitet wird. Dieser Merge ist meist konfliktfrei; wurde der Commit beim Cherry-Pick
    angepasst, entsteht hier einmalig ein kleiner Konflikt, der jetzt noch leicht zu lösen ist.
    ```sh
-   # auf dem Ursprungs-Branch, z.B. campelli
+   # auf klap-web-ch
    git merge main
    ```
 
 Gibt es beim Cherry-Pick Konflikte in Dateien, die es auf `main` nicht gibt, gehört der Commit
-(oder Teile davon) zum Kundencode und nicht in den Kern.
+(oder Teile davon) zum Agentur-Code und nicht in den Kern.
 
 ### Warum zurückmergen?
 
@@ -128,10 +114,10 @@ git log -1 --format='%h %cd %s' $(git merge-base HEAD main)
 
 Liegt er weit zurück, obwohl kürzlich Commits nach `main` kopiert wurden: zuerst `git merge main`.
 
-### Kunden-Branch auf `individuell` hochstufen
+### Plan eines Kunden ändern
 
 Nur `plan` in `slicemachine.config.json` ändern, committen, `npm run dev`, `slicemachine push`.
-Ab dann gelten die Regeln für individuelle Branches.
+Der Code bleibt gleich.
 
 ### Neuer Kunde
 
@@ -160,14 +146,14 @@ sie nur auf der anderen Seite geändert, übernimmt Git deren Version ohne Rück
 ## Nützliche Befehle
 
 ```sh
-# Was hat dieser Branch, das main nicht hat? (Kundencode + noch nicht übernommene Kern-Commits)
+# Was hat dieser Branch, das main nicht hat? (bei Kunden: nur Merges und slicemachine.config.json)
 git log --oneline main..HEAD
 
 # Welche Kern-Updates fehlen diesem Branch?
 git log --oneline HEAD..main
 
-# Inhaltliche Abweichung eines Kunden vom Kern
-git diff main...<kunde> --stat
+# Inhaltliche Abweichung eines Branches vom Kern
+git diff --stat main <branch>
 
 # Plan aller lokalen Branches
 for b in $(git for-each-ref --format='%(refname:short)' refs/heads); do

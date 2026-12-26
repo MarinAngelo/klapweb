@@ -51,18 +51,20 @@ git diff --cached HEAD -- slicemachine.config.json
 
 `merge=ours` greift nur, wenn beide Seiten die Datei seit der Merge-Base geändert haben. Hat der Kunden-Branch sie nie geändert, übernimmt Git die Fassung von `main` (Repo klapweb, anderer Plan) — bei `--no-commit` läuft auch der post-merge-Hook nicht. Abweichung → `cp <scratchpad>/smc-backup.json slicemachine.config.json && git add slicemachine.config.json`, dem User im Bericht melden. Auch im Probemerge (Pixelvergleich, Worktree `b`) vor dem Starten des Dev-Servers so prüfen. Konflikte lösen nach diesen Regeln:
 
-| Datei                                                                                         | Regel                                                                                                    |
-| --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `slicemachine.config.json`                                                                    | **immer Kunden-Version** (Plan, Repo) — Prüfung direkt nach dem Merge-Befehl (siehe oben).               |
-| `gating.json`                                                                                 | Kern-Struktur von main übernehmen, kundenspezifische Einträge (z.B. Plan in `features.*.plans`) behalten |
-| `translations.ts`, `customtypes/page/base.json`, `.gitignore`                                 | beide Seiten vereinen (Union), keine Einträge verlieren                                                  |
-| generierte Dateien (`model.json`, `customtypes/*/index.json`, `prismic-field-reference.json`) | nicht von Hand lösen: Version von main nehmen bzw. löschen, danach neu erzeugen (Schritt 4)              |
-| Kunden-eigene Dateien (individuell-Branches)                                                  | Kunden-Version behalten, Kern-Änderungen von main von Hand nachziehen und dem User zeigen                |
-| alles andere                                                                                  | main übernehmen, ausser der Branch hat dort bewusst eine Kunden-Anpassung (git log der Datei prüfen)     |
+| Datei                                                                                         | Regel                                                                                                                                            |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `slicemachine.config.json`                                                                    | **immer Kunden-Version** (Plan, Repo) — Prüfung direkt nach dem Merge-Befehl (siehe oben).                                                       |
+| `gating.json`                                                                                 | main (Feature-Schalter des Kunden stehen in `slicemachine.config.json`)                                                                          |
+| `translations.ts`, `customtypes/page/base.json`, `.gitignore`                                 | beide Seiten vereinen (Union), keine Einträge verlieren                                                                                          |
+| generierte Dateien (`model.json`, `customtypes/*/index.json`, `prismic-field-reference.json`) | nicht von Hand lösen: Version von main nehmen bzw. löschen, danach neu erzeugen (Schritt 4)                                                      |
+| Eigene Dateien von `klap-web-ch`                                                              | Version des Branches behalten (Kunden-Branches haben keine eigenen Dateien)                                                                      |
+| alles andere                                                                                  | **immer main** — Kunden-Branches stimmen 1:1 mit main überein (Ausnahme `klap-web-ch`). Steckt eine bewusste Anpassung dahinter: dem User zeigen |
 
 Nach dem Lösen: keine Konfliktmarker mehr (`git grep -nE '^(<<<<<<<|>>>>>>>)'`), Dateien nur stagen (`git add`), **nicht committen**.
 
 ## 4. Nachkontrolle
+
+**1:1-Prüfung:** `git diff --name-only main` darf nur `slicemachine.config.json` zeigen (ausser `klap-web-ch`).
 
 ```sh
 node scripts/build-customtypes.js        # Modelle für den Kunden-Plan neu erzeugen

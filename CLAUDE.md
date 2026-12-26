@@ -244,11 +244,10 @@ Regeln:
 Details: `docs/git-strategie.md`
 
 - `main` = Kern; fliesst per `git merge main` in alle Branches
-- Kunden `basis`/`professional`: Code identisch mit `main`
-- Kunden `individuell` + `klap-web-ch`: dürfen abweichen, **nie nach `main` mergen** — nur reine Kern-Commits per `cherry-pick`
-- Ein Commit ist entweder Kern oder Kunde, nie beides; Kern-Änderungen (Erweiterungspunkte) zuerst in `main`
+- **Alle Websites 1:1 wie `main`**, unabhängig vom Plan; eigen ist nur `slicemachine.config.json`. Einzige Ausnahme: `klap-web-ch` (**nie nach `main` mergen**, nur reine Kern-Commits per `cherry-pick`)
+- Änderungen und Fixes immer auf `main`, dann `git merge main` in alle Branches — nie Cherry-Picks oder eigene Änderungen in Kunden-Branches. Kontrolle: `git diff --name-only main <kunde>` zeigt nur `slicemachine.config.json`
 - **Nach jedem Cherry-Pick nach `main` sofort `git merge main` im Ursprungs-Branch** — sonst bleibt die Merge-Base alt und spätere Änderungen auf `main` an denselben Zeilen erzeugen Konflikte
-- Vor Kundenanpassung prüfen: reicht Konfiguration? Sonst Erweiterungspunkt im Kern, dann neue Dateien statt Kern-Dateien ändern
+- Kundenwunsch: reicht Konfiguration? Sonst Option oder (exklusives) Feature auf `main`
 
 ## slicemachine.config.json Protection
 
