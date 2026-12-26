@@ -112,7 +112,6 @@ const PUBLIC: Record<string, string[]> = {
 		'POST /api/checkout/domain-pruefen',
 		'POST /api/checkout/kunde-code',
 		'POST /api/checkout/paket-pruefen',
-		'POST /api/event-ticket',
 		'POST /api/form',
 		'POST /api/invoice',
 		'POST /api/mietvertrag',

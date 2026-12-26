@@ -1,5 +1,4 @@
 import { json } from '@sveltejs/kit';
-import { incrementTicketCount } from '$lib/server/eventTickets';
 import { listEventRegistrations } from '$lib/server/eventRegistrations';
 
 export async function GET({ url }) {
@@ -18,18 +17,5 @@ export async function GET({ url }) {
 		return json({ count, maxParticipants, fullyBooked });
 	} catch {
 		return json({ count: 0, maxParticipants: null, fullyBooked: false });
-	}
-}
-
-export async function POST({ request }) {
-	const body = await request.json().catch(() => ({}));
-	const { eventUid } = body as { eventUid?: string };
-	if (!eventUid) return json({ error: 'eventUid fehlt' }, { status: 400 });
-
-	try {
-		const newCount = await incrementTicketCount(eventUid);
-		return json({ count: newCount });
-	} catch {
-		return json({ error: 'Fehler beim Aktualisieren' }, { status: 500 });
 	}
 }

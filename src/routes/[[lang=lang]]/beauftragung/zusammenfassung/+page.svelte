@@ -253,13 +253,6 @@
 				isLoading = false;
 				return;
 			}
-			if (data.isEventCheckout && data.eventUid) {
-				fetch('/api/event-ticket', {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({ eventUid: data.eventUid })
-				}).catch(() => {});
-			}
 			// No invoice number = «Rechnung erst bei erledigter Bestellung» → confirmation text without
 			// «Rechnung versandt»
 			const result = (await resp.json().catch(() => ({}))) as { invoiceNumber?: string };
