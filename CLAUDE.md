@@ -188,6 +188,10 @@ Regeln:
 - Google-Kurzlinks (`maps.app.goo.gl`) bleiben erlaubt: Server `resolveGoogleShortLink()`, Browser `resolveMapPoint()` (`mapUrl.ts`) via `/api/maps-embed` — Karten-Felder deshalb immer über diese Funktionen auswerten, nicht nur `parseMapPoint`
 - Neues Karten-Feld → Label/Platzhalter wie oben + API-ID in `MAP_POINT_FIELDS` (`contentCheck.js`), Karte mit `GoogleMap.svelte` bzw. `use:whenShown` erst laden, wenn sichtbar
 
+## Bilder von Fremden (Uploads, andere Websites)
+
+- Öffentlich ausgelieferte Bilder nur über `safeImageResponse()` (`src/lib/server/safeImage.ts`): JPEG, PNG, WebP, erkannt am Datei-Inhalt, mit Schutz-Headern (`/api/og-proxy`, `/api/aufgabe-foto`). **Nie den angegebenen Typ übernehmen oder `image/*` durchlassen** — ein SVG kann Scripts unter unserer Adresse ausführen. Datei-Felder: `accept` mit denselben drei Typen (iPhone wandelt HEIC dann in JPEG um)
+
 ## Netlify Blobs
 
 - Package `@netlify/blobs` v10: Auto-Detection funktioniert nicht mit `adapter-auto`

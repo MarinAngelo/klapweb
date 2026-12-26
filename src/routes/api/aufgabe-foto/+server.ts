@@ -3,10 +3,13 @@
  * FormData: annahmeId, art (vorher|nachher), file
  *
  * GET /api/aufgabe-foto?id=ANNahmeId&art=vorher|nachher — Foto ausliefern.
+ *
+ * Nur JPEG, PNG, WebP, geprüft am Datei-Inhalt (safeImage.ts): ein SVG könnte Scripts ausführen.
  */
 import type { RequestHandler } from '@sveltejs/kit';
 import { getAnnahme, updateAnnahme } from '$lib/server/aufgaben';
 import { saveAufgabeFoto, getAufgabeFoto, type FotoArt } from '$lib/server/aufgabeFotos';
+import { safeImageResponse, safeImageType } from '$lib/server/safeImage';
 
 const MAX_SIZE = 8 * 1024 * 1024; // 8 MB
 
@@ -30,11 +33,14 @@ export const POST: RequestHandler = async ({ request }) => {
 	if (!(file instanceof File) || file.size === 0) {
 		return new Response(JSON.stringify({ error: 'Datei fehlt' }), { status: 400 });
 	}
-	if (!file.type.startsWith('image/')) {
-		return new Response(JSON.stringify({ error: 'Nur Bilder erlaubt' }), { status: 400 });
-	}
 	if (file.size > MAX_SIZE) {
 		return new Response(JSON.stringify({ error: 'Bild zu gross (max. 8 MB)' }), { status: 400 });
+	}
+	if (!safeImageType(new Uint8Array(await file.slice(0, 16).arrayBuffer()))) {
+		return new Response(
+			JSON.stringify({ error: 'Bitte ein Foto als JPEG, PNG oder WebP hochladen.' }),
+			{ status: 400 }
+		);
 	}
 
 	try {
@@ -68,13 +74,9 @@ export const GET: RequestHandler = async ({ url }) => {
 
 	try {
 		const foto = await getAufgabeFoto(id, art);
-		if (!foto) return new Response('Not found', { status: 404 });
-		return new Response(foto.data, {
-			headers: {
-				'Content-Type': foto.contentType,
-				'Cache-Control': 'no-store'
-			}
-		});
+		// Also checked here: photos stored before this check
+		const response = foto && safeImageResponse(new Uint8Array(foto), 'no-store');
+		return response ?? new Response('Not found', { status: 404 });
 	} catch {
 		return new Response('Not found', { status: 404 });
 	}

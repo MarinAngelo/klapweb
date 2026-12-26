@@ -156,7 +156,7 @@
 			const data = await res.json().catch(() => ({}));
 			if (!res.ok) {
 				delete fotoPreview[key];
-				fotoError[key] = data.error || $_('Foto konnte nicht hochgeladen werden');
+				fotoError[key] = $_(data.error || 'Foto konnte nicht hochgeladen werden');
 				return;
 			}
 			fotoPreview[key] = data.url; // Server-URL übernimmt
@@ -491,7 +491,7 @@
 															<input
 																id="foto-{key}"
 																type="file"
-																accept="image/*"
+																accept="image/jpeg,image/png,image/webp"
 																class="sr-only"
 																disabled={fotoUploading[key] ||
 																	['erledigt', 'eingereicht'].includes(a.status)}
