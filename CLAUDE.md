@@ -191,6 +191,7 @@ Regeln:
 ## Bilder von Fremden (Uploads, andere Websites)
 
 - Öffentlich ausgelieferte Bilder nur über `safeImageResponse()` (`src/lib/server/safeImage.ts`): JPEG, PNG, WebP, erkannt am Datei-Inhalt, mit Schutz-Headern (`/api/og-proxy`, `/api/aufgabe-foto`). **Nie den angegebenen Typ übernehmen oder `image/*` durchlassen** — ein SVG kann Scripts unter unserer Adresse ausführen. Datei-Felder: `accept` mit denselben drei Typen (iPhone wandelt HEIC dann in JPEG um)
+- **Adressen, die Besucher angeben können, lädt der Server nur mit `publicFetch()`** (`src/lib/server/publicFetch.ts`: `/api/og`, `/api/og-proxy`, `/api/favicon`), nie mit `fetch()`: prüft die IP-Adresse der Verbindung und jede Weiterleitung (nichts Internes, SSRF), mit Grössen- und Zeitlimit. Keine eigenen Listen mit Hostnamen
 
 ## Netlify Blobs
 

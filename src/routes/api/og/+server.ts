@@ -1,13 +1,24 @@
 import { json } from '@sveltejs/kit';
+import { BlockedTargetError, publicFetch } from '$lib/server/publicFetch';
 
 type OgData = { image: string | null; title: string | null };
 const cache = new Map<string, OgData>();
 
-function isPrivateHost(hostname: string): boolean {
-	return (
-		hostname === 'localhost' ||
-		hostname.endsWith('.local') ||
-		/^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(hostname)
+const MAX_CACHE = 500;
+/** Page head incl. large inline scripts; the rest of the page is not needed */
+const MAX_HTML_BYTES = 2 * 1024 * 1024;
+
+const ENTITIES: Record<string, string> = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>' };
+
+/** Attribute values in HTML: «&amp;» in an image address is «&» */
+function decodeEntities(value: string): string {
+	return value.replace(
+		/&(?:#(\d{1,7})|#x([\da-f]{1,6})|(amp|quot|apos|lt|gt));/gi,
+		(all, dec, hex, name) => {
+			if (name) return ENTITIES[name.toLowerCase()];
+			const code = dec ? Number(dec) : parseInt(hex, 16);
+			return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : all;
+		}
 	);
 }
 
@@ -22,7 +33,7 @@ function extractOgImage(html: string, base: string): string | null {
 	for (const re of patterns) {
 		const m = html.match(re);
 		if (m?.[1]) {
-			const img = m[1];
+			const img = decodeEntities(m[1].trim());
 			if (!img.startsWith('http')) {
 				try {
 					return new URL(img, base).href;
@@ -46,7 +57,7 @@ function extractOgTitle(html: string): string | null {
 	];
 	for (const re of patterns) {
 		const m = html.match(re);
-		if (m?.[1]?.trim()) return m[1].split(' · ')[0].trim();
+		if (m?.[1]?.trim()) return decodeEntities(m[1]).split(' · ')[0].trim();
 	}
 	return null;
 }
@@ -63,7 +74,6 @@ export async function GET({ url }) {
 	}
 
 	if (!['http:', 'https:'].includes(parsed.protocol)) return json({ image: null, title: null });
-	if (isPrivateHost(parsed.hostname)) return json({ image: null, title: null });
 
 	if (cache.has(target)) {
 		return json(cache.get(target), { headers: { 'Cache-Control': 'public, max-age=86400' } });
@@ -78,22 +88,20 @@ export async function GET({ url }) {
 
 	for (const ua of userAgents) {
 		try {
-			const res = await fetch(target, {
+			const res = await publicFetch(target, {
 				headers: {
 					'User-Agent': ua,
 					Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
 					'Accept-Language': 'de-CH,de;q=0.9,en;q=0.8'
 				},
-				signal: AbortSignal.timeout(8000),
-				redirect: 'follow'
+				timeoutMs: 8000,
+				maxBytes: MAX_HTML_BYTES,
+				truncate: true
 			});
 			if (!res.ok) continue;
 
-			const finalUrl = res.url || target;
-			const html = await res.text();
-
-			const image = extractOgImage(html, finalUrl);
-
+			const html = new TextDecoder().decode(res.data);
+			const image = extractOgImage(html, res.url);
 			const title = extractOgTitle(html);
 
 			if (image || title) {
@@ -101,10 +109,12 @@ export async function GET({ url }) {
 					image: image ? `/api/og-proxy?url=${encodeURIComponent(image)}` : null,
 					title
 				};
+				if (cache.size >= MAX_CACHE) cache.delete(cache.keys().next().value!);
 				cache.set(target, data);
 				return json(data, { headers: { 'Cache-Control': 'public, max-age=86400' } });
 			}
-		} catch {
+		} catch (e) {
+			if (e instanceof BlockedTargetError) break;
 			/* nächsten UA versuchen */
 		}
 	}

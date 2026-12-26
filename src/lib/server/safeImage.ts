@@ -37,32 +37,3 @@ export function safeImageResponse(data: Uint8Array, cacheControl: string): Respo
 		}
 	});
 }
-
-/** Reads a response up to `maxBytes`; larger → null (the declared length may be missing or wrong) */
-export async function readLimited(res: Response, maxBytes: number): Promise<Uint8Array | null> {
-	if (Number(res.headers.get('Content-Length')) > maxBytes) {
-		await res.body?.cancel();
-		return null;
-	}
-	const reader = res.body?.getReader();
-	if (!reader) return new Uint8Array();
-	const chunks: Uint8Array[] = [];
-	let size = 0;
-	for (;;) {
-		const { done, value } = await reader.read();
-		if (done) break;
-		size += value.byteLength;
-		if (size > maxBytes) {
-			await reader.cancel();
-			return null;
-		}
-		chunks.push(value);
-	}
-	const data = new Uint8Array(size);
-	let offset = 0;
-	for (const chunk of chunks) {
-		data.set(chunk, offset);
-		offset += chunk.byteLength;
-	}
-	return data;
-}
