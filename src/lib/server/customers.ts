@@ -14,8 +14,10 @@
  * Admin view: /admin/kunden (Login unter /admin)
  *
  * Called from:
- *   - src/routes/api/invoice/+server.ts      (Rechnung, before the e-mail)
- *   - src/routes/api/save-customer/+server.ts (Bar, called from zusammenfassung page)
+ *   - src/routes/api/invoice/+server.ts       (checkout, invoice and cash)
+ *   - src/routes/api/buche-termin/+server.ts  (Terminbuchung)
+ *   - src/routes/admin/kunden/+page.server.ts (by hand)
+ * No public endpoint that only stores a customer: anyone could fill the list with false data.
  */
 import { getBlobStore } from '$lib/server/blobStore';
 import { env } from '$env/dynamic/private';
