@@ -12,3 +12,13 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
   included_files = ["slicemachine.config.json"]
+
+# Sicherheits-Header für vorgebaute Seiten und Dateien. Dynamische Seiten: gleiche Werte in
+# src/lib/server/securityHeaders.ts (ein Test vergleicht beide)
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors 'self' https://prismic.io https://*.prismic.io"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"

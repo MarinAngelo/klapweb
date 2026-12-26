@@ -194,6 +194,12 @@ Regeln:
 - Öffentlich ausgelieferte Bilder nur über `safeImageResponse()` (`src/lib/server/safeImage.ts`): JPEG, PNG, WebP, erkannt am Datei-Inhalt, mit Schutz-Headern (`/api/og-proxy`, `/api/aufgabe-foto`). **Nie den angegebenen Typ übernehmen oder `image/*` durchlassen** — ein SVG kann Scripts unter unserer Adresse ausführen. Datei-Felder: `accept` mit denselben drei Typen (iPhone wandelt HEIC dann in JPEG um)
 - **Adressen, die Besucher angeben können, lädt der Server nur mit `publicFetch()`** (`src/lib/server/publicFetch.ts`: `/api/og`, `/api/og-proxy`, `/api/favicon`), nie mit `fetch()`: prüft die IP-Adresse der Verbindung und jede Weiterleitung (nichts Internes, SSRF), mit Grössen- und Zeitlimit. Keine eigenen Listen mit Hostnamen
 
+## Sicherheits-Header
+
+- Auf allen Seiten: Einbetten nur durch die eigene Website und Prismic (`frame-ancestors`), `nosniff`, `Referrer-Policy`, `Permissions-Policy` (Kamera, Mikrofon, Standort gesperrt). Werte **an zwei Stellen gleich**: `src/lib/server/securityHeaders.ts` (dynamische Seiten, via `hooks.server.ts`) und `netlify.toml` (vorgebaute Seiten); ein Test vergleicht sie
+- Eigene Header einer Route haben Vorrang. Neue Route mit Token oder persönlichen Daten in der Adresse → `PRIVATE_ROUTES` ergänzen (nie `no-referrer`: Formulare schlagen dann fehl)
+- Website soll auf einer fremden Seite eingebettet werden oder braucht Kamera/Standort → an beiden Stellen freigeben
+
 ## Netlify Blobs
 
 - Package `@netlify/blobs` v10: Auto-Detection funktioniert nicht mit `adapter-auto`

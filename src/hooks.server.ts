@@ -6,6 +6,7 @@ import { isAdmin } from '$lib/server/adminAuth';
 import { getSession } from '$lib/server/sessions';
 import { getUserByEmail, isSessionValid } from '$lib/server/users';
 import { dropInvalidPreviewCookie } from '$lib/server/previewCookie';
+import { withSecurityHeaders } from '$lib/server/securityHeaders';
 
 // Local tests: all e-mails to MAIL_TEST_TO instead of customers/operator (dev server only);
 // automated tests capture them as files instead (MAIL_CAPTURE_DIR, nothing is sent)
@@ -97,7 +98,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 	}
 
-	return resolve(event, {
+	const response = await resolve(event, {
 		transformPageChunk: ({ html }) => {
 			const htmlLang = event.locals.htmlLang;
 			if (htmlLang && /^[a-z]{2}(-[a-z]{2})?$/i.test(htmlLang)) {
@@ -110,4 +111,5 @@ export const handle: Handle = async ({ event, resolve }) => {
 			return html.replace('<html ', `<html style="${css}" `);
 		}
 	});
+	return withSecurityHeaders(response, event.route.id, dev);
 };

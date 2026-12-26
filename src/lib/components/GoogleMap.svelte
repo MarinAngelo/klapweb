@@ -68,7 +68,7 @@
 							style:min-height="{mapHeight}px"
 							allowfullscreen={true}
 							loading="lazy"
-							referrerpolicy="no-referrer-when-downgrade"
+							referrerpolicy="strict-origin-when-cross-origin"
 							title={mapTitle}
 						></iframe>
 					{/key}
