@@ -1,5 +1,4 @@
 import { getBlobStore } from '$lib/server/blobStore';
-import { env } from '$env/dynamic/private';
 
 export type AufgabeAnnahmeStatus = 'angenommen' | 'annahme_bestaetigt' | 'abgegeben' | 'erledigt';
 
@@ -31,10 +30,7 @@ export interface AufgabeAnnahme {
 }
 
 function getStore_() {
-	const siteID = env.NETLIFY_SITE_ID;
-	const token = env.NETLIFY_TOKEN;
-	if (!siteID || !token) throw new Error('Netlify Blobs: NETLIFY_SITE_ID oder NETLIFY_TOKEN fehlt');
-	return getBlobStore({ name: 'aufgaben_annahmen', siteID, token });
+	return getBlobStore('aufgaben_annahmen');
 }
 
 export async function listAnnahmenFuerBuchung(buchungId: string): Promise<AufgabeAnnahme[]> {

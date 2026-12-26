@@ -5,7 +5,7 @@
  *
  * Nothing is stored: the code is only part of a signature in a cookie of this browser
  * (`admin_code`), so a login also works while the blob store is down. The key contains
- * NETLIFY_TOKEN (loginHmac), so the password does not help to compute the code. Tries are
+ * a secret of the server (loginHmac), so the password does not help to compute the code. Tries are
  * counted per code and per IP (rateLimit.ts, loginThrottle.ts).
  *
  * No code (password only):

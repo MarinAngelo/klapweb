@@ -12,7 +12,7 @@ const h = vi.hoisted(() => ({
 vi.mock('$app/environment', () => ({ dev: false, browser: false, building: false }));
 vi.mock('$env/dynamic/private', () => ({ env: h.env }));
 vi.mock('$lib/server/blobStore', () => ({
-	getBlobStore: ({ name }: { name: string }) => ({
+	getBlobStore: (name: string) => ({
 		get: async (key: string) => JSON.parse(h.store.get(`${name}:${key}`) ?? 'null'),
 		set: async (key: string, value: string) => void h.store.set(`${name}:${key}`, value),
 		setJSON: async (key: string, value: unknown) =>
@@ -202,6 +202,24 @@ describe('Admin-Anmeldung mit Code', () => {
 		h.env.NETLIFY_TOKEN = 't';
 		expect(isAdmin(forged)).toBe(false);
 		expect((await login({ admin_device: forged.admin_device })).location).toBe('/admin');
+	});
+
+	it('eigener Anmeldeschlüssel: gilt statt NETLIFY_TOKEN', async () => {
+		const cookies: Cookies = {};
+		h.env.ADMIN_SIGN_SECRET = 'eigener-schluessel';
+		try {
+			adminAuth.startAdminSession(jar(cookies) as never);
+			// Removing the token later does not end the sessions
+			h.env.NETLIFY_TOKEN = '';
+			expect(isAdmin(cookies)).toBe(true);
+			expect(adminAuth.loginKeySource()).toBe('own');
+			h.env.ADMIN_SIGN_SECRET = '';
+			expect(isAdmin(cookies)).toBe(false);
+			expect(adminAuth.loginKeySource()).toBe(null);
+		} finally {
+			h.env.NETLIFY_TOKEN = 't';
+			delete h.env.ADMIN_SIGN_SECRET;
+		}
 	});
 
 	it('höchstens 5 Mails pro IP', async () => {

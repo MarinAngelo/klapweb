@@ -5,10 +5,11 @@
  * request, hence here (scheduled functions may run 30 s). Without PAGESPEED_API_KEY nothing happens.
  * Run once by hand: Netlify › Functions › lighthouse › «Run now».
  *
- * Required env vars: PAGESPEED_API_KEY, NETLIFY_SITE_ID, NETLIFY_TOKEN, URL (set by Netlify).
+ * Required env vars: PAGESPEED_API_KEY, URL (set by Netlify). Blobs access: src/lib/blobAccess.js.
  */
 import type { Config } from '@netlify/functions';
 import { getStore } from '@netlify/blobs';
+import { blobAccess } from '../../src/lib/blobAccess.js';
 import { readFileSync } from 'fs';
 
 /**
@@ -35,9 +36,8 @@ const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'seo'];
 export default async function handler() {
 	const apiKey = process.env.PAGESPEED_API_KEY;
 	const base = process.env.URL;
-	const siteID = process.env.NETLIFY_SITE_ID;
-	const token = process.env.NETLIFY_TOKEN;
-	if (!apiKey || !base || !siteID || !token) {
+	const access = blobAccess(process.env);
+	if (!apiKey || !base || !access) {
 		console.log('[lighthouse] übersprungen (PAGESPEED_API_KEY, URL oder Blobs-Zugang fehlt)');
 		return;
 	}
@@ -77,9 +77,10 @@ export default async function handler() {
 	// `region` works at runtime, the type of getStore() lacks it (@netlify/blobs v10)
 	await getStore({
 		name: 'lighthouse',
-		siteID,
-		token,
+		...access.credentials,
+		consistency: 'strong',
 		region: blobRegion()
 	} as Parameters<typeof getStore>[0]).setJSON('latest', result);
-	console.log('[lighthouse]', JSON.stringify(result.scores));
+	// `Blobs-Zugang: netlify` = works without NETLIFY_TOKEN
+	console.log('[lighthouse]', JSON.stringify(result.scores), `Blobs-Zugang: ${access.source}`);
 }

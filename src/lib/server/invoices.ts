@@ -4,9 +4,7 @@
  * Each manual invoice creates one blob (key = `${Date.now()}_${uuid}`).
  * Never store all invoices in a single blob — race conditions on concurrent writes.
  *
- * Required Netlify environment variables:
- *   NETLIFY_SITE_ID  — Site Settings → General → Site ID
- *   NETLIFY_TOKEN    — User Settings → Applications → Personal access tokens (expiry: never)
+ * Access: getBlobStore() (src/lib/server/blobStore.ts).
  *
  * Admin view: /admin/rechnungen (Login unter /admin)
  *
@@ -14,7 +12,6 @@
  * this file is the storage layer.
  */
 import { getBlobStore } from '$lib/server/blobStore';
-import { env } from '$env/dynamic/private';
 
 export interface InvoiceLineItem {
 	description: string;
@@ -90,14 +87,7 @@ export interface ManualInvoiceRecord {
 }
 
 function getInvoiceStore() {
-	const siteID = env.NETLIFY_SITE_ID;
-	const token = env.NETLIFY_TOKEN;
-	if (!siteID || !token) {
-		throw new Error(
-			`Netlify Blobs: NETLIFY_SITE_ID=${siteID ? 'gesetzt' : 'fehlt'}, NETLIFY_TOKEN=${token ? 'gesetzt' : 'fehlt'}`
-		);
-	}
-	return getBlobStore({ name: 'manuelle_rechnungen', siteID, token });
+	return getBlobStore('manuelle_rechnungen');
 }
 
 export async function saveManualInvoice(record: Omit<ManualInvoiceRecord, 'id'>): Promise<string> {

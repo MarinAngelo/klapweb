@@ -58,14 +58,7 @@ type NewsletterDoc = prismic.PrismicDocument<Record<string, any>, 'newsletter'>;
 // ── Stores ────────────────────────────────────────────────────────────────────
 
 function store(name: string) {
-	const siteID = env.NETLIFY_SITE_ID;
-	const token = env.NETLIFY_TOKEN;
-	if (!siteID || !token) {
-		throw new Error(
-			`Netlify Blobs: NETLIFY_SITE_ID=${siteID ? 'gesetzt' : 'fehlt'}, NETLIFY_TOKEN=${token ? 'gesetzt' : 'fehlt'}`
-		);
-	}
-	return getBlobStore({ name, siteID, token });
+	return getBlobStore(name);
 }
 
 const normalizeEmail = (email: string) => email.trim().toLowerCase();

@@ -1,6 +1,5 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { env } from '$env/dynamic/private';
-import { getBlobStore } from '$lib/server/blobStore';
+import { blobAccessSource, getBlobStore } from '$lib/server/blobStore';
 import { dev } from '$app/environment';
 import { createClient } from '$lib/prismicio';
 
@@ -12,13 +11,11 @@ let cached: { at: number; body: string } | null = null;
 
 export const GET: RequestHandler = async ({ fetch }) => {
 	if (cached && Date.now() - cached.at < CACHE_MS) return ok(cached.body);
-	const siteID = env.NETLIFY_SITE_ID;
-	const token = env.NETLIFY_TOKEN;
-	if (!siteID || !token) {
+	if (!blobAccessSource()) {
 		return json({ error: 'NETLIFY_SITE_ID oder NETLIFY_TOKEN nicht konfiguriert' }, 500);
 	}
 
-	const latest = await getBlobStore({ name: 'lighthouse', siteID, token })
+	const latest = await getBlobStore('lighthouse')
 		.get('latest', { type: 'json' })
 		.catch(() => null);
 	if (!latest) {

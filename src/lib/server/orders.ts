@@ -65,14 +65,7 @@ export interface OrderRecord {
 }
 
 function getOrderStore() {
-	const siteID = env.NETLIFY_SITE_ID;
-	const token = env.NETLIFY_TOKEN;
-	if (!siteID || !token) {
-		throw new Error(
-			`Netlify Blobs: NETLIFY_SITE_ID=${siteID ? 'gesetzt' : 'fehlt'}, NETLIFY_TOKEN=${token ? 'gesetzt' : 'fehlt'}`
-		);
-	}
-	return getBlobStore({ name: 'bestellungen', siteID, token });
+	return getBlobStore('bestellungen');
 }
 
 export async function saveOrder(record: Omit<OrderRecord, 'id'>): Promise<string> {

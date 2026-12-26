@@ -14,7 +14,6 @@
  * Store not reachable → login stays possible (logged): a Blobs outage must not lock the admin out.
  */
 import { getBlobStore } from '$lib/server/blobStore';
-import { env } from '$env/dynamic/private';
 import { createHash } from 'node:crypto';
 
 export type LoginScope = 'admin' | 'agency' | 'page' | 'account' | 'account_ip' | 'booking_ref';
@@ -47,11 +46,8 @@ type AttemptRecord = {
 };
 
 function getAttemptStore() {
-	const siteID = env.NETLIFY_SITE_ID;
-	const token = env.NETLIFY_TOKEN;
-	if (!siteID || !token) throw new Error('Netlify Blobs: NETLIFY_SITE_ID / NETLIFY_TOKEN fehlt');
 	// strong: with eventual reads (up to 60 s stale) a lock would take effect too late
-	return getBlobStore({ name: 'login_attempts', siteID, token, consistency: 'strong' });
+	return getBlobStore('login_attempts');
 }
 
 /** IPv4 unchanged (also IPv4-mapped), IPv6 → its /64 network */

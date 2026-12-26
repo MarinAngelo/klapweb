@@ -7,7 +7,6 @@
  * .ics). One entry = one slot per selected offer at the start time.
  */
 import { getBlobStore } from '$lib/server/blobStore';
-import { env } from '$env/dynamic/private';
 import { SITE_TIME_ZONE } from '$lib/utils/formatDate';
 
 export interface AdminSlot {
@@ -26,10 +25,7 @@ export interface AdminSlot {
 export const ADMIN_SLOT_PREFIX = 'admin-';
 
 function store() {
-	const siteID = env.NETLIFY_SITE_ID;
-	const token = env.NETLIFY_TOKEN;
-	if (!siteID || !token) throw new Error('Netlify Blobs: NETLIFY_SITE_ID / NETLIFY_TOKEN fehlt');
-	return getBlobStore({ name: 'termine_admin', siteID, token });
+	return getBlobStore('termine_admin');
 }
 
 export async function listAdminSlots(): Promise<AdminSlot[]> {

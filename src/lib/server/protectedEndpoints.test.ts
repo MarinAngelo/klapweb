@@ -26,7 +26,7 @@ vi.mock('$lib/server/blobStore', () => {
 		setJSON: write('setJSON'),
 		delete: write('delete')
 	};
-	return { BLOB_REGION: 'test', getBlobStore: () => store };
+	return { BLOB_REGION: 'test', blobAccessSource: () => 'token', getBlobStore: () => store };
 });
 vi.mock('fs', async (original) => {
 	const fs = (await original()) as typeof import('fs');

@@ -1,5 +1,4 @@
 import { getBlobStore } from '$lib/server/blobStore';
-import { env } from '$env/dynamic/private';
 import { randomUUID } from 'crypto';
 
 export interface EventRegistration {
@@ -18,11 +17,7 @@ export interface EventRegistration {
 }
 
 function getRegistrationStore() {
-	return getBlobStore({
-		name: 'event-registrations',
-		siteID: env.NETLIFY_SITE_ID ?? '',
-		token: env.NETLIFY_TOKEN ?? ''
-	});
+	return getBlobStore('event-registrations');
 }
 
 export async function saveEventRegistration(data: Omit<EventRegistration, 'id'>): Promise<string> {

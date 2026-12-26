@@ -14,7 +14,7 @@
 import { env } from '$env/dynamic/private';
 import { randomBytes, scrypt, timingSafeEqual, createHmac } from 'node:crypto';
 import { promisify } from 'node:util';
-import { getBlobStore } from '$lib/server/blobStore';
+import { blobAccessSource, getBlobStore } from '$lib/server/blobStore';
 
 const scryptAsync = promisify(scrypt) as (
 	password: string,
@@ -40,10 +40,7 @@ export type PagePassword = {
 };
 
 function getStore() {
-	const siteID = env.NETLIFY_SITE_ID;
-	const token = env.NETLIFY_TOKEN;
-	if (!siteID || !token) throw new Error('Netlify Blobs: NETLIFY_SITE_ID / NETLIFY_TOKEN fehlt');
-	return getBlobStore({ name: 'seiten_passwort', siteID, token, consistency: 'strong' });
+	return getBlobStore('seiten_passwort');
 }
 
 // Per instance: the password is read on every protected page view
@@ -71,7 +68,7 @@ export async function loadPagePassword(
 ): Promise<PagePassword> {
 	let stored: StoredPassword | null = null;
 	// Without Blobs access (e.g. build without Netlify env) only the Prismic field applies
-	if (env.NETLIFY_SITE_ID && env.NETLIFY_TOKEN) {
+	if (blobAccessSource()) {
 		try {
 			stored = await readStored();
 		} catch (error) {

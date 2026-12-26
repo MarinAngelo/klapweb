@@ -4,7 +4,7 @@ const h = vi.hoisted(() => ({ stores: {} as Record<string, Map<string, any>> }))
 
 vi.mock('$env/dynamic/private', () => ({ env: { NETLIFY_SITE_ID: 'x', NETLIFY_TOKEN: 'x' } }));
 vi.mock('$lib/server/blobStore', () => ({
-	getBlobStore: ({ name }: { name: string }) => {
+	getBlobStore: (name: string) => {
 		const map = (h.stores[name] ??= new Map());
 		return {
 			list: async ({ prefix = '' } = {}) => ({

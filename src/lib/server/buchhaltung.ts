@@ -8,7 +8,6 @@
  *   books follow every status change.
  */
 import { getBlobStore } from '$lib/server/blobStore';
-import { env } from '$env/dynamic/private';
 import { randomUUID } from 'crypto';
 import { listManualInvoices, type ManualInvoiceRecord } from '$lib/server/invoices';
 import { invoiceTotals, loadInvoiceSettings } from '$lib/server/invoicing';
@@ -55,14 +54,7 @@ export const BELEG_TYPES = [
 ];
 
 function store(name: 'buchhaltung' | 'buchhaltung_belege') {
-	const siteID = env.NETLIFY_SITE_ID;
-	const token = env.NETLIFY_TOKEN;
-	if (!siteID || !token) {
-		throw new Error(
-			`Netlify Blobs: NETLIFY_SITE_ID=${siteID ? 'gesetzt' : 'fehlt'}, NETLIFY_TOKEN=${token ? 'gesetzt' : 'fehlt'}`
-		);
-	}
-	return getBlobStore({ name, siteID, token, consistency: 'strong' });
+	return getBlobStore(name);
 }
 
 const ID_RE = /^\d{13}_[0-9a-f-]{36}$/;

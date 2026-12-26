@@ -4505,6 +4505,31 @@ export const translations: Record<string, Record<string, string>> = {
 			'en-us':
 				'The login is only protected by the password because the website cannot send a code by email. Please fill in the fields «Absender-E-Mail» and «Benachrichtigungen an (intern)» in Prismic under «Einstellungen» and check that email delivery is set up on the hosting.'
 		},
+	Technik: { 'de-ch': 'Technik', 'en-us': 'Technical' },
+	'Datenspeicher mit eigenem Zugang von Netlify': {
+		'de-ch': 'Datenspeicher mit eigenem Zugang von Netlify',
+		'en-us': 'Data storage with its own access from Netlify'
+	},
+	'Datenspeicher mit NETLIFY_TOKEN': {
+		'de-ch': 'Datenspeicher mit NETLIFY_TOKEN',
+		'en-us': 'Data storage with NETLIFY_TOKEN'
+	},
+	'Datenspeicher nicht eingerichtet': {
+		'de-ch': 'Datenspeicher nicht eingerichtet',
+		'en-us': 'Data storage not set up'
+	},
+	'Anmeldung mit eigenem Schlüssel': {
+		'de-ch': 'Anmeldung mit eigenem Schlüssel',
+		'en-us': 'Login with its own key'
+	},
+	'Anmeldung mit NETLIFY_TOKEN': {
+		'de-ch': 'Anmeldung mit NETLIFY_TOKEN',
+		'en-us': 'Login with NETLIFY_TOKEN'
+	},
+	'Anmeldeschlüssel ADMIN_SIGN_SECRET fehlt': {
+		'de-ch': 'Anmeldeschlüssel ADMIN_SIGN_SECRET fehlt',
+		'en-us': 'Login key ADMIN_SIGN_SECRET missing'
+	},
 	'Diese E-Mail verschickt die Website bei der Anmeldung im Admin-Bereich auf einem neuen Gerät. Der Code in der Vorschau ist ein Beispiel.':
 		{
 			'de-ch':

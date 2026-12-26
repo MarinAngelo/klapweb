@@ -113,6 +113,18 @@
 		}
 	];
 
+	// Which access the website uses (information for the agency)
+	const STORAGE_LABELS = {
+		netlify: 'Datenspeicher mit eigenem Zugang von Netlify',
+		token: 'Datenspeicher mit NETLIFY_TOKEN',
+		none: 'Datenspeicher nicht eingerichtet'
+	};
+	const LOGIN_KEY_LABELS = {
+		own: 'Anmeldung mit eigenem Schlüssel',
+		token: 'Anmeldung mit NETLIFY_TOKEN',
+		none: 'Anmeldeschlüssel ADMIN_SIGN_SECRET fehlt'
+	};
+
 	$: sections = allSections.filter((s) => !data.disabledSections.includes(s.id));
 
 	// Help for website operators (always available, opens in a new tab)
@@ -188,4 +200,10 @@
 			</a>
 		{/each}
 	</div>
+
+	<p class="admin-muted mt-8 text-sm">
+		{$_('Technik')}: {$_(STORAGE_LABELS[data.technical.storage ?? 'none'])} · {$_(
+			LOGIN_KEY_LABELS[data.technical.loginKey ?? 'none']
+		)}
+	</p>
 </div>

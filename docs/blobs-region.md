@@ -13,7 +13,7 @@ Stand 2026-12-04.
 
 - Region pro Branch: `slicemachine.config.json` → `"blobRegion": "eu-central-1"`. Fehlt der Eintrag, gilt `us-east-2` (bisheriges Verhalten).
 - Jeder Store nur über `getBlobStore()` (`src/lib/server/blobStore.ts`), nie `getStore()` direkt. Ausnahme `netlify/functions/*` (kein `$lib`, z.B. `send-reminders.ts`, `lighthouse.ts`): lesen `blobRegion` selbst.
-- Neuer Store → `getBlobStore({ name, siteID, token })`.
+- Neuer Store → `getBlobStore(name)`.
 
 ## Migration einer Site (z.B. nadja → Frankfurt)
 

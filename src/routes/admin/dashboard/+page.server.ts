@@ -2,6 +2,8 @@ import type { PageServerLoad } from './$types';
 import { CONFIG_OVERRIDES, getGatedAdminSections } from '$lib/server/features';
 import { countNewOrders } from '$lib/server/orders';
 import { codeDelivery } from '$lib/server/adminCode';
+import { loginKeySource } from '$lib/server/adminAuth';
+import { blobAccessSource } from '$lib/server/blobStore';
 
 export const prerender = false;
 
@@ -21,5 +23,11 @@ export const load: PageServerLoad = async ({ fetch }) => {
 	const delivery = await codeDelivery(fetch);
 	const loginWithoutCode = delivery.state === 'off' && delivery.reason === 'setup';
 
-	return { disabledSections, newOrders, loginWithoutCode };
+	return {
+		disabledSections,
+		newOrders,
+		loginWithoutCode,
+		// For the agency: NETLIFY_TOKEN can be removed from the site once neither says «token»
+		technical: { storage: blobAccessSource(), loginKey: loginKeySource() }
+	};
 };

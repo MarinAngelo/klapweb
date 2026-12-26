@@ -7,7 +7,6 @@
  * (whenever the admin page loads). Mentioned in the cookie banner / privacy page (ai_chat).
  */
 import { getBlobStore } from '$lib/server/blobStore';
-import { env } from '$env/dynamic/private';
 
 export const RETENTION_DAYS = 90;
 
@@ -45,12 +44,7 @@ export type ChatConversation = {
 };
 
 function getLogStore() {
-	return getBlobStore({
-		name: 'chat_log',
-		siteID: env.NETLIFY_SITE_ID ?? '',
-		token: env.NETLIFY_TOKEN ?? '',
-		consistency: 'strong'
-	});
+	return getBlobStore('chat_log');
 }
 
 /** Swiss local date as YYYY-MM-DD */

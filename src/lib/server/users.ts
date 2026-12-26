@@ -1,5 +1,4 @@
 import { getBlobStore } from '$lib/server/blobStore';
-import { env } from '$env/dynamic/private';
 import bcrypt from 'bcryptjs';
 
 export interface UserRecord {
@@ -15,21 +14,15 @@ export interface UserRecord {
 }
 
 function getUserStore() {
-	const siteID = env.NETLIFY_SITE_ID;
-	const token = env.NETLIFY_TOKEN;
-	if (!siteID || !token) throw new Error('Netlify Blobs: NETLIFY_SITE_ID oder NETLIFY_TOKEN fehlt');
 	// strong: a password change / new account must be readable immediately
-	return getBlobStore({ name: 'users', siteID, token, consistency: 'strong' });
+	return getBlobStore('users');
 }
 
 // Separater Store für kurzlebige Tokens (Registrierung + Passwort-Reset)
 // Key = Token-UUID → direkte Lookup ohne store.list()
 function getTokenStore() {
-	const siteID = env.NETLIFY_SITE_ID;
-	const token = env.NETLIFY_TOKEN;
-	if (!siteID || !token) throw new Error('Netlify Blobs: NETLIFY_SITE_ID oder NETLIFY_TOKEN fehlt');
 	// strong: the link from the mail is often opened within seconds (eventual = up to 60 s stale)
-	return getBlobStore({ name: 'user_tokens', siteID, token, consistency: 'strong' });
+	return getBlobStore('user_tokens');
 }
 
 interface TokenRecord {

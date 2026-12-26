@@ -1,5 +1,5 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import { env } from '$env/dynamic/private';
+import { blobAccessSource } from '$lib/server/blobStore';
 import { isValidCronKey } from '$lib/server/adminAuth';
 import { sendDueBookingReminders } from '$lib/server/bookingReminders';
 import { FEATURE_TERMINBUCHUNG } from '$lib/server/features';
@@ -9,7 +9,7 @@ export const POST: RequestHandler = async ({ request, url }) => {
 	if (!isValidCronKey('termin-erinnerungen', request.headers.get('x-cron-key'))) {
 		return json({ error: 'forbidden' }, { status: 403 });
 	}
-	if (!FEATURE_TERMINBUCHUNG || !env.NETLIFY_SITE_ID || !env.NETLIFY_TOKEN) {
+	if (!FEATURE_TERMINBUCHUNG || !blobAccessSource()) {
 		return json({ skipped: true });
 	}
 	const sent = await sendDueBookingReminders(url.origin);

@@ -4,10 +4,9 @@
  * Each booking occupies one blob keyed by the generated workday slot ID.
  * Using the UID as key means a slot can only be booked once (atomic write).
  *
- * Required Netlify environment variables: NETLIFY_SITE_ID, NETLIFY_TOKEN
+ * Access: getBlobStore() (src/lib/server/blobStore.ts).
  */
 import { getBlobStore } from '$lib/server/blobStore';
-import { env } from '$env/dynamic/private';
 
 export interface BookingRecord {
 	terminId: string;
@@ -67,14 +66,7 @@ function toMinutes(value: string): number | null {
 }
 
 function getBookingStore() {
-	const siteID = env.NETLIFY_SITE_ID;
-	const token = env.NETLIFY_TOKEN;
-	if (!siteID || !token) {
-		throw new Error(
-			`Netlify Blobs: NETLIFY_SITE_ID=${siteID ? 'gesetzt' : 'fehlt'}, NETLIFY_TOKEN=${token ? 'gesetzt' : 'fehlt'}`
-		);
-	}
-	return getBlobStore({ name: 'buchungen', siteID, token });
+	return getBlobStore('buchungen');
 }
 
 export async function bookSlot(record: BookingRecord): Promise<void> {
@@ -172,14 +164,7 @@ export async function deleteBooking(terminId: string): Promise<void> {
 // ── Cancelled (gesperrte) free slots ────────────────────────────────────────
 
 function getCancelledStore() {
-	const siteID = env.NETLIFY_SITE_ID;
-	const token = env.NETLIFY_TOKEN;
-	if (!siteID || !token) {
-		throw new Error(
-			`Netlify Blobs: NETLIFY_SITE_ID=${siteID ? 'gesetzt' : 'fehlt'}, NETLIFY_TOKEN=${token ? 'gesetzt' : 'fehlt'}`
-		);
-	}
-	return getBlobStore({ name: 'cancelled_termine', siteID, token });
+	return getBlobStore('cancelled_termine');
 }
 
 export async function cancelSlot(terminId: string): Promise<void> {

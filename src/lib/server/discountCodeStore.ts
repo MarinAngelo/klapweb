@@ -6,7 +6,6 @@
  * Transition: until the list is saved once in the admin, the Prismic field still applies (the
  * admin shows those codes to take them over). «Inhalte prüfen» reports a filled Prismic field.
  */
-import { env } from '$env/dynamic/private';
 import { getBlobStore } from '$lib/server/blobStore';
 import { discountCodesFrom, type DiscountCode } from '$lib/server/discountCodes';
 
@@ -22,10 +21,7 @@ export type DiscountCodes = {
 };
 
 function getStore() {
-	const siteID = env.NETLIFY_SITE_ID;
-	const token = env.NETLIFY_TOKEN;
-	if (!siteID || !token) throw new Error('Netlify Blobs: NETLIFY_SITE_ID / NETLIFY_TOKEN fehlt');
-	return getBlobStore({ name: 'rabatt_codes', siteID, token, consistency: 'strong' });
+	return getBlobStore('rabatt_codes');
 }
 
 /**

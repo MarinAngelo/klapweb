@@ -8,7 +8,6 @@
  * (belongsToAccount; entries without e-mail appear only in the admin).
  */
 import { getBlobStore } from '$lib/server/blobStore';
-import { env } from '$env/dynamic/private';
 import { randomUUID } from 'crypto';
 
 export type StundenEintrag = {
@@ -54,14 +53,7 @@ const TEXT_MAX = 500;
 const MAX_MINUTES = 24 * 60;
 
 function getStundenStore() {
-	const siteID = env.NETLIFY_SITE_ID;
-	const token = env.NETLIFY_TOKEN;
-	if (!siteID || !token) {
-		throw new Error(
-			`Netlify Blobs: NETLIFY_SITE_ID=${siteID ? 'gesetzt' : 'fehlt'}, NETLIFY_TOKEN=${token ? 'gesetzt' : 'fehlt'}`
-		);
-	}
-	return getBlobStore({ name: 'stunden', siteID, token, consistency: 'strong' });
+	return getBlobStore('stunden');
 }
 
 /** Minutes between two local times (both in the same time zone → plain difference) */

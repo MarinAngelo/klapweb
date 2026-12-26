@@ -8,7 +8,6 @@
  * Store `checkout_codes`: key = SHA-256 of the e-mail, { hash, expires, attempts, sentAt }.
  */
 import { getBlobStore } from '$lib/server/blobStore';
-import { env } from '$env/dynamic/private';
 import { createHash, randomInt } from 'node:crypto';
 import { listCustomers } from './customers';
 import { listOrders } from './orders';
@@ -28,10 +27,7 @@ export type KnownCustomerData = Partial<
 type CodeRecord = { hash: string; expires: number; attempts: number; sentAt: number };
 
 function getCodeStore() {
-	const siteID = env.NETLIFY_SITE_ID;
-	const token = env.NETLIFY_TOKEN;
-	if (!siteID || !token) throw new Error('Netlify Blobs: NETLIFY_SITE_ID / NETLIFY_TOKEN fehlt');
-	return getBlobStore({ name: 'checkout_codes', siteID, token });
+	return getBlobStore('checkout_codes');
 }
 
 const normalize = (email: string) => email.trim().toLowerCase();

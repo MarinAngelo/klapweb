@@ -6,7 +6,7 @@ vi.mock('$env/dynamic/private', () => ({
 	env: { NETLIFY_SITE_ID: 'test', NETLIFY_TOKEN: 'test' }
 }));
 vi.mock('$lib/server/blobStore', () => ({
-	getBlobStore: ({ name }: { name: string }) => {
+	getBlobStore: (name: string) => {
 		if (!stores.has(name)) stores.set(name, new Map());
 		const data = stores.get(name)!;
 		return {

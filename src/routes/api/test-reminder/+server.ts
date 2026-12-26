@@ -22,7 +22,7 @@ import { messengerButtonsHtml } from '$lib/messengerLinks.js';
 import { getRessourceDocForBooking } from '$lib/server/ressourceMail';
 import { env } from '$env/dynamic/private';
 import { isAdmin } from '$lib/server/adminAuth';
-import { getBlobStore } from '$lib/server/blobStore';
+import { blobAccessSource, getBlobStore } from '$lib/server/blobStore';
 import * as prismic from '@prismicio/client';
 import { Resend } from 'resend';
 import { readFileSync } from 'fs';
@@ -43,8 +43,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		return json({ error: 'Unauthorized' }, { status: 401 });
 	}
 
-	const siteID = env.NETLIFY_SITE_ID;
-	const token = env.NETLIFY_TOKEN;
+	const storage = blobAccessSource();
 	const resendKey = env.RESEND_API_KEY;
 	const fromEmail = await getMailFrom();
 	const smConfig = JSON.parse(readFileSync('slicemachine.config.json', 'utf-8'));
@@ -54,12 +53,11 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 	const type =
 		typeParam === 'abreise' ? 'abreise' : typeParam === 'nach_ankunft' ? 'nach_ankunft' : 'ankunft';
 
-	if (!siteID || !token || !resendKey || !fromEmail || !repoName) {
+	if (!storage || !resendKey || !fromEmail || !repoName) {
 		return json(
 			{
 				error: 'Fehlende Env-Variablen',
-				siteID: !!siteID,
-				token: !!token,
+				storage: !!storage,
 				resendKey: !!resendKey,
 				fromEmail: !!fromEmail,
 				repoName: !!repoName
@@ -72,7 +70,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		type === 'abreise' ? dateInDays(1) : type === 'nach_ankunft' ? dateInDays(-1) : dateInDays(2);
 	const targetDateStr = url.searchParams.get('date') ?? defaultDate;
 
-	const store = getBlobStore({ name: 'ressource_buchungen', siteID, token });
+	const store = getBlobStore('ressource_buchungen');
 	const { blobs } = await store.list();
 	const allBookings = (
 		await Promise.all(blobs.map((b) => store.get(b.key, { type: 'json' }).catch(() => null)))

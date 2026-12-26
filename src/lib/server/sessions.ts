@@ -1,5 +1,4 @@
 import { getBlobStore } from '$lib/server/blobStore';
-import { env } from '$env/dynamic/private';
 
 const SESSION_TTL_DAYS = 30;
 
@@ -13,10 +12,7 @@ export interface SessionRecord {
 }
 
 function getSessionStore() {
-	const siteID = env.NETLIFY_SITE_ID;
-	const token = env.NETLIFY_TOKEN;
-	if (!siteID || !token) throw new Error('Netlify Blobs: NETLIFY_SITE_ID oder NETLIFY_TOKEN fehlt');
-	return getBlobStore({ name: 'user_sessions', siteID, token });
+	return getBlobStore('user_sessions');
 }
 
 /** ttlDays: server-side lifetime (login form: REMEMBER_DAYS or 1 day) */

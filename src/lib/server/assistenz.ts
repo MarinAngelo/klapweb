@@ -5,7 +5,6 @@
  * Calculation: $lib/assistenz.ts. Admin pages: /admin/assistenz (protected in hooks.server.ts).
  */
 import { getBlobStore } from '$lib/server/blobStore';
-import { env } from '$env/dynamic/private';
 import { randomUUID } from 'crypto';
 import {
 	ABZUG_FELDER,
@@ -35,14 +34,7 @@ const CONFIG_KEY = 'config';
 const monatKey = (monat: Monat) => `monat-${monat}`;
 
 export function getAssistenzStore() {
-	const siteID = env.NETLIFY_SITE_ID;
-	const token = env.NETLIFY_TOKEN;
-	if (!siteID || !token) {
-		throw new Error(
-			`Netlify Blobs: NETLIFY_SITE_ID=${siteID ? 'gesetzt' : 'fehlt'}, NETLIFY_TOKEN=${token ? 'gesetzt' : 'fehlt'}`
-		);
-	}
-	return getBlobStore({ name: 'assistenz', siteID, token, consistency: 'strong' });
+	return getBlobStore('assistenz');
 }
 
 /** AHV number and IBAN of the persons are stored encrypted (assistenzCrypto.ts) */

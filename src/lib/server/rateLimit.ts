@@ -69,11 +69,8 @@ async function storeLimited(
 	windowMs: number,
 	now: number
 ): Promise<boolean> {
-	const siteID = env.NETLIFY_SITE_ID;
-	const token = env.NETLIFY_TOKEN;
-	if (!siteID || !token) throw new Error('NETLIFY_SITE_ID / NETLIFY_TOKEN fehlt');
 	// strong: with eventual reads the entries of the other instances would be missing
-	const store = getBlobStore({ name: 'rate_limits', siteID, token, consistency: 'strong' });
+	const store = getBlobStore('rate_limits');
 	const remove = (keys: string[]) => Promise.all(keys.map((key) => store.delete(key)));
 
 	const prefix = `${scope}/${id}/`;

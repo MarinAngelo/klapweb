@@ -46,12 +46,7 @@ const empty = (): UsageTotals => ({
 });
 
 function getUsageStore() {
-	return getBlobStore({
-		name: 'chat_usage',
-		siteID: env.NETLIFY_SITE_ID ?? '',
-		token: env.NETLIFY_TOKEN ?? '',
-		consistency: 'strong'
-	});
+	return getBlobStore('chat_usage');
 }
 
 /** Swiss local date as YYYY-MM-DD */

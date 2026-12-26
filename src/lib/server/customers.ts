@@ -4,12 +4,7 @@
  * Each purchase creates one blob (key = `${Date.now()}_${uuid}`).
  * Never store all customers in a single blob — race conditions on concurrent writes.
  *
- * Required Netlify environment variables:
- *   NETLIFY_SITE_ID  — Site Settings → General → Site ID
- *   NETLIFY_TOKEN    — User Settings → Applications → Personal access tokens (expiry: never)
- *
- * NOTE: @netlify/blobs auto-detection does NOT work with adapter-auto on Netlify.
- * siteID + token must always be passed explicitly via $env/dynamic/private.
+ * Access: getBlobStore() (src/lib/server/blobStore.ts).
  *
  * Admin view: /admin/kunden (Login unter /admin)
  *
@@ -20,7 +15,6 @@
  * No public endpoint that only stores a customer: anyone could fill the list with false data.
  */
 import { getBlobStore } from '$lib/server/blobStore';
-import { env } from '$env/dynamic/private';
 
 export interface CustomerRecord {
 	id: string;
@@ -53,14 +47,7 @@ export interface CustomerRecord {
 }
 
 function getCustomerStore() {
-	const siteID = env.NETLIFY_SITE_ID;
-	const token = env.NETLIFY_TOKEN;
-	if (!siteID || !token) {
-		throw new Error(
-			`Netlify Blobs: NETLIFY_SITE_ID=${siteID ? 'gesetzt' : 'fehlt'}, NETLIFY_TOKEN=${token ? 'gesetzt' : 'fehlt'}`
-		);
-	}
-	return getBlobStore({ name: 'kunden', siteID, token });
+	return getBlobStore('kunden');
 }
 
 export async function saveCustomer(record: Omit<CustomerRecord, 'id'>): Promise<string> {

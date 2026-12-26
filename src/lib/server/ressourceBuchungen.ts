@@ -5,7 +5,7 @@
  * Key format: `{ressourceUid}/{timestamp}_{uuid4}`
  * This allows listing all bookings for a specific resource via prefix.
  *
- * Required env vars: NETLIFY_SITE_ID, NETLIFY_TOKEN
+ * Access: getBlobStore() (src/lib/server/blobStore.ts).
  */
 import { randomInt } from 'node:crypto';
 import { getBlobStore } from '$lib/server/blobStore';
@@ -57,14 +57,7 @@ function generateReferenz(): string {
 }
 
 function getStore_() {
-	const siteID = env.NETLIFY_SITE_ID;
-	const token = env.NETLIFY_TOKEN;
-	if (!siteID || !token) {
-		throw new Error(
-			`Netlify Blobs: NETLIFY_SITE_ID=${siteID ? 'gesetzt' : 'fehlt'}, NETLIFY_TOKEN=${token ? 'gesetzt' : 'fehlt'}`
-		);
-	}
-	return getBlobStore({ name: 'ressource_buchungen', siteID, token });
+	return getBlobStore('ressource_buchungen');
 }
 
 /** Returns true if [vonA, bisA) overlaps with [vonB, bisB). */

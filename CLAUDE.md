@@ -207,8 +207,8 @@ Regeln:
 
 ## Netlify Blobs
 
-- Package `@netlify/blobs` v10: Auto-Detection funktioniert nicht mit `adapter-auto`
-- `siteID` + `token` immer explizit via `$env/dynamic/private` übergeben (nie `process.env`)
+- **Zugang** nur in `src/lib/blobAccess.js` (auch für `netlify/functions`): zuerst der kurzlebige Zugang von Netlify, der nur für diese Site gilt (`NETLIFY_BLOBS_CONTEXT`, einzige erlaubte Stelle mit `process.env`), sonst `NETLIFY_SITE_ID` + `NETLIFY_TOKEN` (persönlicher Token, öffnet **alle** Sites). Den Zugang von Netlify erhalten nur moderne Funktionen (`export default`): die Zeitfunktionen, die Website selbst erst mit `@sveltejs/adapter-netlify` ab v6. Was gilt, steht unten im Admin-Dashboard
+- `getBlobStore(name)` bei jeder Verwendung aufrufen, nie in einer Modul-Variablen behalten (Zugang läuft ab); liest immer «strong». Eingerichtet? → `blobAccessSource()`
 - **Region:** jeder Store nur über `getBlobStore()` (`src/lib/server/blobStore.ts`), nie `getStore()` direkt — Region pro Branch aus `slicemachine.config.json` `"blobRegion"` (fehlt = `us-east-2`, Netlify-Standard). Ein Aufruf ohne Region sieht Daten einer anderen Region nicht. Region wechseln = Daten migrieren: `scripts/migrate-blobs-region.mjs`, Ablauf `docs/blobs-region.md`
 
 ## Teilen-Bild (`meta_image`)
@@ -433,7 +433,7 @@ Aktiv wenn das Feature aktiv ist — keine Deklaration in `gating.json` nötig.
 
 - Login unter `/admin` mit `ADMIN_SECRET` → signiertes Session-Cookie `admin_session` (HttpOnly, 8 h; mit „Angemeldet bleiben“ 14 Tage), Logout im Dashboard
 - **Neues Gerät → zusätzlich Code per Mail** (`src/lib/server/adminCode.ts`, 6 Ziffern, 10 Min., 5 Versuche) an `getNotifyTo()`; danach gilt das Gerät 30 Tage als bekannt (`admin_device`). Ohne Code nur: Mailversand nicht eingerichtet (Warnung im Dashboard), aktive Agency-Anmeldung im selben Browser (Notweg, wenn Mails nicht ankommen), Dev-Server ohne `MAIL_TEST_TO`/`MAIL_CAPTURE_DIR`. Resend oder Prismic gestört → keine Anmeldung nur mit Passwort. Mail-Text `adminMails.ts`, Vorschau `/admin/dashboard/e-mails`
-- **Anmelde-Cookies nur mit `loginHmac()` signieren** (enthält `NETLIFY_TOKEN`), nie mit `ADMIN_SECRET` allein: Das ist das Passwort selbst, wer es kennt, könnte Cookies fälschen. `NETLIFY_TOKEN` ändern → alle Admin-Sitzungen und bekannten Geräte ungültig
+- **Anmelde-Cookies nur mit `loginHmac()` signieren** (enthält `ADMIN_SIGN_SECRET`, pro Site ein eigener Zufallswert; ohne ihn übergangsweise `NETLIFY_TOKEN`; fehlt beides → Hinweis unten im Dashboard), nie mit `ADMIN_SECRET` allein: Das ist das Passwort selbst, wer es kennt, könnte Cookies fälschen. `ADMIN_SIGN_SECRET` setzen/ändern → alle Admin-Sitzungen und bekannten Geräte ungültig
 - **Alle `/admin/*`-Routen werden zentral in `hooks.server.ts` geschützt** — keine eigenen Secret-Prüfungen in Seiten/Actions, **nie `?secret=` in Links, Formularen oder Fetches**
 - `?secret=` meldet **nie** an (sonst Passwort-Raten ohne Sperre): `hooks.server.ts` entfernt es nur aus der Adresse, `isAuthorizedAdminAction()` akzeptiert nur Aktions-Token oder Admin-Session
 - **Links in E-Mails** (Freigaben/Bestätigungen): `adminActionToken(action, id)` aus `src/lib/server/adminAuth.ts` statt Admin-Passwort; prüfen mit `isAuthorizedAdminAction()`

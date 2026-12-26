@@ -27,10 +27,16 @@ function hmac(purpose: string, value: string): string {
 /**
  * Signature of everything that proves a finished login (session, known device, mailed code).
  * ADMIN_SECRET is the password itself: signed with it alone, whoever knows the password could
- * forge these cookies and skip the mailed code. NETLIFY_TOKEN is only known to the server.
+ * forge these cookies and skip the mailed code. ADMIN_SIGN_SECRET is only known to the server;
+ * without it NETLIFY_TOKEN (transition). Changing the key ends all admin sessions.
  */
 export function loginHmac(purpose: string, value: string): string {
-	return hmac(`${purpose}:${env.NETLIFY_TOKEN ?? ''}`, value);
+	return hmac(`${purpose}:${env.ADMIN_SIGN_SECRET || env.NETLIFY_TOKEN || ''}`, value);
+}
+
+/** Second part of the signing key: own secret, NETLIFY_TOKEN, or missing (cookies can be forged) */
+export function loginKeySource(): 'own' | 'token' | null {
+	return env.ADMIN_SIGN_SECRET ? 'own' : env.NETLIFY_TOKEN ? 'token' : null;
 }
 
 export function safeEqual(a: string, b: string): boolean {

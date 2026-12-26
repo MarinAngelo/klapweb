@@ -15,7 +15,7 @@
  * EMAIL_FROM_ADDRESS if the field is empty.
  *
  * Required env vars:
- *   NETLIFY_SITE_ID, NETLIFY_TOKEN   – Blobs access
+ *   Blobs access: src/lib/blobAccess.js
  *   RESEND_API_KEY                   – Email sending
  *   PRISMIC_REPOSITORY_NAME          – Prismic repo (default: from slicemachine.config.json)
  *
@@ -37,6 +37,7 @@ import {
 } from '../../src/lib/variables.js';
 import { messengerButtonsHtml } from '../../src/lib/messengerLinks.js';
 import { getStore } from '@netlify/blobs';
+import { blobAccess } from '../../src/lib/blobAccess.js';
 import * as prismic from '@prismicio/client';
 import { Resend } from 'resend';
 import { readFileSync } from 'fs';
@@ -129,8 +130,7 @@ async function sendMail(
 }
 
 export default async function handler() {
-	const siteID = process.env.NETLIFY_SITE_ID;
-	const token = process.env.NETLIFY_TOKEN;
+	const access = blobAccess(process.env);
 	const resendKey = process.env.RESEND_API_KEY;
 
 	let repoName = process.env.PRISMIC_REPOSITORY_NAME;
@@ -168,10 +168,9 @@ export default async function handler() {
 			? `${/^[\p{L}\p{N} .'-]+$/u.test(fromName) ? fromName : `"${fromName.replace(/["\\<>\r\n]/g, '')}"`} <${fromAddress}>`
 			: fromAddress;
 
-	if (!siteID || !token || !resendKey || !fromEmail || !repoName || !client) {
+	if (!access || !resendKey || !fromEmail || !repoName || !client) {
 		console.error('[send-reminders] Fehlende Env-Variablen/Konfiguration:', {
-			siteID: !!siteID,
-			token: !!token,
+			access: !!access,
 			resendKey: !!resendKey,
 			fromEmail: !!fromEmail,
 			repoName: !!repoName
@@ -185,8 +184,8 @@ export default async function handler() {
 	// `region` works at runtime, the type of getStore() lacks it (@netlify/blobs v10)
 	const store = getStore({
 		name: 'ressource_buchungen',
-		siteID,
-		token,
+		...access.credentials,
+		consistency: 'strong',
 		region: blobRegion()
 	} as Parameters<typeof getStore>[0]);
 	const { blobs } = await store.list();
