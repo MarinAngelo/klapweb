@@ -10,7 +10,7 @@ export function calcDisplayPrice(
 ): number | null {
 	if (basePrice == null) return null;
 	const afterDiscount = discountPct != null ? basePrice * (1 - discountPct / 100) : basePrice;
-	if (depositPct != null) return Math.round((afterDiscount * depositPct) / 100 * 100) / 100;
+	if (depositPct != null) return Math.round(((afterDiscount * depositPct) / 100) * 100) / 100;
 	if (discountPct != null) return Math.round(afterDiscount * 100) / 100;
 	return basePrice;
 }

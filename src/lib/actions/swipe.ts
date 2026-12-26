@@ -27,7 +27,9 @@ export function swipe(node: HTMLElement, params: { onLeft?: () => void; onRight?
 		}
 	}
 
-	function onPointerCancel() { active = false; }
+	function onPointerCancel() {
+		active = false;
+	}
 
 	node.addEventListener('pointerdown', onPointerDown);
 	node.addEventListener('pointerup', onPointerUp);
@@ -35,7 +37,9 @@ export function swipe(node: HTMLElement, params: { onLeft?: () => void; onRight?
 	node.style.touchAction = 'pan-y';
 
 	return {
-		update(newParams: typeof params) { params = newParams; },
+		update(newParams: typeof params) {
+			params = newParams;
+		},
 		destroy() {
 			node.removeEventListener('pointerdown', onPointerDown);
 			node.removeEventListener('pointerup', onPointerUp);

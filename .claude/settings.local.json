@@ -1,8 +1,5 @@
 {
-  "permissions": {
-    "allow": [
-      "Bash(*)",
-      "mcp__playwright__browser_navigate"
-    ]
-  }
+	"permissions": {
+		"allow": ["Bash(*)", "mcp__playwright__browser_navigate"]
+	}
 }

@@ -11,7 +11,7 @@ export async function GET({ fetch }) {
 
 	const [settings, themes] = await Promise.all([
 		client.getSingle('settings', { lang: masterLang }).catch(() => null),
-		client.getAllByType('theme', { lang: '*' }).catch(() => [] as any[]),
+		client.getAllByType('theme', { lang: '*' }).catch(() => [] as any[])
 	]);
 
 	const data = settings?.data;
@@ -26,12 +26,14 @@ export async function GET({ fetch }) {
 		if (!url) return null;
 		try {
 			const u = new URL(url);
-			u.searchParams.set('w',   String(size));
-			u.searchParams.set('h',   String(size));
+			u.searchParams.set('w', String(size));
+			u.searchParams.set('h', String(size));
 			u.searchParams.set('fit', 'crop');
-			u.searchParams.set('fm',  'png');
+			u.searchParams.set('fm', 'png');
 			return u.toString();
-		} catch { return null; }
+		} catch {
+			return null;
+		}
 	}
 
 	const icon512src = data?.app_icon?.url
@@ -43,7 +45,8 @@ export async function GET({ fetch }) {
 	type ManifestIcon = { src: string; sizes: string; type: string; purpose?: string };
 	const icons: ManifestIcon[] = [];
 
-	if (icon192src) icons.push({ src: icon192src, sizes: '192x192', type: 'image/png', purpose: 'any' });
+	if (icon192src)
+		icons.push({ src: icon192src, sizes: '192x192', type: 'image/png', purpose: 'any' });
 	if (icon512src) {
 		icons.push({ src: icon512src, sizes: '512x512', type: 'image/png', purpose: 'any' });
 		icons.push({ src: icon512src, sizes: '512x512', type: 'image/png', purpose: 'maskable' });
@@ -57,10 +60,10 @@ export async function GET({ fetch }) {
 		display: 'standalone',
 		background_color: themeColor,
 		theme_color: themeColor,
-		icons,
+		icons
 	};
 
 	return new Response(JSON.stringify(manifest, null, '\t'), {
-		headers: { 'Content-Type': 'application/manifest+json' },
+		headers: { 'Content-Type': 'application/manifest+json' }
 	});
 }

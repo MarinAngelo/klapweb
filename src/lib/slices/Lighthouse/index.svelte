@@ -115,14 +115,7 @@
 							.replace('{n}', String(item.score))}
 					>
 						<circle cx="50" cy="50" r={R - 4} class="gauge-fill" />
-						<circle
-							cx="50"
-							cy="50"
-							r={R}
-							fill="none"
-							stroke-width="8"
-							class="gauge-track"
-						/>
+						<circle cx="50" cy="50" r={R} fill="none" stroke-width="8" class="gauge-track" />
 						<circle
 							cx="50"
 							cy="50"

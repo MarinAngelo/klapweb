@@ -1,8 +1,8 @@
 {
-  "mcpServers": {
-    "playwright": {
-      "command": "playwright-mcp",
-      "args": ["--browser", "chrome"]
-    }
-  }
+	"mcpServers": {
+		"playwright": {
+			"command": "playwright-mcp",
+			"args": ["--browser", "chrome"]
+		}
+	}
 }

@@ -10,7 +10,10 @@ export async function GET({ fetch }) {
 
 	const settings = await client.getSingle('settings', { lang: masterLang }).catch(() => null);
 	const rawDomain = settings?.data?.domain ?? '';
-	const baseUrl = (rawDomain.startsWith('http') ? rawDomain : `https://${rawDomain}`).replace(/\/$/, '');
+	const baseUrl = (rawDomain.startsWith('http') ? rawDomain : `https://${rawDomain}`).replace(
+		/\/$/,
+		''
+	);
 
 	const content = `User-agent: *\nAllow: /\nSitemap: ${baseUrl}/sitemap.xml\n`;
 

@@ -8,8 +8,8 @@ try {
 	const output = execSync('lsof -i -P -n 2>/dev/null || true').toString();
 	const lines = output.split('\n');
 
-	lines.forEach(line => {
-		ports.forEach(port => {
+	lines.forEach((line) => {
+		ports.forEach((port) => {
 			if (line.includes(`:${port} (LISTEN)`)) {
 				const pid = line.split(/\s+/)[1];
 				if (pid && !isNaN(pid)) pids.add(pid);
@@ -19,7 +19,7 @@ try {
 
 	if (pids.size > 0) {
 		console.log(`🧹 Killing ${pids.size} old process(es): ${Array.from(pids).join(', ')}`);
-		Array.from(pids).forEach(pid => {
+		Array.from(pids).forEach((pid) => {
 			try {
 				process.kill(-pid, 'SIGKILL');
 			} catch (e) {

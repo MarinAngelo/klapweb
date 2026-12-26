@@ -15,6 +15,7 @@ Für einen Client ohne E-Commerce: einfach "plan": "starter" in ihrer slicemachi
 
 Baue das Feature-Admin-Panel -> Promt für Claude, wenn ich mit dieser Lösung an den Anschlag komme.
 
+```
 customtypes/
   _features/
     ecommerce/
@@ -28,7 +29,7 @@ customtypes/
     index.json         ← generiert, gitignored
 scripts/
   build-customtypes.js
-
+```
 
 # Prismic + SvelteKit Multi-Page Starter
 
